@@ -191,9 +191,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun addSearchResult(item: YouTubeSearchItem) {
         val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(8, 8, 8, 8)
+            orientation = LinearLayout.VERTICAL
+            setPadding(10, 10, 10, 12)
             setBackgroundColor(0xFF292238.toInt())
             isClickable = true
             isFocusable = true
@@ -203,15 +202,15 @@ class MainActivity : AppCompatActivity() {
             scaleType = ImageView.ScaleType.CENTER_CROP
             setBackgroundColor(0xFF3A3348.toInt())
         }
-        row.addView(thumbnail, LinearLayout.LayoutParams(124, 78))
+        row.addView(thumbnail, LinearLayout.LayoutParams(-1, 190).apply { bottomMargin = 8 })
         val details = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(10, 0, 4, 0)
+            setPadding(2, 0, 2, 0)
         }
         details.addView(TextView(this).apply {
             text = item.title
-            textSize = 14f
-            maxLines = 2
+            textSize = 16f
+            maxLines = 3
             setTextColor(0xFFFFFFFF.toInt())
         })
         details.addView(TextView(this).apply {
@@ -220,11 +219,21 @@ class MainActivity : AppCompatActivity() {
             setTextColor(0xFFC4B5FD.toInt())
             setPadding(0, 5, 0, 0)
         })
-        row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(details, LinearLayout.LayoutParams(-1, -2))
+        val select = Button(this).apply {
+            text = "Seleccionar vídeo"
+            isAllCaps = false
+            setOnClickListener {
+                titleInput.setText(item.title)
+                urlInput.setText(item.watchUrl)
+                status.text = "Seleccionado: ${item.title}. La reproducción de YouTube requiere terminar el extractor de streams."
+            }
+        }
+        row.addView(select, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 })
         row.setOnClickListener {
             titleInput.setText(item.title)
             urlInput.setText(item.watchUrl)
-            status.text = "Vídeo seleccionado. El enlace está cargado; falta completar el resolvedor de streams para reproducir YouTube directamente."
+            status.text = "Seleccionado: ${item.title}. La reproducción de YouTube requiere terminar el extractor de streams."
         }
         resultsList.addView(row, matchWidth())
         if (item.thumbnail.isNotBlank()) {
