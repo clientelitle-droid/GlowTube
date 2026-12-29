@@ -19,3 +19,6 @@ GitHub Actions ejecuta gradle assembleDebug en cada push a main y publica el APK
 
 ## Compatibilidad inicial
 Android 6.0 (API 23) o superior. Android 5.1/API 22 queda fuera de esta primera base y requerirá una evaluación específica.
+
+
+CI validation trigger: 2026-12-29T15:21:10.721Z
