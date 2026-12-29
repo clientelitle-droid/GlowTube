@@ -16,6 +16,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.ui.PlayerView
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
@@ -29,6 +33,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var titleInput: EditText
     private lateinit var historyList: LinearLayout
     private lateinit var resultsList: LinearLayout
+    private lateinit var playerView: PlayerView
     private lateinit var root: LinearLayout
     private val sleepHandler = Handler(Looper.getMainLooper())
     private var sleepTimer: Runnable? = null
@@ -81,6 +86,13 @@ class MainActivity : AppCompatActivity() {
                 if (q.isNotEmpty()) performSearch(q) else status.text = "Escribe algo para buscar."
             }
         }, matchWidth())
+
+        playerView = PlayerView(this).apply {
+            useController = true
+            setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+            setBackgroundColor(0xFF080610.toInt())
+        }
+        root.addView(playerView, LinearLayout.LayoutParams(-1, dp(220)).apply { bottomMargin = 10 })
 
         resultsList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(resultsList, matchWidth())
@@ -165,6 +177,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun matchWidth() = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun performSearch(query: String) {
         status.text = "Buscando vídeos dentro de GlowTube…"
@@ -221,20 +234,12 @@ class MainActivity : AppCompatActivity() {
         })
         row.addView(details, LinearLayout.LayoutParams(-1, -2))
         val select = Button(this).apply {
-            text = "Seleccionar vídeo"
+            text = "▶ Reproducir vídeo"
             isAllCaps = false
-            setOnClickListener {
-                titleInput.setText(item.title)
-                urlInput.setText(item.watchUrl)
-                status.text = "Seleccionado: ${item.title}. La reproducción de YouTube requiere terminar el extractor de streams."
-            }
+            setOnClickListener { resolveAndPlay(item) }
         }
         row.addView(select, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 })
-        row.setOnClickListener {
-            titleInput.setText(item.title)
-            urlInput.setText(item.watchUrl)
-            status.text = "Seleccionado: ${item.title}. La reproducción de YouTube requiere terminar el extractor de streams."
-        }
+        row.setOnClickListener { resolveAndPlay(item) }
         resultsList.addView(row, matchWidth())
         if (item.thumbnail.isNotBlank()) {
             Thread {
@@ -255,11 +260,42 @@ class MainActivity : AppCompatActivity() {
         controllerFuture?.addListener({
             try {
                 player = controllerFuture?.get()
+                playerView.player = player
+                player?.addListener(object : Player.Listener {
+                    override fun onPlayerError(error: PlaybackException) {
+                        status.text = "Error al reproducir: ${error.errorCodeName}. ${error.message ?: "stream rechazado"}"
+                    }
+                })
                 refreshStatus()
                 val last = prefs.getString("last_url", null)
                 if (!last.isNullOrBlank()) status.text = "Reproductor listo. Último enlace disponible para reanudar."
             } catch (_: Exception) { status.text = "No se pudo conectar el reproductor." }
         }, ContextCompat.getMainExecutor(this))
+    }
+
+    private fun resolveAndPlay(item: YouTubeSearchItem) {
+        titleInput.setText(item.title)
+        urlInput.setText(item.watchUrl)
+        status.text = "Resolviendo el stream real de YouTube…"
+        Thread {
+            try {
+                val resolved = YouTubeStreamResolver.resolve(item.watchUrl)
+                runOnUiThread {
+                    titleInput.setText(resolved.title.ifBlank { item.title })
+                    urlInput.setText(resolved.url)
+                    startPlayback(resolved.url, resolved.title.ifBlank { item.title }, resolved.mimeType)
+                    status.text = if (resolved.audioOnly) {
+                        "Reproduciendo audio. Este vídeo no entregó una pista de vídeo compatible."
+                    } else {
+                        "Vídeo cargado en GlowTube."
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    status.text = "No se pudo resolver YouTube: ${e.message ?: e.javaClass.simpleName}"
+                }
+            }
+        }.start()
     }
 
     private fun playUrl() {
@@ -268,16 +304,21 @@ class MainActivity : AppCompatActivity() {
             status.text = "Introduce una dirección http(s) válida."
             return
         }
+        startPlayback(value, titleInput.text.toString().trim().ifBlank { value }, null)
+    }
+
+    private fun startPlayback(value: String, title: String, mimeType: String?) {
         val p = player
         if (p == null) { status.text = "El reproductor aún se está iniciando."; return }
-        val title = titleInput.text.toString().trim().ifBlank { value }
-        p.setMediaItem(MediaItem.Builder().setUri(value)
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(title).build()).build())
+        val builder = MediaItem.Builder().setUri(value)
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(title).build())
+        if (!mimeType.isNullOrBlank()) builder.setMimeType(mimeType)
+        p.setMediaItem(builder.build())
         p.prepare()
         p.play()
         prefs.edit().putString("last_url", value).putString("last_title", title).apply()
         saveHistory(title, value)
-        status.text = "Reproduciendo. Puedes cambiar de aplicación o apagar la pantalla."
+        status.text = "Preparando reproducción…"
         refreshHistory()
     }
 
@@ -334,6 +375,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         sleepTimer?.let(sleepHandler::removeCallbacks)
         controllerFuture?.let { MediaController.releaseFuture(it) }
+        playerView.player = null
         player = null
         super.onDestroy()
     }
