@@ -3,6 +3,8 @@ package cl.glowtube
 import android.content.ComponentName
 import android.content.Context
 import android.content.SharedPreferences
+import android.graphics.BitmapFactory
+import java.net.URL
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -26,6 +28,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var urlInput: EditText
     private lateinit var titleInput: EditText
     private lateinit var historyList: LinearLayout
+    private lateinit var resultsList: LinearLayout
     private lateinit var root: LinearLayout
     private val sleepHandler = Handler(Looper.getMainLooper())
     private var sleepTimer: Runnable? = null
@@ -72,15 +75,15 @@ class MainActivity : AppCompatActivity() {
         }
         root.addView(search, matchWidth())
         root.addView(Button(this).apply {
-            text = "Buscar en YouTube"
+            text = "Buscar vídeos"
             setOnClickListener {
                 val q = search.text.toString().trim()
-                if (q.isNotEmpty()) {
-                    startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
-                        Uri.parse("https://www.youtube.com/results?search_query=${Uri.encode(q)}")))
-                } else status.text = "Escribe algo para buscar."
+                if (q.isNotEmpty()) performSearch(q) else status.text = "Escribe algo para buscar."
             }
         }, matchWidth())
+
+        resultsList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(resultsList, matchWidth())
 
         val shorts = Switch(this).apply {
             text = "Mostrar Shorts"
@@ -153,7 +156,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(historyList)
         refreshHistory()
         root.addView(TextView(this).apply {
-            text = "La búsqueda de YouTube se abre en el navegador. La extracción integrada de vídeos está en la siguiente etapa."
+            text = "Búsqueda integrada de YouTube. Selecciona un resultado para copiar su enlace al reproductor."
             textSize = 12f
             setTextColor(0xFFAAA2BC.toInt())
             setPadding(0, 16, 0, 0)
@@ -162,6 +165,80 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun matchWidth() = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
+
+    private fun performSearch(query: String) {
+        status.text = "Buscando vídeos dentro de GlowTube…"
+        resultsList.removeAllViews()
+        Thread {
+            try {
+                val results = YouTubeSearch.search(query)
+                runOnUiThread {
+                    resultsList.removeAllViews()
+                    if (results.isEmpty()) {
+                        status.text = "No se encontraron vídeos para esta búsqueda."
+                    } else {
+                        status.text = "${results.size} resultados encontrados."
+                        results.forEach { addSearchResult(it) }
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    status.text = "No se pudo completar la búsqueda: ${e.message ?: "error de conexión"}"
+                }
+            }
+        }.start()
+    }
+
+    private fun addSearchResult(item: YouTubeSearchItem) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(8, 8, 8, 8)
+            setBackgroundColor(0xFF292238.toInt())
+            isClickable = true
+            isFocusable = true
+        }
+        val thumbnail = ImageView(this).apply {
+            contentDescription = "Miniatura: ${item.title}"
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setBackgroundColor(0xFF3A3348.toInt())
+        }
+        row.addView(thumbnail, LinearLayout.LayoutParams(124, 78))
+        val details = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(10, 0, 4, 0)
+        }
+        details.addView(TextView(this).apply {
+            text = item.title
+            textSize = 14f
+            maxLines = 2
+            setTextColor(0xFFFFFFFF.toInt())
+        })
+        details.addView(TextView(this).apply {
+            text = listOf(item.channel, item.duration).filter { it.isNotBlank() }.joinToString(" • ")
+            textSize = 12f
+            setTextColor(0xFFC4B5FD.toInt())
+            setPadding(0, 5, 0, 0)
+        })
+        row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
+        row.setOnClickListener {
+            titleInput.setText(item.title)
+            urlInput.setText(item.watchUrl)
+            status.text = "Vídeo seleccionado. El enlace está cargado; falta completar el resolvedor de streams para reproducir YouTube directamente."
+        }
+        resultsList.addView(row, matchWidth())
+        if (item.thumbnail.isNotBlank()) {
+            Thread {
+                try {
+                    val connection = URL(item.thumbnail).openConnection()
+                    connection.connectTimeout = 8000
+                    connection.readTimeout = 10000
+                    val bitmap = connection.getInputStream().use { BitmapFactory.decodeStream(it) }
+                    if (bitmap != null) runOnUiThread { thumbnail.setImageBitmap(bitmap) }
+                } catch (_: Exception) { }
+            }.start()
+        }
+    }
 
     private fun connectPlayer() {
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
