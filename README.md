@@ -16,3 +16,5 @@ Android 6.0 (API 23) o superior. Android 5.1/API 22 necesita una adaptación esp
 
 ## Construcción
 GitHub Actions ejecuta `gradle assembleDebug` y publica el APK como artefacto.
+
+Build validation checkpoint: 0.3.0
