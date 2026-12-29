@@ -358,17 +358,22 @@ class MainActivity : AppCompatActivity() {
 
     private fun resolveAndPlay(item: YouTubeSearchItem) {
         currentTitle = item.title
-        statusIfReady("Obteniendo el stream de vídeo…")
+        openFullPlayer()
+        fullTitle()?.text = item.title
+        statusIfReady("Conectando con YouTube y buscando un stream compatible…")
         Thread {
             try {
                 val stream = YouTubeStreamResolver.resolve(item.watchUrl)
                 runOnUiThread {
                     currentTitle = stream.title.ifBlank { item.title }
                     startPlayback(stream.url, currentTitle, stream.mimeType)
-                    statusIfReady(if (stream.audioOnly) "Se obtuvo una pista de audio." else "Preparando vídeo…")
+                    statusIfReady(if (stream.audioOnly) "Se obtuvo audio; este vídeo no entregó pista de imagen." else "Stream obtenido. Preparando reproducción…")
                 }
             } catch (e: Exception) {
-                runOnUiThread { statusIfReady("YouTube no entregó un stream: " + (e.message ?: e.javaClass.simpleName)) }
+                runOnUiThread {
+                    statusIfReady("No se pudo iniciar este vídeo: " + (e.message ?: e.javaClass.simpleName))
+                    fullOverlay.visibility = View.VISIBLE
+                }
             }
         }.start()
     }
@@ -416,8 +421,15 @@ class MainActivity : AppCompatActivity() {
                             fullTitle()?.text = title
                         }
                     }
+                    override fun onPlaybackStateChanged(playbackState: Int) {
+                        when (playbackState) {
+                            Player.STATE_BUFFERING -> statusIfReady("Cargando vídeo…")
+                            Player.STATE_READY -> statusIfReady("Vídeo listo.")
+                            Player.STATE_ENDED -> statusIfReady("Vídeo finalizado.")
+                        }
+                    }
                     override fun onPlayerError(error: PlaybackException) {
-                        statusIfReady("Error de reproducción: " + error.errorCodeName)
+                        statusIfReady("Media3: " + error.errorCodeName + " · " + (error.message ?: "fallo de fuente"))
                     }
                 })
                 prefs.getString("last_title", null)?.let { miniTitle.text = it }
