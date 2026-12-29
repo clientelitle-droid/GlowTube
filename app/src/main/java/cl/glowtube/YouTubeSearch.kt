@@ -56,7 +56,7 @@ object YouTubeSearch {
         when (value) {
             is JSONObject -> {
                 val renderer = value.optJSONObject("videoRenderer")
-                if (renderer != null) parseRenderer(renderer)?.let { out.putIfAbsent(it.videoId, it) }
+                if (renderer != null) parseRenderer(renderer)?.let { if (!out.containsKey(it.videoId)) out[it.videoId] = it }
                 val keys = value.keys()
                 while (keys.hasNext()) collectVideoRenderers(value.opt(keys.next()), out)
             }
