@@ -11,6 +11,7 @@ import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
@@ -21,6 +22,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var prefs: SharedPreferences
     private lateinit var status: TextView
     private lateinit var urlInput: EditText
+    private lateinit var titleInput: EditText
+    private lateinit var historyList: LinearLayout
+    private lateinit var root: LinearLayout
+    private var sleepTimer: CountDownTimer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,36 +35,29 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun buildScreen() {
-        val root = LinearLayout(this).apply {
+        root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 20, 22, 18)
+            setPadding(20, 18, 20, 18)
             setBackgroundColor(0xFF171322.toInt())
         }
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val bear = ImageView(this).apply {
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(ImageView(this).apply {
             setImageResource(R.drawable.teddy_bear)
             contentDescription = "Osito GlowTube"
-        }
-        header.addView(bear, LinearLayout.LayoutParams(58, 58))
-        val title = TextView(this).apply {
+        }, LinearLayout.LayoutParams(58, 58))
+        header.addView(TextView(this).apply {
             text = "GlowTube"
             textSize = 27f
             setTextColor(0xFFFFFFFF.toInt())
             setPadding(12, 0, 0, 0)
-        }
-        header.addView(title)
+        })
         root.addView(header)
-
-        val subtitle = TextView(this).apply {
+        root.addView(TextView(this).apply {
             text = "Tu espacio de vídeo y música"
             textSize = 14f
             setTextColor(0xFFC4B5FD.toInt())
             setPadding(0, 5, 0, 18)
-        }
-        root.addView(subtitle)
+        })
 
         val search = EditText(this).apply {
             hint = "Buscar vídeos en YouTube"
@@ -70,15 +68,16 @@ class MainActivity : AppCompatActivity() {
             setBackgroundColor(0xFF292238.toInt())
         }
         root.addView(search, matchWidth())
-        val searchButton = Button(this).apply {
-            text = "Buscar"
+        root.addView(Button(this).apply {
+            text = "Buscar en YouTube"
             setOnClickListener {
-                val q = Uri.encode(search.text.toString().trim())
-                if (q.isNotEmpty()) startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
-                    Uri.parse("https://www.youtube.com/results?search_query=$q")))
+                val q = search.text.toString().trim()
+                if (q.isNotEmpty()) {
+                    startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        Uri.parse("https://www.youtube.com/results?search_query=${Uri.encode(q)}")))
+                } else status.text = "Escribe algo para buscar."
             }
-        }
-        root.addView(searchButton, matchWidth())
+        }, matchWidth())
 
         val shorts = Switch(this).apply {
             text = "Mostrar Shorts"
@@ -88,56 +87,74 @@ class MainActivity : AppCompatActivity() {
         }
         root.addView(shorts)
 
-        val section = TextView(this).apply {
-            text = "REPRODUCIR DESDE UN ENLACE"
+        root.addView(TextView(this).apply {
+            text = "REPRODUCIR"
             textSize = 12f
             setTextColor(0xFFC4B5FD.toInt())
             setPadding(0, 18, 0, 8)
-        }
-        root.addView(section)
-        urlInput = EditText(this).apply {
-            hint = "Pega una URL directa de audio o vídeo"
+        })
+        titleInput = EditText(this).apply {
+            hint = "Nombre del contenido (opcional)"
             setSingleLine(true)
-            setTextColor(0xFFFFFFFF.toInt())
+            setTextColor(-1)
             setHintTextColor(0xFFAAA2BC.toInt())
-            setPadding(14, 12, 14, 12)
+            setBackgroundColor(0xFF292238.toInt())
+        }
+        root.addView(titleInput, matchWidth())
+        urlInput = EditText(this).apply {
+            hint = "Enlace directo de audio/vídeo o URL YouTube"
+            setSingleLine(true)
+            setTextColor(-1)
+            setHintTextColor(0xFFAAA2BC.toInt())
             setBackgroundColor(0xFF292238.toInt())
         }
         root.addView(urlInput, matchWidth())
-        val play = Button(this).apply {
-            text = "▶  Reproducir"
+        root.addView(Button(this).apply {
+            text = "▶ Reproducir enlace"
             setOnClickListener { playUrl() }
-        }
-        root.addView(play, matchWidth())
+        }, matchWidth())
 
-        val controls = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            orientation = LinearLayout.HORIZONTAL
-        }
-        controls.addView(Button(this).apply {
-            text = "Ⅱ  Pausa"
-            setOnClickListener { player?.pause(); refreshStatus() }
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        controls.addView(Button(this).apply {
-            text = "▶  Continuar"
-            setOnClickListener { player?.play(); refreshStatus() }
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        root.addView(controls)
+        val row = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
+        row.addView(Button(this).apply { text = "Ⅱ Pausa"; setOnClickListener { player?.pause(); refreshStatus() } },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(Button(this).apply { text = "▶ Continuar"; setOnClickListener { player?.play(); refreshStatus() } },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(row)
+
+        root.addView(Button(this).apply {
+            text = "★ Añadir a favoritos"
+            setOnClickListener { addFavorite() }
+        }, matchWidth())
+        root.addView(Button(this).apply {
+            text = "◷ Temporizador: 30 minutos"
+            setOnClickListener { startSleepTimer(30) }
+        }, matchWidth())
+        root.addView(Button(this).apply {
+            text = "Cancelar temporizador"
+            setOnClickListener { sleepTimer?.cancel(); status.text = "Temporizador cancelado." }
+        }, matchWidth())
 
         status = TextView(this).apply {
             text = "Conectando reproductor…"
             textSize = 13f
             setTextColor(0xFFD8D1E8.toInt())
-            setPadding(0, 14, 0, 0)
+            setPadding(0, 14, 0, 8)
         }
         root.addView(status)
-        val note = TextView(this).apply {
-            text = "El audio puede continuar con la pantalla apagada. La búsqueda web se abre en YouTube; la extracción integrada de vídeos está en desarrollo."
+        root.addView(TextView(this).apply {
+            text = "Historial reciente"
+            textSize = 15f
+            setTextColor(0xFFC4B5FD.toInt())
+        })
+        historyList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(historyList)
+        refreshHistory()
+        root.addView(TextView(this).apply {
+            text = "La búsqueda de YouTube se abre en el navegador. La extracción integrada de vídeos está en la siguiente etapa."
             textSize = 12f
             setTextColor(0xFFAAA2BC.toInt())
             setPadding(0, 16, 0, 0)
-        }
-        root.addView(note)
+        })
         setContentView(ScrollView(this).apply { addView(root) })
     }
 
@@ -150,6 +167,8 @@ class MainActivity : AppCompatActivity() {
             try {
                 player = controllerFuture?.get()
                 refreshStatus()
+                val last = prefs.getString("last_url", null)
+                if (!last.isNullOrBlank()) status.text = "Reproductor listo. Último enlace disponible para reanudar."
             } catch (_: Exception) { status.text = "No se pudo conectar el reproductor." }
         }, ContextCompat.getMainExecutor(this))
     }
@@ -162,11 +181,62 @@ class MainActivity : AppCompatActivity() {
         }
         val p = player
         if (p == null) { status.text = "El reproductor aún se está iniciando."; return }
-        p.setMediaItem(MediaItem.fromUri(value))
+        val title = titleInput.text.toString().trim().ifBlank { value }
+        p.setMediaItem(MediaItem.Builder().setUri(value)
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(title).build()).build())
         p.prepare()
         p.play()
-        prefs.edit().putString("last_url", value).apply()
-        status.text = "Reproduciendo enlace. Los controles también aparecen en la notificación."
+        prefs.edit().putString("last_url", value).putString("last_title", title).apply()
+        saveHistory(title, value)
+        status.text = "Reproduciendo. Puedes cambiar de aplicación o apagar la pantalla."
+        refreshHistory()
+    }
+
+    private fun addFavorite() {
+        val value = urlInput.text.toString().trim()
+        if (value.isBlank()) { status.text = "Pega primero el enlace que quieres guardar."; return }
+        val title = titleInput.text.toString().trim().ifBlank { value }
+        val items = prefs.getStringSet("favorites", emptySet())?.toMutableSet() ?: mutableSetOf()
+        items.add("$title|$value")
+        prefs.edit().putStringSet("favorites", items).apply()
+        status.text = "Guardado en favoritos."
+    }
+
+    private fun saveHistory(title: String, url: String) {
+        val items = prefs.getStringSet("history", emptySet())?.toMutableSet() ?: mutableSetOf()
+        items.remove("$title|$url")
+        items.add("$title|$url")
+        prefs.edit().putStringSet("history", items.takeLast(30).toSet()).apply()
+    }
+
+    private fun refreshHistory() {
+        if (!::historyList.isInitialized) return
+        historyList.removeAllViews()
+        val items = prefs.getStringSet("history", emptySet())?.toList()?.reversed() ?: emptyList()
+        items.take(8).forEach { entry ->
+            val parts = entry.split("|", limit = 2)
+            if (parts.size == 2) historyList.addView(Button(this).apply {
+                text = parts[0]
+                setOnClickListener { titleInput.setText(parts[0]); urlInput.setText(parts[1]); playUrl() }
+            }, matchWidth())
+        }
+        if (items.isEmpty()) historyList.addView(TextView(this).apply {
+            text = "Todavía no hay reproducciones."
+            setTextColor(0xFFAAA2BC.toInt())
+        })
+    }
+
+    private fun startSleepTimer(minutes: Int) {
+        sleepTimer?.cancel()
+        sleepTimer = object : CountDownTimer(minutes * 60_000L, 1_000L) {
+            override fun onTick(millisUntilFinished: Long) {
+                status.text = "Temporizador: ${millisUntilFinished / 60_000} min restantes"
+            }
+            override fun onFinish() {
+                player?.pause()
+                status.text = "Temporizador finalizado. Reproducción pausada."
+            }
+        }.start()
     }
 
     private fun refreshStatus() {
@@ -174,6 +244,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        sleepTimer?.cancel()
         controllerFuture?.let { MediaController.releaseFuture(it) }
         player = null
         super.onDestroy()
