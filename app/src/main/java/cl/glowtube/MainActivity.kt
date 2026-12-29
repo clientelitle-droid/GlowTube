@@ -5,7 +5,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
-import android.os.CountDownTimer
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.widget.*
@@ -26,7 +27,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var titleInput: EditText
     private lateinit var historyList: LinearLayout
     private lateinit var root: LinearLayout
-    private var sleepTimer: CountDownTimer? = null
+    private val sleepHandler = Handler(Looper.getMainLooper())
+    private var sleepTimer: Runnable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -132,7 +134,7 @@ class MainActivity : AppCompatActivity() {
         }, matchWidth())
         root.addView(Button(this).apply {
             text = "Cancelar temporizador"
-            setOnClickListener { sleepTimer?.cancel(); status.text = "Temporizador cancelado." }
+            setOnClickListener { sleepTimer?.let(sleepHandler::removeCallbacks); sleepTimer = null; status.text = "Temporizador cancelado." }
         }, matchWidth())
 
         status = TextView(this).apply {
@@ -207,7 +209,7 @@ class MainActivity : AppCompatActivity() {
         val items = prefs.getStringSet("history", emptySet())?.toMutableSet() ?: mutableSetOf()
         items.remove("$title|$url")
         items.add("$title|$url")
-        prefs.edit().putStringSet("history", items.takeLast(30).toSet()).apply()
+        prefs.edit().putStringSet("history", items.toList().takeLast(30).toSet()).apply()
     }
 
     private fun refreshHistory() {
@@ -228,16 +230,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startSleepTimer(minutes: Int) {
-        sleepTimer?.cancel()
-        sleepTimer = object : CountDownTimer(minutes * 60_000L, 1_000L) {
-            override fun onTick(millisUntilFinished: Long) {
-                status.text = "Temporizador: ${millisUntilFinished / 60_000} min restantes"
-            }
-            override fun onFinish() {
-                player?.pause()
-                status.text = "Temporizador finalizado. Reproducción pausada."
-            }
-        }.start()
+        sleepTimer?.let(sleepHandler::removeCallbacks)
+        val task = Runnable {
+            player?.pause()
+            sleepTimer = null
+            status.text = "Temporizador finalizado. Reproducción pausada."
+        }
+        sleepTimer = task
+        sleepHandler.postDelayed(task, minutes * 60_000L)
+        status.text = "Temporizador activado: $minutes minutos."
     }
 
     private fun refreshStatus() {
@@ -245,7 +246,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        sleepTimer?.cancel()
+        sleepTimer?.let(sleepHandler::removeCallbacks)
         controllerFuture?.let { MediaController.releaseFuture(it) }
         player = null
         super.onDestroy()
