@@ -1,6 +1,8 @@
 name: Audit Kotlin coroutine renames
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - migration/glow-player-import
 permissions:
   contents: read
 jobs:
