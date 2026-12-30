@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - migration/glow-player-import
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: write
