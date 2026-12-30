@@ -31,7 +31,8 @@ jobs:
 
       - name: Replace destination contents with Glow Player source
         run: |
-          rsync -a --delete --exclude='.git' glow-player-source/ ./
+          cp -a glow-player-source /tmp/glow-player-source-copy
+          rsync -a --delete --exclude='.git' /tmp/glow-player-source-copy/ ./
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
