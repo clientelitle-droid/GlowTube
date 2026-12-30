@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.aedev.flow.benchmark"
+    namespace = "io.github.clientelitle.glowplayer.benchmark"
     compileSdk = 37
 
     compileOptions {

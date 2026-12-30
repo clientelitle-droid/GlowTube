@@ -14,7 +14,7 @@ import sys
 import zipfile
 
 DEX_MARKERS = [
-    b"Lio/github/aedev/flow/auth/",
+    b"Lio/github/clientelitle/glowplayer/auth/",
     b"SAPISID",
     b"__Secure-3PAPISID",
     b"accounts.google.com/ServiceLogin",

@@ -4,7 +4,7 @@
     <application>
         <!-- Debug-only: lets adb (which holds DUMP) capture signed InnerTube responses. Never in a release build. -->
         <receiver
-            android:name="io.github.aedev.flow.auth.probe.SignedProbeReceiver"
+            android:name="io.github.clientelitle.glowplayer.auth.probe.SignedProbeReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
     </application>

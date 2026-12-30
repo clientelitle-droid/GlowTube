@@ -1,5 +1,5 @@
 - Profiles: up to five people, each with their own feed and settings
-- Linked devices: sync phones, TVs and Flow Desktop, end to end encrypted
+- Linked devices: sync phones, TVs and GlowPlayer Desktop, end to end encrypted
 - Play on: move playback to another device or control it
 - Android TV redesigned on Material 3 Expressive
 - Music crossfade, music casting and a customizable mini player

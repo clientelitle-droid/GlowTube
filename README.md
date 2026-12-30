@@ -6,9 +6,9 @@ Glow Player is an Android app for discovering and playing online video and music
 
 The project publishes one universal APK for supported Android devices.
 
-- [Latest release](https://github.com/clientelitle-droid/Flow/releases/latest)
-- [Source code](https://github.com/clientelitle-droid/Flow)
-- [Report an issue](https://github.com/clientelitle-droid/Flow/issues)
+- [Latest release](https://github.com/clientelitle-droid/GlowTube/releases/latest)
+- [Source code](https://github.com/clientelitle-droid/GlowTube)
+- [Report an issue](https://github.com/clientelitle-droid/GlowTube/issues)
 
 ## Build
 

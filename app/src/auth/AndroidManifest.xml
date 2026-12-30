@@ -7,22 +7,22 @@
 
     <application>
         <activity
-            android:name="io.github.aedev.flow.auth.login.GoogleLoginActivity"
+            android:name="io.github.clientelitle.glowplayer.auth.login.GoogleLoginActivity"
             android:exported="false"
-            android:theme="@style/Theme.Flow" />
+            android:theme="@style/Theme.GlowPlayer" />
 
         <activity
-            android:name="io.github.aedev.flow.auth.ui.YouTubeAccountActivity"
+            android:name="io.github.clientelitle.glowplayer.auth.ui.YouTubeAccountActivity"
             android:exported="false"
-            android:theme="@style/Theme.Flow" />
+            android:theme="@style/Theme.GlowPlayer" />
 
         <activity
-            android:name="io.github.aedev.flow.discord.DiscordLoginActivity"
+            android:name="io.github.clientelitle.glowplayer.discord.DiscordLoginActivity"
             android:exported="false"
-            android:theme="@style/Theme.Flow" />
+            android:theme="@style/Theme.GlowPlayer" />
 
         <receiver
-            android:name="io.github.aedev.flow.updater.UpdateInstallReceiver"
+            android:name="io.github.clientelitle.glowplayer.updater.UpdateInstallReceiver"
             android:exported="false" />
 
         <service

@@ -10,15 +10,15 @@ export ANDROID_SERIAL
 OLD_APK=$1
 NEW_APK=$2
 DATA_TAR=$3
-PKG=${PKG:-io.github.aedev.flow.debug}
-RECEIVER=io.github.aedev.flow.data.profile.ProfileProbeReceiver
+PKG=${PKG:-io.github.clientelitle.glowplayer.debug}
+RECEIVER=io.github.clientelitle.glowplayer.data.profile.ProfileProbeReceiver
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 FAILURES=0
 # Rewritten by something other than the app's own stores, so never compared: WebView's storage (the token WebView
 # runs only on some launches), ProfileInstaller after a new APK, WorkManager's database, the engine's Home snapshots,
 # the device-level widget theme signature, and the Room files, whose tables are compared row by row instead.
-VOLATILE='^\./(app_webview/|files/profileInstalled$|no_backup/androidx\.work\.workdb|no_backup/neuro/home_snapshots/|files/datastore/widget_theme\.preferences_pb$|databases/flow_database)'
+VOLATILE='^\./(app_webview/|files/profileInstalled$|no_backup/androidx\.work\.workdb|no_backup/neuro/home_snapshots/|files/datastore/widget_theme\.preferences_pb$|databases/glowplayer_database)'
 
 if [ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" != 1 ] && [ "$(adb shell getprop ro.boot.qemu | tr -d '\r')" != 1 ]; then
     echo "$ANDROID_SERIAL is not an emulator; the run clears the app, so it stops here." >&2
@@ -69,7 +69,7 @@ fail() {
 }
 
 launch() {
-    adb shell am start -n "$PKG/io.github.aedev.flow.MainActivity" >/dev/null
+    adb shell am start -n "$PKG/io.github.clientelitle.glowplayer.MainActivity" >/dev/null
     sleep 20
     if [ -n "$(adb shell pidof "$PKG" | tr -d '\r')" ]; then pass "$1 is running"; else fail "$1 is not running"; fi
     adb shell am force-stop "$PKG"
@@ -87,7 +87,7 @@ hashes() {
 # Row count and a digest of the contents of every Room table that isn't a cache, one line per table.
 rows() {
     for part in "" -wal -shm; do
-        adb exec-out run-as "$PKG" cat "databases/flow_database$part" >"$WORK/db$part" 2>/dev/null || true
+        adb exec-out run-as "$PKG" cat "databases/glowplayer_database$part" >"$WORK/db$part" 2>/dev/null || true
     done
     python3 - "$WORK/db" >"$WORK/$1" <<'PY'
 import hashlib, sqlite3, sys
@@ -184,7 +184,7 @@ if [ "$1" -gt 0 ] && [ "$2" = 0 ]; then pass "$1 device settings copied with the
 check_crashes
 
 echo "Second profile, then downgrade while it is active"
-adb shell am start -n "$PKG/io.github.aedev.flow.MainActivity" >/dev/null
+adb shell am start -n "$PKG/io.github.clientelitle.glowplayer.MainActivity" >/dev/null
 sleep 10
 adb shell am broadcast -n "$PKG/$RECEIVER" --es op create --es name Second >/dev/null
 sleep 3
@@ -208,7 +208,7 @@ check_crashes
 
 echo "Upgrade again"
 adb install -r "$NEW_APK" >/dev/null
-adb shell am start -n "$PKG/io.github.aedev.flow.MainActivity" >/dev/null
+adb shell am start -n "$PKG/io.github.clientelitle.glowplayer.MainActivity" >/dev/null
 sleep 20
 if [ "$(registry_field 'd["activeId"]')" = "$SECOND" ] && [ -n "$(adb shell pidof "$PKG" | tr -d '\r')" ]; then pass "the new build opens Second again"; else fail "the new build didn't come back to Second"; fi
 check_crashes

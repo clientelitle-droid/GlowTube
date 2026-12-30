@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.aedev.flow.auth"
+    namespace = "io.github.clientelitle.glowplayer.auth"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
