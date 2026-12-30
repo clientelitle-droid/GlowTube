@@ -36,6 +36,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Verify Room migration history files
+        run: |
+          set -euo pipefail
+          test -f app/schemas/io.github.clientelitle.glowplayer.data.local.AppDatabase/24.json
+          test -f app/schemas/io.github.clientelitle.glowplayer.data.local.AppDatabase/36.json
+          test -f app/schemas/io.github.clientelitle.glowplayer.sync2.data.LinkedDatabase/1.json
+          test -f app/schemas/io.github.clientelitle.glowplayer.sync2.data.LinkedDatabase/10.json
       - name: Build one universal validation APK
         run: ./gradlew --no-daemon assembleGithubDebug
       - name: Collect universal APK
