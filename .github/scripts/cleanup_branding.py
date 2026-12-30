@@ -64,6 +64,7 @@ for current, dirs, files in os.walk(ROOT, topdown=False):
         new_name = name
         for old, new in [
             ("io.github.aedev.flow", "io.github.clientelitle.glowplayer"),
+            ("io.github.aedev.flow", "io.github.clientelitle.glowplayer"),
             ("Flow", "GlowPlayer"),
             ("ic_launcher_flow_", "ic_launcher_glowplayer_"),
             ("ic_fg_flow_", "ic_fg_glowplayer_"),
