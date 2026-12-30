@@ -19,7 +19,7 @@ import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.notes.NoteKind
 import io.github.clientelitle.glowplayer.data.notes.NotesRepository
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.notification.UpcomingReminder
 import io.github.clientelitle.glowplayer.notification.UpcomingVideoReminderWorker
@@ -59,7 +59,7 @@ internal interface ProfileProbeEntryPoint {
 
     fun preferences(): PlayerPreferences
 
-    fun engine(): GlowPlayerNeuroEngine
+    fun engine(): FlowNeuroEngine
 }
 
 class ProfileProbeReceiver : BroadcastReceiver() {

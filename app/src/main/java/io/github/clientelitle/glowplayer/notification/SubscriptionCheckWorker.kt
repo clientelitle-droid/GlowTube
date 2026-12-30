@@ -36,7 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -99,7 +99,7 @@ class SubscriptionCheckWorker(
             val leftByOther =
                 WorkManager
                     .getInstance(context)
-                    .getWorkInfosForUniqueWorkGlowPlayer(WORK_NAME)
+                    .getWorkInfosForUniqueWorkFlow(WORK_NAME)
                     .first()
                     .any { !it.state.isFinished && ProfileWork.queuedByOther(context, it.tags) }
             val constraints =

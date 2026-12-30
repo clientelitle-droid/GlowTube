@@ -36,18 +36,18 @@ import io.github.clientelitle.glowplayer.data.local.SearchHistoryItem
 import io.github.clientelitle.glowplayer.data.local.SearchType
 import io.github.clientelitle.glowplayer.innertube.pages.search.SearchSuggestion
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.shared.DeepGlowPlayerState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConfirmDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSuggestionRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwipeToDelete
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
-import io.github.clientelitle.glowplayer.ui.components.shared.deepGlowPlayerStatus
+import io.github.clientelitle.glowplayer.ui.components.shared.DeepFlowState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConfirmDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSuggestionRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwipeToDelete
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.deepFlowStatus
 import io.github.clientelitle.glowplayer.utils.NetworkState
 
 /**
  * What the search screen shows before a query is submitted: the user's own history first, then
  * what YouTube suggests, on the screen's own background rather than a raised surface. When the
- * user turned it on in Settings, a Deep GlowPlayer switch leads the list until they start typing.
+ * user turned it on in Settings, a Deep Flow switch leads the list until they start typing.
  */
 @Composable
 fun SearchSuggestionsPanel(
@@ -60,8 +60,8 @@ fun SearchSuggestionsPanel(
     onDeleteHistoryItem: (SearchHistoryItem) -> Unit,
     onClearHistory: () -> Unit,
     modifier: Modifier = Modifier,
-    deepGlowPlayer: DeepGlowPlayerState = DeepGlowPlayerState(),
-    onDeepGlowPlayerChange: (Boolean) -> Unit = {},
+    deepFlow: DeepFlowState = DeepFlowState(),
+    onDeepFlowChange: (Boolean) -> Unit = {},
     swipeToRemove: Boolean = true,
 ) {
     var showAllHistory by rememberSaveable { mutableStateOf(false) }
@@ -74,19 +74,19 @@ fun SearchSuggestionsPanel(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = flowBottomContentPadding()),
     ) {
-        if (deepGlowPlayer.showOnSearch && query.isBlank()) {
+        if (deepFlow.showOnSearch && query.isBlank()) {
             item(key = "deepflow") {
-                GlowPlayerSwitchRow(
-                    title = stringResource(R.string.deep_glowplayer_mode_title),
-                    supportingText = deepGlowPlayerStatus(deepGlowPlayer) ?: stringResource(R.string.deep_glowplayer_mode_subtitle),
-                    checked = deepGlowPlayer.active,
-                    onCheckedChange = onDeepGlowPlayerChange,
+                FlowSwitchRow(
+                    title = stringResource(R.string.deep_flow_mode_title),
+                    supportingText = deepFlowStatus(deepFlow) ?: stringResource(R.string.deep_flow_mode_subtitle),
+                    checked = deepFlow.active,
+                    onCheckedChange = onDeepFlowChange,
                     leadingIcon = Icons.Outlined.VisibilityOff,
                     shape = MaterialTheme.shapes.large,
                     modifier =
                         Modifier
                             .animateItem()
-                            .padding(horizontal = DeepGlowPlayerHorizontalPadding, vertical = DeepGlowPlayerVerticalPadding),
+                            .padding(horizontal = DeepFlowHorizontalPadding, vertical = DeepFlowVerticalPadding),
                 )
             }
         }
@@ -103,7 +103,7 @@ fun SearchSuggestionsPanel(
         )
 
         items(remoteRows, key = { "suggestion:${it.text}" }) { suggestion ->
-            GlowPlayerSuggestionRow(
+            FlowSuggestionRow(
                 text = suggestion.text,
                 leadingIcon = Icons.Rounded.Search,
                 onClick = { onSubmit(suggestion.text) },
@@ -138,13 +138,13 @@ fun LazyListScope.searchHistoryItems(
     val shown = history.shownHistory(showAll)
     item(key = "history:header") { SearchHistoryHeader(onClearHistory, Modifier.animateItem()) }
     items(shown, key = { "history:${it.id}" }) { item ->
-        GlowPlayerSwipeToDelete(
+        FlowSwipeToDelete(
             enabled = swipeToRemove,
             onDelete = { onDeleteHistoryItem(item) },
             modifier = Modifier.animateItem(),
             shape = RectangleShape,
         ) {
-            GlowPlayerSuggestionRow(
+            FlowSuggestionRow(
                 text = item.query,
                 leadingIcon = if (item.type == SearchType.VOICE) Icons.Rounded.Mic else Icons.Rounded.History,
                 onClick = { onSelect(item) },
@@ -189,7 +189,7 @@ private fun SearchHistoryHeader(
         }
     }
     if (confirming) {
-        GlowPlayerConfirmDialog(
+        FlowConfirmDialog(
             title = stringResource(R.string.clear_history_dialog_title),
             text = stringResource(R.string.clear_history_dialog_text),
             confirmLabel = stringResource(R.string.clear),
@@ -202,8 +202,8 @@ private fun SearchHistoryHeader(
     }
 }
 
-private val DeepGlowPlayerHorizontalPadding = 12.dp
-private val DeepGlowPlayerVerticalPadding = 4.dp
+private val DeepFlowHorizontalPadding = 12.dp
+private val DeepFlowVerticalPadding = 4.dp
 private val HeaderStartPadding = 16.dp
 private val HeaderEndPadding = 4.dp
 

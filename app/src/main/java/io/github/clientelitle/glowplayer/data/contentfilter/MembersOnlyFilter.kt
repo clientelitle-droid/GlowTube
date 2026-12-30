@@ -7,11 +7,11 @@ import io.github.clientelitle.glowplayer.innertube.pages.renderer.FeedItem
 import io.github.clientelitle.glowplayer.innertube.pages.renderer.FeedShelf
 import io.github.clientelitle.glowplayer.innertube.pages.renderer.videoOrNull
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,7 +21,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class MembersOnlyFilter(
-    enabled: GlowPlayer<Boolean>,
+    enabled: Flow<Boolean>,
     scope: CoroutineScope,
 ) {
     @Inject
@@ -30,7 +30,7 @@ class MembersOnlyFilter(
         @ApplicationScope scope: CoroutineScope,
     ) : this(preferences.hideMembersOnly, scope)
 
-    val hides: StateGlowPlayer<Boolean> = enabled.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, false)
+    val hides: StateFlow<Boolean> = enabled.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, false)
 
     fun current(): Boolean = hides.value
 }

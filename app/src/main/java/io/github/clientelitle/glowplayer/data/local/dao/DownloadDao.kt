@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.local.entity.DownloadEntity
 import io.github.clientelitle.glowplayer.data.local.entity.DownloadItemEntity
 import io.github.clientelitle.glowplayer.data.local.entity.DownloadItemStatus
 import io.github.clientelitle.glowplayer.data.local.entity.DownloadWithItems
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 /** One row of the download queue. */
 data class QueuedDownload(
@@ -128,7 +128,7 @@ interface DownloadDao {
 
     @Transaction
     @Query("SELECT * FROM downloads ORDER BY createdAt DESC")
-    fun getAllDownloadsWithItems(): GlowPlayer<List<DownloadWithItems>>
+    fun getAllDownloadsWithItems(): Flow<List<DownloadWithItems>>
 
     @Transaction
     @Query("SELECT * FROM downloads ORDER BY createdAt DESC")
@@ -140,7 +140,7 @@ interface DownloadDao {
 
     @Transaction
     @Query("SELECT * FROM downloads WHERE videoId = :videoId")
-    fun getDownloadWithItemsGlowPlayer(videoId: String): GlowPlayer<DownloadWithItems?>
+    fun getDownloadWithItemsFlow(videoId: String): Flow<DownloadWithItems?>
 
     /** Get downloads that have at least one item with VIDEO fileType */
     @Transaction
@@ -152,7 +152,7 @@ interface DownloadDao {
         ORDER BY d.createdAt DESC
     """,
     )
-    fun getVideoDownloads(): GlowPlayer<List<DownloadWithItems>>
+    fun getVideoDownloads(): Flow<List<DownloadWithItems>>
 
     /** Get downloads that have AUDIO items but NO VIDEO items */
     @Transaction
@@ -167,7 +167,7 @@ interface DownloadDao {
         ORDER BY d.createdAt DESC
     """,
     )
-    fun getAudioOnlyDownloads(): GlowPlayer<List<DownloadWithItems>>
+    fun getAudioOnlyDownloads(): Flow<List<DownloadWithItems>>
 
     /** Get downloads with active (DOWNLOADING/PENDING) items */
     @Transaction
@@ -179,7 +179,7 @@ interface DownloadDao {
         ORDER BY d.createdAt DESC
     """,
     )
-    fun getActiveDownloads(): GlowPlayer<List<DownloadWithItems>>
+    fun getActiveDownloads(): Flow<List<DownloadWithItems>>
 
     /**
      * Where the finished audio-only download of [videoId] was saved. Blocking, for the player's
@@ -304,7 +304,7 @@ interface DownloadDao {
         ORDER BY createdAt
         """,
     )
-    fun observeQueue(): GlowPlayer<List<QueuedDownload>>
+    fun observeQueue(): Flow<List<QueuedDownload>>
 
     /** A download the app was killed in the middle of goes back to waiting, so the queue picks it up. */
     @Query("UPDATE download_items SET status = 'PENDING' WHERE status = 'DOWNLOADING'")

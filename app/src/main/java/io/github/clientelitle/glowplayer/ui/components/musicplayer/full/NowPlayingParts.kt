@@ -113,7 +113,7 @@ internal fun PlayerTrackHeader(
                     color = if (accentTitle) colorScheme.primary else colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.trackTextMarquee(animateTrackText),
                 )
             }
@@ -129,7 +129,7 @@ internal fun PlayerTrackHeader(
                     color = colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Normal,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.clickable(onClick = onArtistClick).trackTextMarquee(animateTrackText),
                 )
             }

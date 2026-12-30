@@ -9,9 +9,9 @@ import android.os.LocaleList
 import androidx.annotation.RequiresApi
 import androidx.core.app.LocaleManagerCompat
 import io.github.clientelitle.glowplayer.BuildConfig
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 
 data class AppLanguageOption(
@@ -22,19 +22,19 @@ data class AppLanguageOption(
 
 object AppLanguageManager {
     const val SYSTEM_DEFAULT = "system"
-    private const val PREFS_FILE = "glowplayer_language_prefs"
+    private const val PREFS_FILE = "flow_language_prefs"
     private const val PREFS_KEY = "app_language_tag"
     private const val HANDED_OVER_KEY = "app_language_handed_to_system"
 
     private val supportedLanguageTags = BuildConfig.APP_LANGUAGE_TAGS.split(',')
 
-    private val applied = MutableStateGlowPlayer<String?>(null)
+    private val applied = MutableStateFlow<String?>(null)
 
     /**
      * The language the UI is shown in, once resolved at start or saved. YouTube's `hl` follows this,
      * not the preference that mirrors it: a restored or synced preference never reached the UI.
      */
-    val appliedLanguage: StateGlowPlayer<String?> = applied.asStateGlowPlayer()
+    val appliedLanguage: StateFlow<String?> = applied.asStateFlow()
 
     /**
      * The device's language. [Locale.getDefault] and even `Resources.getSystem()` carry the app's

@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.data.backup.BackupOperation
 import io.github.clientelitle.glowplayer.data.backup.ImportKind
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMaxContentWidth
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMaxContentWidth
 import io.github.clientelitle.glowplayer.ui.utils.LocalWindowSizeClass
 import io.github.clientelitle.glowplayer.ui.utils.isExpandedWidth
 
@@ -195,7 +195,7 @@ private fun StepBody(
 @Composable
 private fun Readable(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = GlowPlayerMaxContentWidth).fillMaxSize()) { content() }
+        Box(Modifier.widthIn(max = FlowMaxContentWidth).fillMaxSize()) { content() }
     }
 }
 

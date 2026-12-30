@@ -1,18 +1,18 @@
 package io.github.clientelitle.glowplayer.data.account
 
 import io.github.clientelitle.glowplayer.data.local.entity.NotificationEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 /**
- * The signed-in account's YouTube notifications. Every other build binds none, and then the inbox holds only GlowPlayer's own.
+ * The signed-in account's YouTube notifications. Every other build binds none, and then the inbox holds only Flow's own.
  * Its notifications carry [ACCOUNT_NOTIFICATION] and a negative id, and are never stored.
  */
 interface AccountInbox {
     /** How many the account has not seen; reading this never marks them seen. */
-    val unseen: GlowPlayer<Int>
+    val unseen: Flow<Int>
 
     /** What was read so far, null while no account is signed in. */
-    val inbox: GlowPlayer<AccountInboxRead?>
+    val inbox: Flow<AccountInboxRead?>
 
     /** Reads the newest ones, which marks all of them seen on YouTube, as opening its bell does. */
     suspend fun open()

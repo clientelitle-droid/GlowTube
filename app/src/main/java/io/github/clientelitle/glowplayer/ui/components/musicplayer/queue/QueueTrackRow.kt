@@ -63,7 +63,7 @@ import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.ui.components.PlayingWaveform
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.common.formatTime
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.motion.QueueRowSwipeGestureHandler
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.components.shared.onMenuKey
 
@@ -77,7 +77,7 @@ internal fun RadioLoadingRow() {
                 .padding(vertical = 14.dp),
         horizontalArrangement = Arrangement.Center,
     ) {
-        GlowPlayerSpinner(
+        FlowSpinner(
             modifier = Modifier.size(30.dp),
             color = MaterialTheme.colorScheme.primary,
         )
@@ -260,7 +260,7 @@ internal fun QueueTrackRow(
                                 MaterialTheme.colorScheme.onSurface
                             },
                         maxLines = 1,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Row(
@@ -280,7 +280,7 @@ internal fun QueueTrackRow(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
                         if (track.duration > 0) {

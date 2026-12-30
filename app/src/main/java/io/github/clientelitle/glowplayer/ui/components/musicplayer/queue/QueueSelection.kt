@@ -28,7 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionAction
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionAction
 
 /** Which queue rows are picked, by their [queueKeys]; null while the queue isn't in select mode. */
 @Stable
@@ -166,10 +166,10 @@ internal fun queueSelectionActions(
     onAddToPlaylist: () -> Unit,
     onDownload: () -> Unit,
     onRemove: () -> Unit,
-): List<GlowPlayerSelectionAction> =
+): List<FlowSelectionAction> =
     listOf(
-        GlowPlayerSelectionAction(Icons.Rounded.QueuePlayNext, stringResource(R.string.play_next), onClick = onPlayNext),
-        GlowPlayerSelectionAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.add_to_playlist), onClick = onAddToPlaylist),
-        GlowPlayerSelectionAction(Icons.Rounded.Download, stringResource(R.string.download), onClick = onDownload),
-        GlowPlayerSelectionAction(Icons.Rounded.RemoveCircleOutline, stringResource(R.string.remove_from_queue), onClick = onRemove),
+        FlowSelectionAction(Icons.Rounded.QueuePlayNext, stringResource(R.string.play_next), onClick = onPlayNext),
+        FlowSelectionAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.add_to_playlist), onClick = onAddToPlaylist),
+        FlowSelectionAction(Icons.Rounded.Download, stringResource(R.string.download), onClick = onDownload),
+        FlowSelectionAction(Icons.Rounded.RemoveCircleOutline, stringResource(R.string.remove_from_queue), onClick = onRemove),
     )

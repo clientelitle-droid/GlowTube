@@ -31,8 +31,8 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.notice
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 import io.github.clientelitle.glowplayer.ui.components.stats.spentTimeLabel
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.WellbeingIndex
 import kotlinx.coroutines.launch
@@ -203,10 +203,10 @@ internal fun WellbeingScreen(
         }
 
         WellbeingDialog.BREAK_FREQUENCY -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.frequency_dialog_title),
                 description = stringResource(R.string.frequency_description),
-                options = BreakFrequencies.map { GlowPlayerChoice(it, pluralStringResource(R.plurals.every_minutes_template, it, it)) },
+                options = BreakFrequencies.map { FlowChoice(it, pluralStringResource(R.plurals.every_minutes_template, it, it)) },
                 selected = breakMinutes,
                 onSelect = viewModel::setBreakMinutes,
                 onDismiss = { dialog = null },

@@ -115,7 +115,7 @@ fun MusicSearchScreen(
             }
         }
 
-    val deepGlowPlayerActive by viewModel.deepGlowPlayerActive.collectAsStateWithLifecycle()
+    val deepFlowActive by viewModel.deepFlowActive.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -150,7 +150,7 @@ fun MusicSearchScreen(
                         null
                     },
                 focusRequester = focusRequester,
-                privateKeyboard = deepGlowPlayerActive,
+                privateKeyboard = deepFlowActive,
             )
         },
         containerColor = MaterialTheme.colorScheme.background,

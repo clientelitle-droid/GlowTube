@@ -17,7 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -26,13 +26,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.rememberFeedGridLayout
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaShortCard
 import io.github.clientelitle.glowplayer.ui.components.shared.ShortCardDefaults
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 private val GridPadding = 16.dp
 private const val LOAD_MORE_AHEAD = 12
@@ -50,7 +50,7 @@ fun SavedShortsGridScreen(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = stringResource(R.string.library_saved_shorts_label),
                 onBack = onBackClick,
             )
@@ -58,7 +58,7 @@ fun SavedShortsGridScreen(
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         if (savedShorts.isEmpty()) {
-            GlowPlayerEmptyState(
+            FlowEmptyState(
                 modifier = Modifier.padding(padding),
                 title = stringResource(R.string.empty_saved_shorts),
                 icon = Icons.Default.PlayArrow,
@@ -68,7 +68,7 @@ fun SavedShortsGridScreen(
                 val sidePadding = ShortCardDefaults.gridPadding(rememberFeedGridLayout(maxWidth), compactPadding = GridPadding)
                 val gridState = rememberLazyGridState()
                 LaunchedEffect(gridState, viewModel) {
-                    snapshotGlowPlayer {
+                    snapshotFlow {
                         val layout = gridState.layoutInfo
                         (layout.visibleItemsInfo.lastOrNull()?.index ?: 0) >= layout.totalItemsCount - LOAD_MORE_AHEAD
                     }.combine(viewModel.savedShorts) { nearEnd, shorts -> nearEnd to shorts.size }

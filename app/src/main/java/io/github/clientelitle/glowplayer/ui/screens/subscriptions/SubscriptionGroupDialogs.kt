@@ -57,10 +57,10 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.data.model.SubscriptionGroup
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerReorderButtons
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowReorderButtons
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.components.shared.ReorderHandle
 import io.github.clientelitle.glowplayer.ui.utils.flowWindowDpSize
@@ -87,7 +87,7 @@ internal fun SubscriptionGroupsManagerDialog(
     onHiddenChange: (SubscriptionGroup, Boolean) -> Unit,
     onOrderChanged: (List<String>) -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.manage_groups)) },
         text = {
@@ -197,7 +197,7 @@ private fun SubscriptionGroupsReorderList(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (LocalDpadNavigation.current) {
-                            GlowPlayerReorderButtons(
+                            FlowReorderButtons(
                                 onMoveUp = if (index > 0) ({ move(index, index - 1) }) else null,
                                 onMoveDown = if (index < ordered.lastIndex) ({ move(index, index + 1) }) else null,
                             )
@@ -225,7 +225,7 @@ private fun SubscriptionGroupsReorderList(
                             text = if (group.isUngrouped()) stringResource(R.string.group_ungrouped) else group.name,
                             style = MaterialTheme.typography.bodyLarge,
                             maxLines = 1,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f).alpha(labelAlpha),
                         )
                         Text(
@@ -299,7 +299,7 @@ internal fun SubscriptionCreateEditGroupDialog(
             }
         }
 
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -315,14 +315,14 @@ internal fun SubscriptionCreateEditGroupDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                GlowPlayerSwitchRow(
+                FlowSwitchRow(
                     title = stringResource(R.string.group_show_in_all),
                     checked = inAll && !hidden,
                     onCheckedChange = { inAll = it },
                     enabled = !hidden,
                     supportingText = if (hidden) stringResource(R.string.group_show_in_all_hidden) else null,
                 )
-                GlowPlayerSearchField(
+                FlowSearchField(
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
                     placeholder = stringResource(R.string.search_channels_hint),
@@ -369,7 +369,7 @@ internal fun SubscriptionCreateEditGroupDialog(
                                 text = channel.name,
                                 style = MaterialTheme.typography.bodyMedium,
                                 maxLines = 1,
-                                overflow = TextOverglowplayer.Ellipsis,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }

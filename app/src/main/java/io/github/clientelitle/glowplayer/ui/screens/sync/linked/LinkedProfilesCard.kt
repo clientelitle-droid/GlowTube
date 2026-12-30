@@ -24,8 +24,8 @@ import io.github.clientelitle.glowplayer.sync2.service.LocalProfile
 import io.github.clientelitle.glowplayer.sync2.service.OtherProfile
 import io.github.clientelitle.glowplayer.sync2.service.ProfileChoices
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsNotice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.screens.sync.SyncRowGroup
 import io.github.clientelitle.glowplayer.ui.screens.sync.SyncSection
 
@@ -61,7 +61,7 @@ internal fun LinkedProfilesCard(
         SyncRowGroup(count = choices.local.size + choices.others.size) { index, shape ->
             val profile = choices.local.getOrNull(index)
             if (profile != null) {
-                GlowPlayerSwitchRow(
+                FlowSwitchRow(
                     title = profile.name,
                     checked = profile.link != null,
                     onCheckedChange = { on ->
@@ -79,7 +79,7 @@ internal fun LinkedProfilesCard(
                 )
             } else {
                 val other = choices.others[index - choices.local.size]
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = label(other),
                     onClick = { adding = other.link },
                     supportingText = stringResource(R.string.linked_profile_other),

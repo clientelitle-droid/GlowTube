@@ -8,10 +8,10 @@ import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaItem
 import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaPreferences
 import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaRepository
 import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaSettings
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -40,10 +40,10 @@ class LocalMediaSettingsViewModel
         private val repository: LocalMediaRepository,
         private val preferences: LocalMediaPreferences,
     ) : ViewModel() {
-        val settings: StateGlowPlayer<LocalMediaSettings> =
+        val settings: StateFlow<LocalMediaSettings> =
             preferences.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), LocalMediaSettings())
 
-        val entries: StateGlowPlayer<LocalLibraryEntries> =
+        val entries: StateFlow<LocalLibraryEntries> =
             combine(repository.library, preferences.settings, ::libraryEntries)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), LocalLibraryEntries())
 

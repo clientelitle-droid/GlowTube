@@ -10,18 +10,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.conflate
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -43,18 +43,18 @@ class EqualizerRepository internal constructor(
         Dispatchers.Default,
     )
 
-    private val _state = MutableStateGlowPlayer(EqState())
-    val state: StateGlowPlayer<EqState> = _state.asStateGlowPlayer()
+    private val _state = MutableStateFlow(EqState())
+    val state: StateFlow<EqState> = _state.asStateFlow()
 
-    private val _loaded = MutableStateGlowPlayer(false)
-    val loaded: StateGlowPlayer<Boolean> = _loaded.asStateGlowPlayer()
+    private val _loaded = MutableStateFlow(false)
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
-    private val preview = MutableStateGlowPlayer<EqCurve?>(null)
-    private val bypass = MutableStateGlowPlayer(false)
+    private val preview = MutableStateFlow<EqCurve?>(null)
+    private val bypass = MutableStateFlow(false)
     private var saveJob: Job? = null
     private val earlyEdits = mutableListOf<(EqState) -> EqState>()
 
-    val processingSpec: StateGlowPlayer<EqProcessingSpec> =
+    val processingSpec: StateFlow<EqProcessingSpec> =
         combine(_state, preview, bypass) { state, previewCurve, bypassed ->
             state.processingSpec(bypass = bypassed, preview = previewCurve)
         }.conflate()
@@ -63,7 +63,7 @@ class EqualizerRepository internal constructor(
             .stateIn(scope, SharingStarted.Eagerly, EqProcessingSpec.OFF)
 
     /** Whether the saved settings change the sound at all; bypass and drag previews are ignored. */
-    val needsProcessing: StateGlowPlayer<Boolean> =
+    val needsProcessing: StateFlow<Boolean> =
         _state
             .map { it.changesSound }
             .distinctUntilChanged()

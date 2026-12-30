@@ -9,7 +9,7 @@ import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import javax.inject.Inject

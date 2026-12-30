@@ -30,17 +30,17 @@ import io.github.clientelitle.glowplayer.ui.components.search.collectLatestSugge
 import io.github.clientelitle.glowplayer.ui.components.search.recentOrMatching
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlowPlayerPreview
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.glowplayer.*
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
-@OptIn(GlowPlayerPreview::class)
+@OptIn(FlowPreview::class)
 @HiltViewModel
 class MusicSearchViewModel
     @Inject
@@ -52,28 +52,28 @@ class MusicSearchViewModel
         private val aiList: AiListRepository,
         private val preferences: PlayerPreferences,
     ) : ViewModel() {
-        /** Deep GlowPlayer asks the keyboard not to learn what is typed here. */
-        val deepGlowPlayerActive: StateGlowPlayer<Boolean> =
-            preferences.deepGlowPlayerActive.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+        /** Deep Flow asks the keyboard not to learn what is typed here. */
+        val deepFlowActive: StateFlow<Boolean> =
+            preferences.deepFlowActive.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-        private val _query = MutableStateGlowPlayer("")
-        val query: StateGlowPlayer<String> = _query.asStateGlowPlayer()
+        private val _query = MutableStateFlow("")
+        val query: StateFlow<String> = _query.asStateFlow()
 
         suspend fun opensKeyboard(): Boolean = preferences.searchAutoKeyboard.first()
 
-        val matchingHistory: StateGlowPlayer<List<SearchHistoryItem>> =
-            combine(searchHistory.getSearchHistoryGlowPlayer(SearchHistoryScope.MUSIC), _query) { history, typed ->
+        val matchingHistory: StateFlow<List<SearchHistoryItem>> =
+            combine(searchHistory.getSearchHistoryFlow(SearchHistoryScope.MUSIC), _query) { history, typed ->
                 history.recentOrMatching(typed)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-        private val _moods = MutableStateGlowPlayer<List<MoodAndGenres>>(emptyList())
-        val moods: StateGlowPlayer<List<MoodAndGenres>> = _moods.asStateGlowPlayer()
+        private val _moods = MutableStateFlow<List<MoodAndGenres>>(emptyList())
+        val moods: StateFlow<List<MoodAndGenres>> = _moods.asStateFlow()
 
-        private val _uiState = MutableStateGlowPlayer(MusicSearchUiState())
+        private val _uiState = MutableStateFlow(MusicSearchUiState())
 
         // One result request at a time: an answer for an older query or chip must not land over a newer one.
         private var resultsJob: Job? = null
-        val uiState: StateGlowPlayer<MusicSearchUiState> =
+        val uiState: StateFlow<MusicSearchUiState> =
             combine(_uiState, aiList.matcher) { state, ai -> state.withoutAiMusic(ai) }
                 .flowOn(PerformanceDispatcher.parsing)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), _uiState.value)

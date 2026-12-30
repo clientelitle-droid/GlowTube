@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Log
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.player.EnhancedPlayerManager
 import io.github.clientelitle.glowplayer.player.GlobalPlayerState
 import io.github.clientelitle.glowplayer.ui.screens.player.state.VideoPlayerUiState
@@ -15,9 +15,9 @@ import io.github.clientelitle.glowplayer.ui.screens.player.state.applyRelatedVid
 import io.github.clientelitle.glowplayer.ui.screens.player.state.applyWatchInfo
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
  */
 internal class SecondaryMetadataApplier(
     private val context: Context,
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     private val isLoadCurrent: (Long) -> Boolean,
     private val playbackPreparer: PlaybackPreparer,
     private val secondaryMetadata: PlayerSecondaryMetadataLoader,
@@ -189,7 +189,7 @@ internal class SecondaryMetadataApplier(
     ) {
         scope.launch(ioDispatcher) {
             try {
-                GlowPlayerNeuroEngine.noteRelated(context, videoId, videos)
+                FlowNeuroEngine.noteRelated(context, videoId, videos)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to note related videos", e)
             }

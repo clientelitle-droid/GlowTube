@@ -162,7 +162,7 @@ private fun PlaylistTitle(
         style = style,
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 2,
-        overflow = TextOverglowplayer.Ellipsis,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 
@@ -176,7 +176,7 @@ private fun PlaylistLine(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = maxLines,
-        overflow = TextOverglowplayer.Ellipsis,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 

@@ -22,8 +22,8 @@ internal fun PlaylistPrivacyPicker(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        GlowPlayerConnectedToggleGroup(
-            options = PlaylistPrivacy.entries.map { GlowPlayerToggleOption(it, stringResource(it.label())) },
+        FlowConnectedToggleGroup(
+            options = PlaylistPrivacy.entries.map { FlowToggleOption(it, stringResource(it.label())) },
             selected = selected,
             onSelected = onSelect,
         )

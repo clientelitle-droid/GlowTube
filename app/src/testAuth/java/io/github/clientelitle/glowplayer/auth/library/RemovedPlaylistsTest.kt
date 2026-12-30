@@ -10,7 +10,7 @@ class RemovedPlaylistsTest {
         AccountLibraryPlaylist(PlaylistInfo(id, id, "", 0, "", isPrivate = false, createdAt = 0L), isOwn = true)
 
     @Test
-    fun `a playlist GlowPlayer removed stays out of a stale list for a while, then may show again`() {
+    fun `a playlist Flow removed stays out of a stale list for a while, then may show again`() {
         val list = listOf(playlist("kept"), playlist("deleted"))
         val removed = mapOf("deleted" to 1_000L)
 

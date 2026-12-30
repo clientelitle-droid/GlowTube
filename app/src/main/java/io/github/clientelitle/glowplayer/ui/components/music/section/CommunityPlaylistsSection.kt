@@ -126,7 +126,7 @@ fun CommunityPlaylistCard(
                         text = item.playlist.title,
                         style = MaterialTheme.typography.titleMediumEmphasized,
                         maxLines = 2,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -139,7 +139,7 @@ fun CommunityPlaylistCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 IconButton(onClick = onPlaylistAction) {

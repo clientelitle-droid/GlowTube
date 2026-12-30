@@ -21,7 +21,7 @@ class DiagnosticsAndAboutTest {
         assertEquals(LogLevel.ERROR, logcatLevel("09-23 10:00:00.000  123  456 E Player: failed"))
         assertEquals(LogLevel.ERROR, logcatLevel("09-23 10:00:00.000  123  456 F libc: abort"))
         assertEquals(LogLevel.WARN, logcatLevel("09-23 10:00:00.000  123  456 W Cache: slow"))
-        assertEquals(LogLevel.INFO, logcatLevel("09-23 10:00:00.000  123  456 I GlowPlayer: ready"))
+        assertEquals(LogLevel.INFO, logcatLevel("09-23 10:00:00.000  123  456 I Flow: ready"))
         assertEquals(LogLevel.QUIET, logcatLevel("--------- beginning of main"))
     }
 
@@ -55,7 +55,7 @@ class DiagnosticsAndAboutTest {
         val release =
             parseChangelog(
                 """
-                GLOWPLAYER CHANGE LOG
+                FLOW CHANGE LOG
                 VERSION: 2.2.5
                 DATE: 2026-09-15
                 STATUS: PRE-RELEASE

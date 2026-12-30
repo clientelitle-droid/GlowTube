@@ -14,8 +14,8 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
@@ -46,7 +46,7 @@ class LinkedSyncTest {
                     mockk<LinkedReset> {
                         every {
                             leaveFailed
-                        } returns MutableStateGlowPlayer(null)
+                        } returns MutableStateFlow(null)
                     },
                     mockk(),
                     mockk(),

@@ -16,17 +16,17 @@ class TopicPreferencesRepository
     constructor(
         @ApplicationContext private val context: Context,
     ) {
-        suspend fun preferredTopics(): Set<String> = GlowPlayerNeuroEngine.getPreferredTopics()
+        suspend fun preferredTopics(): Set<String> = FlowNeuroEngine.getPreferredTopics()
 
-        suspend fun blockedTopics(): Set<String> = GlowPlayerNeuroEngine.getBlockedTopics()
+        suspend fun blockedTopics(): Set<String> = FlowNeuroEngine.getBlockedTopics()
 
-        suspend fun isBlocked(topic: String): Boolean = GlowPlayerNeuroEngine.isTopicBlocked(topic)
+        suspend fun isBlocked(topic: String): Boolean = FlowNeuroEngine.isTopicBlocked(topic)
 
-        suspend fun addPreferred(topic: String) = GlowPlayerNeuroEngine.addPreferredTopic(context, topic)
+        suspend fun addPreferred(topic: String) = FlowNeuroEngine.addPreferredTopic(context, topic)
 
-        suspend fun removePreferred(topic: String) = GlowPlayerNeuroEngine.removePreferredTopic(context, topic)
+        suspend fun removePreferred(topic: String) = FlowNeuroEngine.removePreferredTopic(context, topic)
 
-        suspend fun addBlocked(topic: String) = GlowPlayerNeuroEngine.addBlockedTopic(context, topic)
+        suspend fun addBlocked(topic: String) = FlowNeuroEngine.addBlockedTopic(context, topic)
 
-        suspend fun removeBlocked(topic: String) = GlowPlayerNeuroEngine.removeBlockedTopic(context, topic)
+        suspend fun removeBlocked(topic: String) = FlowNeuroEngine.removeBlockedTopic(context, topic)
     }

@@ -7,8 +7,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.local.dataStore
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /**
@@ -20,7 +20,7 @@ class DailyLimitStore
     constructor(
         @ApplicationContext private val context: Context,
     ) {
-        val settings: GlowPlayer<DailyLimitSettings> =
+        val settings: Flow<DailyLimitSettings> =
             context.dataStore.data.map { prefs ->
                 DailyLimitSettings(
                     enabled = prefs[ENABLED] ?: false,
@@ -30,7 +30,7 @@ class DailyLimitStore
             }
 
         /** The stored count, or null before anything was counted. */
-        val tally: GlowPlayer<DailyTally?> =
+        val tally: Flow<DailyTally?> =
             context.dataStore.data.map { prefs ->
                 prefs[TALLY_DAY]?.let { day ->
                     DailyTally(

@@ -8,7 +8,7 @@ import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -67,7 +67,7 @@ class BlockedChannelNames
                 runCatching { subscriptions.getAllSubscriptions().first() }
                     .getOrDefault(emptyList())
                     .forEach { if (it.channelId in ids && it.channelName.isNotBlank()) names[it.channelId] = it.channelName }
-                runCatching { GlowPlayerNeuroEngine.getSavedBrainSnapshot().channelMemory.entries }
+                runCatching { FlowNeuroEngine.getSavedBrainSnapshot().channelMemory.entries }
                     .getOrDefault(emptyMap())
                     .forEach { (id, entry) -> if (id in ids && entry.name.isNotBlank()) names[id] = entry.name }
                 store.names().forEach { (id, name) -> if (id in ids) names[id] = name }

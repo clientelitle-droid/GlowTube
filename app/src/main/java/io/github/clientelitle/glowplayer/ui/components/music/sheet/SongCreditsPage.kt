@@ -20,16 +20,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.pages.SongCredit
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.MediaDetailRows
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -50,8 +50,8 @@ internal class SongCreditsViewModel
     @Inject
     constructor() : ViewModel() {
         private val cache = HashMap<String, SongCreditsState.Loaded>()
-        private val _state = MutableStateGlowPlayer<SongCreditsState>(SongCreditsState.Loading)
-        val state: StateGlowPlayer<SongCreditsState> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow<SongCreditsState>(SongCreditsState.Loading)
+        val state: StateFlow<SongCreditsState> = _state.asStateFlow()
         private var loadJob: Job? = null
 
         fun load(videoId: String) {
@@ -81,17 +81,17 @@ internal fun SongCreditsPage(
     when (val current = state) {
         SongCreditsState.Loading -> {
             Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                GlowPlayerLoadingIndicator()
+                FlowLoadingIndicator()
             }
         }
 
         SongCreditsState.Failed -> {
-            GlowPlayerErrorState(error = stringResource(R.string.song_credits_failed), onRetry = { viewModel.load(videoId) })
+            FlowErrorState(error = stringResource(R.string.song_credits_failed), onRetry = { viewModel.load(videoId) })
         }
 
         is SongCreditsState.Loaded -> {
             if (current.credits.isEmpty()) {
-                GlowPlayerEmptyState(title = stringResource(R.string.song_credits_empty), icon = Icons.Outlined.Groups)
+                FlowEmptyState(title = stringResource(R.string.song_credits_empty), icon = Icons.Outlined.Groups)
             } else {
                 MediaDetailRows(details = current.credits.map { it.role to it.names.joinToString() })
             }

@@ -6,7 +6,7 @@ import io.github.clientelitle.glowplayer.data.local.PlaylistSwipeAction
 import io.github.clientelitle.glowplayer.data.local.PlaylistSwipes
 import io.github.clientelitle.glowplayer.ui.components.library.LibrarySection
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 @HiltViewModel

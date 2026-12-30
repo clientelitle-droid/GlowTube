@@ -28,8 +28,8 @@ import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentP
 import io.github.clientelitle.glowplayer.ui.components.shared.FeedGridSkeleton
 import io.github.clientelitle.glowplayer.ui.components.shared.FeedGridTopPadding
 import io.github.clientelitle.glowplayer.ui.components.shared.FeedPagingFooter
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
 import io.github.clientelitle.glowplayer.ui.components.shared.RetryWhenBackOnline
 import io.github.clientelitle.glowplayer.ui.components.shared.card.MediaVideoCard
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberFeedGridPlan
@@ -60,7 +60,7 @@ internal fun CategoryPagedGrid(
             }
 
             refresh is LoadState.Error -> {
-                GlowPlayerErrorState(
+                FlowErrorState(
                     error = stringResource(LoadErrorKind.of(refresh.error).messageRes(R.string.error_failed_to_load_videos)),
                     onRetry = pagingItems::retry,
                     modifier = modifier,
@@ -68,7 +68,7 @@ internal fun CategoryPagedGrid(
             }
 
             refresh.endOfPaginationReached -> {
-                GlowPlayerEmptyState(
+                FlowEmptyState(
                     title = stringResource(R.string.error_no_videos_for_category),
                     modifier = modifier,
                 )

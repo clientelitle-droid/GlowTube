@@ -28,9 +28,9 @@ import io.github.clientelitle.glowplayer.data.profile.SlicePart
 import io.github.clientelitle.glowplayer.data.profile.displayName
 import io.github.clientelitle.glowplayer.ui.components.profiles.profilePhotoRequest
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
 
@@ -160,11 +160,11 @@ internal fun ProfileEditScreen(
         if (isNew) {
             header("profile_edit.start", R.string.profiles_start_with)
             item("profile_edit.start_choice") {
-                GlowPlayerConnectedToggleGroup(
+                FlowConnectedToggleGroup(
                     options =
                         listOf(
-                            GlowPlayerToggleOption(false, stringResource(R.string.profiles_start_fresh)),
-                            GlowPlayerToggleOption(true, stringResource(R.string.profiles_copy_from, runningName)),
+                            FlowToggleOption(false, stringResource(R.string.profiles_start_fresh)),
+                            FlowToggleOption(true, stringResource(R.string.profiles_copy_from, runningName)),
                         ),
                     selected = copying,
                     onSelected = { copying = it },
@@ -227,7 +227,7 @@ private fun CopyRow(
     onCheckedChange: (Boolean) -> Unit,
     shape: Shape,
 ) {
-    GlowPlayerSwitchRow(
+    FlowSwitchRow(
         title = stringResource(title),
         supportingText = stringResource(summary),
         checked = checked,

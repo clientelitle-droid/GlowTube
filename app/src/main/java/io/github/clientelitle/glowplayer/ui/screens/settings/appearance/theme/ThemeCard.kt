@@ -99,7 +99,7 @@ internal fun ThemeCard(
                         text = name,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (selected) {
@@ -116,7 +116,7 @@ internal fun ThemeCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                     maxLines = 2,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             trailing?.invoke()

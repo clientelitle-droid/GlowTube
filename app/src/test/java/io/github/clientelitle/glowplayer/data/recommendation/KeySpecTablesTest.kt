@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -17,7 +17,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The tables [NeuroKeySpec] 2 is built from, as data GlowPlayer Desktop reads, so both apps read titles
+ * The tables [NeuroKeySpec] 2 is built from, as data Flow Desktop reads, so both apps read titles
  * from one source. The file must match the code; run with NEURO_WRITE_TABLES=1 to write it again.
  */
 class KeySpecTablesTest {
@@ -34,7 +34,7 @@ class KeySpecTablesTest {
             linkedMapOf(
                 "keySpec" to JsonPrimitive(NeuroKeySpec.VERSION),
                 "about" to
-                    JsonPrimitive("Tables NeuroKeySpec reads titles by, written by KeySpecTablesTest. GlowPlayer Desktop mirrors this file."),
+                    JsonPrimitive("Tables NeuroKeySpec reads titles by, written by KeySpecTablesTest. Flow Desktop mirrors this file."),
                 "maxRunWords" to JsonPrimitive(NeuroKeySpec.MAX_RUN_WORDS),
                 "maxKeyLength" to JsonPrimitive(NeuroKeySpec.MAX_KEY_LENGTH),
                 "minStem" to JsonPrimitive(NeuroStemmer.MIN_STEM),
@@ -77,7 +77,7 @@ class KeySpecTablesTest {
         )
 
     @Test
-    fun `the tables GlowPlayer Desktop reads match the code`() {
+    fun `the tables Flow Desktop reads match the code`() {
         val json = Json { prettyPrint = true }
         val text = json.encodeToString(JsonObject.serializer(), tables()) + "\n"
         val file = File("src/test/resources/neuro/key_spec_tables.json")
@@ -88,7 +88,7 @@ class KeySpecTablesTest {
 
     /** Words from titles in each language and the key each key language gives them, so Desktop can check its stems. */
     @Test
-    fun `the stems GlowPlayer Desktop checks match the code`() {
+    fun `the stems Flow Desktop checks match the code`() {
         val titles =
             javaClass
                 .getResourceAsStream("/neuro/language_titles.tsv")!!

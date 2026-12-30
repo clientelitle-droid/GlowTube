@@ -8,7 +8,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 
-/** The pipeline, GlowPlayer Desktop and this app must agree on every handle, or nothing matches. */
+/** The pipeline, Flow Desktop and this app must agree on every handle, or nothing matches. */
 class AiHandleTest {
     @Test
     fun `every shared vector normalizes exactly as the pipeline does`() {

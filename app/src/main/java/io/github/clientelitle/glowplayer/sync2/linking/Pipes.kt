@@ -39,7 +39,7 @@ private const val FIRST_MESSAGE_MS = 5_000L
 private const val WAITING_CONNECTIONS = 8
 private const val PROOF_SIZE = 16
 
-/** Addresses a code lists, best first, as many as GLOWPLAYER-SYNC/1 codes carry. */
+/** Addresses a code lists, best first, as many as FLOW-SYNC/1 codes carry. */
 private const val LAN_ADDRESSES = 3
 internal const val KEY_SIZE = 32
 

@@ -30,7 +30,7 @@ import io.github.clientelitle.glowplayer.ui.screens.player.state.PlayerSheet
 import io.github.clientelitle.glowplayer.ui.screens.player.state.rememberVideoPlayerPreferences
 import io.github.clientelitle.glowplayer.ui.utils.ProvideWindowSizeClass
 import io.mockk.every
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -61,10 +61,10 @@ class EnhancedVideoPlayerScreenLayoutTest {
 
     // The chat column starts closed (#1042); opened, its close button marks the side column.
     private fun setScreen(screenState: PlayerScreenState = PlayerScreenState().apply { showLiveChatPanel = true }) {
-        val uiState = MutableStateGlowPlayer(fakeUiState(video = video, isLiveChatAvailable = true))
+        val uiState = MutableStateFlow(fakeUiState(video = video, isLiveChatAvailable = true))
         val viewModel =
             relaxedVideoPlayerViewModel(uiState = uiState).apply {
-                every { timedCommentsFollow } returns MutableStateGlowPlayer(true)
+                every { timedCommentsFollow } returns MutableStateFlow(true)
             }
         rule.setContent {
             ProvideWindowSizeClass {

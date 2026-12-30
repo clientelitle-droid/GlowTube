@@ -23,7 +23,7 @@ class SubscriptionSyncState
             change: (SubscriptionSyncRecord?) -> SubscriptionSyncRecord,
         ) = store.write(account, change)
 
-        /** GlowPlayer keeps a follow of the account's [accountId] under [flowId]: an artist page names another channel to subscribe to. */
+        /** Flow keeps a follow of the account's [accountId] under [flowId]: an artist page names another channel to subscribe to. */
         suspend fun alias(
             account: String,
             accountId: String,

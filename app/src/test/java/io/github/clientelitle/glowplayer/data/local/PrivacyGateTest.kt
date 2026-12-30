@@ -6,67 +6,67 @@ import org.junit.Test
 
 class PrivacyGateTest {
     private fun gate(
-        deepGlowPlayer: Boolean,
+        deepFlow: Boolean,
         historyPaused: Boolean = false,
-        scrobbleDuringDeepGlowPlayer: Boolean = false,
+        scrobbleDuringDeepFlow: Boolean = false,
     ) = PrivacyGate(
-        deepGlowPlayerActive = { deepGlowPlayer },
+        deepFlowActive = { deepFlow },
         watchHistoryPaused = { historyPaused },
-        scrobbleDuringDeepGlowPlayer = { scrobbleDuringDeepGlowPlayer },
+        scrobbleDuringDeepFlow = { scrobbleDuringDeepFlow },
     )
 
     @Test
-    fun `scrobbling runs while Deep GlowPlayer is off`() =
+    fun `scrobbling runs while Deep Flow is off`() =
         runTest {
-            assertThat(gate(deepGlowPlayer = false).allowsScrobbling()).isTrue()
+            assertThat(gate(deepFlow = false).allowsScrobbling()).isTrue()
         }
 
     @Test
-    fun `Deep GlowPlayer stops scrobbling by default`() =
+    fun `Deep Flow stops scrobbling by default`() =
         runTest {
-            assertThat(gate(deepGlowPlayer = true).allowsScrobbling()).isFalse()
+            assertThat(gate(deepFlow = true).allowsScrobbling()).isFalse()
         }
 
     @Test
-    fun `Deep GlowPlayer scrobbles when the user chose to`() =
+    fun `Deep Flow scrobbles when the user chose to`() =
         runTest {
-            assertThat(gate(deepGlowPlayer = true, scrobbleDuringDeepGlowPlayer = true).allowsScrobbling()).isTrue()
+            assertThat(gate(deepFlow = true, scrobbleDuringDeepFlow = true).allowsScrobbling()).isTrue()
         }
 
     @Test
-    fun `searches are saved while Deep GlowPlayer is off`() =
+    fun `searches are saved while Deep Flow is off`() =
         runTest {
-            assertThat(gate(deepGlowPlayer = false).allowsSearchHistory()).isTrue()
+            assertThat(gate(deepFlow = false).allowsSearchHistory()).isTrue()
         }
 
     @Test
-    fun `Deep GlowPlayer keeps searches out of history`() =
+    fun `Deep Flow keeps searches out of history`() =
         runTest {
-            assertThat(gate(deepGlowPlayer = true).allowsSearchHistory()).isFalse()
+            assertThat(gate(deepFlow = true).allowsSearchHistory()).isFalse()
         }
 
     @Test
-    fun `paused watch history does not change what Deep GlowPlayer does to searches`() =
+    fun `paused watch history does not change what Deep Flow does to searches`() =
         runTest {
-            assertThat(gate(deepGlowPlayer = false, historyPaused = true).allowsSearchHistory()).isTrue()
-            assertThat(gate(deepGlowPlayer = true, historyPaused = true).allowsSearchHistory()).isFalse()
+            assertThat(gate(deepFlow = false, historyPaused = true).allowsSearchHistory()).isTrue()
+            assertThat(gate(deepFlow = true, historyPaused = true).allowsSearchHistory()).isFalse()
         }
 
     @Test
     fun `the gate reports both settings as they are`() =
         runTest {
-            val gate = gate(deepGlowPlayer = true, historyPaused = true)
+            val gate = gate(deepFlow = true, historyPaused = true)
 
-            assertThat(gate.isDeepGlowPlayerActive()).isTrue()
+            assertThat(gate.isDeepFlowActive()).isTrue()
             assertThat(gate.isWatchHistoryPaused()).isTrue()
         }
 
     @Test
-    fun `songs join the listening history only with Deep GlowPlayer off and history running`() =
+    fun `songs join the listening history only with Deep Flow off and history running`() =
         runTest {
-            assertThat(gate(deepGlowPlayer = false).allowsListeningHistory()).isTrue()
-            assertThat(gate(deepGlowPlayer = true).allowsListeningHistory()).isFalse()
-            assertThat(gate(deepGlowPlayer = false, historyPaused = true).allowsListeningHistory()).isFalse()
-            assertThat(gate(deepGlowPlayer = true, historyPaused = true).allowsListeningHistory()).isFalse()
+            assertThat(gate(deepFlow = false).allowsListeningHistory()).isTrue()
+            assertThat(gate(deepFlow = true).allowsListeningHistory()).isFalse()
+            assertThat(gate(deepFlow = false, historyPaused = true).allowsListeningHistory()).isFalse()
+            assertThat(gate(deepFlow = true, historyPaused = true).allowsListeningHistory()).isFalse()
         }
 }

@@ -29,7 +29,7 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.ChannelAutoDownloadIndex
 import io.github.clientelitle.glowplayer.ui.screens.settings.notifications.SubscriptionCheckIntervalDialog
 import io.github.clientelitle.glowplayer.ui.screens.settings.notifications.subscriptionCheckIntervalLabel
@@ -79,7 +79,7 @@ internal fun ChannelAutoDownloadScreen(
             )
             if (enabled && !backgroundAllowed) {
                 row("channel_auto_download.restricted") { shape ->
-                    GlowPlayerNavRow(
+                    FlowNavRow(
                         title = restrictedTitle,
                         supportingText = restrictedBody,
                         leadingIcon = Icons.Outlined.BatteryAlert,
@@ -131,7 +131,7 @@ internal fun ChannelAutoDownloadScreen(
         group(key = "channel_auto_download.channel_rows") {
             if (channels.isEmpty()) {
                 row("channel_auto_download.no_channels") { shape ->
-                    GlowPlayerNavRow(title = noChannels, onClick = {}, enabled = false, showChevron = false, shape = shape)
+                    FlowNavRow(title = noChannels, onClick = {}, enabled = false, showChevron = false, shape = shape)
                 }
             }
             channels.forEach { channel ->

@@ -42,19 +42,19 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaItem
 import io.github.clientelitle.glowplayer.data.localmedia.toMusicTrack
 import io.github.clientelitle.glowplayer.data.localmedia.toVideo
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.library.LibraryKindHeader
 import io.github.clientelitle.glowplayer.ui.components.library.LibrarySelection
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSidePanes
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSidePanes
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import io.github.clientelitle.glowplayer.ui.components.shared.dismissKeyboardOnPress
 import io.github.clientelitle.glowplayer.ui.components.shared.flowGridColumns
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionUndo
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.sharedQuickActionsViewModel
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerPaneState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowPaneState
 import io.github.clientelitle.glowplayer.ui.components.shared.shareMediaFiles
 import io.github.clientelitle.glowplayer.ui.screens.music.sharedMusicPlayerViewModel
 
@@ -172,7 +172,7 @@ fun LocalMediaScreen(
         if (selectionMode) exitSelection() else viewModel.openFolder(null)
     }
 
-    val panes = rememberGlowPlayerPaneState()
+    val panes = rememberFlowPaneState()
     val twoPaneFolders = state.selection.view != LocalView.ALL && panes.showsSidePane
     val searching =
         state.selection.filters.query
@@ -279,11 +279,11 @@ fun LocalMediaScreen(
                         }
 
                         state.isLoading -> {
-                            GlowPlayerLoadingIndicator()
+                            FlowLoadingIndicator()
                         }
 
                         state.failed -> {
-                            GlowPlayerErrorState(error = stringResource(R.string.local_load_failed), onRetry = viewModel::refresh)
+                            FlowErrorState(error = stringResource(R.string.local_load_failed), onRetry = viewModel::refresh)
                         }
 
                         else -> {
@@ -305,11 +305,11 @@ fun LocalMediaScreen(
                                     isRefreshing = isRefreshing,
                                     onRefresh = viewModel::refresh,
                                     banner = banner,
-                                    scrollToTopRoute = if (onBackClick == null) GlowPlayerTab.LocalMedia.route else null,
+                                    scrollToTopRoute = if (onBackClick == null) FlowTab.LocalMedia.route else null,
                                 )
                             }
                             if (twoPaneFolders) {
-                                GlowPlayerSidePanes(
+                                FlowSidePanes(
                                     panes = panes,
                                     sidePaneWidth = FolderPaneWidth,
                                     sidePane = { LocalFolderList(state, isVideos, onOpenFolder = viewModel::openFolder) },
@@ -361,7 +361,7 @@ private fun LocalMediaTopBar(
     onToggleGrid: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    GlowPlayerTopBar(
+    FlowTopBar(
         title = title,
         onBack = onBack,
         crowded = true,
@@ -370,7 +370,7 @@ private fun LocalMediaTopBar(
                 IconButton(
                     onClick = onSelectAll,
                 ) { Icon(Icons.Default.SelectAll, contentDescription = stringResource(R.string.select_all)) }
-                return@GlowPlayerTopBar
+                return@FlowTopBar
             }
             if (showGridToggle) {
                 IconButton(onClick = onToggleGrid) {

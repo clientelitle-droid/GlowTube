@@ -36,9 +36,9 @@ import io.github.clientelitle.glowplayer.player.renderer.SpeedHold
 /** Builds what the Shorts pool runs on: its players, the cached data source and the one media session. */
 @OptIn(UnstableApi::class)
 internal object ShortsPlayerFactory {
-    private const val SESSION_ID = "glowplayer_shorts_session"
+    private const val SESSION_ID = "flow_shorts_session"
     private const val TAG = "ShortsPlayerPool"
-    private const val STATS_TAG = "GlowPlayerPlaybackStats"
+    private const val STATS_TAG = "FlowPlaybackStats"
 
     fun cachedDataSourceFactory(
         appContext: Context,

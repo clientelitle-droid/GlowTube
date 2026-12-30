@@ -17,7 +17,7 @@ import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaIds
 import io.github.clientelitle.glowplayer.data.model.Comment
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.player.EnhancedPlayerManager
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNoteEditorDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNoteEditorDialog
 import io.github.clientelitle.glowplayer.ui.components.shared.card.isWatchedProgress
 import io.github.clientelitle.glowplayer.ui.components.shared.card.rememberWatchProgress
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.AiReportSheet
@@ -209,7 +209,7 @@ internal fun VideoInfoContent(
 
     if (showNoteEditor && videoNotesEnabled) {
         val insertPositionMs = remember { EnhancedPlayerManager.getInstance().getCurrentPosition().takeUnless { video.isLive } }
-        GlowPlayerNoteEditorDialog(
+        FlowNoteEditorDialog(
             initialText = videoNote.orEmpty(),
             title = stringResource(R.string.note_video_title),
             onSave = { text -> viewModel.saveVideoNote(video.id, text) },

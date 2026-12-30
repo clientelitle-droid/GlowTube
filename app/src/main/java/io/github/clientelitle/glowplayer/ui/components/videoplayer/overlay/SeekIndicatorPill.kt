@@ -138,7 +138,7 @@ private fun SeekCount(text: String) {
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.widthIn(max = TextMaxWidth),
         )
     }

@@ -16,9 +16,9 @@ import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -33,9 +33,9 @@ import org.junit.Test
 class VideoEngagementUseCaseTest {
     private val testDispatcher = StandardTestDispatcher()
 
-    private val isSubscribed = MutableStateGlowPlayer(false)
-    private val subscription = MutableStateGlowPlayer<ChannelSubscription?>(null)
-    private val likeState = MutableStateGlowPlayer<String?>(null)
+    private val isSubscribed = MutableStateFlow(false)
+    private val subscription = MutableStateFlow<ChannelSubscription?>(null)
+    private val likeState = MutableStateFlow<String?>(null)
 
     private val subscriptionRepository: SubscriptionRepository = mockk(relaxed = true)
     private val likedVideosRepository: LikedVideosRepository = mockk(relaxed = true)

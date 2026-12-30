@@ -1,11 +1,11 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
- * This recommendation algorithm (GlowPlayerNeuroEngine) is the intellectual property
- * of the GlowPlayer project. Any use of this code in other projects must
- * explicitly credit "GlowPlayer Android Client" and link back to the original repository.
+ * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
+ * of the Flow project. Any use of this code in other projects must
+ * explicitly credit "Flow Android Client" and link back to the original repository.
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -14,7 +14,7 @@ import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -145,9 +145,9 @@ internal class NeuroTitleInterests(
     }
 
     companion object {
-        private const val TAG = "GlowPlayerNeuroEngine"
+        private const val TAG = "FlowNeuroEngine"
 
         /** True while the interests are being learned again or put back. */
-        val rebuilding = MutableStateGlowPlayer(false)
+        val rebuilding = MutableStateFlow(false)
     }
 }

@@ -18,7 +18,7 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.model.toShortVideo
 import io.github.clientelitle.glowplayer.data.model.toVideo
 import io.github.clientelitle.glowplayer.data.recommendation.FeedExclusions
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.ShortsSeedInput
 import io.github.clientelitle.glowplayer.data.recommendation.ShortsSeedSource
 import io.github.clientelitle.glowplayer.data.shorts.feed.InnerTubeShortsFeedSources
@@ -33,7 +33,7 @@ import io.github.clientelitle.glowplayer.data.shorts.log.ShortsReelLog
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -76,7 +76,7 @@ class ShortsFeedRepository
         /** The first page. A fresh pager is reused on a seedless open, so a return visit costs nothing. */
         suspend fun openFeed(seedVideoId: String?): List<ShortVideo> =
             withContext(PerformanceDispatcher.networkIO) {
-                GlowPlayerNeuroEngine.initialize(context)
+                FlowNeuroEngine.initialize(context)
                 lock.withLock {
                     val account = sources.accountShortsKey()
                     if (account != openedForAccount) {
@@ -128,8 +128,8 @@ class ShortsFeedRepository
         suspend fun recordShown(videoId: String) {
             if (videoId.isBlank()) return
             runCatching {
-                GlowPlayerNeuroEngine.initialize(context)
-                GlowPlayerNeuroEngine.recordSeenShorts(listOf(videoId))
+                FlowNeuroEngine.initialize(context)
+                FlowNeuroEngine.recordSeenShorts(listOf(videoId))
             }.onFailure { Log.w(TAG, "Failed to record shown Short $videoId", it) }
         }
 
@@ -180,13 +180,13 @@ class ShortsFeedRepository
             }.getOrElse { emptyList() }
 
         private suspend fun excludedChannelIds(): Set<String> =
-            runCatching { GlowPlayerNeuroEngine.getExcludedChannelIds() }.getOrDefault(emptySet())
+            runCatching { FlowNeuroEngine.getExcludedChannelIds() }.getOrDefault(emptySet())
 
         private suspend fun feedExclusions(): FeedExclusions =
-            runCatching { GlowPlayerNeuroEngine.feedExclusions() }.getOrDefault(FeedExclusions.NONE)
+            runCatching { FlowNeuroEngine.feedExclusions() }.getOrDefault(FeedExclusions.NONE)
 
         private suspend fun blockedTextMatcher(): (String, String) -> Boolean =
-            runCatching { GlowPlayerNeuroEngine.blockedContentMatcher() }.getOrElse { { _, _ -> false } }
+            runCatching { FlowNeuroEngine.blockedContentMatcher() }.getOrElse { { _, _ -> false } }
 
         private suspend fun watchedReelIds(): Set<String> {
             if (!playerPreferences.hideWatchedShorts.first()) return emptySet()
@@ -198,31 +198,31 @@ class ShortsFeedRepository
                 override suspend fun rank(
                     videos: List<Video>,
                     subscribedChannelIds: Set<String>,
-                ): List<Video> = runCatching { GlowPlayerNeuroEngine.rank(videos, subscribedChannelIds) }.getOrDefault(videos)
+                ): List<Video> = runCatching { FlowNeuroEngine.rank(videos, subscribedChannelIds) }.getOrDefault(videos)
 
                 override suspend fun discoveryQueries(resetDepth: Boolean): List<String> =
-                    runCatching { GlowPlayerNeuroEngine.generateDiscoveryQueries(resetDepth) }.getOrDefault(emptyList())
+                    runCatching { FlowNeuroEngine.generateDiscoveryQueries(resetDepth) }.getOrDefault(emptyList())
 
                 override suspend fun selectSeeds(
                     candidates: List<ShortsSeedInput>,
                     maxSeeds: Int,
-                ): List<String> = runCatching { GlowPlayerNeuroEngine.selectShortsSeeds(candidates, maxSeeds) }.getOrDefault(emptyList())
+                ): List<String> = runCatching { FlowNeuroEngine.selectShortsSeeds(candidates, maxSeeds) }.getOrDefault(emptyList())
 
                 override suspend fun reportQueryNovelty(
                     query: String,
                     novelRatio: Double,
                 ) {
-                    runCatching { GlowPlayerNeuroEngine.reportQueryResultNovelty(query, novelRatio) }
+                    runCatching { FlowNeuroEngine.reportQueryResultNovelty(query, novelRatio) }
                 }
 
                 override suspend fun recentlyShownIds(): Set<String> =
-                    runCatching { GlowPlayerNeuroEngine.getRecentlyShownVideoIds() }.getOrDefault(emptySet())
+                    runCatching { FlowNeuroEngine.getRecentlyShownVideoIds() }.getOrDefault(emptySet())
             }
 
         private val feedContext =
             object : ShortsFeedContext {
                 override suspend fun profile(): ShortsFeedProfile {
-                    val interactions = runCatching { GlowPlayerNeuroEngine.getBrainSnapshot().totalInteractions }.getOrDefault(0)
+                    val interactions = runCatching { FlowNeuroEngine.getBrainSnapshot().totalInteractions }.getOrDefault(0)
                     return ShortsFeedProfile(
                         subscribedChannelIds = subscriptionRepository.getAllSubscriptionIds(),
                         isColdStart = interactions < COLD_START_INTERACTIONS,
@@ -231,11 +231,11 @@ class ShortsFeedRepository
                 }
 
                 override suspend fun filters(): ShortsFeedFilters {
-                    val brain = runCatching { GlowPlayerNeuroEngine.getBrainSnapshot() }.getOrNull()
+                    val brain = runCatching { FlowNeuroEngine.getBrainSnapshot() }.getOrNull()
                     val aiMatcher = aiList.currentMatcher()
                     return ShortsFeedFilters(
                         watchedIds = watchedReelIds(),
-                        seenIds = runCatching { GlowPlayerNeuroEngine.getRecentlySeenShorts() }.getOrDefault(emptySet()),
+                        seenIds = runCatching { FlowNeuroEngine.getRecentlySeenShorts() }.getOrDefault(emptySet()),
                         suppressedIds = brain?.suppressedVideoIds?.keys.orEmpty(),
                         excludedChannelIds = excludedChannelIds(),
                         isBlockedText = blockedTextMatcher(),
@@ -244,7 +244,7 @@ class ShortsFeedRepository
                 }
 
                 override suspend fun seedInputs(): List<ShortsSeedInput> {
-                    val likedVideos = runCatching { likedVideosRepository.getLikedVideosGlowPlayer().first() }.getOrDefault(emptyList())
+                    val likedVideos = runCatching { likedVideosRepository.getLikedVideosFlow().first() }.getOrDefault(emptyList())
                     val likedShorts =
                         runCatching { viewHistory.getShortEntries(likedVideos.map { it.videoId }) }
                             .getOrDefault(emptyList())
@@ -256,7 +256,7 @@ class ShortsFeedRepository
                             }
                         }
                     val saved =
-                        runCatching { playlistRepository.getSavedShortsGlowPlayer().first() }
+                        runCatching { playlistRepository.getSavedShortsFlow().first() }
                             .getOrDefault(emptyList())
                             .map { ShortsSeedInput(it.id, it.channelId, ShortsSeedSource.SAVED, it.timestamp) }
                     val watched =

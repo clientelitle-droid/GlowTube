@@ -33,13 +33,13 @@ import io.github.clientelitle.glowplayer.innertube.models.response.VideoChapter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -96,8 +96,8 @@ class VideoDownloadManager
     ) {
         companion object {
             private const val TAG = "VideoDownloadManager"
-            const val VIDEO_DIR = "GlowPlayer"
-            const val AUDIO_DIR = "GlowPlayer"
+            const val VIDEO_DIR = "Flow"
+            const val AUDIO_DIR = "Flow"
             private const val STAGING_DIR = "staging"
             private const val INTERNAL_DIR = "downloads"
 
@@ -123,17 +123,17 @@ class VideoDownloadManager
          * Prevents scanAndRecoverDownloads() from re-inserting them across app restarts.
          */
         private val tombstonePrefs by lazy {
-            context.getSharedPreferences("glowplayer_file_tombstones", Context.MODE_PRIVATE)
+            context.getSharedPreferences("flow_file_tombstones", Context.MODE_PRIVATE)
         }
 
-        private val _undeletable = MutableSharedGlowPlayer<List<String>>(extraBufferCapacity = 8)
+        private val _undeletable = MutableSharedFlow<List<String>>(extraBufferCapacity = 8)
 
         /** Files a delete left on disk because another install owns them; the screen asks the system instead. */
-        val undeletable: SharedGlowPlayer<List<String>> = _undeletable.asSharedGlowPlayer()
+        val undeletable: SharedFlow<List<String>> = _undeletable.asSharedFlow()
 
-        // Progress updates emitted by GlowPlayerDownloadService
-        private val _progressUpdates = MutableSharedGlowPlayer<DownloadProgressUpdate>(extraBufferCapacity = 64)
-        val progressUpdates: SharedGlowPlayer<DownloadProgressUpdate> = _progressUpdates.asSharedGlowPlayer()
+        // Progress updates emitted by FlowDownloadService
+        private val _progressUpdates = MutableSharedFlow<DownloadProgressUpdate>(extraBufferCapacity = 64)
+        val progressUpdates: SharedFlow<DownloadProgressUpdate> = _progressUpdates.asSharedFlow()
 
         private val failureMemory = DownloadFailureMemory()
 
@@ -243,23 +243,23 @@ class VideoDownloadManager
         // ===== Database Operations =====
 
         /** All downloads with their items */
-        val allDownloads: GlowPlayer<List<DownloadWithItems>> = downloadDao.getAllDownloadsWithItems()
+        val allDownloads: Flow<List<DownloadWithItems>> = downloadDao.getAllDownloadsWithItems()
 
         /** Only video downloads */
-        val videoDownloads: GlowPlayer<List<DownloadWithItems>> = downloadDao.getVideoDownloads()
+        val videoDownloads: Flow<List<DownloadWithItems>> = downloadDao.getVideoDownloads()
 
         /** Only audio-only downloads */
-        val audioOnlyDownloads: GlowPlayer<List<DownloadWithItems>> = downloadDao.getAudioOnlyDownloads()
+        val audioOnlyDownloads: Flow<List<DownloadWithItems>> = downloadDao.getAudioOnlyDownloads()
 
         /** Active (in-progress/pending/paused) downloads */
-        val activeDownloads: GlowPlayer<List<DownloadWithItems>> = downloadDao.getActiveDownloads()
+        val activeDownloads: Flow<List<DownloadWithItems>> = downloadDao.getActiveDownloads()
 
         /**
          * Legacy compatibility — exposes only COMPLETED downloads as DownloadedVideo list.
          * Used by DownloadsScreen and VideoPlayerViewModel for offline playback.
          * Only includes downloads with at least one COMPLETED item and an existing file.
          */
-        val downloadedVideos: GlowPlayer<List<DownloadedVideo>>
+        val downloadedVideos: Flow<List<DownloadedVideo>>
             get() =
                 allDownloads
                     .map { list ->
@@ -402,7 +402,7 @@ class VideoDownloadManager
          * Based on NewPipe's deletion order:
          *  1. Collect file paths                    (before DB removal)
          *  2. Guard paths against scanner re-insert (ConcurrentHashMap set)
-         *  3. Delete DB entry                       (UI disappears instantly via Room GlowPlayer)
+         *  3. Delete DB entry                       (UI disappears instantly via Room Flow)
          *  4. Delete files in app-scoped ioScope    (immune to ViewModel back-press cancellation)
          *  5. Notify MediaScanner each file is gone (removes stale index on Android 10+)
          */

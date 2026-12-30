@@ -36,9 +36,9 @@ import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentP
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicItemDensity
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicTrackItem
 import io.github.clientelitle.glowplayer.ui.components.music.section.MusicCollectionShelf
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.ReorderHandleCell
 import io.github.clientelitle.glowplayer.ui.components.shared.flowSegmentShape
 import io.github.clientelitle.glowplayer.ui.components.shared.reorderHandleDrag
@@ -97,12 +97,12 @@ internal fun MusicCollectionList(
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = flowBottomContentPadding(ListEndPadding)),
-        verticalArrangement = Arrangement.spacedBy(GlowPlayerSegmentedGap),
+        verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap),
     ) {
         if (header != null) item(key = "collection-header", contentType = "header") { header() }
         if (tracks.isEmpty() && mode.searchQuery.isNotBlank() && !footer.isLoadingMore) {
             item(key = "collection-no-results", contentType = "empty") {
-                GlowPlayerEmptyState(
+                FlowEmptyState(
                     title = stringResource(R.string.music_collection_no_matches, mode.searchQuery.trim()),
                     icon = Icons.Outlined.SearchOff,
                 )
@@ -182,7 +182,7 @@ internal fun MusicCollectionList(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     when {
-                        footer.isLoadingMore -> GlowPlayerSpinner()
+                        footer.isLoadingMore -> FlowSpinner()
                         footer.moreFailed -> TextButton(onClick = footer.onRetryMore) { Text(stringResource(R.string.retry)) }
                     }
                     Text(
@@ -241,7 +241,7 @@ private fun removeButton(
 private fun CollectionEmptyState(kind: MusicCollectionKind?) {
     when (kind) {
         MusicCollectionKind.LIKED -> {
-            GlowPlayerEmptyState(
+            FlowEmptyState(
                 title = stringResource(R.string.liked_music_empty_title),
                 subtitle = stringResource(R.string.liked_music_empty_body),
                 icon = Icons.Outlined.FavoriteBorder,
@@ -249,7 +249,7 @@ private fun CollectionEmptyState(kind: MusicCollectionKind?) {
         }
 
         else -> {
-            GlowPlayerEmptyState(
+            FlowEmptyState(
                 title = stringResource(R.string.music_playlist_empty_title),
                 subtitle = stringResource(R.string.music_playlist_empty_body),
                 icon = Icons.AutoMirrored.Outlined.QueueMusic,

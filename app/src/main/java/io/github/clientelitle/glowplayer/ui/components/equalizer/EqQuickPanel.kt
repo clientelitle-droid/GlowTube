@@ -32,13 +32,13 @@ import io.github.clientelitle.glowplayer.data.audio.eq.BuiltInEqPresets
 import io.github.clientelitle.glowplayer.data.audio.eq.EqLimits
 import io.github.clientelitle.glowplayer.data.audio.eq.EqState
 import io.github.clientelitle.glowplayer.data.audio.eq.isEdited
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
 import io.github.clientelitle.glowplayer.ui.screens.equalizer.EqualizerViewModel
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.roundToInt
 
 private const val ROWS = 5
@@ -58,8 +58,8 @@ internal fun EqQuickPanel(
     viewModel: EqualizerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    GlowPlayerRowGroup(modifier = modifier) {
-        GlowPlayerSwitchRow(
+    FlowRowGroup(modifier = modifier) {
+        FlowSwitchRow(
             title = stringResource(R.string.equalizer),
             supportingText = presetSummary(state),
             checked = state.enabled,
@@ -82,14 +82,14 @@ internal fun EqQuickPanel(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(state.userPresets, key = { it.id }) { preset ->
-                    GlowPlayerFilterChip(
+                    FlowFilterChip(
                         label = preset.name,
                         selected = state.active.presetId == preset.id,
                         onClick = { viewModel.selectPreset(preset.id) },
                     )
                 }
                 items(BuiltInEqPresets.all, key = { it.id }) { preset ->
-                    GlowPlayerFilterChip(
+                    FlowFilterChip(
                         label = stringResource(preset.nameRes),
                         selected = state.active.presetId == preset.id,
                         onClick = { viewModel.selectPreset(preset.id) },
@@ -105,7 +105,7 @@ internal fun EqQuickPanel(
                 modifier = Modifier.padding(RowPadding),
             )
         }
-        GlowPlayerNavRow(
+        FlowNavRow(
             title = stringResource(R.string.eq_edit),
             onClick = onEdit,
             leadingIcon = Icons.Rounded.Tune,
@@ -146,13 +146,13 @@ internal fun EqBassBoostSlider(
  * The equalizer state, provided once by the app shell. The player sheets read it for their summary
  * rows instead of creating a ViewModel, so they still render in previews and tests without Hilt.
  */
-val LocalEqualizerState = staticCompositionLocalOf<StateGlowPlayer<EqState>?> { null }
+val LocalEqualizerState = staticCompositionLocalOf<StateFlow<EqState>?> { null }
 
 /** For a row that links to the equalizer: the playing preset, Off, or nothing when no state is provided. */
 @Composable
 internal fun equalizerSummary(): String? {
     val flow = LocalEqualizerState.current ?: return null
-    val state by glowplayer.collectAsStateWithLifecycle()
+    val state by flow.collectAsStateWithLifecycle()
     return if (state.enabled) activePresetName(state) else stringResource(R.string.off)
 }
 
@@ -167,7 +167,7 @@ internal fun presetSummary(state: EqState): String {
     }
 }
 
-/** A free-form row inside a [GlowPlayerRowGroup], on the same container and shape as the kit's rows. */
+/** A free-form row inside a [FlowRowGroup], on the same container and shape as the kit's rows. */
 @Composable
 internal fun PanelRow(
     shape: Shape,

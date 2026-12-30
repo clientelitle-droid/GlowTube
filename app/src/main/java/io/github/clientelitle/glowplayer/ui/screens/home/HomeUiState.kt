@@ -7,7 +7,7 @@ import io.github.clientelitle.glowplayer.innertube.pages.renderer.CommunityPost
 data class HomeUiState(
     val videos: List<Video> = emptyList(),
     val shorts: List<Video> = emptyList(),
-    /** Posts the signed-in account's feed mixes in; GlowPlayer's own feed has none. */
+    /** Posts the signed-in account's feed mixes in; Flow's own feed has none. */
     val posts: List<CommunityPost> = emptyList(),
     val continueWatchingVideos: List<VideoHistoryEntry> = emptyList(),
     val isLoading: Boolean = false,
@@ -17,7 +17,7 @@ data class HomeUiState(
     /** The last load-more found nothing because its requests failed; the feed stays open for a retry. */
     val loadMoreFailed: Boolean = false,
     val error: String? = null,
-    val isGlowPlayerFeed: Boolean = false,
+    val isFlowFeed: Boolean = false,
     val lastRefreshTime: Long = 0L,
     /** Why each card is on Home; channel memory cards also say so under their title. */
     val origins: Map<String, HomeCardOrigin> = emptyMap(),

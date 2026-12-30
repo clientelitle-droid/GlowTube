@@ -14,46 +14,46 @@ internal object HomeIndex {
             key = "home.persona",
             title = R.string.taste_title,
             summary = R.string.taste_summary,
-            section = R.string.settings_glowplayer_engine_header,
+            section = R.string.settings_flow_engine_header,
             destination = home,
         )
-    val deepGlowPlayer =
+    val deepFlow =
         SettingEntry(
             key = "home.deep_flow",
-            title = R.string.deep_glowplayer_mode_title,
-            summary = R.string.deep_glowplayer_mode_subtitle,
-            section = R.string.settings_glowplayer_engine_header,
+            title = R.string.deep_flow_mode_title,
+            summary = R.string.deep_flow_mode_subtitle,
+            section = R.string.settings_flow_engine_header,
             destination = home,
         )
-    val deepGlowPlayerDuration =
+    val deepFlowDuration =
         SettingEntry(
-            key = "home.deep_glowplayer_duration",
-            title = R.string.deep_glowplayer_expire_duration_title,
-            section = R.string.settings_glowplayer_engine_header,
+            key = "home.deep_flow_duration",
+            title = R.string.deep_flow_expire_duration_title,
+            section = R.string.settings_flow_engine_header,
             destination = home,
         )
-    val deepGlowPlayerHistory =
+    val deepFlowHistory =
         SettingEntry(
-            key = "home.deep_glowplayer_history",
-            title = R.string.deep_glowplayer_save_history_title,
-            summary = R.string.deep_glowplayer_save_history_subtitle,
-            section = R.string.settings_glowplayer_engine_header,
+            key = "home.deep_flow_history",
+            title = R.string.deep_flow_save_history_title,
+            summary = R.string.deep_flow_save_history_subtitle,
+            section = R.string.settings_flow_engine_header,
             destination = home,
         )
-    val deepGlowPlayerScrobble =
+    val deepFlowScrobble =
         SettingEntry(
-            key = "home.deep_glowplayer_scrobble",
-            title = R.string.deep_glowplayer_scrobble_title,
-            summary = R.string.deep_glowplayer_scrobble_subtitle,
-            section = R.string.settings_glowplayer_engine_header,
+            key = "home.deep_flow_scrobble",
+            title = R.string.deep_flow_scrobble_title,
+            summary = R.string.deep_flow_scrobble_subtitle,
+            section = R.string.settings_flow_engine_header,
             destination = home,
         )
-    val deepGlowPlayerOnSearch =
+    val deepFlowOnSearch =
         SettingEntry(
-            key = "home.deep_glowplayer_on_search",
-            title = R.string.deep_glowplayer_on_search_title,
-            summary = R.string.deep_glowplayer_on_search_subtitle,
-            section = R.string.settings_glowplayer_engine_header,
+            key = "home.deep_flow_on_search",
+            title = R.string.deep_flow_on_search_title,
+            summary = R.string.deep_flow_on_search_subtitle,
+            section = R.string.settings_flow_engine_header,
             destination = home,
         )
     val checkForUpdates =
@@ -75,5 +75,5 @@ internal object HomeIndex {
         )
 
     /** The persona card is found through Your taste's own destination entry, not listed twice. */
-    val all = listOf(deepGlowPlayer, deepGlowPlayerDuration, deepGlowPlayerHistory, deepGlowPlayerScrobble, deepGlowPlayerOnSearch, checkForUpdates, support)
+    val all = listOf(deepFlow, deepFlowDuration, deepFlowHistory, deepFlowScrobble, deepFlowOnSearch, checkForUpdates, support)
 }

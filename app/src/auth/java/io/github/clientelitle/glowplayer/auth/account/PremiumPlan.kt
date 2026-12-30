@@ -6,13 +6,13 @@ import io.github.clientelitle.glowplayer.di.ApplicationScope
 import io.github.clientelitle.glowplayer.player.error.PlayerDiagnostics
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -51,7 +51,7 @@ class PremiumPlan
         private val settings: AccountSettings,
         @ApplicationScope private val scope: CoroutineScope,
     ) {
-        private val known = MutableStateGlowPlayer<StoredPlan?>(null)
+        private val known = MutableStateFlow<StoredPlan?>(null)
         private val reading = Mutex()
 
         @Volatile
@@ -80,7 +80,7 @@ class PremiumPlan
         private fun isPremium(plan: StoredPlan?): Boolean =
             plan?.premium == true && accounts.current?.accountKey?.let(::accountDigest) == plan.account
 
-        val wantsFreshSongs: GlowPlayer<Boolean> = combine(known, settings.songsRefreshed) { plan, done -> !done && isPremium(plan) }
+        val wantsFreshSongs: Flow<Boolean> = combine(known, settings.songsRefreshed) { plan, done -> !done && isPremium(plan) }
 
         suspend fun refreshWhenDue() {
             if (accounts.current != null && known.value?.isStale(System.currentTimeMillis()) != false) read()

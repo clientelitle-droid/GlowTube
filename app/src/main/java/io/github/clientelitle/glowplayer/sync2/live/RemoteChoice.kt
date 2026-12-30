@@ -2,12 +2,12 @@ package io.github.clientelitle.glowplayer.sync2.live
 
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,9 +24,9 @@ const val QUIET_CHECK_MS = 10_000L
 class RemoteChoice
     @Inject
     constructor() {
-        private val chosen = MutableStateGlowPlayer<String?>(null)
+        private val chosen = MutableStateFlow<String?>(null)
 
-        val did: StateGlowPlayer<String?> = chosen.asStateGlowPlayer()
+        val did: StateFlow<String?> = chosen.asStateFlow()
 
         fun choose(did: String) {
             chosen.value = did
@@ -41,7 +41,7 @@ class RemoteChoice
          * and, while a device is chosen, every [QUIET_CHECK_MS]. Runs until cancelled.
          */
         suspend fun watch(
-            changes: GlowPlayer<*>,
+            changes: Flow<*>,
             reachable: (String) -> Boolean,
         ) = coroutineScope {
             launch {

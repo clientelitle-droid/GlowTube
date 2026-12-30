@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.local.BufferProfile
 import io.github.clientelitle.glowplayer.player.preload.PreloadPolicy
 import io.github.clientelitle.glowplayer.utils.NetworkState
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 /**
@@ -47,7 +47,7 @@ internal class MusicPreload(
 
     fun attach(
         scope: CoroutineScope,
-        bufferProfile: GlowPlayer<BufferProfile>,
+        bufferProfile: Flow<BufferProfile>,
     ) {
         player.addListener(listener)
         scope.launch {

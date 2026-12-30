@@ -4,7 +4,7 @@ import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.just
@@ -270,14 +270,14 @@ class VideoMetadataMappingTest {
         runTest {
             source.serveChannel(channel)
             val context = mockk<Context>()
-            mockkObject(GlowPlayerNeuroEngine.Companion)
+            mockkObject(FlowNeuroEngine.Companion)
             try {
-                coEvery { GlowPlayerNeuroEngine.onChannelTagsLearned(any(), any(), any(), any()) } just runs
+                coEvery { FlowNeuroEngine.onChannelTagsLearned(any(), any(), any(), any()) } just runs
 
                 repository.learnChannelTags(context, "UCuAXFkgsw1L7xaCfnd5JJOw")
 
                 coVerify(exactly = 1) {
-                    GlowPlayerNeuroEngine.onChannelTagsLearned(
+                    FlowNeuroEngine.onChannelTagsLearned(
                         context,
                         "UCuAXFkgsw1L7xaCfnd5JJOw",
                         listOf("rick astley", "pop", "80s"),
@@ -285,7 +285,7 @@ class VideoMetadataMappingTest {
                     )
                 }
             } finally {
-                unmockkObject(GlowPlayerNeuroEngine.Companion)
+                unmockkObject(FlowNeuroEngine.Companion)
             }
         }
 
@@ -293,16 +293,16 @@ class VideoMetadataMappingTest {
     fun `a channel with no tags and no description teaches nothing`() =
         runTest {
             source.serveChannel(channel.copy(tags = emptyList(), description = " "))
-            mockkObject(GlowPlayerNeuroEngine.Companion)
+            mockkObject(FlowNeuroEngine.Companion)
             try {
-                coEvery { GlowPlayerNeuroEngine.onChannelTagsLearned(any(), any(), any(), any()) } just runs
+                coEvery { FlowNeuroEngine.onChannelTagsLearned(any(), any(), any(), any()) } just runs
 
                 repository.learnChannelTags(mockk(), "UCuAXFkgsw1L7xaCfnd5JJOw")
                 repository.learnChannelTags(mockk(), "UCunknown")
 
-                coVerify(exactly = 0) { GlowPlayerNeuroEngine.onChannelTagsLearned(any(), any(), any(), any()) }
+                coVerify(exactly = 0) { FlowNeuroEngine.onChannelTagsLearned(any(), any(), any(), any()) }
             } finally {
-                unmockkObject(GlowPlayerNeuroEngine.Companion)
+                unmockkObject(FlowNeuroEngine.Companion)
             }
         }
 }

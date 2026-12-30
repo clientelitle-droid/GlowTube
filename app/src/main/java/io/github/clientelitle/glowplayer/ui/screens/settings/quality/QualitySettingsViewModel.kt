@@ -13,8 +13,8 @@ import io.github.clientelitle.glowplayer.data.local.VideoQuality
 import io.github.clientelitle.glowplayer.player.quality.VideoDecoderSupport
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOn
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
 
 @HiltViewModel

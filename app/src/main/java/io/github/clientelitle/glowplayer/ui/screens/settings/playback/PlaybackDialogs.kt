@@ -24,8 +24,8 @@ import io.github.clientelitle.glowplayer.player.crossfade.SeekCrossfadePolicy
 import io.github.clientelitle.glowplayer.player.crossfade.TrackGapPolicy
 import io.github.clientelitle.glowplayer.player.musicvideo.MusicVideoQuality
 import io.github.clientelitle.glowplayer.player.stream.CaptionTrackResolver
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 import io.github.clientelitle.glowplayer.ui.components.shorts.ShortsAutoScrollSlider
 import io.github.clientelitle.glowplayer.ui.components.shorts.shortsPlaybackModeChoices
 import io.github.clientelitle.glowplayer.utils.LanguageCatalog
@@ -45,10 +45,10 @@ internal fun PlaybackDialogs(
     when (dialog) {
         PlaybackDialog.AUTOPLAY_COUNTDOWN -> {
             val seconds by viewModel.autoplayCountdown.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_autoplay_countdown_title),
                 description = stringResource(R.string.player_settings_autoplay_countdown_dialog_body),
-                options = AutoplayCountdownOptions.map { GlowPlayerChoice(it, countdownLabel(it)) },
+                options = AutoplayCountdownOptions.map { FlowChoice(it, countdownLabel(it)) },
                 selected = seconds,
                 onSelect = viewModel::setAutoplayCountdown,
                 onDismiss = onDismiss,
@@ -57,10 +57,10 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.MUSIC_VIDEO_QUALITY -> {
             val quality by viewModel.musicVideoQuality.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_music_video_quality_title),
                 description = stringResource(R.string.settings_music_video_quality_summary),
-                options = MusicVideoQuality.entries.map { GlowPlayerChoice(it, musicVideoQualityLabel(it)) },
+                options = MusicVideoQuality.entries.map { FlowChoice(it, musicVideoQualityLabel(it)) },
                 selected = quality,
                 onSelect = viewModel::setMusicVideoQuality,
                 onDismiss = onDismiss,
@@ -69,9 +69,9 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.LONG_PRESS_SPEED -> {
             val speed by viewModel.longPressSpeed.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_appearance_long_press_speed_title),
-                options = LongPressSpeedOptions.map { GlowPlayerChoice(it, longPressSpeedLabel(it)) },
+                options = LongPressSpeedOptions.map { FlowChoice(it, longPressSpeedLabel(it)) },
                 selected = if (speed <= 0f) 0f else speed,
                 onSelect = viewModel::setLongPressSpeed,
                 onDismiss = onDismiss,
@@ -80,10 +80,10 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.DOUBLE_TAP_SEEK -> {
             val seconds by viewModel.doubleTapSeek.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_double_tap_seek_dialog_title),
                 description = stringResource(R.string.player_settings_double_tap_seek_dialog_body),
-                options = DoubleTapSeekOptions.map { GlowPlayerChoice(it, doubleTapSeekLabel(it)) },
+                options = DoubleTapSeekOptions.map { FlowChoice(it, doubleTapSeekLabel(it)) },
                 selected = seconds,
                 onSelect = viewModel::setDoubleTapSeek,
                 onDismiss = onDismiss,
@@ -92,10 +92,10 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.SPEED_SWIPE_SIDE -> {
             val side by viewModel.speedSwipeSide.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_speed_swipe),
                 description = stringResource(R.string.player_settings_speed_swipe_dialog_body),
-                options = SpeedSwipeSide.entries.map { GlowPlayerChoice(it, speedSwipeSideLabel(it)) },
+                options = SpeedSwipeSide.entries.map { FlowChoice(it, speedSwipeSideLabel(it)) },
                 selected = side,
                 onSelect = viewModel::setSpeedSwipeSide,
                 onDismiss = onDismiss,
@@ -104,10 +104,10 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.PINCH_ZOOM -> {
             val mode by viewModel.pinchZoomMode.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_pinch_zoom_title),
                 description = stringResource(R.string.settings_pinch_zoom_dialog_body),
-                options = PinchZoomMode.entries.map { GlowPlayerChoice(it, pinchZoomModeLabel(it)) },
+                options = PinchZoomMode.entries.map { FlowChoice(it, pinchZoomModeLabel(it)) },
                 selected = mode,
                 onSelect = viewModel::setPinchZoomMode,
                 onDismiss = onDismiss,
@@ -116,9 +116,9 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.SEEK_BAR_DRAG -> {
             val drag by viewModel.seekBarDrag.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_seek_bar_drag_title),
-                options = SeekBarDrag.entries.map { GlowPlayerChoice(it, seekBarDragLabel(it), seekBarDragDetail(it)) },
+                options = SeekBarDrag.entries.map { FlowChoice(it, seekBarDragLabel(it), seekBarDragDetail(it)) },
                 selected = drag,
                 onSelect = viewModel::setSeekBarDrag,
                 onDismiss = onDismiss,
@@ -127,10 +127,10 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.VIDEO_NOTIFICATION_BUTTONS -> {
             val buttons by viewModel.videoNotificationButtons.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_video_notification_buttons_title),
                 description = stringResource(R.string.settings_notification_buttons_dialog_body),
-                options = NotificationButtonPair.forVideo.map { GlowPlayerChoice(it, notificationButtonsLabel(it)) },
+                options = NotificationButtonPair.forVideo.map { FlowChoice(it, notificationButtonsLabel(it)) },
                 selected = buttons,
                 onSelect = viewModel::setVideoNotificationButtons,
                 onDismiss = onDismiss,
@@ -139,10 +139,10 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.MUSIC_NOTIFICATION_BUTTONS -> {
             val buttons by viewModel.musicNotificationButtons.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_music_notification_buttons_title),
                 description = stringResource(R.string.settings_notification_buttons_dialog_body),
-                options = NotificationButtonPair.entries.map { GlowPlayerChoice(it, notificationButtonsLabel(it)) },
+                options = NotificationButtonPair.entries.map { FlowChoice(it, notificationButtonsLabel(it)) },
                 selected = buttons,
                 onSelect = viewModel::setMusicNotificationButtons,
                 onDismiss = onDismiss,
@@ -151,9 +151,9 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.AUDIO_BAR_TAP -> {
             val tap by viewModel.audioBarTap.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_audio_bar_tap_title),
-                options = AudioBarTap.entries.map { GlowPlayerChoice(it, audioBarTapLabel(it), audioBarTapDetail(it)) },
+                options = AudioBarTap.entries.map { FlowChoice(it, audioBarTapLabel(it), audioBarTapDetail(it)) },
                 selected = tap,
                 onSelect = viewModel::setAudioBarTap,
                 onDismiss = onDismiss,
@@ -162,9 +162,9 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.SHEET_SPEED -> {
             val speed by viewModel.sheetSpeed.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_sheet_speed_title),
-                options = PlayerSheetSpeed.entries.map { GlowPlayerChoice(it, sheetSpeedLabel(it), sheetSpeedDetail(it)) },
+                options = PlayerSheetSpeed.entries.map { FlowChoice(it, sheetSpeedLabel(it), sheetSpeedDetail(it)) },
                 selected = speed,
                 onSelect = viewModel::setSheetSpeed,
                 onDismiss = onDismiss,
@@ -173,10 +173,10 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.SPEED_SWIPE_STEP -> {
             val step by viewModel.speedSwipeStep.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_speed_swipe_step),
                 description = stringResource(R.string.player_settings_speed_swipe_step_dialog_body),
-                options = SPEED_SWIPE_STEPS.map { GlowPlayerChoice(it, formatMultiplierLabel(it)) },
+                options = SPEED_SWIPE_STEPS.map { FlowChoice(it, formatMultiplierLabel(it)) },
                 selected = step,
                 onSelect = viewModel::setSpeedSwipeStep,
                 onDismiss = onDismiss,
@@ -196,10 +196,10 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.CONTROLS_SHOW_DELAY -> {
             val delay by viewModel.controlsShowDelay.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_controls_show_delay),
                 description = stringResource(R.string.player_settings_controls_show_delay_dialog_body),
-                options = ControlsShowDelay.entries.map { GlowPlayerChoice(it, controlsShowDelayLabel(it)) },
+                options = ControlsShowDelay.entries.map { FlowChoice(it, controlsShowDelayLabel(it)) },
                 selected = delay,
                 onSelect = viewModel::setControlsShowDelay,
                 onDismiss = onDismiss,
@@ -209,12 +209,12 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.AUDIO_LANGUAGE -> {
             val code by viewModel.audioLanguage.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_audio_language_dialog_title),
                 description = stringResource(R.string.player_settings_audio_language_dialog_body),
                 options =
                     listOf(
-                        GlowPlayerChoice(
+                        FlowChoice(
                             PlaybackSettingsViewModel.ORIGINAL_AUDIO,
                             stringResource(R.string.player_settings_audio_original),
                             stringResource(R.string.player_settings_audio_original_desc),
@@ -228,12 +228,12 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.SUBTITLE_LANGUAGE -> {
             val code by viewModel.subtitleLanguage.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_subtitle_language_dialog_title),
                 description = stringResource(R.string.player_settings_subtitle_language_dialog_body),
                 options =
                     listOf(
-                        GlowPlayerChoice(
+                        FlowChoice(
                             CaptionTrackResolver.NO_PREFERRED_LANGUAGE,
                             stringResource(R.string.player_settings_subtitle_language_none),
                             stringResource(R.string.player_settings_subtitle_language_none_desc),
@@ -259,9 +259,9 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.CROSSFADE_DURATION -> {
             val ms by viewModel.crossfadeMs.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_crossfade_duration_title),
-                options = CrossfadePolicy.DURATIONS_MS.map { GlowPlayerChoice(it, crossfadeDurationLabel(it)) },
+                options = CrossfadePolicy.DURATIONS_MS.map { FlowChoice(it, crossfadeDurationLabel(it)) },
                 selected = ms.toLong(),
                 onSelect = viewModel::setCrossfadeMs,
                 onDismiss = onDismiss,
@@ -271,9 +271,9 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.CROSSFADE_CURVE -> {
             val curve by viewModel.crossfadeCurve.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_crossfade_curve_title),
-                options = CrossfadeCurve.entries.map { GlowPlayerChoice(it, crossfadeCurveLabel(it), crossfadeCurveDetail(it)) },
+                options = CrossfadeCurve.entries.map { FlowChoice(it, crossfadeCurveLabel(it), crossfadeCurveDetail(it)) },
                 selected = curve,
                 onSelect = viewModel::setCrossfadeCurve,
                 onDismiss = onDismiss,
@@ -284,9 +284,9 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.PAUSE_FADE_DURATION -> {
             val ms by viewModel.pauseFadeMs.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_pause_fade_duration_title),
-                options = PauseFadePolicy.DURATIONS_MS.map { GlowPlayerChoice(it, pauseFadeDurationLabel(it)) },
+                options = PauseFadePolicy.DURATIONS_MS.map { FlowChoice(it, pauseFadeDurationLabel(it)) },
                 selected = ms.toLong(),
                 onSelect = viewModel::setPauseFadeMs,
                 onDismiss = onDismiss,
@@ -296,9 +296,9 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.SEEK_CROSSFADE_DURATION -> {
             val ms by viewModel.seekCrossfadeMs.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_seek_crossfade_duration_title),
-                options = SeekCrossfadePolicy.DURATIONS_MS.map { GlowPlayerChoice(it, pauseFadeDurationLabel(it)) },
+                options = SeekCrossfadePolicy.DURATIONS_MS.map { FlowChoice(it, pauseFadeDurationLabel(it)) },
                 selected = ms.toLong(),
                 onSelect = viewModel::setSeekCrossfadeMs,
                 onDismiss = onDismiss,
@@ -308,9 +308,9 @@ internal fun PlaybackDialogs(
 
         PlaybackDialog.TRACK_GAP -> {
             val ms by viewModel.trackGapMs.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_track_gap_title),
-                options = TrackGapPolicy.DURATIONS_MS.map { GlowPlayerChoice(it, trackGapLabel(it)) },
+                options = TrackGapPolicy.DURATIONS_MS.map { FlowChoice(it, trackGapLabel(it)) },
                 selected = ms.toLong(),
                 onSelect = viewModel::setTrackGapMs,
                 onDismiss = onDismiss,
@@ -366,13 +366,13 @@ private fun crossfadeCurveDetail(curve: CrossfadeCurve): String =
     )
 
 @Composable
-private fun languageChoices(): List<GlowPlayerChoice<String>> =
+private fun languageChoices(): List<FlowChoice<String>> =
     remember {
         LanguageCatalog.codes
             .map { code ->
                 val localized = LanguageCatalog.displayName(code)
                 val native = LanguageCatalog.nativeName(code)
-                GlowPlayerChoice(code, localized, native.takeIf { it != localized })
+                FlowChoice(code, localized, native.takeIf { it != localized })
             }.sortedBy { it.label }
     }
 
@@ -387,7 +387,7 @@ private fun ShortsModeDialog(
 ) {
     val mode by viewModel.shortsPlaybackMode.collectAsStateWithLifecycle()
     val seconds by viewModel.shortsAutoScrollSeconds.collectAsStateWithLifecycle()
-    GlowPlayerChoiceDialog(
+    FlowChoiceDialog(
         title = stringResource(R.string.player_settings_shorts_playback_mode_dialog_title),
         description = stringResource(R.string.player_settings_shorts_playback_mode_dialog_body),
         options = shortsPlaybackModeChoices(),

@@ -5,7 +5,7 @@ import io.github.clientelitle.glowplayer.data.local.LikedVideoInfo
 import io.github.clientelitle.glowplayer.data.model.Video
 import kotlinx.serialization.Serializable
 
-/** A rating GlowPlayer sent to the account that no read has shown yet; [atMs] is when it was made. */
+/** A rating Flow sent to the account that no read has shown yet; [atMs] is when it was made. */
 @Serializable
 internal data class PendingVote(
     val rating: VideoRating,
@@ -13,7 +13,7 @@ internal data class PendingVote(
     val atMs: Long,
 )
 
-/** What the last read of the account's likes found, and the ratings GlowPlayer made that it has not shown yet. */
+/** What the last read of the account's likes found, and the ratings Flow made that it has not shown yet. */
 @Serializable
 internal data class LikeSyncRecord(
     val seen: Set<String> = emptySet(),
@@ -23,7 +23,7 @@ internal data class LikeSyncRecord(
     val pending: Map<String, PendingVote> = emptyMap(),
     /** The first page of Liked videos as last read, newest first. */
     val top: List<String> = emptyList(),
-    /** GlowPlayer's likes were put in the account's order once; ones imported before that were all dated when they came in. */
+    /** Flow's likes were put in the account's order once; ones imported before that were all dated when they came in. */
     val ordered: Boolean = false,
     /** Videos the account is known to dislike; YouTube lists them nowhere, so each was seen on its own watch page or sent. */
     val disliked: Set<String> = emptySet(),
@@ -35,18 +35,18 @@ internal class AccountLike(
     val music: Boolean,
 )
 
-/** GlowPlayer's own rating of a video. */
+/** Flow's own rating of a video. */
 internal enum class LocalRating {
     LIKED,
     DISLIKED,
 }
 
 internal class LikeSyncPlan(
-    /** Liked on the account and not in GlowPlayer: liked in GlowPlayer too. */
+    /** Liked on the account and not in Flow: liked in Flow too. */
     val like: List<AccountLike>,
-    /** Liked in GlowPlayer, gone from the account two reads in a row: no longer liked in GlowPlayer. */
+    /** Liked in Flow, gone from the account two reads in a row: no longer liked in Flow. */
     val drop: Set<String>,
-    /** Ratings GlowPlayer made that the account still does not show: sent again. */
+    /** Ratings Flow made that the account still does not show: sent again. */
     val resend: Map<String, PendingVote>,
     /** Pending ratings settled, by the time each was made, so a newer one made meanwhile stays. */
     val settled: Map<String, Long>,
@@ -57,14 +57,14 @@ internal class LikeSyncPlan(
 )
 
 /**
- * Brings GlowPlayer's likes in step with a read of the account's: [account] as read, [complete] when every page arrived,
- * [local] GlowPlayer's own ratings, [record] the last read (null the first time).
+ * Brings Flow's likes in step with a read of the account's: [account] as read, [complete] when every page arrived,
+ * [local] Flow's own ratings, [record] the last read (null the first time).
  *
- * - A like the account has is added to GlowPlayer, unless GlowPlayer made a rating of that video the account does not show yet:
- *   then GlowPlayer's is the newer choice, and it is sent again.
- * - A like GlowPlayer holds that the account had at the last read and has no longer is dropped once two reads agree (complete
+ * - A like the account has is added to Flow, unless Flow made a rating of that video the account does not show yet:
+ *   then Flow's is the newer choice, and it is sent again.
+ * - A like Flow holds that the account had at the last read and has no longer is dropped once two reads agree (complete
  *   reads, or first pages that show it gone, see [goneFromTop]), so one short answer never takes a like away. Likes the
- *   account never had stay: they were made in GlowPlayer.
+ *   account never had stay: they were made in Flow.
  * - A rating is pending only until YouTube takes it; one whose send failed is settled once a read shows it (a like
  *   listed; a removal or dislike gone from a complete read), and given up after [PENDING_MAX_MS].
  */
@@ -161,9 +161,9 @@ internal fun withMissing(
 }
 
 /**
- * When each like of [account] counts as made, so GlowPlayer's lists, which sort by date, keep the account's order: YouTube
- * gives the order but no dates. Songs follow Liked music and the rest Liked videos, as GlowPlayer lists them apart. A like
- * GlowPlayer lacks ([likedAt] has no date for it) goes between its neighbours; with [fixOrder] one GlowPlayer holds that is dated
+ * When each like of [account] counts as made, so Flow's lists, which sort by date, keep the account's order: YouTube
+ * gives the order but no dates. Songs follow Liked music and the rest Liked videos, as Flow lists them apart. A like
+ * Flow lacks ([likedAt] has no date for it) goes between its neighbours; with [fixOrder] one Flow holds that is dated
  * newer than the like above it is moved down to it as well.
  */
 internal fun likeDates(
@@ -205,8 +205,8 @@ private fun datesInOrder(
 }
 
 /**
- * [liked], GlowPlayer's own likes, that a read of the account's puts right: dated as [dates] says, and turned into a song like
- * when YouTube Music lists it among the liked songs, or GlowPlayer's Liked music would miss it.
+ * [liked], Flow's own likes, that a read of the account's puts right: dated as [dates] says, and turned into a song like
+ * when YouTube Music lists it among the liked songs, or Flow's Liked music would miss it.
  */
 internal fun likeCorrections(
     account: List<AccountLike>,

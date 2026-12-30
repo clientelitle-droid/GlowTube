@@ -143,7 +143,7 @@ private fun StackedCardText(
             style = if (dense) MaterialTheme.typography.cardTitleSmall else MaterialTheme.typography.cardTitle,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
 
         Text(
@@ -162,7 +162,7 @@ private fun StackedCardText(
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
             maxLines = if (dense) 1 else 2,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
 
         MembersOnlyLabel(video)

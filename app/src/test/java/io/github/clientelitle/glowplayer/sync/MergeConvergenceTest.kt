@@ -139,7 +139,7 @@ class MergeConvergenceTest {
 
         val wire = SyncSerialization.encodeSubscriptions(SubscriptionsMerger.merge(kept, removed)).lines.single()
         assertEquals(
-            "the shape GlowPlayer Desktop emits",
+            "the shape Flow Desktop emits",
             """{"channelIds":["UC1"],"deleted":false,"hlc":"${hlc(
                 300,
                 0,

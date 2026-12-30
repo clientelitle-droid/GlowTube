@@ -31,8 +31,8 @@ import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMe
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarStack
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelOrganizeTarget
 import io.github.clientelitle.glowplayer.ui.components.shared.CollaboratorsBottomSheet
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButton
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButtonSize
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButtonSize
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaStudioButton
 import io.github.clientelitle.glowplayer.ui.components.shared.StudioLinks
 import io.github.clientelitle.glowplayer.ui.components.shared.card.rememberCollaboratorChannelDisplayName
@@ -148,7 +148,7 @@ internal fun VideoInfoSection(
                 style = MaterialTheme.typography.headlineMediumEmphasized,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = if (titleMaxLines <= 0) Int.MAX_VALUE else titleMaxLines,
-                overflow = if (titleMaxLines <= 0) TextOverglowplayer.Clip else TextOverglowplayer.Ellipsis,
+                overflow = if (titleMaxLines <= 0) TextOverflow.Clip else TextOverflow.Ellipsis,
                 modifier =
                     Modifier.combinedClickable(
                         onClick = onDescriptionClick,
@@ -239,7 +239,7 @@ internal fun VideoInfoSection(
                                 ),
                             color = MaterialTheme.colorScheme.onBackground,
                             maxLines = 1,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
                         // A collaboration names several channels, and the badge belongs to one of them.
@@ -268,8 +268,8 @@ internal fun VideoInfoSection(
                 )
             } else if (!isDeviceFile && collaborators.size > 1) {
                 // One button cannot name which channel it follows, so it opens the list that can (#1160).
-                GlowPlayerSubscribeButton(
-                    size = GlowPlayerSubscribeButtonSize.Compact,
+                FlowSubscribeButton(
+                    size = FlowSubscribeButtonSize.Compact,
                     isSubscribed = collaborators.any { it.channelId in subscribedCollaboratorIds },
                     onSubscribeClick = { showCollaborators = true },
                     onSubscribedClick = { showCollaborators = true },
@@ -287,8 +287,8 @@ internal fun VideoInfoSection(
                             },
                         isSubscribed = isSubscribed,
                     )
-                GlowPlayerSubscribeButton(
-                    size = GlowPlayerSubscribeButtonSize.Compact,
+                FlowSubscribeButton(
+                    size = FlowSubscribeButtonSize.Compact,
                     isSubscribed = isSubscribed,
                     isNotificationsEnabled = isNotificationsEnabled,
                     onSubscribeClick = onSubscribeClick,
@@ -352,7 +352,7 @@ internal fun VideoInfoSection(
     }
 }
 
-/** The hashtags or the place above the title; a hashtag searches for itself, as GlowPlayer has no hashtag page. */
+/** The hashtags or the place above the title; a hashtag searches for itself, as Flow has no hashtag page. */
 @Composable
 private fun VideoSuperTitle(line: RichText) {
     val navigator = LocalMediaNavigator.current
@@ -363,7 +363,7 @@ private fun VideoSuperTitle(line: RichText) {
         text = text,
         style = MaterialTheme.typography.labelMedium,
         maxLines = 1,
-        overflow = TextOverglowplayer.Ellipsis,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 

@@ -59,7 +59,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -91,14 +91,14 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.innertube.pages.channel.ChannelHeader
 import io.github.clientelitle.glowplayer.innertube.pages.channel.ChannelTabKind
 import io.github.clientelitle.glowplayer.ui.components.channel.ChannelBanner
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelOrganizeTarget
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerGoneState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowGoneState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButton
 import io.github.clientelitle.glowplayer.ui.components.shared.FullSizeImageDialog
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPostCommentsSheet
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberChannelOrganizeActions
@@ -173,7 +173,7 @@ fun ChannelScreen(
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background),
         ) {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = {
                     androidx.compose.animation.AnimatedVisibility(
                         visible = showCollapsedChannelTitle && collapsedChannelTitle.isNotBlank(),
@@ -183,7 +183,7 @@ fun ChannelScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 },
@@ -224,11 +224,11 @@ fun ChannelScreen(
             Box(modifier = Modifier.fillMaxSize()) {
                 when {
                     uiState.isLoading -> {
-                        GlowPlayerLoadingIndicator()
+                        FlowLoadingIndicator()
                     }
 
                     uiState.isGone -> {
-                        GlowPlayerGoneState(
+                        FlowGoneState(
                             message = uiState.error.orEmpty(),
                             icon = Icons.Outlined.PersonOff,
                             onBack = onBackClick,
@@ -237,7 +237,7 @@ fun ChannelScreen(
                     }
 
                     uiState.error != null -> {
-                        GlowPlayerErrorState(
+                        FlowErrorState(
                             error = uiState.error ?: stringResource(R.string.failed_to_load_channel),
                             onRetry = { viewModel.loadChannel(channelUrl) },
                             modifier = Modifier.align(Alignment.Center),

@@ -3,8 +3,8 @@ package io.github.clientelitle.glowplayer.data.notes
 import io.github.clientelitle.glowplayer.data.local.dao.NoteDao
 import io.github.clientelitle.glowplayer.data.local.entity.NoteEntity
 import io.github.clientelitle.glowplayer.data.model.Video
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -59,12 +59,12 @@ class NotesRepository
         fun observe(
             kind: NoteKind,
             targetId: String,
-        ): GlowPlayer<Note?> = noteDao.observe(kind.idFor(targetId)).map { it?.toNote() }
+        ): Flow<Note?> = noteDao.observe(kind.idFor(targetId)).map { it?.toNote() }
 
         /** Newest edit first. */
-        fun observeAll(): GlowPlayer<List<Note>> = noteDao.observeAll().map { notes -> notes.mapNotNull { it.toNote() } }
+        fun observeAll(): Flow<List<Note>> = noteDao.observeAll().map { notes -> notes.mapNotNull { it.toNote() } }
 
-        fun observeCount(): GlowPlayer<Int> = noteDao.observeCount()
+        fun observeCount(): Flow<Int> = noteDao.observeCount()
 
         suspend fun get(
             kind: NoteKind,

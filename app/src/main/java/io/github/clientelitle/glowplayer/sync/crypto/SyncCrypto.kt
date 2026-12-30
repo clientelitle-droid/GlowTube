@@ -7,7 +7,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * GLOWPLAYER-SYNC/1 cryptography. Implements the byte-exact scheme so that frames sealed by the Rust desktop
+ * FLOW-SYNC/1 cryptography. Implements the byte-exact scheme so that frames sealed by the Rust desktop
  * (RustCrypto `aes-gcm` / `hkdf` / `hmac`) open here and vice-versa.
  *
  * Primitives (all standard JCE, hardware-accelerated where available):

@@ -4,13 +4,13 @@ import io.github.clientelitle.glowplayer.data.model.LiveChatMessage
 import io.github.clientelitle.glowplayer.data.repository.LiveChatRepository
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 
 /** What the replay needs from the player: whether this video is playing, and where it is. */
 internal interface ChatReplayPlayback {
-    fun isPlaying(videoId: String): GlowPlayer<Boolean>
+    fun isPlaying(videoId: String): Flow<Boolean>
 
     suspend fun positionMs(): Long
 }

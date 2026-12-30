@@ -8,12 +8,12 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class MusicVideoLyricsTimingTest {
-    private val setting = MutableStateGlowPlayer(true)
+    private val setting = MutableStateFlow(true)
     private val preferences = mockk<PlayerPreferences> { every { lyricsSponsorBlockTiming } returns setting }
     private val repository = mockk<SponsorBlockRepository>()
     private val timing = MusicVideoLyricsTiming(preferences, repository)

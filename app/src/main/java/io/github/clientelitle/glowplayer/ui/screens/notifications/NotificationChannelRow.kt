@@ -111,7 +111,7 @@ internal fun NotificationChannelRow(
                     Text(
                         text = stringResource(R.string.notifications_meta, row.channelName, time),
                         maxLines = 1,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             },
@@ -122,7 +122,7 @@ internal fun NotificationChannelRow(
             Text(
                 text = pluralStringResource(R.plurals.notifications_channel_uploads, row.notifications.size, row.notifications.size),
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
                 fontWeight = if (isNew) FontWeight.SemiBold else null,
             )
         }

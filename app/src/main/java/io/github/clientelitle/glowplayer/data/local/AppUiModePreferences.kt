@@ -8,8 +8,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import io.github.clientelitle.glowplayer.platform.AppUiMode
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 private val Context.appUiModeDataStore: DataStore<Preferences> by safePreferencesDataStore(name = "app_ui_mode", scope = StoreScope.DEVICE)
@@ -22,7 +22,7 @@ class AppUiModePreferences
     ) {
         private val appContext = context.applicationContext
 
-        val mode: GlowPlayer<AppUiMode> =
+        val mode: Flow<AppUiMode> =
             appContext.appUiModeDataStore.data.map { preferences ->
                 AppUiMode.fromStorage(preferences[MODE])
             }

@@ -28,12 +28,12 @@ import io.github.clientelitle.glowplayer.ui.components.library.LibraryShelfVideo
 import io.github.clientelitle.glowplayer.ui.components.library.LibraryShortsShelf
 import io.github.clientelitle.glowplayer.ui.components.shared.card.smallThumbnails
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.sharedQuickActionsViewModel
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
+import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 internal fun LibraryMediaShelfRoute(
     section: LibrarySection,
-    itemsGlowPlayer: StateGlowPlayer<List<LibraryMediaItem>?>,
+    itemsFlow: StateFlow<List<LibraryMediaItem>?>,
     onTitleClick: () -> Unit,
     onVideoClick: (Video) -> Unit,
     onMusicClick: (MusicTrack, List<MusicTrack>, String) -> Unit,
@@ -41,7 +41,7 @@ internal fun LibraryMediaShelfRoute(
     onDownloadedMusicClick: (List<DownloadedTrack>, Int) -> Unit,
     emptyMessage: String? = null,
 ) {
-    val items by itemsGlowPlayer.collectAsStateWithLifecycle()
+    val items by itemsFlow.collectAsStateWithLifecycle()
     val title = section.title
     when {
         items == null -> {
@@ -76,14 +76,14 @@ internal fun LibraryMediaShelfRoute(
 @Composable
 internal fun LibraryPlaylistsShelf(
     section: LibrarySection,
-    videoPlaylistsGlowPlayer: StateGlowPlayer<List<PlaylistInfo>?>?,
-    musicPlaylistsGlowPlayer: StateGlowPlayer<List<PlaylistInfo>?>?,
+    videoPlaylistsFlow: StateFlow<List<PlaylistInfo>?>?,
+    musicPlaylistsFlow: StateFlow<List<PlaylistInfo>?>?,
     onTitleClick: () -> Unit,
     onVideoPlaylistClick: (String) -> Unit,
     onMusicPlaylistClick: (String) -> Unit,
 ) {
-    val videoPlaylists = videoPlaylistsGlowPlayer?.collectAsStateWithLifecycle()?.value
-    val musicPlaylists = musicPlaylistsGlowPlayer?.collectAsStateWithLifecycle()?.value
+    val videoPlaylists = videoPlaylistsFlow?.collectAsStateWithLifecycle()?.value
+    val musicPlaylists = musicPlaylistsFlow?.collectAsStateWithLifecycle()?.value
     val title = section.title
 
     if (videoPlaylists == null && musicPlaylists == null) {
@@ -128,11 +128,11 @@ internal fun LibraryPlaylistsShelf(
 @Composable
 internal fun LibraryVideoShelf(
     section: LibrarySection,
-    videosGlowPlayer: StateGlowPlayer<List<Video>?>,
+    videosFlow: StateFlow<List<Video>?>,
     onTitleClick: () -> Unit,
     onVideoClick: (Video) -> Unit,
 ) {
-    val videos by videosGlowPlayer.collectAsStateWithLifecycle()
+    val videos by videosFlow.collectAsStateWithLifecycle()
     val title = section.title
     when {
         videos == null -> {
@@ -171,11 +171,11 @@ internal fun LibraryVideoShelf(
 @Composable
 internal fun LibraryShortsShelfRoute(
     section: LibrarySection,
-    shortsGlowPlayer: StateGlowPlayer<List<Video>?>,
+    shortsFlow: StateFlow<List<Video>?>,
     onTitleClick: () -> Unit,
     onShortClick: (Video) -> Unit,
 ) {
-    val shorts by shortsGlowPlayer.collectAsStateWithLifecycle()
+    val shorts by shortsFlow.collectAsStateWithLifecycle()
     val title = section.title
     when {
         shorts == null -> {

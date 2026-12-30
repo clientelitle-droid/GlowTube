@@ -8,7 +8,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * What may start the saved music queue after GlowPlayer was closed: a Play button on headphones (#1450),
+ * What may start the saved music queue after Flow was closed: a Play button on headphones (#1450),
  * and the card Android itself keeps for a finished player (#2996). Both are off after a video plays
  * and while the setting is off; music playing with the setting on turns them back on. Close only turns
  * the headphones off, since the card that stays behind is there to be played. Media3 asks on the main

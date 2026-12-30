@@ -10,7 +10,7 @@ import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.Quick
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsViewModel
 import io.github.clientelitle.glowplayer.ui.screens.player.VideoPlayerViewModel
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 

@@ -76,14 +76,14 @@ abstract class AuthModule {
     abstract fun liveChatAccount(account: YouTubeLiveChatAccount): LiveChatAccount
 
     companion object {
-        /** One session per GlowPlayer profile, in that profile's never-backed-up folder, under a key only it uses. */
+        /** One session per Flow profile, in that profile's never-backed-up folder, under a key only it uses. */
         @Provides
         @Singleton
         fun sessionManager(
             @ApplicationContext context: Context,
         ): SessionManager {
             val profile = ActiveProfile.get(context).id
-            val store = KeystoreSessionStore(File(ProfileFiles.noBackupRoot(context), "youtube_session.bin"), "glowplayer_yt_session_v1_$profile")
+            val store = KeystoreSessionStore(File(ProfileFiles.noBackupRoot(context), "youtube_session.bin"), "flow_yt_session_v1_$profile")
             return SessionManager(store, epochSeconds = { System.currentTimeMillis() / 1000 })
         }
     }

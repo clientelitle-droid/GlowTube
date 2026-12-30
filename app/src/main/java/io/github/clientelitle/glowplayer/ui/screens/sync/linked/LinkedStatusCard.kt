@@ -101,7 +101,7 @@ internal fun LinkedStatusCard(
                         ),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = status,

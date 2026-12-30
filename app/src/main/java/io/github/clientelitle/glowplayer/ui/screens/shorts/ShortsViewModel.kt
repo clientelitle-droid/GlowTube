@@ -20,7 +20,7 @@ import io.github.clientelitle.glowplayer.data.local.SavedShorts
 import io.github.clientelitle.glowplayer.data.model.Comment
 import io.github.clientelitle.glowplayer.data.model.ShortVideo
 import io.github.clientelitle.glowplayer.data.model.toVideo
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.data.repository.YouTubeRepository
 import io.github.clientelitle.glowplayer.data.shorts.ShortAudioTrack
@@ -48,13 +48,13 @@ import io.github.clientelitle.glowplayer.utils.LoadErrorKind
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -78,8 +78,8 @@ class ShortsViewModel
         private val reelLog: ShortsReelLog,
         accountActions: Optional<AccountActions> = Optional.empty(),
     ) : ViewModel() {
-        private val _uiState = MutableStateGlowPlayer(ShortsUiState())
-        val uiState: StateGlowPlayer<ShortsUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(ShortsUiState())
+        val uiState: StateFlow<ShortsUiState> = _uiState.asStateFlow()
 
         private var queue: ShortsQueueController? = null
         private var loadedSource: ShortsQueueSource? = null
@@ -98,15 +98,15 @@ class ShortsViewModel
                 fetchTimeoutMs = COMMENTS_FETCH_TIMEOUT_MS,
             )
 
-        val commentsState: StateGlowPlayer<List<Comment>> = comments.comments
-        val isLoadingComments: StateGlowPlayer<Boolean> = comments.isLoading
-        val commentSortOptions: StateGlowPlayer<List<VideoCommentSort>> = comments.sortOptions
-        val isLoadingMoreComments: StateGlowPlayer<Boolean> = comments.isLoadingMore
-        val hasMoreComments: StateGlowPlayer<Boolean> = comments.hasMore
-        val commentTotalText: StateGlowPlayer<String?> = comments.totalText
-        val commentsDisabled: StateGlowPlayer<Boolean> = comments.isDisabled
+        val commentsState: StateFlow<List<Comment>> = comments.comments
+        val isLoadingComments: StateFlow<Boolean> = comments.isLoading
+        val commentSortOptions: StateFlow<List<VideoCommentSort>> = comments.sortOptions
+        val isLoadingMoreComments: StateFlow<Boolean> = comments.isLoadingMore
+        val hasMoreComments: StateFlow<Boolean> = comments.hasMore
+        val commentTotalText: StateFlow<String?> = comments.totalText
+        val commentsDisabled: StateFlow<Boolean> = comments.isDisabled
 
-        val oldestCommentsCapped: StateGlowPlayer<Boolean> = comments.oldestCapped
+        val oldestCommentsCapped: StateFlow<Boolean> = comments.oldestCapped
 
         private val enricher =
             ShortsReelEnricher(
@@ -124,13 +124,13 @@ class ShortsViewModel
 
         private val engagementState = ShortsEngagementState(viewModelScope, engagement, savedShorts, reelLog::acted)
 
-        private val _restoredPage = MutableSharedGlowPlayer<Int>(extraBufferCapacity = 1)
+        private val _restoredPage = MutableSharedFlow<Int>(extraBufferCapacity = 1)
 
         /** The page a short an Undo put back sits on; the pager keeps the short it shows, so it has to be moved there. */
-        val restoredPage: SharedGlowPlayer<Int> = _restoredPage.asSharedGlowPlayer()
+        val restoredPage: SharedFlow<Int> = _restoredPage.asSharedFlow()
 
-        private val _snackbarMessage = MutableStateGlowPlayer<ShortsMessage?>(null)
-        val snackbarMessage: StateGlowPlayer<ShortsMessage?> = _snackbarMessage.asStateGlowPlayer()
+        private val _snackbarMessage = MutableStateFlow<ShortsMessage?>(null)
+        val snackbarMessage: StateFlow<ShortsMessage?> = _snackbarMessage.asStateFlow()
 
         fun clearSnackbar() {
             _snackbarMessage.value = null
@@ -156,11 +156,11 @@ class ShortsViewModel
                 )
         }
 
-        fun isVideoLikedState(videoId: String): StateGlowPlayer<Boolean> = engagementState.isLiked(videoId)
+        fun isVideoLikedState(videoId: String): StateFlow<Boolean> = engagementState.isLiked(videoId)
 
-        fun isChannelSubscribedState(channelId: String): StateGlowPlayer<Boolean> = engagementState.isSubscribed(channelId)
+        fun isChannelSubscribedState(channelId: String): StateFlow<Boolean> = engagementState.isSubscribed(channelId)
 
-        fun isShortSavedState(videoId: String): StateGlowPlayer<Boolean> = engagementState.isSaved(videoId)
+        fun isShortSavedState(videoId: String): StateFlow<Boolean> = engagementState.isSaved(videoId)
 
         /**
          * Opens the queue for [source]. Every surface funnels through here; which loader that needs,
@@ -314,7 +314,7 @@ class ShortsViewModel
 
         fun loadShortDescription(videoId: String) = enricher.loadDescription(videoId)
 
-        val shortDescriptionPages: StateGlowPlayer<Map<String, VideoDescriptionPage>> = enricher.descriptionPages
+        val shortDescriptionPages: StateFlow<Map<String, VideoDescriptionPage>> = enricher.descriptionPages
 
         suspend fun toggleLike(short: ShortVideo) = engagementState.toggleLike(short)
 
@@ -387,7 +387,7 @@ class ShortsViewModel
             reelLog.acted(short, ShortsReelEvent.WANT_MORE)
             viewModelScope.launch(PerformanceDispatcher.networkIO) {
                 try {
-                    GlowPlayerNeuroEngine.onVideoInteraction(short.toVideo(), InteractionType.LIKED)
+                    FlowNeuroEngine.onVideoInteraction(short.toVideo(), InteractionType.LIKED)
                     val page = feed.chainFrom(short)
                     if (queue?.mergeDiscovery(page) != ShortsQueueChange.None) publishQueue()
                     _snackbarMessage.value = ShortsMessage(context.getString(R.string.shorts_showing_more_like_this))

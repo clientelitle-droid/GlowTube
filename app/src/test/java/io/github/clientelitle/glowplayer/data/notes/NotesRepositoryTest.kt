@@ -2,10 +2,10 @@ package io.github.clientelitle.glowplayer.data.notes
 
 import io.github.clientelitle.glowplayer.data.local.dao.NoteDao
 import io.github.clientelitle.glowplayer.data.local.entity.NoteEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -13,19 +13,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NotesRepositoryTest {
-    private val rows = MutableStateGlowPlayer<Map<String, NoteEntity>>(emptyMap())
+    private val rows = MutableStateFlow<Map<String, NoteEntity>>(emptyMap())
 
     private val dao =
         object : NoteDao {
-            override fun observe(id: String): GlowPlayer<NoteEntity?> = rows.map { it[id] }
+            override fun observe(id: String): Flow<NoteEntity?> = rows.map { it[id] }
 
             override suspend fun get(id: String): NoteEntity? = rows.value[id]
 
             override suspend fun getAll(): List<NoteEntity> = rows.value.values.sortedByDescending { it.updatedAt }
 
-            override fun observeAll(): GlowPlayer<List<NoteEntity>> = rows.map { it.values.sortedByDescending { note -> note.updatedAt } }
+            override fun observeAll(): Flow<List<NoteEntity>> = rows.map { it.values.sortedByDescending { note -> note.updatedAt } }
 
-            override fun observeCount(): GlowPlayer<Int> = rows.map { it.size }
+            override fun observeCount(): Flow<Int> = rows.map { it.size }
 
             override suspend fun updateSubject(
                 id: String,

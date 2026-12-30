@@ -9,7 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -19,11 +19,11 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.ui.components.home.HomePreviewControls
 import io.github.clientelitle.glowplayer.ui.components.home.HomePreviewControlsState
 import io.github.clientelitle.glowplayer.ui.components.home.HomePreviewSurface
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
  * Feeds [viewModel] what Home knows: whether it is in the foreground, and which card the grid's
- * layout puts in the preview spot. The layout is read in a snapshotGlowPlayer, never in composition, and
+ * layout puts in the preview spot. The layout is read in a snapshotFlow, never in composition, and
  * only while the gate is open.
  */
 @Composable
@@ -42,7 +42,7 @@ internal fun HomePreviewEffects(
     val previewable = remember(videos) { videos.filter(Video::canPreview).mapTo(HashSet()) { it.id } }
     LaunchedEffect(gridState, previewable, gate.open) {
         if (!gate.open) return@LaunchedEffect
-        snapshotGlowPlayer {
+        snapshotFlow {
             val info = gridState.layoutInfo
             HomePreviewSelection.select(
                 slots = info.previewSlots(),

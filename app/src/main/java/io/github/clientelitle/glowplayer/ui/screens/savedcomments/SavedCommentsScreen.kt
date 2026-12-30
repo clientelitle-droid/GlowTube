@@ -21,9 +21,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.comments.SavedComment
 import io.github.clientelitle.glowplayer.data.comments.SavedCommentTarget
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
 import io.github.clientelitle.glowplayer.ui.components.layout.floatAboveBottomChrome
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.shared.savedcomments.sharedCommentSavesViewModel
 import kotlinx.coroutines.launch
 
@@ -52,8 +52,8 @@ internal fun SavedCommentsScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
-        topBar = { GlowPlayerTopBar(title = stringResource(R.string.saved_comments_title), onBack = onBackClick) },
-        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalGlowPlayerBottomInsets.current)) },
+        topBar = { FlowTopBar(title = stringResource(R.string.saved_comments_title), onBack = onBackClick) },
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current)) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {

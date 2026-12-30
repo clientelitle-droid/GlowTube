@@ -39,11 +39,11 @@ import io.github.clientelitle.glowplayer.data.notes.NoteKind
 import io.github.clientelitle.glowplayer.data.notes.NoteMoments
 import io.github.clientelitle.glowplayer.ui.components.layout.flowContentPadding
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaThumbnail
 import io.github.clientelitle.glowplayer.utils.formatDurationMillis
 
@@ -73,7 +73,7 @@ internal fun NotesListPane(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        GlowPlayerSearchField(
+        FlowSearchField(
             query = state.query,
             onQueryChange = onQueryChange,
             placeholder = stringResource(R.string.notes_search_placeholder),
@@ -84,12 +84,12 @@ internal fun NotesListPane(
             leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
             releaseFocusWithKeyboard = true,
         )
-        GlowPlayerConnectedToggleGroup(
+        FlowConnectedToggleGroup(
             options =
                 listOf(
-                    GlowPlayerToggleOption(NotesFilter.All, stringResource(R.string.notes_filter_all)),
-                    GlowPlayerToggleOption(NotesFilter.Videos, stringResource(R.string.notes_filter_videos)),
-                    GlowPlayerToggleOption(NotesFilter.Channels, stringResource(R.string.notes_filter_channels)),
+                    FlowToggleOption(NotesFilter.All, stringResource(R.string.notes_filter_all)),
+                    FlowToggleOption(NotesFilter.Videos, stringResource(R.string.notes_filter_videos)),
+                    FlowToggleOption(NotesFilter.Channels, stringResource(R.string.notes_filter_channels)),
                 ),
             selected = state.filter,
             onSelected = onFilterChange,
@@ -98,11 +98,11 @@ internal fun NotesListPane(
 
         when {
             state.all == null -> {
-                GlowPlayerLoadingIndicator()
+                FlowLoadingIndicator()
             }
 
             state.all.isEmpty() -> {
-                GlowPlayerEmptyState(
+                FlowEmptyState(
                     title = stringResource(R.string.notes_empty_title),
                     subtitle = stringResource(R.string.notes_empty_body),
                     icon = Icons.Outlined.StickyNote2,
@@ -110,7 +110,7 @@ internal fun NotesListPane(
             }
 
             state.visible.isEmpty() -> {
-                GlowPlayerEmptyState(
+                FlowEmptyState(
                     title = stringResource(R.string.notes_no_match_title),
                     subtitle = stringResource(R.string.notes_no_match_body),
                     icon = Icons.Default.Search,
@@ -194,7 +194,7 @@ private fun NoteListItem(
                         text = subject?.title ?: stringResource(if (isVideo) R.string.note_unknown_video else R.string.note_channel_note),
                         style = MaterialTheme.typography.titleSmall,
                         maxLines = 2,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     val byline = if (isVideo) subject?.channelName else stringResource(R.string.note_channel_note)
                     if (!byline.isNullOrBlank()) {
@@ -203,7 +203,7 @@ private fun NoteListItem(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Text(
@@ -239,7 +239,7 @@ private fun NoteListItem(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = PREVIEW_LINES,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

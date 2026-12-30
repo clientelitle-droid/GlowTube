@@ -12,10 +12,10 @@ import io.github.clientelitle.glowplayer.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
@@ -23,7 +23,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Reminds the viewer to take a break after the chosen time with GlowPlayer on screen. It only runs while GlowPlayer is on screen, so
+ * Reminds the viewer to take a break after the chosen time with Flow on screen. It only runs while Flow is on screen, so
  * nothing wakes the device when it isn't: leaving cancels the one pending delay, and coming back waits out the rest.
  */
 @Singleton
@@ -40,7 +40,7 @@ class BreakReminderTimer
         )
 
         private val clock = BreakClock()
-        private val onScreen = MutableStateGlowPlayer(false)
+        private val onScreen = MutableStateFlow(false)
         private var countedFor: BreakSettings? = null
 
         fun install() {

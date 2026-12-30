@@ -17,7 +17,7 @@ import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.data.local.WatchProgressStore
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.ChannelMemoryRepository
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.LiveTitlePlay
 import io.github.clientelitle.glowplayer.data.recommendation.NeighbourChannelsRepository
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroLengthBand
@@ -32,19 +32,19 @@ import io.github.clientelitle.glowplayer.ui.screens.home.chips.ChipFeedContext
 import io.github.clientelitle.glowplayer.ui.screens.home.chips.HomeChip
 import io.github.clientelitle.glowplayer.ui.screens.home.chips.HomeChipFeeds
 import io.github.clientelitle.glowplayer.ui.screens.home.chips.HomeChipsState
-import io.github.clientelitle.glowplayer.utils.GlowPlayerCrashHandler
+import io.github.clientelitle.glowplayer.utils.FlowCrashHandler
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.drop
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.receiveAsGlowPlayer
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
@@ -100,7 +100,7 @@ class HomeViewModel
 
         /** The comments sheet of a post on the account feed's Home. */
         val postComments = PostCommentsLoader(viewModelScope)
-        val uiState: StateGlowPlayer<HomeUiState> =
+        val uiState: StateFlow<HomeUiState> =
             _uiState
                 .map(HomeUiState::withUniqueLazyContent)
                 .stateIn(
@@ -114,7 +114,7 @@ class HomeViewModel
         private val refreshFailureEvents = Channel<Unit>(Channel.CONFLATED)
 
         /** A refresh that failed while the old feed stayed on screen. */
-        internal val refreshFailures: GlowPlayer<Unit> = refreshFailureEvents.receiveAsGlowPlayer()
+        internal val refreshFailures: Flow<Unit> = refreshFailureEvents.receiveAsFlow()
 
         // Neighbour cards already counted as shown; an ignored neighbour is dropped after a few.
         private val shownNeighbourCards = ConcurrentHashMap.newKeySet<String>()
@@ -174,8 +174,8 @@ class HomeViewModel
 
         private val accountFeed = HomeAccountFeed(viewModelScope, session, accountFeeds.orElse(null), playerPreferences.homeSource)
 
-        /** A message each time the account's feed handed Home back to GlowPlayer's own. */
-        internal val accountFeedFallbacks: GlowPlayer<Int> = accountFeed.fallbacks
+        /** A message each time the account's feed handed Home back to Flow's own. */
+        internal val accountFeedFallbacks: Flow<Int> = accountFeed.fallbacks
 
         private val loadMore: HomeLoadMore =
             FeedPrefetchQueue(
@@ -200,12 +200,12 @@ class HomeViewModel
             }
 
         /** The chips above the feed and what the selected one shows; All alone hides the row while chips are off. */
-        internal val chips: StateGlowPlayer<HomeChipsState> =
+        internal val chips: StateFlow<HomeChipsState> =
             combine(chipFeeds.state, playerPreferences.homeChipsEnabled) { state, enabled ->
                 if (enabled) state else HomeChipsState(chips = listOf(HomeChip.All))
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_TIMEOUT_MS), chipFeeds.state.value)
 
-        internal val newVideosButtonEnabled: StateGlowPlayer<Boolean> =
+        internal val newVideosButtonEnabled: StateFlow<Boolean> =
             playerPreferences.homeNewVideosButtonEnabled
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_TIMEOUT_MS), true)
 
@@ -218,7 +218,7 @@ class HomeViewModel
         private val feedSizeGauge = { _uiState.value.videos.size }
 
         init {
-            GlowPlayerCrashHandler.recordPhase("home", "HomeViewModel init")
+            FlowCrashHandler.recordPhase("home", "HomeViewModel init")
             memoryGauges.register(HOME_FEED_GAUGE, feedSizeGauge)
             viewModelScope.launch(PerformanceDispatcher.networkIO) { enricher.enrichLandedChannels() }
             chipFeeds.attach(
@@ -230,7 +230,7 @@ class HomeViewModel
                 playerPreferences.homeTitlePhrases.distinctUntilChanged().collect { on ->
                     _uiState.update { it.copy(readsTitles = on) }
                     launch {
-                        GlowPlayerNeuroEngine.syncTitleInterests(appContext, stillInHistory = { viewHistory.readProgressRows(it).size }) {
+                        FlowNeuroEngine.syncTitleInterests(appContext, stillInHistory = { viewHistory.readProgressRows(it).size }) {
                             NeuroTitleRebuild.rows(viewHistory.getRecentTimedVideoHistory(NeuroTitleRebuild.HISTORY_ROWS))
                         }
                     }
@@ -243,14 +243,14 @@ class HomeViewModel
                 }
             }
             if (accountFeeds.isPresent) {
-                viewModelScope.launch { if (accountFeed.isChosen()) accountFeed.load(::startGlowPlayerFeed) else startGlowPlayerFeed() }
+                viewModelScope.launch { if (accountFeed.isChosen()) accountFeed.load(::startFlowFeed) else startFlowFeed() }
                 accountFeed.watchChoice(::reloadFeed)
             } else {
-                startGlowPlayerFeed()
+                startFlowFeed()
             }
         }
 
-        private fun startGlowPlayerFeed() {
+        private fun startFlowFeed() {
             if (HomeFeedCache.isFresh()) {
                 _uiState.update {
                     it.copy(
@@ -258,13 +258,13 @@ class HomeViewModel
                         shorts = HomeFeedCache.shorts,
                         origins = HomeFeedCache.origins,
                         isLoading = false,
-                        isGlowPlayerFeed = true,
+                        isFlowFeed = true,
                         lastRefreshTime = HomeFeedCache.timestamp,
                     )
                 }
             } else {
                 feedLoader.hydratePersistentHomeFeed()
-                loadGlowPlayerFeed(forceRefresh = true)
+                loadFlowFeed(forceRefresh = true)
             }
         }
 
@@ -317,7 +317,7 @@ class HomeViewModel
             }
 
             viewModelScope.launch {
-                GlowPlayerNeuroEngine.initialize(context)
+                FlowNeuroEngine.initialize(context)
             }
 
             viewModelScope.launch {
@@ -432,7 +432,7 @@ class HomeViewModel
 
         private val hiddenVideos = HiddenPositions()
         private val hiddenShorts = HiddenPositions()
-        private val restedSearches = HomeRestedSearches(session.searchPages::forget, GlowPlayerNeuroEngine::setQueryStale)
+        private val restedSearches = HomeRestedSearches(session.searchPages::forget, FlowNeuroEngine::setQueryStale)
 
         private fun hideFromFeed(videoId: String) {
             _uiState.update { state ->
@@ -463,7 +463,7 @@ class HomeViewModel
             shortsRepository.evictChannel(channelId)
         }
 
-        fun loadGlowPlayerFeed(forceRefresh: Boolean = false) = feedLoader.loadGlowPlayerFeed(forceRefresh)
+        fun loadFlowFeed(forceRefresh: Boolean = false) = feedLoader.loadFlowFeed(forceRefresh)
 
         /**
          * The viewer's refresh. A load already running is the refresh: the indicator stays until it
@@ -523,16 +523,16 @@ class HomeViewModel
             loadChosenFeed()
         }
 
-        /** GlowPlayer's own feed, or the account's when the viewer chose it; github and foss only ever have GlowPlayer's. */
+        /** Flow's own feed, or the account's when the viewer chose it; github and foss only ever have Flow's. */
         private fun loadChosenFeed() {
-            if (!accountFeed.isOffered) return loadGlowPlayerFeed(forceRefresh = true)
+            if (!accountFeed.isOffered) return loadFlowFeed(forceRefresh = true)
             viewModelScope.launch {
                 if (accountFeed.isChosen()) {
                     feedLoader.cancel()
-                    accountFeed.load { loadGlowPlayerFeed(forceRefresh = true) }
+                    accountFeed.load { loadFlowFeed(forceRefresh = true) }
                 } else {
                     accountFeed.cancel()
-                    loadGlowPlayerFeed(forceRefresh = true)
+                    loadFlowFeed(forceRefresh = true)
                 }
             }
         }
@@ -550,7 +550,7 @@ class HomeViewModel
             val knownIds = _uiState.value.shorts.mapTo(HashSet()) { it.id }
             val ids = feedImpressionIds(visibleIds, knownIds)
             if (ids.isEmpty()) return
-            viewModelScope.launch { GlowPlayerNeuroEngine.recordFeedImpressions(ids) }
+            viewModelScope.launch { FlowNeuroEngine.recordFeedImpressions(ids) }
         }
 
         // Viewport impressions: count only items actually scrolled into view.
@@ -559,10 +559,10 @@ class HomeViewModel
             val knownIds = _uiState.value.videos.mapTo(HashSet()) { it.id }
             val ids = feedImpressionIds(visibleKeys, knownIds)
             if (ids.isEmpty()) return
-            viewModelScope.launch { GlowPlayerNeuroEngine.recordFeedImpressions(ids) }
+            viewModelScope.launch { FlowNeuroEngine.recordFeedImpressions(ids) }
             val state = _uiState.value
             viewModelScope.launch {
-                laneYield.noteShown(ids, state.origins) { asked -> GlowPlayerNeuroEngine.liveTiers(state.videos.filter { it.id in asked }) }
+                laneYield.noteShown(ids, state.origins) { asked -> FlowNeuroEngine.liveTiers(state.videos.filter { it.id in asked }) }
             }
             val neighbourChannelIds =
                 ids

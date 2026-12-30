@@ -7,12 +7,12 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.local.safePreferencesDataStore
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import io.github.clientelitle.glowplayer.data.recommendation.music.MusicBrainEngine
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.recapPreferences by safePreferencesDataStore(name = "glowplayer_recap", scope = StoreScope.PROFILE_LIBRARY)
+private val Context.recapPreferences by safePreferencesDataStore(name = "flow_recap", scope = StoreScope.PROFILE_LIBRARY)
 private val LAST_SHOWN = stringPreferencesKey("last_shown_month")
 
 /**

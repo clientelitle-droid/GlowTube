@@ -16,7 +16,7 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.video.DownloadStreamPolicy
 import io.github.clientelitle.glowplayer.innertube.models.response.PlayerResponse.StreamingData.Format
 import io.github.clientelitle.glowplayer.player.state.SubtitleOption
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 
 /**
  * What every Download button opens: the menu in the style chosen in settings, in [slot] when the

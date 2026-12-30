@@ -62,7 +62,7 @@ import io.github.clientelitle.glowplayer.ui.components.shared.MediaSeekBar
 import io.github.clientelitle.glowplayer.ui.components.shared.sharedSubscriptionBellViewModel
 import io.github.clientelitle.glowplayer.ui.components.shared.toggleHapticType
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.ambient.VideoAmbientBackground
-import io.github.clientelitle.glowplayer.ui.components.videoplayer.ambient.isPlayingGlowPlayer
+import io.github.clientelitle.glowplayer.ui.components.videoplayer.ambient.isPlayingFlow
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.ambient.rememberAmbientFrame
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.overlay.SpeedBoostOverlay
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.subtitle.Media3SubtitleOverlay
@@ -70,7 +70,7 @@ import io.github.clientelitle.glowplayer.ui.screens.shorts.ShortsViewModel
 import io.github.clientelitle.glowplayer.ui.theme.PlayerScrim
 import io.github.clientelitle.glowplayer.utils.formatViewCount
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 private const val PAUSE_INDICATOR_MS = 600L
@@ -151,7 +151,7 @@ internal fun ShortsReelPage(
         }
     val ambientActive = isActive && settings.ambientModeEnabled && !isInPip
     var attachedPlayer by remember { mutableStateOf<Player?>(null) }
-    val ambientPlaying = remember(attachedPlayer) { attachedPlayer?.isPlayingGlowPlayer() ?: flowOf(false) }
+    val ambientPlaying = remember(attachedPlayer) { attachedPlayer?.isPlayingFlow() ?: flowOf(false) }
     val ambientFrames = rememberAmbientFrame(playerView, ambientActive && attachedPlayer != null, ambientPlaying)
     var ambientVideoAspect by remember { mutableStateOf<Float?>(null) }
 

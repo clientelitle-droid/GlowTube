@@ -42,7 +42,7 @@ import io.github.clientelitle.glowplayer.data.model.LiveChatSegment
 import io.github.clientelitle.glowplayer.data.model.distinctByNonBlankKey
 import io.github.clientelitle.glowplayer.ui.theme.LiveChatMemberGreen
 import io.github.clientelitle.glowplayer.ui.theme.LiveChatMemberSurface
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 @Composable
@@ -95,7 +95,7 @@ fun LiveChatList(
             }
 
             LaunchedEffect(listState) {
-                snapshotGlowPlayer { isAtLiveEdge to listState.isScrollInProgress }
+                snapshotFlow { isAtLiveEdge to listState.isScrollInProgress }
                     .distinctUntilChanged()
                     .collect { (atLiveEdge, isScrolling) ->
                         if (atLiveEdge) {

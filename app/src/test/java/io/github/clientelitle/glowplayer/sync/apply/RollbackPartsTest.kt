@@ -24,7 +24,7 @@ class RollbackPartsTest {
                 SyncCollection.LIKES to RollbackPart.LIKES,
                 SyncCollection.SUBSCRIBED_CHANNELS to RollbackPart.SUBSCRIBED_CHANNELS,
                 SyncCollection.SETTINGS to RollbackPart.SETTINGS,
-                SyncCollection.GLOWPLAYER_NEURO_BRAIN to RollbackPart.VIDEO_BRAIN,
+                SyncCollection.FLOW_NEURO_BRAIN to RollbackPart.VIDEO_BRAIN,
                 SyncCollection.MUSIC_BRAIN to RollbackPart.MUSIC_BRAIN,
             )
         cases.forEach { (collection, part) ->

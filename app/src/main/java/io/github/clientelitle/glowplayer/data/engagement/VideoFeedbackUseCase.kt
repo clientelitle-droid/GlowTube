@@ -13,7 +13,7 @@ import io.github.clientelitle.glowplayer.data.local.entity.PlaylistVideoCrossRef
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.model.VideoCollaborator
 import io.github.clientelitle.glowplayer.data.recommendation.BlockedChannelNames
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.data.repository.YouTubeRepository
 import io.github.clientelitle.glowplayer.data.stats.LedgerAction
@@ -62,7 +62,7 @@ class VideoFeedbackUseCase
             playlistRepository.addToWatchLater(video)
             setOnAccount(video, saved = true)
             videoStats.onAction(LedgerAction.SAVE)
-            runCatching { GlowPlayerNeuroEngine.onVideoInteraction(context, video, InteractionType.SAVED) }
+            runCatching { FlowNeuroEngine.onVideoInteraction(context, video, InteractionType.SAVED) }
             return true
         }
 
@@ -79,7 +79,7 @@ class VideoFeedbackUseCase
             saved: Boolean,
         ) = accountWatchLater.set(listOf(video.id), saved)
 
-        /** Takes [videoId] out of Watch later; returns what left GlowPlayer's own list, or null when nothing was there to take out. */
+        /** Takes [videoId] out of Watch later; returns what left Flow's own list, or null when nothing was there to take out. */
         suspend fun takeFromWatchLater(videoId: String): List<PlaylistVideoCrossRef>? {
             val removed = playlistRepository.takeVideosFromPlaylist(PlaylistRepository.WATCH_LATER_ID, setOf(videoId))
             accountWatchLater.set(listOf(videoId), saved = false)
@@ -108,7 +108,7 @@ class VideoFeedbackUseCase
             val channelId = picked?.channelId ?: metadata?.channelId.orEmpty().ifBlank { video.channelId }
             check(channelId.isNotBlank()) { context.getString(R.string.channel_metadata_unavailable) }
             val channelName = picked?.name?.ifBlank { null } ?: metadata?.channelName.orEmpty().ifBlank { video.channelName }
-            GlowPlayerNeuroEngine.blockChannel(context, channelId)
+            FlowNeuroEngine.blockChannel(context, channelId)
             blockedNames.remember(channelId, channelName)
             videoStats.onAction(LedgerAction.BLOCK_CHANNEL)
             FeedInvalidationBus.emit(FeedInvalidationBus.Event.ChannelBlocked(channelId, video.id))
@@ -117,13 +117,13 @@ class VideoFeedbackUseCase
         }
 
         suspend fun unblockChannel(channelId: String) {
-            GlowPlayerNeuroEngine.unblockChannel(context, channelId)
+            FlowNeuroEngine.unblockChannel(context, channelId)
             blockedNames.forget(channelId)
             account?.onChannelShown(channelId)
         }
 
         suspend fun markNotInterested(video: Video): FeedbackUndo {
-            val brain = GlowPlayerNeuroEngine.markNotInterested(context, video)
+            val brain = FlowNeuroEngine.markNotInterested(context, video)
             videoStats.onAction(LedgerAction.NOT_INTERESTED)
             account?.onNotInterested(video.id)
             FeedInvalidationBus.emit(FeedInvalidationBus.Event.NotInterested(video.id, video.channelId))
@@ -131,13 +131,13 @@ class VideoFeedbackUseCase
         }
 
         suspend fun markRepetitive(video: Video): RepetitiveFeedback {
-            val marked = GlowPlayerNeuroEngine.markRepetitive(context, video)
+            val marked = FlowNeuroEngine.markRepetitive(context, video)
             FeedInvalidationBus.emit(FeedInvalidationBus.Event.Repetitive(video.id))
             return RepetitiveFeedback(FeedbackUndo(video, brain = marked.revision, returnsToFeeds = true), marked.subject)
         }
 
         suspend fun markInterested(video: Video): FeedbackUndo {
-            val brain = GlowPlayerNeuroEngine.onVideoInteraction(context, video, InteractionType.LIKED, percentWatched = 0f)
+            val brain = FlowNeuroEngine.onVideoInteraction(context, video, InteractionType.LIKED, percentWatched = 0f)
             return FeedbackUndo(video, brain = brain)
         }
 
@@ -153,8 +153,8 @@ class VideoFeedbackUseCase
             val history = HistoryBefore(viewHistory.getEntries(listOf(video.id)).firstOrNull())
             val brain =
                 playedFraction(history.entry?.position, history.entry?.duration)
-                    ?.takeUnless { gradedAtEnd || GlowPlayerNeuroEngine.hasLearnedWatch(context, video.id) }
-                    ?.let { played -> GlowPlayerNeuroEngine.onVideoInteraction(context, video, InteractionType.WATCHED, percentWatched = played) }
+                    ?.takeUnless { gradedAtEnd || FlowNeuroEngine.hasLearnedWatch(context, video.id) }
+                    ?.let { played -> FlowNeuroEngine.onVideoInteraction(context, video, InteractionType.WATCHED, percentWatched = played) }
             val durationMs = if (video.duration > 0) video.duration * 1000L else 1000L
             tellPlayer(video.id, marked = true)
             try {
@@ -176,7 +176,7 @@ class VideoFeedbackUseCase
             // The row now reads as played to the end, which the engine must not take for a watch when it reads the history again.
             val noted =
                 !video.isShort &&
-                    runCatching { GlowPlayerNeuroEngine.noteMarkedWatched(context, video.id, shareOf(history.entry), stillPlaying = gradedAtEnd) }
+                    runCatching { FlowNeuroEngine.noteMarkedWatched(context, video.id, shareOf(history.entry), stillPlaying = gradedAtEnd) }
                         .getOrDefault(false)
             FeedInvalidationBus.emit(FeedInvalidationBus.Event.MarkedWatched(video.id))
             val watchLater = watchLaterCleanup.onFinished(video.id)
@@ -212,8 +212,8 @@ class VideoFeedbackUseCase
             }
             undo.ledger?.let(videoStats::onActionUndone)
             if (undo.ledger == LedgerAction.NOT_INTERESTED) account?.onNotInterested(undo.video.id, undone = true)
-            undo.brain?.let { GlowPlayerNeuroEngine.revert(context, it) }
-            if (undo.markNoted) GlowPlayerNeuroEngine.forgetMarkedWatched(context, undo.video.id)
+            undo.brain?.let { FlowNeuroEngine.revert(context, it) }
+            if (undo.markNoted) FlowNeuroEngine.forgetMarkedWatched(context, undo.video.id)
             if (undo.returnsToFeeds) FeedInvalidationBus.emit(FeedInvalidationBus.Event.Restored(undo.video))
         }
 

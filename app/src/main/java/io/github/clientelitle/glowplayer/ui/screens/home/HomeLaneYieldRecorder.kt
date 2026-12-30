@@ -11,7 +11,7 @@ import javax.inject.Singleton
  * Counts each Home card once when it is first seen and once when it is opened, per lane, so the
  * first page can lean toward the lanes the viewer opens ([HomeLaneYield]). Subscription and search
  * cards are counted per live-interest tier as well ([HomeLiveYield]). Nothing is counted while
- * Deep GlowPlayer has learning paused. One for the whole app, so a rebuilt screen does not count its cards again.
+ * Deep Flow has learning paused. One for the whole app, so a rebuilt screen does not count its cards again.
  */
 @Singleton
 class HomeLaneYieldRecorder
@@ -32,7 +32,7 @@ class HomeLaneYieldRecorder
             tiersOf: suspend (List<String>) -> Map<String, LiveTier>,
         ) {
             val fresh = cards.firstSeen(ids) { origins[it]?.lane() }
-            if (fresh.isEmpty() || playerPreferences.isDeepGlowPlayerCurrentlyActive()) return
+            if (fresh.isEmpty() || playerPreferences.isDeepFlowCurrentlyActive()) return
             val counts = fresh.groupingBy { it.second }.eachCount()
             store.updateHomeLanes { it.toYield().plusShown(counts).toCounts() }
             val judged = fresh.filter { it.second != FeedSource.RELATED }.map { it.first }
@@ -47,7 +47,7 @@ class HomeLaneYieldRecorder
             origin: HomeCardOrigin?,
         ) {
             val lane = origin?.lane() ?: return
-            if (!cards.firstOpen(id) || playerPreferences.isDeepGlowPlayerCurrentlyActive()) return
+            if (!cards.firstOpen(id) || playerPreferences.isDeepFlowCurrentlyActive()) return
             store.updateHomeLanes { it.toYield().plusOpened(lane).toCounts() }
             val tier = cards.tierOf(id) ?: return
             store.updateHomeTiers { it.toLiveYield().plusOpened(tier).toCounts() }

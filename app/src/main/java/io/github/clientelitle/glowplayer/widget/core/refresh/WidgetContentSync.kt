@@ -19,19 +19,19 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.GlowPlayerPreview
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.debounce
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.emptyGlowPlayer
-import kotlinx.coroutines.glowplayer.filter
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.merge
-import kotlinx.coroutines.glowplayer.onStart
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -45,7 +45,7 @@ private val Context.widgetContentStore by safePreferencesDataStore(name = "widge
  * Re-renders a content widget when what it draws has changed, and only while one is placed.
  *
  * The last signature each kind was rendered with is persisted, for the same reason the theme's is
- * ([io.github.clientelitle.glowplayer.widget.core.GlowPlayerWidgets]): a process start must not re-render every placed
+ * ([io.github.clientelitle.glowplayer.widget.core.FlowWidgets]): a process start must not re-render every placed
  * widget for nothing, since each render holds a Glance session that taxes the app's frames.
  */
 @Singleton
@@ -61,8 +61,8 @@ class WidgetContentSync
     ) {
         private val sources = listOf(recentlyPlayed, downloads, onRepeat, playlists, week)
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        private val placementChanged = MutableSharedGlowPlayer<Unit>(replay = 1).apply { tryEmit(Unit) }
-        private val requests = MutableSharedGlowPlayer<WidgetContentKey>(extraBufferCapacity = 8)
+        private val placementChanged = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
+        private val requests = MutableSharedFlow<WidgetContentKey>(extraBufferCapacity = 8)
         private val renderLock = Mutex()
         private var job: Job? = null
 
@@ -77,7 +77,7 @@ class WidgetContentSync
             if (sources.any { isPlaced(it) }) ensureStarted()
         }
 
-        /** The widgets that redraw through this sync rather than through [io.github.clientelitle.glowplayer.widget.core.GlowPlayerWidgets]. */
+        /** The widgets that redraw through this sync rather than through [io.github.clientelitle.glowplayer.widget.core.FlowWidgets]. */
         val widgets: Set<KClass<out GlanceAppWidget>> get() = sources.mapTo(HashSet()) { it.widget::class }
 
         /** After a profile switch: what was rendered belongs to the previous profile, so every placed content widget draws again. */
@@ -98,7 +98,7 @@ class WidgetContentSync
             requests.tryEmit(key)
         }
 
-        @OptIn(ExperimentalCoroutinesApi::class, GlowPlayerPreview::class)
+        @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
         private suspend fun follow(source: WidgetContentSource) {
             placementChanged
                 .map { isPlaced(source) }
@@ -107,7 +107,7 @@ class WidgetContentSync
                     if (placed) {
                         merge(source.changes(), requests.filter { it == source.key }.map { }).onStart { emit(Unit) }
                     } else {
-                        emptyGlowPlayer()
+                        emptyFlow()
                     }
                 }.debounce(SETTLE_MS)
                 .collect { renderIfChanged(source) }

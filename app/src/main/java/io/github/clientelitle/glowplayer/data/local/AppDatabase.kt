@@ -124,7 +124,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun musicGraphDao(): MusicGraphDao
 
     companion object {
-        const val DEFAULT_NAME = "glowplayer_database"
+        const val DEFAULT_NAME = "flow_database"
 
         @Volatile
         private var deviceDatabase: AppDatabase? = null

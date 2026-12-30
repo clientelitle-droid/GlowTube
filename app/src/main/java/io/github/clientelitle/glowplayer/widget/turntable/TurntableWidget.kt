@@ -39,14 +39,14 @@ import io.github.clientelitle.glowplayer.widget.core.image.ShapeDecor
 import io.github.clientelitle.glowplayer.widget.core.image.WidgetImageLoader
 import io.github.clientelitle.glowplayer.widget.core.image.WidgetShape
 import io.github.clientelitle.glowplayer.widget.core.state.NowPlayingSnapshot
-import io.github.clientelitle.glowplayer.widget.core.state.nowPlayingSnapshotGlowPlayer
-import io.github.clientelitle.glowplayer.widget.core.theme.GlowPlayerGlanceTheme
+import io.github.clientelitle.glowplayer.widget.core.state.nowPlayingSnapshotFlow
+import io.github.clientelitle.glowplayer.widget.core.theme.FlowGlanceTheme
 import io.github.clientelitle.glowplayer.widget.core.theme.artworkColorProviders
 import io.github.clientelitle.glowplayer.widget.core.theme.dpToPx
-import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsGlowPlayer
+import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsFlow
 import io.github.clientelitle.glowplayer.widget.core.theme.widgetSurface
 import io.github.clientelitle.glowplayer.widget.nowplaying.NowPlayingWidgetPublisher
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlin.math.min
 
 /**
@@ -63,9 +63,9 @@ class TurntableWidget : GlanceAppWidget() {
         context: Context,
         widgetCategory: Int,
     ) {
-        val snapshot = context.nowPlayingSnapshotGlowPlayer { NowPlayingWidgetPublisher.hasPublished }.first()?.copy(isPlaying = true)
-        val colors = widgetColorsGlowPlayer(context).first()
-        provideContent { GlowPlayerGlanceTheme(colors) { TurntableContent(snapshot = snapshot, disc = null) } }
+        val snapshot = context.nowPlayingSnapshotFlow { NowPlayingWidgetPublisher.hasPublished }.first()?.copy(isPlaying = true)
+        val colors = widgetColorsFlow(context).first()
+        provideContent { FlowGlanceTheme(colors) { TurntableContent(snapshot = snapshot, disc = null) } }
     }
 
     override suspend fun provideGlance(
@@ -79,24 +79,24 @@ class TurntableWidget : GlanceAppWidget() {
                 ?.coerceIn(MIN_DISC_DP, MAX_DISC_DP)
                 ?: MIN_DISC_DP
         val discPx = context.dpToPx(discDp)
-        val snapshotGlowPlayer = context.nowPlayingSnapshotGlowPlayer { NowPlayingWidgetPublisher.hasPublished }
-        val initialSnapshot = snapshotGlowPlayer.first()
+        val snapshotFlow = context.nowPlayingSnapshotFlow { NowPlayingWidgetPublisher.hasPublished }
+        val initialSnapshot = snapshotFlow.first()
         val initialDisc = loadDisc(context, initialSnapshot?.artworkUrl, discPx)
-        val colorsGlowPlayer = widgetColorsGlowPlayer(context)
-        val initialColors = colorsGlowPlayer.first()
-        val styleGlowPlayer = PlayerPreferences(context).musicPlayerBackgroundStyle
-        val initialStyle = styleGlowPlayer.first()
+        val colorsFlow = widgetColorsFlow(context)
+        val initialColors = colorsFlow.first()
+        val styleFlow = PlayerPreferences(context).musicPlayerBackgroundStyle
+        val initialStyle = styleFlow.first()
         val initialArtworkColors = artworkColorProviders(context, initialSnapshot?.artworkUrl, initialStyle, initialColors)
 
         provideContent {
-            val snapshot by snapshotGlowPlayer.collectAsState(initialSnapshot)
+            val snapshot by snapshotFlow.collectAsState(initialSnapshot)
             val disc by produceState(initialDisc, snapshot?.artworkUrl) { value = loadDisc(context, snapshot?.artworkUrl, discPx) }
-            val colors by colorsGlowPlayer.collectAsState(initialColors)
-            val style by styleGlowPlayer.collectAsState(initialStyle)
+            val colors by colorsFlow.collectAsState(initialColors)
+            val style by styleFlow.collectAsState(initialStyle)
             val artworkColors by produceState<ColorProviders?>(initialArtworkColors, snapshot?.artworkUrl, style, colors) {
                 value = artworkColorProviders(context, snapshot?.artworkUrl, style, colors)
             }
-            GlowPlayerGlanceTheme(artworkColors ?: colors) {
+            FlowGlanceTheme(artworkColors ?: colors) {
                 TurntableContent(snapshot = snapshot, disc = disc)
             }
         }

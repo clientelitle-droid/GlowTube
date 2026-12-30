@@ -32,7 +32,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,8 +45,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.drop
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlin.math.roundToInt
 
 private val TouchTargetWidth = 24.dp
@@ -91,7 +91,7 @@ fun FastScrollbar(
 
     if (dragging && tickKey != null) {
         LaunchedEffect(Unit) {
-            snapshotGlowPlayer { tickKey() }
+            snapshotFlow { tickKey() }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect { haptics.performHapticFeedback(HapticFeedbackType.SegmentTick) }

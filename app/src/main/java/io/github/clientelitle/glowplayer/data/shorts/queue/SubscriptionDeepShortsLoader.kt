@@ -15,7 +15,7 @@ import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionWatchedV
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /** How many channels the deep tier will walk at most, however long the user keeps swiping. */

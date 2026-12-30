@@ -130,7 +130,7 @@ fun MediaShortCard(
         Text(
             text = title,
             maxLines = 2,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
         )

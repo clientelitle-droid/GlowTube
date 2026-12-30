@@ -5,10 +5,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.common.truth.Truth.assertThat
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.toList
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.io.FileNotFoundException
@@ -25,7 +25,7 @@ class ReadSafeDataStoreTest {
     ) : DataStore<Preferences> {
         var reads = 0
 
-        override val data: GlowPlayer<Preferences> =
+        override val data: Flow<Preferences> =
             flow {
                 reads++
                 if (reads <= failures) throw error

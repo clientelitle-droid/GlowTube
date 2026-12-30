@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  * Test-source-set only — never shipped in the APK.
  */
 
@@ -10,7 +10,7 @@ package io.github.clientelitle.glowplayer.data.recommendation.eval
 import io.github.clientelitle.glowplayer.data.recommendation.ContentVector
 import io.github.clientelitle.glowplayer.data.recommendation.FeedEntry
 import io.github.clientelitle.glowplayer.data.recommendation.FeedImpressionLedger
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerPersona
+import io.github.clientelitle.glowplayer.data.recommendation.FlowPersona
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroDiscovery
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroScoring
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroTokenizer
@@ -278,7 +278,7 @@ internal object NeuroBenchmark {
             // 1. Discovery decides what to search for (the real production selector),
             //    with cluster rotation advanced between refreshes as the engine does.
             val discoveryBrain = brain.copy(clusterRotation = clusterRotation)
-            val discoveryQueries = discovery.generateQueries(discoveryBrain, now) { GlowPlayerPersona.EXPLORER }.take(8)
+            val discoveryQueries = discovery.generateQueries(discoveryBrain, now) { FlowPersona.EXPLORER }.take(8)
             val queries =
                 discoveryQueries.map { it.query }.ifEmpty { universe.groups.take(4).map { it.topics[0] } }
             queriesPerRefresh += queries
@@ -410,7 +410,7 @@ internal object NeuroBenchmark {
         repeat(sessions) { round ->
             val discoveryBrain = brain.copy(clusterRotation = clusterRotation)
             // Round index doubles as tree depth — models refresh + successive pages.
-            val sessionResult = discovery.generateQueries(discoveryBrain, now, depth = round) { GlowPlayerPersona.EXPLORER }
+            val sessionResult = discovery.generateQueries(discoveryBrain, now, depth = round) { FlowPersona.EXPLORER }
             val queries = sessionResult.map { it.query }
             val servedClusters = sessionResult.mapNotNull { it.clusterKey }.toSet()
             if (servedClusters.isNotEmpty()) {

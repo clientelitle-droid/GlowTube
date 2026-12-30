@@ -19,9 +19,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 
 private val FieldSpacing = 12.dp
 
@@ -39,7 +39,7 @@ internal fun DownloadCacheCustomSizeDialog(
     val megabytes = CacheSizeInput.parse(text, unit)
     val invalid = text.isNotBlank() && megabytes == null
 
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -59,8 +59,8 @@ internal fun DownloadCacheCustomSizeDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                GlowPlayerConnectedToggleGroup(
-                    options = CacheSizeUnit.entries.map { GlowPlayerToggleOption(it, stringResource(it.label())) },
+                FlowConnectedToggleGroup(
+                    options = CacheSizeUnit.entries.map { FlowToggleOption(it, stringResource(it.label())) },
                     selected = unit,
                     onSelected = { unit = it },
                 )

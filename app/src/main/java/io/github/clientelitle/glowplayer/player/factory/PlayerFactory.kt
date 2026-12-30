@@ -31,15 +31,15 @@ import io.github.clientelitle.glowplayer.player.renderer.CustomRenderersFactory
 import io.github.clientelitle.glowplayer.player.renderer.SpeedHold
 import io.github.clientelitle.glowplayer.player.subtitle.SubtitleDelay
 import io.github.clientelitle.glowplayer.utils.NetworkState
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 @UnstableApi
 class PlayerFactory {
     companion object {
         private const val TAG = "PlayerFactory"
-        private const val EVENT_LOG_TAG = "GlowPlayerVideoEvents"
-        private const val STATS_LOG_TAG = "GlowPlayerPlaybackStats"
+        private const val EVENT_LOG_TAG = "FlowVideoEvents"
+        private const val STATS_LOG_TAG = "FlowPlaybackStats"
     }
 
     private class CachedPrefs(

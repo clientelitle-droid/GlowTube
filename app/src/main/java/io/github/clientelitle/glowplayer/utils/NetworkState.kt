@@ -4,9 +4,9 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import io.github.clientelitle.glowplayer.data.local.DEFAULT_METERED_WIFI_AS_MOBILE
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Whether these capabilities can actually reach the internet.
@@ -50,13 +50,13 @@ internal fun NetworkCapabilities?.countsAsWifi(): Boolean =
 object NetworkState {
     const val NO_NETWORK = "none"
 
-    private val meteredWifiIsMobileState = MutableStateGlowPlayer(DEFAULT_METERED_WIFI_AS_MOBILE)
+    private val meteredWifiIsMobileState = MutableStateFlow(DEFAULT_METERED_WIFI_AS_MOBILE)
 
     /**
      * The user's "metered Wi-Fi uses mobile data quality" setting, kept current by the application so the
      * synchronous checks below and the observed ones in the UI give the same answer.
      */
-    val meteredWifiIsMobile: StateGlowPlayer<Boolean> = meteredWifiIsMobileState.asStateGlowPlayer()
+    val meteredWifiIsMobile: StateFlow<Boolean> = meteredWifiIsMobileState.asStateFlow()
 
     fun setMeteredWifiIsMobile(enabled: Boolean) {
         meteredWifiIsMobileState.value = enabled

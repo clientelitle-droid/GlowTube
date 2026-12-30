@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.ui.screens.player
 
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**

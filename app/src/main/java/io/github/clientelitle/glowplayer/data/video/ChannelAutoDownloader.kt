@@ -7,7 +7,7 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.local.dao.DownloadDao
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.utils.NetworkState
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 

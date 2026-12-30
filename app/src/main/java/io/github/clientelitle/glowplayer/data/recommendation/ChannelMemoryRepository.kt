@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -16,7 +16,7 @@ import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -40,14 +40,14 @@ class ChannelMemoryRepository
     ) {
         suspend fun remembered(now: Long = System.currentTimeMillis()): List<RememberedChannel> =
             withContext(PerformanceDispatcher.diskIO) {
-                val brain = GlowPlayerNeuroEngine.getBrainSnapshot()
+                val brain = FlowNeuroEngine.getBrainSnapshot()
                 rememberedFrom(brain, now)
             }
 
         /** The cached uploads of remembered channels; local only, safe for the first paint. */
         suspend fun storedUploads(now: Long = System.currentTimeMillis()): List<Video> =
             withContext(PerformanceDispatcher.diskIO) {
-                val brain = GlowPlayerNeuroEngine.getBrainSnapshot()
+                val brain = FlowNeuroEngine.getBrainSnapshot()
                 ChannelMemory.uploads(rememberedFrom(brain, now), brain.channelMemory, now)
             }
 
@@ -56,7 +56,7 @@ class ChannelMemoryRepository
          * ten, and returns the uploads that arrived. Channels a deadline cut off are tried next load.
          */
         suspend fun refresh(now: Long = System.currentTimeMillis()): List<Video> {
-            val brain = GlowPlayerNeuroEngine.getBrainSnapshot()
+            val brain = FlowNeuroEngine.getBrainSnapshot()
             val remembered = withContext(PerformanceDispatcher.diskIO) { rememberedFrom(brain, now) }
             val queue = ChannelMemory.refreshQueue(remembered, brain.channelMemory, now)
             if (queue.isEmpty()) return emptyList()
@@ -83,27 +83,27 @@ class ChannelMemoryRepository
             if (fetched.isEmpty()) return emptyList()
 
             // Saved like learning, not bookkeeping: these uploads cost a network round to fetch again.
-            GlowPlayerNeuroEngine.updateChannelMemory(bookkeeping = false) { state ->
+            FlowNeuroEngine.updateChannelMemory(bookkeeping = false) { state ->
                 fetched.entries.fold(state) { acc, (channel, videos) ->
                     ChannelMemory.recordUploads(acc, channel.channelId, channel.name, videos, now)
                 }
             }
-            val updated = GlowPlayerNeuroEngine.getBrainSnapshot().channelMemory
+            val updated = FlowNeuroEngine.getBrainSnapshot().channelMemory
             return ChannelMemory.uploads(fetched.keys.toList(), updated, now)
         }
 
         suspend fun forget(channelId: String) =
-            GlowPlayerNeuroEngine.updateChannelMemory(bookkeeping = false) { ChannelMemory.forget(it, channelId, System.currentTimeMillis()) }
+            FlowNeuroEngine.updateChannelMemory(bookkeeping = false) { ChannelMemory.forget(it, channelId, System.currentTimeMillis()) }
 
         suspend fun clear() =
-            GlowPlayerNeuroEngine.updateChannelMemory(bookkeeping = false) { ChannelMemory.clear(it, System.currentTimeMillis()) }
+            FlowNeuroEngine.updateChannelMemory(bookkeeping = false) { ChannelMemory.clear(it, System.currentTimeMillis()) }
 
         private suspend fun rememberedFrom(
             brain: UserBrain,
             now: Long,
         ): List<RememberedChannel> {
             val history = viewHistory.getRecentVideoHistory(ChannelMemoryParams.HISTORY_LOOKBACK, includeShorts = false)
-            val likes = likedVideos.getLikedVideosGlowPlayer().first()
+            val likes = likedVideos.getLikedVideosFlow().first()
             val subscribed = subscriptions.getAllSubscriptions().first().mapTo(HashSet()) { it.channelId }
             val exclusions =
                 ChannelMemoryExclusions(

@@ -7,7 +7,7 @@ import io.github.clientelitle.glowplayer.auth.account.accountKey
 import io.github.clientelitle.glowplayer.auth.signing.CallPurpose
 import io.github.clientelitle.glowplayer.data.local.BellTap
 import io.github.clientelitle.glowplayer.data.local.SubscriptionRepository
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.concurrent.ConcurrentHashMap
@@ -27,12 +27,12 @@ class BellSync
         private val subscriptions: SubscriptionRepository,
         private val state: SubscriptionSyncState,
     ) {
-        /** The account's bells as last read in this run of the app, by the id GlowPlayer keeps the follow under. */
+        /** The account's bells as last read in this run of the app, by the id Flow keeps the follow under. */
         private val known = ConcurrentHashMap<String, AccountBell>()
         private val sentAt = ConcurrentHashMap<String, Long>()
 
         /**
-         * Sends a bell the viewer turned on or off in GlowPlayer, keeping it until YouTube takes it. False when the
+         * Sends a bell the viewer turned on or off in Flow, keeping it until YouTube takes it. False when the
          * channel's bell has not been read yet, so the follows have to be read for it to go.
          */
         suspend fun onTap(tap: BellTap): Boolean {

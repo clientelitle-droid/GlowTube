@@ -23,8 +23,8 @@ import io.github.clientelitle.glowplayer.ui.components.applock.rememberAppUnlock
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.SecurityIndex
 
 /**
@@ -95,10 +95,10 @@ internal fun SecurityScreen(
     }
 
     if (choosingDelay) {
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.app_lock_after_title),
             description = stringResource(R.string.app_lock_after_description),
-            options = APP_LOCK_DELAYS_MINUTES.map { GlowPlayerChoice(it, delayLabel(it)) },
+            options = APP_LOCK_DELAYS_MINUTES.map { FlowChoice(it, delayLabel(it)) },
             selected = delayMinutes,
             onSelect = viewModel::setDelayMinutes,
             onDismiss = { choosingDelay = false },

@@ -26,7 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaRow
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaThumbnail
 import io.github.clientelitle.glowplayer.ui.components.shared.card.rememberKnownCardTitle
@@ -46,12 +46,12 @@ internal fun HomeErrorState(
 ) {
     val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     if (downloads.isEmpty()) {
-        GlowPlayerErrorState(error = error, onRetry = onRetry, modifier = modifier)
+        FlowErrorState(error = error, onRetry = onRetry, modifier = modifier)
         return
     }
     LazyColumn(modifier = modifier.fillMaxSize()) {
         item(key = "error") {
-            GlowPlayerErrorState(error = error, onRetry = onRetry, modifier = Modifier.fillMaxWidth())
+            FlowErrorState(error = error, onRetry = onRetry, modifier = Modifier.fillMaxWidth())
         }
         item(key = "downloads_header") {
             DownloadsHeader(onOpenDownloads)

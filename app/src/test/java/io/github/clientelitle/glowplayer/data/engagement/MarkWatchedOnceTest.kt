@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.engagement
@@ -10,7 +10,7 @@ import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.local.VideoHistoryEntry
 import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -59,9 +59,9 @@ class MarkWatchedOnceTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
-        mockkObject(GlowPlayerNeuroEngine.Companion)
-        coEvery { GlowPlayerNeuroEngine.hasLearnedWatch(any(), any()) } coAnswers { learnedBefore }
-        coEvery { GlowPlayerNeuroEngine.onVideoInteraction(any(), any(), any(), any()) } coAnswers {
+        mockkObject(FlowNeuroEngine.Companion)
+        coEvery { FlowNeuroEngine.hasLearnedWatch(any(), any()) } coAnswers { learnedBefore }
+        coEvery { FlowNeuroEngine.onVideoInteraction(any(), any(), any(), any()) } coAnswers {
             assertThat(thirdArg<InteractionType>()).isEqualTo(InteractionType.WATCHED)
             taught += arg<Float>(3)
             null

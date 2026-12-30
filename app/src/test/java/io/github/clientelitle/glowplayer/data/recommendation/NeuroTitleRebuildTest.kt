@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -131,7 +131,7 @@ class NeuroTitleRebuildTest {
     @Test
     fun `the history is replayed oldest first, each row as the open and the watch it was`() =
         runBlocking<Unit> {
-            val engine: GlowPlayerNeuroEngine = mockk(relaxed = true)
+            val engine: FlowNeuroEngine = mockk(relaxed = true)
             val newer = row("newer", at = 9 * DAY)
             val older = row("older", position = 300_000L, at = 2 * DAY)
 
@@ -148,7 +148,7 @@ class NeuroTitleRebuildTest {
     @Test
     fun `each row is learned at the time it was watched and the clock is given back`() =
         runBlocking<Unit> {
-            val engine: GlowPlayerNeuroEngine = mockk(relaxed = true)
+            val engine: FlowNeuroEngine = mockk(relaxed = true)
 
             NeuroTitleRebuild.replay(engine, listOf(row("a", at = 2 * DAY), row("b", at = 9 * DAY)))
 
@@ -162,7 +162,7 @@ class NeuroTitleRebuildTest {
     @Test
     fun `a video left after ten seconds is replayed as a skip and one left sooner only as an open`() =
         runBlocking<Unit> {
-            val engine: GlowPlayerNeuroEngine = mockk(relaxed = true)
+            val engine: FlowNeuroEngine = mockk(relaxed = true)
             val skipped = row("skipped", position = 30_000L, at = 1 * DAY)
             val bounced = row("bounced", position = 9_000L, at = 2 * DAY)
 

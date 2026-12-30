@@ -98,9 +98,9 @@ internal fun MusicLyricsSheet(
         if (!retainContent) panelComposed = false
     }
 
-    PredictiveBackHandler(enabled = visible) { progressGlowPlayer ->
+    PredictiveBackHandler(enabled = visible) { progressFlow ->
         try {
-            progressGlowPlayer.collect { backEvent ->
+            progressFlow.collect { backEvent ->
                 backProgress.snapTo(backEvent.progress)
             }
             backProgress.animateTo(1f, tween(durationMillis = 160))

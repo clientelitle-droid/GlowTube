@@ -21,8 +21,8 @@ import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -35,7 +35,7 @@ import java.io.IOException
 class AnimatedArtworkViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val repository: AnimatedArtworkRepository = mockk(relaxed = true)
-    private val wifiOnly = MutableStateGlowPlayer(false)
+    private val wifiOnly = MutableStateFlow(false)
     private val preferences: PlayerPreferences =
         mockk(relaxed = true) {
             every { animatedArtwork } returns flowOf(true)
@@ -43,7 +43,7 @@ class AnimatedArtworkViewModelTest {
             every { animatedArtworkSources } returns flowOf(ArtworkSourceOrder.Default)
             every { animatedArtworkQuality } returns flowOf(ArtworkLoopQuality.AUTO)
         }
-    private val chosen = MutableStateGlowPlayer<ArtworkChoice?>(null)
+    private val chosen = MutableStateFlow<ArtworkChoice?>(null)
     private val choices: ArtworkChoiceStore =
         mockk {
             every { choiceFor(any()) } returns chosen
@@ -258,7 +258,7 @@ class AnimatedArtworkViewModelTest {
     @Test
     fun `turning it back on from the player asks again about a song that showed no loop`() {
         coEvery { repository.loopFor(song) } returns null
-        val enabled = MutableStateGlowPlayer(true)
+        val enabled = MutableStateFlow(true)
         every { preferences.animatedArtwork } returns enabled
         coEvery { preferences.setAnimatedArtwork(any()) } coAnswers { enabled.value = firstArg() }
         val viewModel = viewModel()
@@ -279,7 +279,7 @@ class AnimatedArtworkViewModelTest {
     @Test
     fun `turning it back on keeps a loop that was showing`() {
         coEvery { repository.loopFor(song) } returns found
-        val enabled = MutableStateGlowPlayer(true)
+        val enabled = MutableStateFlow(true)
         every { preferences.animatedArtwork } returns enabled
         coEvery { preferences.setAnimatedArtwork(any()) } coAnswers { enabled.value = firstArg() }
         val viewModel = viewModel()

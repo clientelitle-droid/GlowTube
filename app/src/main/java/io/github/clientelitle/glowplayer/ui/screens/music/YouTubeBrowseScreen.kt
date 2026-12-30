@@ -31,7 +31,7 @@ import io.github.clientelitle.glowplayer.innertube.models.PlaylistItem
 import io.github.clientelitle.glowplayer.innertube.models.SongItem
 import io.github.clientelitle.glowplayer.ui.components.currentGridThumbnailHeight
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.music.header.MusicSectionAction
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicCollectionCard
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicItemDensity
@@ -39,8 +39,8 @@ import io.github.clientelitle.glowplayer.ui.components.music.item.MusicTrackItem
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicVideoCard
 import io.github.clientelitle.glowplayer.ui.components.music.section.MusicShelf
 import io.github.clientelitle.glowplayer.ui.components.music.section.MusicTrackShelf
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
 import io.github.clientelitle.glowplayer.ui.components.shared.ShimmerGridItem
 import io.github.clientelitle.glowplayer.ui.components.shared.ShimmerHost
 import io.github.clientelitle.glowplayer.ui.components.shared.ShimmerSectionTitle
@@ -67,7 +67,7 @@ fun YouTubeBrowseScreen(
 
     Scaffold(
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = uiState.title ?: stringResource(R.string.title_browse),
                 onBack = onBackClick,
             )
@@ -109,14 +109,14 @@ fun YouTubeBrowseScreen(
                 }
 
                 uiState.error != null -> {
-                    GlowPlayerErrorState(
+                    FlowErrorState(
                         error = uiState.error ?: stringResource(R.string.unknown_error),
                         onRetry = { viewModel.retry() },
                     )
                 }
 
                 uiState.sections.isEmpty() -> {
-                    GlowPlayerEmptyState(title = stringResource(R.string.empty_browse_content))
+                    FlowEmptyState(title = stringResource(R.string.empty_browse_content))
                 }
 
                 else -> {

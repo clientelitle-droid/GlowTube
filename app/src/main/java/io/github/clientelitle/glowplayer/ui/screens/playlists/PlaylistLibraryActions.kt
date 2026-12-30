@@ -5,8 +5,8 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.PlaylistRepository
 import io.github.clientelitle.glowplayer.data.model.Video
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 private const val TAG = "PlaylistLibrary"
 
@@ -17,7 +17,7 @@ private const val TAG = "PlaylistLibrary"
 internal class PlaylistLibraryActions(
     private val playlistId: String,
     private val repository: PlaylistRepository,
-    private val uiState: MutableStateGlowPlayer<PlaylistDetailUiState>,
+    private val uiState: MutableStateFlow<PlaylistDetailUiState>,
     private val loadedState: suspend () -> PlaylistDetailUiState,
     private val send: suspend (PlaylistUiMessage) -> Unit,
     private val copyToAccount: suspend (name: String, description: String, videos: List<Video>) -> PlaylistUiMessage? = { _, _, _ -> null },

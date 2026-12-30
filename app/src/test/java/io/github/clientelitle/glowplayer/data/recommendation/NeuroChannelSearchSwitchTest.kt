@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -55,7 +55,7 @@ class NeuroChannelSearchSwitchTest {
     private val name = NeuroTokenizer().tokenize("Grillhouse").joinToString(" ")
 
     private fun engine() =
-        GlowPlayerNeuroEngine(
+        FlowNeuroEngine(
             mockk(relaxed = true),
             storage,
             store,
@@ -90,7 +90,7 @@ class NeuroChannelSearchSwitchTest {
                 List(60) { entry("v$it", others[it % others.size], "Workbench", 61 - it) },
         )
 
-    private suspend fun rebuilt(): GlowPlayerNeuroEngine {
+    private suspend fun rebuilt(): FlowNeuroEngine {
         val engine = engine().apply { initialize() }
         on = true
         engine.syncTitleInterests { history() }
@@ -141,7 +141,7 @@ class NeuroChannelSearchSwitchTest {
 
             assertThat(channels.names).containsExactly(name, name)
             assertThat(channels.inPlaceOf(name)).containsExactly("platter challenge")
-            assertThat(GlowPlayerNeuroEngine.boundWords()).isEmpty()
+            assertThat(FlowNeuroEngine.boundWords()).isEmpty()
             engine.shutdown()
         }
 

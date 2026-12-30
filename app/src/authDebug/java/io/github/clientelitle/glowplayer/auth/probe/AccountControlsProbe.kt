@@ -104,6 +104,6 @@ internal class AccountControlsProbe(
     private companion object {
         const val ATTEMPTS = 8
         const val WAIT_MS = 4_000L
-        const val CHECK_NAME = "GlowPlayer visibility check"
+        const val CHECK_NAME = "Flow visibility check"
     }
 }

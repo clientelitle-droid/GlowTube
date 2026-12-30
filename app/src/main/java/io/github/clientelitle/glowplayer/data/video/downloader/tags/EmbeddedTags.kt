@@ -11,7 +11,7 @@ import androidx.media3.extractor.metadata.id3.TextInformationFrame
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
 
 /**
- * What a media file says about itself. [flow] is set only when the file carries GlowPlayer's own ids;
+ * What a media file says about itself. [flow] is set only when the file carries Flow's own ids;
  * the display fields and [cover] are filled from whatever standard tags the file has.
  */
 @OptIn(UnstableApi::class)
@@ -21,7 +21,7 @@ class EmbeddedTags(
     val artist: String?,
     val album: String?,
     val cover: ByteArray?,
-    /** The description GlowPlayer wrote, or a Vorbis `DESCRIPTION`; MP4 `desc` needs [Mp4TextAtoms]. */
+    /** The description Flow wrote, or a Vorbis `DESCRIPTION`; MP4 `desc` needs [Mp4TextAtoms]. */
     val description: String? = null,
     /** `©cmt`, ID3 `COMM` or a Vorbis `COMMENT`; yt-dlp puts the watch URL here by default. */
     val comment: String? = null,
@@ -57,12 +57,12 @@ class EmbeddedTags(
                 when (entry) {
                     is MdtaMetadataEntry -> {
                         if (entry.typeIndicator == MdtaMetadataEntry.TYPE_INDICATOR_STRING) {
-                            GlowPlayerTagFields.fieldFromMdtaKey(entry.key)?.let { fields.putIfAbsent(it, String(entry.value, Charsets.UTF_8)) }
+                            FlowTagFields.fieldFromMdtaKey(entry.key)?.let { fields.putIfAbsent(it, String(entry.value, Charsets.UTF_8)) }
                         }
                     }
 
                     is InternalFrame -> {
-                        if (entry.domain == GlowPlayerTagFields.NAMESPACE) fields.putIfAbsent(entry.description, entry.text)
+                        if (entry.domain == FlowTagFields.NAMESPACE) fields.putIfAbsent(entry.description, entry.text)
                     }
 
                     is TextInformationFrame -> {
@@ -82,9 +82,9 @@ class EmbeddedTags(
                     }
                 }
             }
-            val title = frames[FRAME_TITLE] ?: fields[GlowPlayerTagFields.TITLE]
-            if (title != null) fields.putIfAbsent(GlowPlayerTagFields.TITLE, title)
-            val flow = GlowPlayerTagFields.decode(fields)?.fillFromFrames(frames, comment)
+            val title = frames[FRAME_TITLE] ?: fields[FlowTagFields.TITLE]
+            if (title != null) fields.putIfAbsent(FlowTagFields.TITLE, title)
+            val flow = FlowTagFields.decode(fields)?.fillFromFrames(frames, comment)
             return EmbeddedTags(
                 flow = flow,
                 title = title,

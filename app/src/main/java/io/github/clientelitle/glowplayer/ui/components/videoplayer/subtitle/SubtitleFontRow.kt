@@ -2,14 +2,14 @@ package io.github.clientelitle.glowplayer.ui.components.videoplayer.subtitle
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
 
 /**
  * The caption font: the app font, the system font, or the font imported in Appearance › Font,
@@ -25,19 +25,19 @@ internal fun SubtitleFontRow(
     val shown = if (selected == SubtitleFont.IMPORTED && importedName == null) SubtitleFont.APP else selected
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.subtitle_font), style = MaterialTheme.typography.labelLarge)
-        GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GlowPlayerFilterChip(
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowFilterChip(
                 label = stringResource(R.string.subtitle_font_app),
                 selected = shown == SubtitleFont.APP,
                 onClick = { onSelect(SubtitleFont.APP) },
             )
-            GlowPlayerFilterChip(
+            FlowFilterChip(
                 label = stringResource(R.string.subtitle_font_system),
                 selected = shown == SubtitleFont.SYSTEM,
                 onClick = { onSelect(SubtitleFont.SYSTEM) },
             )
             if (importedName != null) {
-                GlowPlayerFilterChip(
+                FlowFilterChip(
                     label = importedName,
                     selected = shown == SubtitleFont.IMPORTED,
                     onClick = { onSelect(SubtitleFont.IMPORTED) },

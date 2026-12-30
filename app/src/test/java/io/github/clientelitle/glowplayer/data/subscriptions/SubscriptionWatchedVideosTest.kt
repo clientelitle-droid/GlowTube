@@ -8,8 +8,8 @@ import io.github.clientelitle.glowplayer.data.local.WatchedThreshold
 import io.github.clientelitle.glowplayer.data.local.dao.WatchProgress
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 

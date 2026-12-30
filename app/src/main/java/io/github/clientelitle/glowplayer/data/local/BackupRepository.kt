@@ -26,7 +26,7 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.profile.RollbackPart
 import io.github.clientelitle.glowplayer.data.profile.SlicePart
 import io.github.clientelitle.glowplayer.data.profile.seedFor
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.notification.AutoBackupWorker
 import io.github.clientelitle.glowplayer.platform.AppIconEntryPoint
@@ -36,7 +36,7 @@ import io.github.clientelitle.glowplayer.utils.ThumbnailUrlResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -154,7 +154,7 @@ class BackupRepository(
     }
 
     private suspend fun getContentPreferencesBackup(): ContentPreferencesBackup {
-        val engine = GlowPlayerNeuroEngine.getInstance(context)
+        val engine = FlowNeuroEngine.getInstance(context)
         engine.initialize()
         val brain = engine.getBrainSnapshot()
         return ContentPreferencesBackup(
@@ -193,7 +193,7 @@ class BackupRepository(
     }
 
     private suspend fun exportBrainBytes(): ByteArray {
-        val engine = GlowPlayerNeuroEngine.getInstance(context)
+        val engine = FlowNeuroEngine.getInstance(context)
         engine.initialize()
         return ByteArrayOutputStream()
             .also { bos ->
@@ -234,7 +234,7 @@ class BackupRepository(
                 .toList()
 
         if (videos.isNotEmpty()) {
-            GlowPlayerNeuroEngine.bootstrapFromWatchHistory(context, videos)
+            FlowNeuroEngine.bootstrapFromWatchHistory(context, videos)
         }
     }
 
@@ -265,8 +265,8 @@ class BackupRepository(
     private suspend fun buildBackupData(): BackupData =
         BackupData(
             viewHistory = viewHistory.getAllHistory().first(),
-            searchHistory = searchHistoryRepo.getSearchHistoryGlowPlayer().first(),
-            musicSearchHistory = searchHistoryRepo.getSearchHistoryGlowPlayer(SearchHistoryScope.MUSIC).first(),
+            searchHistory = searchHistoryRepo.getSearchHistoryFlow().first(),
+            musicSearchHistory = searchHistoryRepo.getSearchHistoryFlow(SearchHistoryScope.MUSIC).first(),
             subscriptions = subscriptionRepo.getAllSubscriptions().first(),
             playlists =
                 database.playlistDao().getAllPlaylists().first().map { playlist ->
@@ -430,7 +430,7 @@ class BackupRepository(
                 val channelNames = subscriptions.map { it.channelName }.filter { it.isNotEmpty() }
                 if (channelNames.isNotEmpty()) {
                     try {
-                        GlowPlayerNeuroEngine.bootstrapFromSubscriptions(context, channelNames)
+                        FlowNeuroEngine.bootstrapFromSubscriptions(context, channelNames)
                     } catch (e: Exception) {
                     }
                 }
@@ -534,7 +534,7 @@ class BackupRepository(
                 val ytChannelNames = subscriptionsWithAvatars.map { it.channelName }.filter { it.isNotEmpty() }
                 if (ytChannelNames.isNotEmpty()) {
                     try {
-                        GlowPlayerNeuroEngine.bootstrapFromSubscriptions(context, ytChannelNames)
+                        FlowNeuroEngine.bootstrapFromSubscriptions(context, ytChannelNames)
                     } catch (e: Exception) {
                     }
                 }
@@ -648,7 +648,7 @@ class BackupRepository(
                 }.toList()
         if (learnable.isNotEmpty()) {
             try {
-                GlowPlayerNeuroEngine.bootstrapFromWatchHistory(context, learnable)
+                FlowNeuroEngine.bootstrapFromWatchHistory(context, learnable)
             } catch (_: Exception) {
             }
         }
@@ -1027,7 +1027,7 @@ class BackupRepository(
                 val ltChannelNames = finalSubs.map { it.channelName }.filter { it.isNotEmpty() }
                 if (ltChannelNames.isNotEmpty()) {
                     try {
-                        GlowPlayerNeuroEngine.bootstrapFromSubscriptions(context, ltChannelNames)
+                        FlowNeuroEngine.bootstrapFromSubscriptions(context, ltChannelNames)
                     } catch (e: Exception) {
                     }
                 }
@@ -1545,7 +1545,7 @@ class BackupRepository(
                 }
 
                 brainBytes?.let { bytes ->
-                    GlowPlayerNeuroEngine.importBrainFromStream(context, bytes.inputStream())
+                    FlowNeuroEngine.importBrainFromStream(context, bytes.inputStream())
                 }
 
                 musicBrainBytes?.let { bytes -> onMusicBrain?.invoke(bytes) }
@@ -1554,7 +1554,7 @@ class BackupRepository(
                 artworkChoiceBytes?.let { bytes -> onArtworkChoices?.invoke(bytes) }
 
                 contentPreferences?.let { preferences ->
-                    GlowPlayerNeuroEngine.restoreContentPreferences(
+                    FlowNeuroEngine.restoreContentPreferences(
                         context = context,
                         preferredTopics = preferences.preferredTopics,
                         blockedTopics = preferences.blockedTopics,
@@ -1583,7 +1583,7 @@ class BackupRepository(
             val channelNames = subs.map { it.channelName }.filter { it.isNotEmpty() }
             if (channelNames.isNotEmpty()) {
                 try {
-                    GlowPlayerNeuroEngine.bootstrapFromSubscriptions(context, channelNames)
+                    FlowNeuroEngine.bootstrapFromSubscriptions(context, channelNames)
                 } catch (_: Exception) {
                 }
             }
@@ -1610,7 +1610,7 @@ class BackupRepository(
         }
         if (restoreContentPreferences) {
             backupData.contentPreferences?.let { preferences ->
-                GlowPlayerNeuroEngine.restoreContentPreferences(
+                FlowNeuroEngine.restoreContentPreferences(
                     context = context,
                     preferredTopics = preferences.preferredTopics,
                     blockedTopics = preferences.blockedTopics,
@@ -1688,7 +1688,7 @@ class BackupRepository(
         withContext(Dispatchers.IO) {
             try {
                 val backupData = buildBackupData()
-                writeToFolder(folderUri, "glowplayer_backup.json", "application/json") { out -> backupJson.write(backupData, out) }
+                writeToFolder(folderUri, "flow_backup.json", "application/json") { out -> backupJson.write(backupData, out) }
             } catch (e: Exception) {
                 Result.failure(e)
             }
@@ -1698,7 +1698,7 @@ class BackupRepository(
         withContext(Dispatchers.IO) {
             try {
                 val brainBytes = exportBrainBytes()
-                writeToFolder(folderUri, "glowplayer_engine.json", "application/json") { out ->
+                writeToFolder(folderUri, "flow_engine.json", "application/json") { out ->
                     out.write(brainBytes)
                 }
             } catch (e: Exception) {
@@ -1718,7 +1718,7 @@ class BackupRepository(
                 val backupData = buildBackupData()
                 val brainBytes = exportBrainBytes()
 
-                writeToFolder(folderUri, "glowplayer_master_backup.zip", "application/zip") { out ->
+                writeToFolder(folderUri, "flow_master_backup.zip", "application/zip") { out ->
                     writeMasterZip(out, backupData, brainBytes, musicBrain, recap, favouriteArtists, artworkChoices)
                 }
             } catch (e: Exception) {

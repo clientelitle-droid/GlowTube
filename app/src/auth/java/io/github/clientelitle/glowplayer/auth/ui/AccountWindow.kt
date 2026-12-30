@@ -23,7 +23,7 @@ internal fun ComponentActivity.edgeToEdgeLikeMain() {
 
 /**
  * The theme's background behind the whole window, system bars included, with bar icons that read on it. A standalone
- * activity has no GlowPlayerApp scaffold to paint the strip under the status bar, so without this the window's own light
+ * activity has no FlowApp scaffold to paint the strip under the status bar, so without this the window's own light
  * background shows there whatever the theme.
  */
 @Composable

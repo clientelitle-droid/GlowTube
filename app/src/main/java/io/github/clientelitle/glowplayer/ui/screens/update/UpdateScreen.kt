@@ -7,7 +7,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -60,11 +60,11 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.update.AppRelease
 import io.github.clientelitle.glowplayer.data.update.AppVersions
 import io.github.clientelitle.glowplayer.data.update.UpdateFailure
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLogo
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMaxContentWidth
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLogo
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMaxContentWidth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -95,7 +95,7 @@ fun UpdateScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = "",
                 onBack = onClose,
                 actions = {
@@ -145,16 +145,16 @@ fun UpdateScreen(
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             when {
                 state.loading -> {
-                    GlowPlayerLoadingIndicator()
+                    FlowLoadingIndicator()
                 }
 
                 release == null -> {
-                    GlowPlayerEmptyState(title = stringResource(R.string.glowplayer_is_up_to_date), icon = Icons.Outlined.Verified)
+                    FlowEmptyState(title = stringResource(R.string.flow_is_up_to_date), icon = Icons.Outlined.Verified)
                 }
 
                 else -> {
                     LazyColumn(
-                        modifier = Modifier.widthIn(max = GlowPlayerMaxContentWidth).fillMaxWidth(),
+                        modifier = Modifier.widthIn(max = FlowMaxContentWidth).fillMaxWidth(),
                         contentPadding = ContentPadding,
                     ) {
                         item(key = "header") { ReleaseHeader(release) }
@@ -177,14 +177,14 @@ private fun ReleaseHeader(release: AppRelease) {
             color = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier.size(HeroSize),
         ) {
-            Box(contentAlignment = Alignment.Center) { GlowPlayerLogo(Modifier.width(HeroLogoWidth)) }
+            Box(contentAlignment = Alignment.Center) { FlowLogo(Modifier.width(HeroLogoWidth)) }
         }
         Text(
             text = stringResource(R.string.update_title, release.version),
             style = MaterialTheme.typography.headlineMediumEmphasized,
             color = MaterialTheme.colorScheme.onBackground,
         )
-        GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(FactSpacing), verticalArrangement = Arrangement.spacedBy(FactSpacing)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(FactSpacing), verticalArrangement = Arrangement.spacedBy(FactSpacing)) {
             ReleaseFact(
                 Icons.Outlined.SyncAlt,
                 stringResource(

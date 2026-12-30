@@ -1,9 +1,9 @@
 package io.github.clientelitle.glowplayer.sync2.live
 
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -39,18 +39,18 @@ data class LivePeer(
 class LiveDevices
     @Inject
     constructor() {
-        private val peers = MutableStateGlowPlayer<Map<String, LivePeer>>(emptyMap())
+        private val peers = MutableStateFlow<Map<String, LivePeer>>(emptyMap())
         private var server = emptySet<String>()
         private var lan = emptySet<String>()
-        private val reachable = MutableStateGlowPlayer<Set<String>>(emptySet())
+        private val reachable = MutableStateFlow<Set<String>>(emptySet())
 
-        val devices: StateGlowPlayer<Map<String, LivePeer>> = peers.asStateGlowPlayer()
+        val devices: StateFlow<Map<String, LivePeer>> = peers.asStateFlow()
 
         /**
          * The devices a transport reaches now: the server reports them connected to the live channel
          * (spec/live.md, Server relay), or their LAN address answered this device's last session.
          */
-        val online: StateGlowPlayer<Set<String>> = reachable.asStateGlowPlayer()
+        val online: StateFlow<Set<String>> = reachable.asStateFlow()
 
         @Synchronized
         fun serverPeers(online: Set<String>) {

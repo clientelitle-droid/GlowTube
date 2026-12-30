@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.innertube.pages.channel.ChannelHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionContainer
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionContainer
 import io.github.clientelitle.glowplayer.ui.theme.extendedColors
 
 /**
@@ -63,7 +63,7 @@ internal fun ChannelAboutSection(header: ChannelHeader) {
         if (!header.description.isNullOrBlank()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChannelAboutHeading(stringResource(R.string.about))
-                GlowPlayerSelectionContainer {
+                FlowSelectionContainer {
                     Text(
                         text = header.description,
                         style = MaterialTheme.typography.bodyMedium,
@@ -104,14 +104,14 @@ internal fun ChannelAboutSection(header: ChannelHeader) {
                                 text = link.title,
                                 style = MaterialTheme.typography.bodyMedium,
                                 maxLines = 1,
-                                overflow = TextOverglowplayer.Ellipsis,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = link.displayText,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1,
-                                overflow = TextOverglowplayer.Ellipsis,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -123,7 +123,7 @@ internal fun ChannelAboutSection(header: ChannelHeader) {
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, thickness = 0.5.dp)
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 ChannelAboutHeading(stringResource(R.string.channel_about_more_info))
-                GlowPlayerSelectionContainer {
+                FlowSelectionContainer {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         moreInfo.forEach { (icon, value) ->
                             Row(

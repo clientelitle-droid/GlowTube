@@ -14,26 +14,26 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.drop
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.receiveAsGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Home showing the signed-in account's feed instead of GlowPlayer's own, when the build offers one and the viewer chose it.
- * The account feed passes through the viewer's filters but is never ranked, merged or cached by GlowPlayer; any failure
- * hands Home back to GlowPlayer's own feed with one message. Once the feed runs out it carries on through its topic chips
+ * Home showing the signed-in account's feed instead of Flow's own, when the build offers one and the viewer chose it.
+ * The account feed passes through the viewer's filters but is never ranked, merged or cached by Flow; any failure
+ * hands Home back to Flow's own feed with one message. Once the feed runs out it carries on through its topic chips
  * in YouTube's order.
  */
 internal class HomeAccountFeed(
     private val scope: CoroutineScope,
     private val session: HomeFeedSession,
     private val feeds: AccountFeeds?,
-    private val source: GlowPlayer<HomeSource>,
+    private val source: Flow<HomeSource>,
 ) {
     private val uiState = session.uiState
     private var job: Job? = null
@@ -42,7 +42,7 @@ internal class HomeAccountFeed(
     private val chipsLeft = ArrayDeque<WebChip>()
     private val hasMore: Boolean get() = continuation != null || chipsLeft.isNotEmpty()
 
-    /** On screen now: GlowPlayer's own loaders stay idle while this is true. */
+    /** On screen now: Flow's own loaders stay idle while this is true. */
     @Volatile
     var isActive = false
         private set
@@ -51,8 +51,8 @@ internal class HomeAccountFeed(
 
     private val fallbackEvents = Channel<Int>(Channel.CONFLATED)
 
-    /** The message for each time the account feed gave Home back to GlowPlayer's own. */
-    val fallbacks: GlowPlayer<Int> = fallbackEvents.receiveAsGlowPlayer()
+    /** The message for each time the account feed gave Home back to Flow's own. */
+    val fallbacks: Flow<Int> = fallbackEvents.receiveAsFlow()
 
     val isOffered: Boolean get() = feeds != null
 
@@ -74,7 +74,7 @@ internal class HomeAccountFeed(
         uiState.update { it.copy(posts = emptyList()) }
     }
 
-    /** Loads the first page; [fallBack] puts GlowPlayer's own feed back when it cannot. */
+    /** Loads the first page; [fallBack] puts Flow's own feed back when it cannot. */
     fun load(fallBack: () -> Unit) {
         val feeds = feeds ?: return fallBack()
         moreJob?.cancel()
@@ -109,7 +109,7 @@ internal class HomeAccountFeed(
                         isLoadingMore = false,
                         loadMoreFailed = false,
                         hasMorePages = hasMore,
-                        isGlowPlayerFeed = false,
+                        isFlowFeed = false,
                         error = null,
                         lastRefreshTime = System.currentTimeMillis(),
                     )

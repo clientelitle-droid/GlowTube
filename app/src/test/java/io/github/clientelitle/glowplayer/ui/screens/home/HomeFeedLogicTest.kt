@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.screens.home
@@ -9,7 +9,7 @@ package io.github.clientelitle.glowplayer.ui.screens.home
 import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.local.VideoHistoryEntry
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerPersona
+import io.github.clientelitle.glowplayer.data.recommendation.FlowPersona
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedInput
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedSource
 import io.github.clientelitle.glowplayer.data.recommendation.UserBrain
@@ -99,7 +99,7 @@ class HomeFeedLogicTest {
         val deepDiver =
             feedTasteProfile(
                 UserBrain(totalInteractions = 200),
-                GlowPlayerPersona.DEEP_DIVER,
+                FlowPersona.DEEP_DIVER,
             )
         assertThat(feedFitPenalty(essay, deepDiver)).isEqualTo(0.0)
     }

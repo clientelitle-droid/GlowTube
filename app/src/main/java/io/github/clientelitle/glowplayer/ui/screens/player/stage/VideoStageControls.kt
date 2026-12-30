@@ -35,7 +35,7 @@ import io.github.clientelitle.glowplayer.ui.screens.player.state.SubtitleSelecti
 import io.github.clientelitle.glowplayer.ui.screens.player.state.hasVisibleQueue
 import io.github.clientelitle.glowplayer.ui.screens.player.state.seekBarCommentMarks
 import io.github.clientelitle.glowplayer.ui.utils.rememberIsInSplitOrFreeformWindow
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 
 /** The transport controls the expanded player mounts once its surfaces are at rest. */
 @UnstableApi

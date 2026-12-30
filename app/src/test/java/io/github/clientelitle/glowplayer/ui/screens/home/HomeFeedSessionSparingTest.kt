@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.screens.home
@@ -11,13 +11,13 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.local.SubscriptionRepository
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.FeedExclusions
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -27,13 +27,13 @@ import org.junit.Test
 class HomeFeedSessionSparingTest {
     @Before
     fun setUp() {
-        mockkObject(GlowPlayerNeuroEngine.Companion)
-        coEvery { GlowPlayerNeuroEngine.feedExclusions() } returns FeedExclusions(blockedText = { title, _ -> "news" in title.lowercase() })
+        mockkObject(FlowNeuroEngine.Companion)
+        coEvery { FlowNeuroEngine.feedExclusions() } returns FeedExclusions(blockedText = { title, _ -> "news" in title.lowercase() })
     }
 
     @After
     fun tearDown() {
-        unmockkObject(GlowPlayerNeuroEngine.Companion)
+        unmockkObject(FlowNeuroEngine.Companion)
     }
 
     private fun session(subscriptionsOnHome: Boolean): HomeFeedSession {

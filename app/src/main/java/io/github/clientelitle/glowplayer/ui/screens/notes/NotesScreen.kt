@@ -56,15 +56,15 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.notes.Note
 import io.github.clientelitle.glowplayer.data.notes.NoteKind
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
 import io.github.clientelitle.glowplayer.ui.components.layout.floatAboveBottomChrome
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
-import io.github.clientelitle.glowplayer.ui.components.layout.rememberGlowPlayerPaneScaffoldDirective
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNoteEditorDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionAction
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionToolbar
+import io.github.clientelitle.glowplayer.ui.components.layout.rememberFlowPaneScaffoldDirective
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNoteEditorDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionAction
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionToolbar
 import kotlinx.coroutines.launch
 
 private val PaneCornerInset = 16.dp
@@ -83,7 +83,7 @@ internal fun NotesScreen(
     viewModel: NotesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val navigator = rememberListDetailPaneScaffoldNavigator<String>(scaffoldDirective = rememberGlowPlayerPaneScaffoldDirective())
+    val navigator = rememberListDetailPaneScaffoldNavigator<String>(scaffoldDirective = rememberFlowPaneScaffoldDirective())
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -150,11 +150,11 @@ internal fun NotesScreen(
         topBar = {
             when {
                 reordering -> {
-                    GlowPlayerTopBar(title = stringResource(R.string.notes_reorder_title), onBack = { reordering = false })
+                    FlowTopBar(title = stringResource(R.string.notes_reorder_title), onBack = { reordering = false })
                 }
 
                 selecting -> {
-                    GlowPlayerTopBar(
+                    FlowTopBar(
                         title = pluralStringResource(R.plurals.selected_count_template, selectedKeys.size, selectedKeys.size),
                         onBack = ::exitSelection,
                         actions = {
@@ -169,7 +169,7 @@ internal fun NotesScreen(
                 }
 
                 else -> {
-                    GlowPlayerTopBar(
+                    FlowTopBar(
                         title = if (showingDetailAlone) "" else stringResource(R.string.notes_title),
                         onBack = if (showingDetailAlone) ::back else onBackClick,
                         actions = {
@@ -192,7 +192,7 @@ internal fun NotesScreen(
                 }
             }
         },
-        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalGlowPlayerBottomInsets.current)) },
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current)) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -238,7 +238,7 @@ internal fun NotesScreen(
                                 }
                             val note = openNote
                             if (note == null) {
-                                GlowPlayerEmptyState(
+                                FlowEmptyState(
                                     title = stringResource(R.string.notes_pick_title),
                                     icon = Icons.Outlined.StickyNote2,
                                     modifier = paneModifier.fillMaxSize(),
@@ -256,14 +256,14 @@ internal fun NotesScreen(
                     },
                 )
             }
-            GlowPlayerSelectionToolbar(
+            FlowSelectionToolbar(
                 visible = selecting && selectedKeys.isNotEmpty(),
                 summary = pluralStringResource(R.plurals.selected_count_template, selectedKeys.size, selectedKeys.size),
                 actions =
                     listOf(
-                        GlowPlayerSelectionAction(Icons.Outlined.Delete, stringResource(R.string.action_delete)) { delete(selectedNotes) },
-                        GlowPlayerSelectionAction(Icons.Outlined.Share, stringResource(R.string.action_share)) { share(selectedNotes) },
-                        GlowPlayerSelectionAction(Icons.Default.SwapVert, stringResource(R.string.notes_reorder)) {
+                        FlowSelectionAction(Icons.Outlined.Delete, stringResource(R.string.action_delete)) { delete(selectedNotes) },
+                        FlowSelectionAction(Icons.Outlined.Share, stringResource(R.string.action_share)) { share(selectedNotes) },
+                        FlowSelectionAction(Icons.Default.SwapVert, stringResource(R.string.notes_reorder)) {
                             exitSelection()
                             viewModel.startReordering()
                             reordering = true
@@ -276,7 +276,7 @@ internal fun NotesScreen(
 
     val editing = editingKey?.let { key -> state.all?.firstOrNull { it.key == key } }
     if (editing != null) {
-        GlowPlayerNoteEditorDialog(
+        FlowNoteEditorDialog(
             initialText = editing.text,
             title = stringResource(if (editing.kind == NoteKind.Video) R.string.note_video_title else R.string.note_channel_title),
             onSave = { text -> viewModel.save(editing, text) },

@@ -19,7 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.player.state.SubtitleOption
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerDropdownFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowDropdownFilterChip
 
 /** Picks which caption track the transcript is read from, without touching the video's subtitles. */
 @Composable
@@ -34,7 +34,7 @@ internal fun TranscriptLanguageMenu(
     val selected = tracks.firstOrNull { it.url == selectedTrackUrl }
 
     Box {
-        GlowPlayerDropdownFilterChip(
+        FlowDropdownFilterChip(
             label = selected?.label ?: stringResource(R.string.transcript_language),
             selected = selected != null,
             onClick = { expanded = true },
@@ -67,7 +67,7 @@ internal fun TranscriptLanguageMenu(
                                     }
                                 },
                             maxLines = 1,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     },
                     onClick = {

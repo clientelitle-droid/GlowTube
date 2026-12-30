@@ -47,19 +47,19 @@ import io.github.clientelitle.glowplayer.utils.NetworkState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.receiveAsGlowPlayer
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -94,13 +94,13 @@ class PlaylistDetailViewModel
         val playlistId: String = checkNotNull(savedStateHandle["playlistId"])
         private val sharing = SharingStarted.WhileSubscribed(stopTimeoutMillis = SHARING_TIMEOUT_MS)
 
-        private val _uiState = MutableStateGlowPlayer(PlaylistDetailUiState())
-        val uiState: StateGlowPlayer<PlaylistDetailUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(PlaylistDetailUiState())
+        val uiState: StateFlow<PlaylistDetailUiState> = _uiState.asStateFlow()
 
         private val _messages = Channel<PlaylistUiMessage>(Channel.BUFFERED)
-        val messages: GlowPlayer<PlaylistUiMessage> = _messages.receiveAsGlowPlayer()
+        val messages: Flow<PlaylistUiMessage> = _messages.receiveAsFlow()
 
-        val sortOrder: StateGlowPlayer<PlaylistSortOrder> =
+        val sortOrder: StateFlow<PlaylistSortOrder> =
             combine(
                 playerPreferences.playlistSortOrder(playlistId),
                 _uiState.map { it.isLocalPlaylist to it.isLikes }.distinctUntilChanged(),
@@ -110,18 +110,18 @@ class PlaylistDetailViewModel
                     .takeIf { it in PlaylistSortOrder.availableFor(isLocal, isLikes) } ?: PlaylistSortOrder.defaultFor(isLikes)
             }.stateIn(viewModelScope, sharing, PlaylistSortOrder.MANUAL)
 
-        val playlistSwipes: StateGlowPlayer<PlaylistSwipes> =
+        val playlistSwipes: StateFlow<PlaylistSwipes> =
             playerPreferences.playlistSwipeActions.stateIn(viewModelScope, sharing, PlaylistSwipes())
 
-        val sortedVideos: StateGlowPlayer<List<Video>> =
+        val sortedVideos: StateFlow<List<Video>> =
             combine(_uiState.map { it.videos }, sortOrder) { videos, order ->
                 videos.sortedForPlaylist(order)
             }.flowOn(Dispatchers.Default)
                 .stateIn(viewModelScope, sharing, emptyList())
 
-        val userCreatedPlaylists: StateGlowPlayer<List<PlaylistInfo>> =
+        val userCreatedPlaylists: StateFlow<List<PlaylistInfo>> =
             repository
-                .getUserCreatedVideoPlaylistsGlowPlayer()
+                .getUserCreatedVideoPlaylistsFlow()
                 .inListOrder(playerPreferences.playlistListOrder)
                 .stateIn(viewModelScope, sharing, emptyList())
 
@@ -149,20 +149,20 @@ class PlaylistDetailViewModel
         private val detailsRequest = PlaylistDetailsRequest(context)
 
         /** This playlist as a downloaded collection, or null when it was never downloaded as one. */
-        val downloadedCollection: StateGlowPlayer<DownloadCollectionSummary?> get() = downloads.downloaded
+        val downloadedCollection: StateFlow<DownloadCollectionSummary?> get() = downloads.downloaded
 
         /** The running or just-finished "Download all" for this playlist. */
-        val downloadBatch: StateGlowPlayer<DownloadBatch?> get() = downloads.batch
+        val downloadBatch: StateFlow<DownloadBatch?> get() = downloads.batch
 
         /** The download waiting for its quality; see [PlaylistDownloads.start]. */
-        internal val downloadChoice: StateGlowPlayer<PlaylistDownloadChoice?> get() = downloads.choice
+        internal val downloadChoice: StateFlow<PlaylistDownloadChoice?> get() = downloads.choice
 
         fun confirmDownload(quality: DownloadBatchQuality) = viewModelScope.launch { downloads.confirm(quality) }
 
         fun dismissDownloadChoice() = downloads.dismissChoice()
 
         /** Videos added to this downloaded playlist since it was last downloaded. */
-        val newSinceDownload: StateGlowPlayer<Int> =
+        val newSinceDownload: StateFlow<Int> =
             downloads.newVideos(
                 _uiState
                     .map { state ->
@@ -395,7 +395,7 @@ class PlaylistDetailViewModel
                 )
             }
             var migrationStarted = false
-            accountItems.merged(AccountList.WATCH_LATER, repository.getVideoOnlyWatchLaterGlowPlayer()) { it }.collect { (videos, merged) ->
+            accountItems.merged(AccountList.WATCH_LATER, repository.getVideoOnlyWatchLaterFlow()) { it }.collect { (videos, merged) ->
                 _uiState.update { it.showing(merged) }
                 if (!migrationStarted && videos.isNotEmpty()) {
                     migrationStarted = true
@@ -420,7 +420,7 @@ class PlaylistDetailViewModel
                 )
             }
             val likes =
-                accountItems.merged(AccountList.LIKED_VIDEOS, likedVideos.getLikedVideosGlowPlayer()) {
+                accountItems.merged(AccountList.LIKED_VIDEOS, likedVideos.getLikedVideosFlow()) {
                     it.map { like ->
                         like.toPlaylistVideo()
                     }
@@ -472,7 +472,7 @@ class PlaylistDetailViewModel
                         .distinctUntilChanged()
                         .collect { cover -> _uiState.update { it.copy(customCover = cover) } }
                 }
-                repository.getPlaylistVideosWithAddedAtGlowPlayer(playlistId).collect { videos ->
+                repository.getPlaylistVideosWithAddedAtFlow(playlistId).collect { videos ->
                     _uiState.update { it.copy(videos = videos) }
                     detailsRequest.onRows(playlistId, videos)
                 }

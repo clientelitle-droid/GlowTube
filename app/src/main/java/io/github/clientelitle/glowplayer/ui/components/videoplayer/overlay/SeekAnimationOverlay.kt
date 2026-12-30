@@ -290,7 +290,7 @@ private fun SeekChevronLabel(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.widthIn(max = ChapterTitleMaxWidth),
         )
         if (forward) {

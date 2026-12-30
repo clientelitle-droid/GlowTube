@@ -1,15 +1,15 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
- * GlowPlayer is free software: you can redistribute it and/or modify
+ * Flow is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, version 3 of the License.
  *
- * This recommendation algorithm (GlowPlayerNeuroEngine) is the intellectual property
- * of the GlowPlayer project. Any use of this code in other projects must
- * explicitly credit "GlowPlayer Android Client" and link back to the original repository.
+ * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
+ * of the Flow project. Any use of this code in other projects must
+ * explicitly credit "Flow Android Client" and link back to the original repository.
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -107,7 +107,7 @@ data class UserBrain(
     /**
      * Hard suppression: video IDs that must NOT appear in ranked results.
      * Maps videoId → timestamp when suppression was applied. Entries never expire;
-     * only the oldest are dropped past GlowPlayerNeuroEngine.MAX_SUPPRESSED_VIDEOS.
+     * only the oldest are dropped past FlowNeuroEngine.MAX_SUPPRESSED_VIDEOS.
      */
     val suppressedVideoIds: Map<String, Long> = emptyMap(),
     /**
@@ -181,7 +181,7 @@ enum class InteractionType {
 
 // ── Persona ──
 
-enum class GlowPlayerPersona(
+enum class FlowPersona(
     @StringRes val titleRes: Int,
     @StringRes val descriptionRes: Int,
     val icon: String,

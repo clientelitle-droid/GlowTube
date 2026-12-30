@@ -10,12 +10,12 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.merge
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.isActive
 
 @OptIn(UnstableApi::class)
@@ -24,8 +24,8 @@ class DiscordPlaybackSource(
     private val shortsPool: ShortsPlayerPool = ShortsPlayerPool.getInstance(),
     private val selector: DiscordPlaybackSelector = DiscordPlaybackSelector(),
 ) {
-    val playback: GlowPlayer<PlaybackSnapshot?> =
-        discordPlaybackSnapshotGlowPlayer(
+    val playback: Flow<PlaybackSnapshot?> =
+        discordPlaybackSnapshotFlow(
             signals =
                 merge(
                     GlobalPlayerState.currentVideo.map { Unit },
@@ -101,7 +101,7 @@ class DiscordPlaybackSource(
         )
     }
 
-    private fun ticker(): GlowPlayer<Unit> =
+    private fun ticker(): Flow<Unit> =
         flow {
             while (currentCoroutineContext().isActive) {
                 emit(Unit)
@@ -114,11 +114,11 @@ class DiscordPlaybackSource(
     }
 }
 
-internal fun discordPlaybackSnapshotGlowPlayer(
-    signals: GlowPlayer<Unit>,
+internal fun discordPlaybackSnapshotFlow(
+    signals: Flow<Unit>,
     snapshotDispatcher: CoroutineDispatcher,
     readSnapshot: () -> PlaybackSnapshot?,
-): GlowPlayer<PlaybackSnapshot?> =
+): Flow<PlaybackSnapshot?> =
     signals
         .map { readSnapshot() }
         // Media3 players are owned by the main application thread. The presence runtime

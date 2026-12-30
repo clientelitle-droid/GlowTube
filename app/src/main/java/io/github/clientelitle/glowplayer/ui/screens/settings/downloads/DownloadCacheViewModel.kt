@@ -7,9 +7,9 @@ import io.github.clientelitle.glowplayer.data.repository.MediaCacheRepository
 import io.github.clientelitle.glowplayer.data.repository.MediaCacheType
 import io.github.clientelitle.glowplayer.data.repository.MediaCacheUsage
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
 /** The Cache group of Downloads: what each cache holds, its size limit, and clearing it. */
@@ -24,10 +24,10 @@ class DownloadCacheViewModel
         val songLimitMb = preferences.musicCacheSizeMb.asState(MediaCacheSizes.DEFAULT_MEDIA_MB)
         val artworkLimitMb = preferences.artworkCacheSizeMb.asState(MediaCacheSizes.ARTWORK_AUTOMATIC_MB)
 
-        private val measured = MutableStateGlowPlayer<MediaCacheUsage?>(null)
+        private val measured = MutableStateFlow<MediaCacheUsage?>(null)
 
         /** Null until the page has measured the caches once. */
-        val usage: StateGlowPlayer<MediaCacheUsage?> = measured.asStateGlowPlayer()
+        val usage: StateFlow<MediaCacheUsage?> = measured.asStateFlow()
 
         /** Measured each time the page opens; nothing polls while it is open. */
         fun measure() = write { measured.value = repository.usage() }

@@ -26,7 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,7 +64,7 @@ import io.github.clientelitle.glowplayer.ui.components.shared.mediaMiniBarSwipe
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberMediaMiniBarSwipeHandler
 import io.github.clientelitle.glowplayer.ui.utils.LocalWindowSizeClass
 import io.github.clientelitle.glowplayer.ui.utils.isMediumWidth
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.max
@@ -168,9 +168,9 @@ internal fun UnifiedMusicPlayerSheet(
         overshootScaleY = overshootScaleY,
     )
 
-    PredictiveBackHandler(enabled = state.isExpanded && positionInitialized) { progressGlowPlayer ->
+    PredictiveBackHandler(enabled = state.isExpanded && positionInitialized) { progressFlow ->
         try {
-            progressGlowPlayer.collect { backEvent ->
+            progressFlow.collect { backEvent ->
                 predictiveBackProgress.snapTo(backEvent.progress)
             }
             val p = predictiveBackProgress.value
@@ -234,7 +234,7 @@ internal fun UnifiedMusicPlayerSheet(
                 onCloseDownward = {
                     state.dismiss()
                     scope.launch {
-                        snapshotGlowPlayer { state.dismissSettled }.first { it }
+                        snapshotFlow { state.dismissSettled }.first { it }
                         onDismissState.value()
                     }
                 },

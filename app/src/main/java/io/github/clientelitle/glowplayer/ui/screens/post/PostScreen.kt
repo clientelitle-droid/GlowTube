@@ -22,10 +22,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.shared.CommentSortFilter
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPostCard
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPostCommentsSheet
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberPostShareAction
@@ -52,17 +52,17 @@ internal fun PostScreen(
     }
 
     Scaffold(
-        topBar = { GlowPlayerTopBar(title = stringResource(R.string.post_title), onBack = onBack) },
+        topBar = { FlowTopBar(title = stringResource(R.string.post_title), onBack = onBack) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (val current = state) {
                 PostUiState.Loading -> {
-                    GlowPlayerLoadingIndicator()
+                    FlowLoadingIndicator()
                 }
 
                 PostUiState.Failed -> {
-                    GlowPlayerErrorState(error = stringResource(R.string.post_load_failed), onRetry = viewModel::load)
+                    FlowErrorState(error = stringResource(R.string.post_load_failed), onRetry = viewModel::load)
                 }
 
                 is PostUiState.Loaded -> {

@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -28,7 +28,7 @@ internal class SyntheticViewer(
             coEvery { keepCopyBeforeTitles(any()) } returns true
         }
     private val engine =
-        GlowPlayerNeuroEngine(
+        FlowNeuroEngine(
             mockk(relaxed = true),
             storage,
             store,
@@ -39,10 +39,10 @@ internal class SyntheticViewer(
             narrowTaste = { narrow },
         )
 
-    suspend fun started(): GlowPlayerNeuroEngine = engine.apply { initialize() }
+    suspend fun started(): FlowNeuroEngine = engine.apply { initialize() }
 
     /** The engine with title reading switched on and the interests learned again from [rows]. */
-    suspend fun rebuilt(rows: List<WatchedRow> = history()): GlowPlayerNeuroEngine {
+    suspend fun rebuilt(rows: List<WatchedRow> = history()): FlowNeuroEngine {
         started()
         titles = true
         engine.syncTitleInterests { rows }

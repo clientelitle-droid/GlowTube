@@ -16,7 +16,7 @@ import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.models.YouTubeClient
 import io.github.clientelitle.glowplayer.utils.cipher.CipherDeobfuscator
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
@@ -24,7 +24,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * Debug builds only: runs GlowPlayer's own account code against the signed-in account and reports each step, for checking
+ * Debug builds only: runs Flow's own account code against the signed-in account and reports each step, for checking
  * the account sync on a phone. Writes only touch a private playlist the run makes and deletes again.
  */
 internal class AccountSyncProbe(
@@ -52,9 +52,9 @@ internal class AccountSyncProbe(
             .orEmpty()
     }
 
-    /** Make, add, reorder (up, to the end), rename, remove, judge in the Save sheets, delete: GlowPlayer's real calls. */
+    /** Make, add, reorder (up, to the end), rename, remove, judge in the Save sheets, delete: Flow's real calls. */
     suspend fun playlistRun(songs: List<String>): String {
-        val title = "GlowPlayer sync test ${System.currentTimeMillis() % 100_000}"
+        val title = "Flow sync test ${System.currentTimeMillis() % 100_000}"
         val id = playlists.create(title, "", music = true, videoIds = songs.take(3))
         step("create", id != null, id)
         if (id == null) return result()
@@ -71,7 +71,7 @@ internal class AccountSyncProbe(
             val movedEnd = playlists.reorder(id, toEnd)
             val afterEnd = order(id)
             step("reorder to end", movedEnd && afterEnd == toEnd, afterEnd)
-            val renamed = playlists.edit(id, "$title renamed", "Made by a GlowPlayer test, safe to delete")
+            val renamed = playlists.edit(id, "$title renamed", "Made by a Flow test, safe to delete")
             delay(SETTLE_MS)
             val header =
                 YouTube
@@ -153,7 +153,7 @@ internal class AccountSyncProbe(
         return result()
     }
 
-    /** One song's play reported as GlowPlayer reports it, then YouTube Music's history read back for it. */
+    /** One song's play reported as Flow reports it, then YouTube Music's history read back for it. */
     suspend fun historyRun(videoId: String): String {
         val sts = CipherDeobfuscator.ensureSignatureTimestamp()
         val fields =
@@ -201,7 +201,7 @@ internal class AccountSyncProbe(
     }
 
     /**
-     * The follow sync as GlowPlayer runs it when it comes to the front: the account's follows next to GlowPlayer's before and after.
+     * The follow sync as Flow runs it when it comes to the front: the account's follows next to Flow's before and after.
      * Adds and drops what the sync decides, as the app itself would.
      */
     suspend fun subscriptionsRun(
@@ -221,7 +221,7 @@ internal class AccountSyncProbe(
             true,
             "before ${before.size}, after ${after.size}, added ${(after - before).size}, dropped ${(before - after).size}",
         )
-        step("account follows all in GlowPlayer", (onAccount - after).isEmpty(), "missing ${(onAccount - after).take(5)}")
+        step("account follows all in Flow", (onAccount - after).isEmpty(), "missing ${(onAccount - after).take(5)}")
         return result()
     }
 

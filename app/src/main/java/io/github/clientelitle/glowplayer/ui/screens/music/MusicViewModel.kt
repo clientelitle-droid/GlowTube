@@ -49,20 +49,20 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.drop
-import kotlinx.coroutines.glowplayer.firstOrNull
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.receiveAsGlowPlayer
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
@@ -114,7 +114,7 @@ class MusicViewModel
             private const val ARTISTS_FOR_YOU_SEEDS = 12
         }
 
-        private val _uiState = MutableStateGlowPlayer(MusicUiState())
+        private val _uiState = MutableStateFlow(MusicUiState())
 
         // WhileSubscribed (not Eagerly) is load-bearing for battery: it makes
         // _uiState.subscriptionCount reflect real UI visibility, which gates the
@@ -143,7 +143,7 @@ class MusicViewModel
                 prepareSections = { sections -> sections.rankSongShelves { musicBrain.rankTracks(it, "quick_picks") } },
             )
 
-        val uiState: StateGlowPlayer<MusicUiState> =
+        val uiState: StateFlow<MusicUiState> =
             combine(_uiState, homeChipFeed.page, musicBrain.hiddenArtists, aiList.matcher) { state, chipPage, hidden, ai ->
                 state.copy(homeChipPage = chipPage).withHiddenArtists(hidden, ai).withUniqueLazyContent()
             }.flowOn(PerformanceDispatcher.parsing)
@@ -156,7 +156,7 @@ class MusicViewModel
         private fun isUiVisible(): Boolean = _uiState.subscriptionCount.value > 0
 
         /** The AI filter for the artist page banner; already hot in its repository. */
-        val aiMatcher: StateGlowPlayer<AiListMatcher> = aiList.matcher
+        val aiMatcher: StateFlow<AiListMatcher> = aiList.matcher
 
         /** "Show their music": the artist joins the allowlist shared with AI channels. */
         fun showAiArtist(artist: ArtistDetails) {
@@ -253,7 +253,7 @@ class MusicViewModel
         private val refreshFailureEvents = Channel<Unit>(Channel.CONFLATED)
 
         /** One event per pull to refresh that brought back nothing new. */
-        internal val refreshFailures: GlowPlayer<Unit> = refreshFailureEvents.receiveAsGlowPlayer()
+        internal val refreshFailures: Flow<Unit> = refreshFailureEvents.receiveAsFlow()
 
         @Volatile
         private var shelvesStale = false
@@ -640,7 +640,7 @@ class MusicViewModel
                 viewModelScope.launch(PerformanceDispatcher.diskIO) {
                     // A pull to refresh keeps the shelves on screen until the network answers.
                     if (force) return@launch
-                    // GlowPlayer's cached home is not the account's: the account's own first page replaces the loading state.
+                    // Flow's cached home is not the account's: the account's own first page replaces the loading state.
                     if (accountHome.isChosen()) {
                         val saved = accountHome.saved() ?: return@launch _uiState.update { it.copy(isLoading = true, error = null) }
                         withContext(PerformanceDispatcher.parsing) { processHomeSections(saved.sections, saved.lead) }
@@ -742,7 +742,7 @@ class MusicViewModel
             viewModelScope.launch(PerformanceDispatcher.networkIO) {
                 var skippedFreshCache = false
                 val accountPage = withTimeoutOrNull(10_000L) { accountHome.firstPageIfChosen() }
-                // A chosen account home that failed skipped GlowPlayer's cached pass, so GlowPlayer's home is fetched outright.
+                // A chosen account home that failed skipped Flow's cached pass, so Flow's home is fetched outright.
                 val flowForced = force || (accountPage == null && accountHome.isChosen())
                 val homeResult =
                     accountPage?.let { it to accountHome.cursor } ?: withTimeoutOrNull(10_000L) {
@@ -1614,7 +1614,7 @@ data class MusicUiState(
     val isMoreLoading: Boolean = false,
     val searchResultsArtists: List<ArtistDetails> = emptyList(),
     val homeContinuation: String? = null,
-    /** How many of [dynamicSections] lead the signed-in account's home; null while the home is GlowPlayer's own. */
+    /** How many of [dynamicSections] lead the signed-in account's home; null while the home is Flow's own. */
     val accountHomeLead: Int? = null,
     val artistItemsPage: io.github.clientelitle.glowplayer.innertube.pages.ArtistItemsPage? = null,
     val isArtistItemsLoading: Boolean = false,

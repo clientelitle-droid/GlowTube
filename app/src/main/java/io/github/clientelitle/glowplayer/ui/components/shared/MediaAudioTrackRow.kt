@@ -24,7 +24,7 @@ fun MediaAudioTrackRow(
     enabled: Boolean = true,
     shape: Shape = RectangleShape,
 ) {
-    GlowPlayerSelectionRow(
+    FlowSelectionRow(
         title = label,
         selected = selected,
         onClick = onClick,

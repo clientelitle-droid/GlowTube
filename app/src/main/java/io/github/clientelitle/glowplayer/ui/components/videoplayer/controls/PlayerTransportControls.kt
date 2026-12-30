@@ -38,7 +38,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.pressScale
 import io.github.clientelitle.glowplayer.ui.theme.PlayerScrimAffordance
 import io.github.clientelitle.glowplayer.ui.theme.PlayerScrimContent
@@ -160,7 +160,7 @@ internal fun PlayerTransportControls(
                     label = "transportIcon",
                 ) { icon ->
                     if (icon == TransportIcon.Buffering) {
-                        GlowPlayerLoadingIndicator(modifier = Modifier.size(BufferingIndicatorSlot))
+                        FlowLoadingIndicator(modifier = Modifier.size(BufferingIndicatorSlot))
                     } else {
                         Icon(
                             imageVector =

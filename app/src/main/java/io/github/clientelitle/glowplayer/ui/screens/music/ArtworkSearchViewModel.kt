@@ -12,10 +12,10 @@ import io.github.clientelitle.glowplayer.data.music.artwork.ArtworkWords
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -43,8 +43,8 @@ class ArtworkSearchViewModel
         private val search: ArtworkSearch,
         private val repository: AnimatedArtworkRepository,
     ) : ViewModel() {
-        private val _state = MutableStateGlowPlayer(ArtworkSearchState())
-        val state: StateGlowPlayer<ArtworkSearchState> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow(ArtworkSearchState())
+        val state: StateFlow<ArtworkSearchState> = _state.asStateFlow()
 
         private var songId: String? = null
         private var searches: Job? = null

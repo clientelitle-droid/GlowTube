@@ -8,11 +8,11 @@ import io.github.clientelitle.glowplayer.data.comments.SavedCommentTarget
 import io.github.clientelitle.glowplayer.data.comments.SavedCommentTargetKind
 import io.github.clientelitle.glowplayer.data.comments.SavedCommentsRepository
 import io.github.clientelitle.glowplayer.data.model.Video
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -29,9 +29,9 @@ internal class SavedCommentsViewModel
     constructor(
         private val savedComments: SavedCommentsRepository,
     ) : ViewModel() {
-        private val query = MutableStateGlowPlayer("")
+        private val query = MutableStateFlow("")
 
-        val uiState: StateGlowPlayer<SavedCommentsUiState> =
+        val uiState: StateFlow<SavedCommentsUiState> =
             combine(savedComments.observeAll(), query) { all, query ->
                 SavedCommentsUiState(all = all, visible = all.matching(query), query = query)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS), SavedCommentsUiState())

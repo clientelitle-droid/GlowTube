@@ -22,10 +22,10 @@ import io.github.clientelitle.glowplayer.data.local.AppFontPreferences
 import io.github.clientelitle.glowplayer.data.local.LocalDataManager
 import io.github.clientelitle.glowplayer.player.EnhancedMusicPlayerManager
 import io.github.clientelitle.glowplayer.service.LockScreenPlayerLauncher
-import io.github.clientelitle.glowplayer.ui.startup.GlowPlayerTheme
+import io.github.clientelitle.glowplayer.ui.startup.FlowTheme
 import io.github.clientelitle.glowplayer.ui.startup.themeSettings
 import io.github.clientelitle.glowplayer.ui.utils.AppMotionScale
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -76,7 +76,7 @@ class LockScreenPlayerActivity : ComponentActivity() {
         motionScale.install(this)
         setContent {
             val settings = theme.collectAsState(initial = null).value ?: return@setContent
-            GlowPlayerTheme(settings) {
+            FlowTheme(settings) {
                 LockScreenPlayerScreen(onUnlock = ::unlock)
             }
         }

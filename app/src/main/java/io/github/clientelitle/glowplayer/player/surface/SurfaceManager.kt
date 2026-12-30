@@ -7,8 +7,8 @@ import android.view.SurfaceHolder
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.video.PlaceholderSurface
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 @UnstableApi
@@ -23,7 +23,7 @@ class SurfaceManager {
     var isSurfaceReady: Boolean = false
         private set
 
-    private val surfaceReadyGlowPlayer = MutableStateGlowPlayer(false)
+    private val surfaceReadyFlow = MutableStateFlow(false)
 
     /**
      * Get the current surface holder.
@@ -78,7 +78,7 @@ class SurfaceManager {
                 // returns; releasing it earlier abandons its buffer queue and kills the codec.
                 releasePlaceholder()
                 Log.d(TAG, "Surface attached to player via getSurface() (NewPipe approach)")
-                surfaceReadyGlowPlayer.value = true
+                surfaceReadyFlow.value = true
                 setSurfaceReady(true)
                 true
             } else {
@@ -180,7 +180,7 @@ class SurfaceManager {
      */
     fun setSurfaceReady(ready: Boolean) {
         isSurfaceReady = ready
-        surfaceReadyGlowPlayer.value = ready
+        surfaceReadyFlow.value = ready
         Log.d(TAG, "Surface ready: $ready")
     }
 
@@ -192,7 +192,7 @@ class SurfaceManager {
         if (surfaceHolder == null) {
             Log.d(TAG, "No SurfaceHolder (TextureView mode) — surface assumed ready")
             isSurfaceReady = true
-            surfaceReadyGlowPlayer.value = true
+            surfaceReadyFlow.value = true
             return true
         }
 
@@ -201,7 +201,7 @@ class SurfaceManager {
             val validSurface = runCatching { surfaceHolder?.surface?.isValid == true }.getOrDefault(false)
             if (validSurface) {
                 Log.d(TAG, "Surface already ready, proceeding immediately")
-                surfaceReadyGlowPlayer.value = true
+                surfaceReadyFlow.value = true
                 return true
             } else {
                 Log.d(TAG, "Surface holder exists but surface invalid - waiting for callback")
@@ -212,7 +212,7 @@ class SurfaceManager {
 
         val result =
             withTimeoutOrNull(timeoutMillis) {
-                surfaceReadyGlowPlayer.first { it }
+                surfaceReadyFlow.first { it }
                 true
             }
 
@@ -224,7 +224,7 @@ class SurfaceManager {
             val nowValid = runCatching { surfaceHolder?.surface?.isValid == true }.getOrDefault(false)
             if (nowValid) {
                 Log.d(TAG, "Surface valid now despite timeout - proceeding")
-                surfaceReadyGlowPlayer.value = true
+                surfaceReadyFlow.value = true
                 return true
             }
             false
@@ -249,7 +249,7 @@ class SurfaceManager {
         releasePlaceholder()
 
         isSurfaceReady = false
-        surfaceReadyGlowPlayer.value = false
+        surfaceReadyFlow.value = false
         surfaceHolder = null
     }
 }

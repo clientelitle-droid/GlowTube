@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.utils.relativedate
@@ -96,7 +96,7 @@ class RelativeUploadDateParserTest {
     }
 
     @Test
-    fun `every language GlowPlayer ships a translation for parses`() {
+    fun `every language Flow ships a translation for parses`() {
         val cases =
             listOf(
                 Triple("ar", "منذ 11 شهرًا", 11 * monthMs),

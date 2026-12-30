@@ -2,10 +2,10 @@ package io.github.clientelitle.glowplayer.player.error
 
 import io.github.clientelitle.glowplayer.player.config.PlayerConfig
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.catch
-import kotlinx.coroutines.glowplayer.drop
-import kotlinx.coroutines.glowplayer.firstOrNull
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -52,7 +52,7 @@ internal class ReloadBackoff(
  */
 internal suspend fun awaitReloadTurn(
     delayMs: Long,
-    connectivity: GlowPlayer<Boolean>,
+    connectivity: Flow<Boolean>,
 ) {
     withTimeoutOrNull(delayMs) {
         // The first value is the state the failure happened in, so only a later "online" is a return.

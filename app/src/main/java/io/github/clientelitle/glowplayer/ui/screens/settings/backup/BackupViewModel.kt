@@ -15,7 +15,7 @@ import io.github.clientelitle.glowplayer.data.profile.ProfileRepository
 import io.github.clientelitle.glowplayer.notification.AutoBackupWorker
 import io.github.clientelitle.glowplayer.notification.periodDays
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /** Backup & restore: manual exports and imports through the coordinator, and the automatic schedule. */

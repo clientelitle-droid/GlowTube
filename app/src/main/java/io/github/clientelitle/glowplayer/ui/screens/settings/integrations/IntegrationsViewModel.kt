@@ -16,10 +16,10 @@ import io.github.clientelitle.glowplayer.data.model.SponsorBlockCategories
 import io.github.clientelitle.glowplayer.discord.DiscordLinkResult
 import io.github.clientelitle.glowplayer.discord.DiscordPresenceController
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 
 /** One segment category's behaviour and colour; a null [colorArgb] means the default colour. */
@@ -79,10 +79,10 @@ class IntegrationsViewModel
                     SponsorBlockCategories.all.associateWith { SegmentSetting(SponsorBlockCategories.defaultAction(it), null) },
                 )
 
-        private val _discordFailures = MutableSharedGlowPlayer<String>(extraBufferCapacity = 1)
+        private val _discordFailures = MutableSharedFlow<String>(extraBufferCapacity = 1)
 
         /** The message of a Discord action that failed, for the page to show once. */
-        val discordFailures: SharedGlowPlayer<String> = _discordFailures.asSharedGlowPlayer()
+        val discordFailures: SharedFlow<String> = _discordFailures.asSharedFlow()
 
         fun setSponsorBlock(value: Boolean) = write { preferences.setSponsorBlockEnabled(value) }
 

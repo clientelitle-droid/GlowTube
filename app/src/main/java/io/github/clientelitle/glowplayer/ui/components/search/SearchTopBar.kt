@@ -23,7 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
 
 /**
  * The Search tab's bar, laid out the way YouTube lays its own out: the back affordance and the mic
@@ -59,7 +59,7 @@ fun SearchTopBar(
             )
         }
 
-        GlowPlayerSearchField(
+        FlowSearchField(
             state = textFieldState,
             placeholder = stringResource(R.string.search_videos_channels_placeholder),
             modifier = Modifier.weight(1f),

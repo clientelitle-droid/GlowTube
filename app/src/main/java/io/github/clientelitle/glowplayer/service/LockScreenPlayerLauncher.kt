@@ -9,12 +9,12 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import io.github.clientelitle.glowplayer.ui.screens.lockscreen.LockScreenPlayerActivity
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 /**
@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 internal class LockScreenPlayerLauncher(
     private val context: Context,
 ) {
-    private val playing = MutableStateGlowPlayer(false)
+    private val playing = MutableStateFlow(false)
     private var registered = false
     private var released = false
 
@@ -41,7 +41,7 @@ internal class LockScreenPlayerLauncher(
 
     fun attach(
         scope: CoroutineScope,
-        enabled: GlowPlayer<Boolean>,
+        enabled: Flow<Boolean>,
     ) {
         aliveState.value = true
         scope.launch {
@@ -79,9 +79,9 @@ internal class LockScreenPlayerLauncher(
 
     companion object {
         private const val TAG = "LockScreenPlayer"
-        private val aliveState = MutableStateGlowPlayer(false)
+        private val aliveState = MutableStateFlow(false)
 
         /** Whether the music service is up; the lock screen player closes when it goes. */
-        val serviceAlive: StateGlowPlayer<Boolean> = aliveState.asStateGlowPlayer()
+        val serviceAlive: StateFlow<Boolean> = aliveState.asStateFlow()
     }
 }

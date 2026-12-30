@@ -13,7 +13,7 @@ import io.github.clientelitle.glowplayer.data.playlist.PlaylistTransfer
 import io.github.clientelitle.glowplayer.data.profile.ProfileRegistry
 import io.github.clientelitle.glowplayer.data.profile.ProfileSlices
 import io.github.clientelitle.glowplayer.data.profile.TooManyProfiles
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.music.MusicBrainEngine
 import io.github.clientelitle.glowplayer.notification.NotificationHelper
 import io.github.clientelitle.glowplayer.sync2.service.LinkedReset
@@ -21,10 +21,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -81,13 +81,13 @@ class BackupCoordinator
         private val spotifyImporter: SpotifyPlaylistImporter,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        private val _operation = MutableStateGlowPlayer<BackupOperation>(BackupOperation.Idle)
-        val operation: StateGlowPlayer<BackupOperation> = _operation.asStateGlowPlayer()
+        private val _operation = MutableStateFlow<BackupOperation>(BackupOperation.Idle)
+        val operation: StateFlow<BackupOperation> = _operation.asStateFlow()
 
         val isRunning: Boolean get() = _operation.value is BackupOperation.Running
 
-        private val _importReport = MutableStateGlowPlayer<ImportReport?>(null)
-        val importReport: StateGlowPlayer<ImportReport?> = _importReport.asStateGlowPlayer()
+        private val _importReport = MutableStateFlow<ImportReport?>(null)
+        val importReport: StateFlow<ImportReport?> = _importReport.asStateFlow()
 
         private var confirmed: (() -> Boolean)? = null
 
@@ -116,7 +116,7 @@ class BackupCoordinator
 
         fun exportEngine(uri: Uri) =
             exportTo(uri, R.string.export_engine_success, R.string.export_engine_failed) {
-                writeStream(uri) { out -> GlowPlayerNeuroEngine.exportBrainToStream(out) }
+                writeStream(uri) { out -> FlowNeuroEngine.exportBrainToStream(out) }
             }
 
         fun exportMusicBrain(uri: Uri) =
@@ -163,13 +163,13 @@ class BackupCoordinator
             }
         }
 
-        fun importGlowPlayerBackup(uri: Uri) =
-            run(context.getString(R.string.import_glowplayer_backup_item_title)) {
+        fun importFlowBackup(uri: Uri) =
+            run(context.getString(R.string.import_flow_backup_item_title)) {
                 val result = repository.importData(uri)
                 if (result.isSuccess) resetSyncLedgers()
                 result.fold(
-                    onSuccess = { BackupOperation.Succeeded(context.getString(R.string.import_glowplayer_backup_success)) },
-                    onFailure = { failed(R.string.import_glowplayer_backup_failed_template, it) },
+                    onSuccess = { BackupOperation.Succeeded(context.getString(R.string.import_flow_backup_success)) },
+                    onFailure = { failed(R.string.import_flow_backup_failed_template, it) },
                 )
             }
 
@@ -224,7 +224,7 @@ class BackupCoordinator
 
         fun importEngine(uri: Uri) =
             run(context.getString(R.string.import_engine_data)) {
-                val ok = readStream(uri) { input -> GlowPlayerNeuroEngine.importBrainFromStream(context, input) } == true
+                val ok = readStream(uri) { input -> FlowNeuroEngine.importBrainFromStream(context, input) } == true
                 if (ok) {
                     BackupOperation.Succeeded(context.getString(R.string.import_engine_success))
                 } else {

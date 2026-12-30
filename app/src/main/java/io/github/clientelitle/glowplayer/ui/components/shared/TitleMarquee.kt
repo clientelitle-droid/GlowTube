@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.shared
@@ -36,4 +36,4 @@ fun Modifier.titleMarquee(): Modifier =
 
 /** For a [titleMarquee] text: a marquee clips its own text, and without one a long title needs an ellipsis. */
 @Composable
-fun titleMarqueeOverflow(): TextOverflow = if (LocalMarqueeEnabled.current) TextOverglowplayer.Clip else TextOverglowplayer.Ellipsis
+fun titleMarqueeOverflow(): TextOverflow = if (LocalMarqueeEnabled.current) TextOverflow.Clip else TextOverflow.Ellipsis

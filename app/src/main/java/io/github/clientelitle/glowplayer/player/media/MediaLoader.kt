@@ -40,7 +40,7 @@ import io.github.clientelitle.glowplayer.player.stream.VideoCodecUtils
 import io.github.clientelitle.glowplayer.player.stream.model.AudioStream
 import io.github.clientelitle.glowplayer.player.stream.model.VideoStream
 import io.github.clientelitle.glowplayer.player.surface.SurfaceManager
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
 import java.util.Locale
 
@@ -50,7 +50,7 @@ import java.util.Locale
 @UnstableApi
 class MediaLoader(
     private val appContext: Context,
-    private val stateGlowPlayer: MutableStateGlowPlayer<EnhancedPlayerState>,
+    private val stateFlow: MutableStateFlow<EnhancedPlayerState>,
     private val cacheManager: PlayerCacheManager?,
     private val surfaceManager: SurfaceManager?,
 ) {
@@ -71,7 +71,7 @@ class MediaLoader(
         internal fun subtitleTrackId(index: Int): String = "$SUBTITLE_TRACK_ID_PREFIX$index"
 
         /**
-         * The caption index a track's format id names, or null for a track GlowPlayer did not add.
+         * The caption index a track's format id names, or null for a track Flow did not add.
          * Merging sources prefix every format id with the source's position, so the id is matched
          * at its end.
          */
@@ -200,7 +200,7 @@ class MediaLoader(
                     exoPlayer.setMediaSource(mediaSource)
                     exoPlayer.prepare()
                     VideoStartupTrace.onPrepared(mediaId.ifBlank { null })
-                    stateGlowPlayer.value = stateGlowPlayer.value.copy(isPrepared = true)
+                    stateFlow.value = stateFlow.value.copy(isPrepared = true)
 
                     if (preservePosition != null && preservePosition > 0) {
                         exoPlayer.seekTo(preservePosition)
@@ -212,14 +212,14 @@ class MediaLoader(
                     return true
                 } else {
                     Log.e(TAG, "Failed to resolve media source - streams invalid")
-                    stateGlowPlayer.value =
-                        stateGlowPlayer.value.copy(error = appContext.getString(R.string.error_failed_to_load_media_invalid_streams))
+                    stateFlow.value =
+                        stateFlow.value.copy(error = appContext.getString(R.string.error_failed_to_load_media_invalid_streams))
                     return false
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error loading media", e)
-                stateGlowPlayer.value =
-                    stateGlowPlayer.value.copy(error = appContext.getString(R.string.error_failed_to_load_media, e.message.orEmpty()))
+                stateFlow.value =
+                    stateFlow.value.copy(error = appContext.getString(R.string.error_failed_to_load_media, e.message.orEmpty()))
                 return false
             }
         }

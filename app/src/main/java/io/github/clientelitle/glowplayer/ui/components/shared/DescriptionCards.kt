@@ -5,7 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
@@ -54,13 +54,13 @@ internal fun FactoidCard(
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = factoid.label,
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -155,14 +155,14 @@ private fun DescriptionTextBlock(
     onOverflow: () -> Unit,
 ) {
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    GlowPlayerSelectionContainer {
+    FlowSelectionContainer {
         BasicText(
             text = text,
             inlineContent = inlineContent,
             style =
                 MaterialTheme.typography.bodyLarge.copy(color = color),
             maxLines = maxLines,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             onTextLayout = { result ->
                 layout = result
                 if (result.hasVisualOverflow) onOverflow()
@@ -226,7 +226,7 @@ internal fun ChannelCard(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     if (channel.subscribersText.isNotBlank()) {
                         Text(
@@ -239,7 +239,7 @@ internal fun ChannelCard(
             }
 
             if (channel.links.isNotEmpty()) {
-                GlowPlayerRow(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(DescriptionChipSpacing),
                     verticalArrangement = Arrangement.spacedBy(DescriptionChipSpacing),
@@ -268,7 +268,7 @@ internal fun ChannelCard(
                                     text = link.title,
                                     style = MaterialTheme.typography.labelLarge,
                                     maxLines = 1,
-                                    overflow = TextOverglowplayer.Ellipsis,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }

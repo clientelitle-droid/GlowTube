@@ -11,9 +11,9 @@ import io.github.clientelitle.glowplayer.innertube.pages.renderer.CommunityPost
 import io.github.clientelitle.glowplayer.innertube.pages.renderer.SinglePostPage
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -38,8 +38,8 @@ internal class PostViewModel
     ) : ViewModel() {
         private val postId: String = savedStateHandle.get<String>(POST_ROUTE_ARG).orEmpty()
 
-        private val _state = MutableStateGlowPlayer<PostUiState>(PostUiState.Loading)
-        val state: StateGlowPlayer<PostUiState> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow<PostUiState>(PostUiState.Loading)
+        val state: StateFlow<PostUiState> = _state.asStateFlow()
 
         private var detail: SinglePostPage? = null
         private var loadJob: Job? = null

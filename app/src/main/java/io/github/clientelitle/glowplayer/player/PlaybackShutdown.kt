@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.player
 import android.content.Context
 import io.github.clientelitle.glowplayer.service.HeadphoneResume
 import io.github.clientelitle.glowplayer.service.MusicServiceState
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**

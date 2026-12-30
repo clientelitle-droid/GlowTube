@@ -19,7 +19,7 @@ import java.io.ByteArrayOutputStream
 
 private const val TAG = "LinkedSync"
 
-/** GLOWPLAYER-SYNC/1's chunk size; it keeps every batch well under the 4 MiB object limit. */
+/** FLOW-SYNC/1's chunk size; it keeps every batch well under the 4 MiB object limit. */
 private const val RECORDS_PER_BATCH = 1000
 
 /** The brains change with every video watched; spec/protocol.md asks for at most one upload in 6 hours. */
@@ -28,7 +28,7 @@ private const val BRAIN_INTERVAL_MS = 6 * 60 * 60 * 1000L
 /** The collection of profile names (spec/protocol.md, Profiles); its batches name no link. */
 const val PROFILES = "profiles"
 
-internal val BRAINS = setOf(SyncCollection.GLOWPLAYER_NEURO_BRAIN, SyncCollection.MUSIC_BRAIN)
+internal val BRAINS = setOf(SyncCollection.FLOW_NEURO_BRAIN, SyncCollection.MUSIC_BRAIN)
 
 /** Whether a brain last uploaded at [sentAt] may go out again at [nowMs]. */
 internal fun brainUploadDue(
@@ -161,7 +161,7 @@ suspend fun markSent(
 
 /**
  * A batch whose header can't be read is a payload error, which discards its object. A record the merges can't
- * read is left out and the rest still apply, as GlowPlayer Desktop does: discarding the object stopped every later
+ * read is left out and the rest still apply, as Flow Desktop does: discarding the object stopped every later
  * change from its sender, for good (#2789).
  */
 fun parseBatch(content: ByteArray): IncomingBatch {
@@ -190,7 +190,7 @@ private fun readable(
     }
 
 /**
- * Applies batches of [link] from one sender through the GLOWPLAYER-SYNC/1 merges, which run in one transaction
+ * Applies batches of [link] from one sender through the FLOW-SYNC/1 merges, which run in one transaction
  * behind a pre-merge backup. What an applied record looks like in this device's own [export] counts
  * as known to the group, so it isn't sent back: another app's canonical form of the same record
  * differs, and sending that back would bounce between the two forever. A record of this device's

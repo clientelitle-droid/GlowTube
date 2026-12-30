@@ -17,9 +17,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.settings.isNew
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.PlaybackIndex
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The lock screen player switch. It only reads as on while "Display over other apps" is granted, since
@@ -27,7 +27,7 @@ import kotlinx.coroutines.glowplayer.StateGlowPlayer
  */
 @Composable
 internal fun LockScreenPlayerSwitch(
-    state: StateGlowPlayer<Boolean>,
+    state: StateFlow<Boolean>,
     onCheckedChange: (Boolean) -> Unit,
     shape: Shape,
 ) {
@@ -44,7 +44,7 @@ internal fun LockScreenPlayerSwitch(
             if (canDraw) onCheckedChange(true)
         }
     val entry = PlaybackIndex.lockScreenPlayer
-    GlowPlayerSwitchRow(
+    FlowSwitchRow(
         title = stringResource(entry.title),
         supportingText =
             stringResource(

@@ -38,9 +38,9 @@ import io.github.clientelitle.glowplayer.ui.components.shared.LocalYouTubeFrames
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsViewModel
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.sharedQuickActionsViewModel
 import io.github.clientelitle.glowplayer.ui.utils.rememberIsOnWifi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
  * Card settings that are identical for every card on screen.
@@ -181,7 +181,7 @@ fun ProvideVideoCardState(
         }
 
     val playerPreferences = remember(context) { PlayerPreferences(context) }
-    val preferencesGlowPlayer =
+    val preferencesFlow =
         remember(playerPreferences) {
             combine(
                 playerPreferences.deArrowEnabled,
@@ -206,26 +206,26 @@ fun ProvideVideoCardState(
                 cardPreferences.copy(thumbnailSize = thumbnailSize)
             }.distinctUntilChanged()
         }
-    val preferences by preferencesGlowPlayer.collectAsStateWithLifecycle(VideoCardPreferences())
+    val preferences by preferencesFlow.collectAsStateWithLifecycle(VideoCardPreferences())
 
-    val thumbnailQualitiesGlowPlayer =
+    val thumbnailQualitiesFlow =
         remember(playerPreferences) {
             playerPreferences.thumbnailQualityWifi
                 .combine(playerPreferences.thumbnailQualityCellular, ::Pair)
                 .distinctUntilChanged()
         }
-    val thumbnailQualities by thumbnailQualitiesGlowPlayer.collectAsStateWithLifecycle(null)
+    val thumbnailQualities by thumbnailQualitiesFlow.collectAsStateWithLifecycle(null)
     val isWifi = rememberIsOnWifi()
     val thumbnailQuality = thumbnailQualities?.let { (wifi, cellular) -> ThumbnailQuality.effective(isWifi, wifi, cellular) }
     val artworkColors by playerPreferences.videoArtworkColors.collectAsStateWithLifecycle(true)
-    val aiMatcherGlowPlayer = remember(aiList) { aiList?.matcher ?: MutableStateGlowPlayer(AiListMatcher.NONE) }
-    val aiMatcher = aiMatcherGlowPlayer.collectAsStateWithLifecycle()
+    val aiMatcherFlow = remember(aiList) { aiList?.matcher ?: MutableStateFlow(AiListMatcher.NONE) }
+    val aiMatcher = aiMatcherFlow.collectAsStateWithLifecycle()
     val aiLookup = remember(aiMatcher) { AiListLookup(aiMatcher) }
-    val reminderIdsGlowPlayer = remember(playerPreferences) { playerPreferences.upcomingVideoReminderIds.distinctUntilChanged() }
-    val reminderIds = reminderIdsGlowPlayer.collectAsStateWithLifecycle(emptySet())
+    val reminderIdsFlow = remember(playerPreferences) { playerPreferences.upcomingVideoReminderIds.distinctUntilChanged() }
+    val reminderIds = reminderIdsFlow.collectAsStateWithLifecycle(emptySet())
     val reminders = remember(reminderIds) { UpcomingReminders(reminderIds) }
 
-    val progressGlowPlayer =
+    val progressFlow =
         remember(watchProgress, playerPreferences) {
             combine(
                 watchProgress.entries,
@@ -234,7 +234,7 @@ fun ProvideVideoCardState(
                 ::CardProgressRows,
             )
         }
-    val progressEntries = progressGlowPlayer.collectAsStateWithLifecycle(CardProgressRows())
+    val progressEntries = progressFlow.collectAsStateWithLifecycle(CardProgressRows())
     val progressStore = remember(progressEntries) { VideoWatchProgressStore(progressEntries) }
 
     CompositionLocalProvider(

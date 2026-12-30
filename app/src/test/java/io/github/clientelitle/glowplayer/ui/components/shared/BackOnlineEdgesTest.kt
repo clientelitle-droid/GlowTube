@@ -1,8 +1,8 @@
 package io.github.clientelitle.glowplayer.ui.components.shared
 
 import com.google.common.truth.Truth.assertThat
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.toList
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 

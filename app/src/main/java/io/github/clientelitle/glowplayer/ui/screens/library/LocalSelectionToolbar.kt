@@ -11,8 +11,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaItem
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionAction
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionToolbar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionAction
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionToolbar
 
 /**
  * The selected ids still on screen: a filter or search that hides a file drops it from the
@@ -37,15 +37,15 @@ internal fun LocalSelectionToolbar(
     onDelete: (List<LocalMediaItem>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlowPlayerSelectionToolbar(
+    FlowSelectionToolbar(
         visible = visible,
         summary = pluralStringResource(R.plurals.selected_count_template, selected.size, selected.size),
         actions =
             listOf(
-                GlowPlayerSelectionAction(Icons.Outlined.QueuePlayNext, stringResource(R.string.add_to_queue)) { onAddToQueue(selected) },
-                GlowPlayerSelectionAction(Icons.Outlined.Share, stringResource(R.string.share)) { onShare(selected) },
-                GlowPlayerSelectionAction(Icons.Outlined.VisibilityOff, stringResource(R.string.local_action_hide)) { onHide(selected) },
-                GlowPlayerSelectionAction(Icons.Outlined.Delete, stringResource(R.string.action_delete)) { onDelete(selected) },
+                FlowSelectionAction(Icons.Outlined.QueuePlayNext, stringResource(R.string.add_to_queue)) { onAddToQueue(selected) },
+                FlowSelectionAction(Icons.Outlined.Share, stringResource(R.string.share)) { onShare(selected) },
+                FlowSelectionAction(Icons.Outlined.VisibilityOff, stringResource(R.string.local_action_hide)) { onHide(selected) },
+                FlowSelectionAction(Icons.Outlined.Delete, stringResource(R.string.action_delete)) { onDelete(selected) },
             ),
         modifier = modifier,
     )

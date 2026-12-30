@@ -15,7 +15,7 @@ import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -25,14 +25,14 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
 import io.github.clientelitle.glowplayer.ui.components.library.PlaylistVideoRow
 import io.github.clientelitle.glowplayer.ui.components.library.libraryListThumbnailWidth
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.animateMediaListItem
 import io.github.clientelitle.glowplayer.ui.components.shared.card.smallThumbnails
 import io.github.clientelitle.glowplayer.ui.components.shared.reorderHandleDrag
 import io.github.clientelitle.glowplayer.ui.components.shared.reorderLift
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.filter
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 
@@ -71,7 +71,7 @@ internal fun PlaylistDetailList(
     LaunchedEffect(listState, canPage) {
         if (!canPage) return@LaunchedEffect
         // Keyed on the item count, so each page that arrives while the end is still in view asks once more.
-        snapshotGlowPlayer {
+        snapshotFlow {
             val layout = listState.layoutInfo
             val last = layout.visibleItemsInfo.lastOrNull()?.index ?: -1
             layout.totalItemsCount.takeIf { nearListEnd(last, it) } ?: -1
@@ -86,7 +86,7 @@ internal fun PlaylistDetailList(
             if (header != null) item(key = "playlist-header", contentType = "header") { header() }
             if (videos.isEmpty() && mode.searchQuery.isNotBlank()) {
                 item(key = "playlist-no-results", contentType = "empty") {
-                    GlowPlayerEmptyState(
+                    FlowEmptyState(
                         title = stringResource(R.string.playlist_search_no_results, mode.searchQuery.trim()),
                         icon = Icons.Outlined.SearchOff,
                     )
@@ -95,7 +95,7 @@ internal fun PlaylistDetailList(
                 item(key = "playlist-empty", contentType = "empty") {
                     when {
                         mode.isLikes -> {
-                            GlowPlayerEmptyState(
+                            FlowEmptyState(
                                 title = stringResource(R.string.liked_videos_empty_title),
                                 subtitle = stringResource(R.string.liked_videos_empty_body),
                                 icon = Icons.Outlined.ThumbUp,
@@ -103,7 +103,7 @@ internal fun PlaylistDetailList(
                         }
 
                         mode.isWatchLater -> {
-                            GlowPlayerEmptyState(
+                            FlowEmptyState(
                                 title = stringResource(R.string.no_videos_saved),
                                 subtitle = stringResource(R.string.no_videos_saved_body),
                                 icon = Icons.Default.WatchLater,
@@ -111,7 +111,7 @@ internal fun PlaylistDetailList(
                         }
 
                         else -> {
-                            GlowPlayerEmptyState(
+                            FlowEmptyState(
                                 title = stringResource(R.string.playlist_empty_title),
                                 subtitle = stringResource(R.string.playlist_empty_desc),
                                 icon = Icons.AutoMirrored.Filled.PlaylistPlay,
@@ -156,7 +156,7 @@ internal fun PlaylistDetailList(
             }
             if (hasMorePages) {
                 item(key = "playlist-loading-more", contentType = "loading") {
-                    GlowPlayerLoadingIndicator(modifier = Modifier.padding(vertical = 24.dp))
+                    FlowLoadingIndicator(modifier = Modifier.padding(vertical = 24.dp))
                 }
             }
         }

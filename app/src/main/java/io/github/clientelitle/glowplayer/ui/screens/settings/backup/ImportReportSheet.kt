@@ -20,8 +20,8 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.backup.ImportMiss
 import io.github.clientelitle.glowplayer.data.backup.ImportReport
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 import kotlinx.coroutines.launch
 
 /**
@@ -35,7 +35,7 @@ internal fun ImportReportSheet(
     onDismiss: () -> Unit,
 ) {
     val navigator = LocalMediaNavigator.current
-    val sheetState = rememberGlowPlayerSheetState(skipPartiallyExpanded = false)
+    val sheetState = rememberFlowSheetState(skipPartiallyExpanded = false)
     val scope = rememberCoroutineScope()
     val count = report.misses.size
     val search: ((ImportMiss) -> Unit)? =
@@ -50,7 +50,7 @@ internal fun ImportReportSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = stringResource(R.string.import_report_title),
             subtitle = pluralStringResource(R.plurals.import_report_count, count, count),
             onClose = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } },
@@ -68,7 +68,7 @@ private fun MissRow(
     onSearch: ((ImportMiss) -> Unit)?,
 ) {
     ListItem(
-        headlineContent = { Text(miss.title, maxLines = 1, overflow = TextOverglowplayer.Ellipsis) },
+        headlineContent = { Text(miss.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             Text(
                 if (miss.artist.isBlank()) {
@@ -81,7 +81,7 @@ private fun MissRow(
                     )
                 },
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         },
         trailingContent =

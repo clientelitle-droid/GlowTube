@@ -2,10 +2,10 @@ package io.github.clientelitle.glowplayer.data.playlist
 
 import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.model.PlaylistInfo
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.take
-import kotlinx.coroutines.glowplayer.toList
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -62,7 +62,7 @@ class PlaylistListOrderTest {
     @Test
     fun `a list kept in the Library order follows a change of order`() =
         runTest {
-            val order = MutableStateGlowPlayer(PlaylistListOrder.NEWEST)
+            val order = MutableStateFlow(PlaylistListOrder.NEWEST)
             val seen = mutableListOf<List<String>>()
             val job =
                 launch {

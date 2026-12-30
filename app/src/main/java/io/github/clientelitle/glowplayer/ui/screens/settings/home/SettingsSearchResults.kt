@@ -15,8 +15,8 @@ import io.github.clientelitle.glowplayer.ui.components.settings.LocalNewSettings
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingEntry
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsDestination
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsListScope
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DestinationIndex
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.SearchableSetting
@@ -68,7 +68,7 @@ internal fun SettingsListScope.searchResults(
 ) {
     if (results.isEmpty()) {
         item("search#empty") {
-            GlowPlayerEmptyState(
+            FlowEmptyState(
                 title = stringResource(R.string.settings_search_no_results, query),
                 icon = Icons.Outlined.SearchOff,
             )
@@ -78,7 +78,7 @@ internal fun SettingsListScope.searchResults(
     group(key = "search#results") {
         results.forEach { result ->
             row(result.entry.key) { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = result.title,
                     supportingText = result.breadcrumb,
                     onClick = { onResultClick(result.entry) },

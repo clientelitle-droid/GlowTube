@@ -7,7 +7,7 @@ import io.github.clientelitle.glowplayer.player.dlna.ProxyActivity
 import io.github.clientelitle.glowplayer.player.error.RecoveryStreams
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -76,7 +76,7 @@ class ExternalPlayerPolicyTest {
     @Test
     fun `the proxy is idle only once no request has run for the whole timeout`() =
         runTest {
-            val activity = MutableStateGlowPlayer(ProxyActivity())
+            val activity = MutableStateFlow(ProxyActivity())
             val idle = async { ExternalPlayerPolicy.awaitIdle(activity, 10.minutes) }
 
             advanceTimeBy(9.minutes)

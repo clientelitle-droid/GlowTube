@@ -5,10 +5,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.data.video.DownloadedVideo
 import io.github.clientelitle.glowplayer.data.video.VideoDownloadManager
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /**
@@ -21,7 +21,7 @@ internal class HomeOfflineViewModel
     constructor(
         downloads: VideoDownloadManager,
     ) : ViewModel() {
-        val downloads: StateGlowPlayer<List<DownloadedVideo>> =
+        val downloads: StateFlow<List<DownloadedVideo>> =
             downloads.downloadedVideos
                 .map { list -> list.sortedByDescending { it.downloadedAt }.take(MAX_SHOWN) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

@@ -11,9 +11,9 @@ import io.github.clientelitle.glowplayer.data.local.safePreferencesDataStore
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.data.music.model.withTypedArtists
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.util.UUID
 
 private val Context.playlistDataStore: DataStore<Preferences> by safePreferencesDataStore(
@@ -36,7 +36,7 @@ class PlaylistRepository(
     }
 
     // Get all playlists
-    val playlists: GlowPlayer<List<Playlist>> =
+    val playlists: Flow<List<Playlist>> =
         context.playlistDataStore.data.map { prefs ->
             val json = prefs[PLAYLISTS_KEY] ?: "[]"
             val type = object : TypeToken<List<Playlist>>() {}.type
@@ -46,7 +46,7 @@ class PlaylistRepository(
         }
 
     // Get favorites
-    val favorites: GlowPlayer<List<MusicTrack>> =
+    val favorites: Flow<List<MusicTrack>> =
         context.playlistDataStore.data.map { prefs ->
             val json = prefs[FAVORITES_KEY] ?: "[]"
             val type = object : TypeToken<List<MusicTrack>>() {}.type
@@ -54,7 +54,7 @@ class PlaylistRepository(
         }
 
     // Get history
-    val history: GlowPlayer<List<MusicTrack>> =
+    val history: Flow<List<MusicTrack>> =
         context.playlistDataStore.data.map { prefs ->
             val json = prefs[HISTORY_KEY] ?: "[]"
             val type = object : TypeToken<List<MusicTrack>>() {}.type

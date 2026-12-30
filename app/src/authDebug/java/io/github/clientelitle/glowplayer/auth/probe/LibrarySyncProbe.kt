@@ -31,7 +31,7 @@ import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.models.YouTubeClient
 import io.github.clientelitle.glowplayer.innertube.pages.stringOrNull
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.add
@@ -41,7 +41,7 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * Debug builds only: checks the account library sync on a phone with GlowPlayer's real code, step by step. Anything a run
+ * Debug builds only: checks the account library sync on a phone with Flow's real code, step by step. Anything a run
  * makes on the account is private and deleted again before it ends.
  */
 internal class LibrarySyncProbe(
@@ -61,7 +61,7 @@ internal class LibrarySyncProbe(
 
     private fun result(): String = steps.joinToString(",", "[", "]")
 
-    /** Makes a private playlist the way YouTube Music ([music]) or the YouTube app would, so GlowPlayer has no record of it. */
+    /** Makes a private playlist the way YouTube Music ([music]) or the YouTube app would, so Flow has no record of it. */
     private suspend fun makeAsOfficialApp(
         title: String,
         music: Boolean,
@@ -84,7 +84,7 @@ internal class LibrarySyncProbe(
 
     /**
      * Playlists made in YouTube Music and in the YouTube app, one with an item and one empty of each, must each show in
-     * exactly one of GlowPlayer's Library lists and stay there when the lists are read again: one holding something under
+     * exactly one of Flow's Library lists and stay there when the lists are read again: one holding something under
      * Music when made in YouTube Music, an empty one under Videos (nothing says which app made it). Then the two with an
      * item are emptied, and each must stay where it was.
      */
@@ -100,7 +100,7 @@ internal class LibrarySyncProbe(
                 KindCase("M0", true, null, expectMusic = false),
                 KindCase("V0", false, null, expectMusic = false),
             ).mapNotNull { case ->
-                makeAsOfficialApp("GlowPlayer kind test ${case.label} $stamp", case.music, listOfNotNull(case.item))?.let {
+                makeAsOfficialApp("Flow kind test ${case.label} $stamp", case.music, listOfNotNull(case.item))?.let {
                     it to
                         case
                 }
@@ -155,7 +155,7 @@ internal class LibrarySyncProbe(
     }
 
     /**
-     * Likes both ways with a video neither side likes: liked and then unliked as the official apps do, then as GlowPlayer does,
+     * Likes both ways with a video neither side likes: liked and then unliked as the official apps do, then as Flow does,
      * with a sync after each. Leaves the video unliked on both sides, as it began.
      */
     suspend fun likeSyncRun(
@@ -169,7 +169,7 @@ internal class LibrarySyncProbe(
 
         suspend fun onAccount() = readLiked().contains(videoId)
 
-        suspend fun inGlowPlayer() = likes.getLikeState(videoId).first() == "LIKED"
+        suspend fun inFlow() = likes.getLikeState(videoId).first() == "LIKED"
 
         // A run already going (the app's own full read takes minutes) makes this one step aside, so it is tried until it ran.
         suspend fun syncNow(full: Boolean = false): String {
@@ -184,8 +184,8 @@ internal class LibrarySyncProbe(
             return sync.lastRun.toString()
         }
 
-        if (onAccount() || inGlowPlayer()) {
-            step("start", false, "already liked: on account ${onAccount()}, in GlowPlayer ${inGlowPlayer()}; pick another video")
+        if (onAccount() || inFlow()) {
+            step("start", false, "already liked: on account ${onAccount()}, in Flow ${inFlow()}; pick another video")
             return result()
         }
         val target = buildJsonObject { putJsonObject("target") { put("videoId", videoId) } }
@@ -193,21 +193,21 @@ internal class LibrarySyncProbe(
             accounts.call("like/like", target, CallPurpose.DEFAULT)
             delay(LIST_SETTLE_MS)
             val added = syncNow()
-            step("liked in the official app shows in GlowPlayer", inGlowPlayer(), added)
+            step("liked in the official app shows in Flow", inFlow(), added)
             accounts.call("like/removelike", target, CallPurpose.DEFAULT)
             delay(LIST_SETTLE_MS)
             val once = syncNow()
-            val keptOnce = inGlowPlayer()
+            val keptOnce = inFlow()
             val twice = syncNow()
-            step("unliked in the official app leaves GlowPlayer after two reads", keptOnce && !inGlowPlayer(), "$once / $twice")
-            likes.likeVideo(LikedVideoInfo(videoId, "GlowPlayer like test", "", ""))
+            step("unliked in the official app leaves Flow after two reads", keptOnce && !inFlow(), "$once / $twice")
+            likes.likeVideo(LikedVideoInfo(videoId, "Flow like test", "", ""))
             actions.onVideoRated(videoId, VideoRating.LIKE)
             delay(SETTLE_MS * 2)
             val pushed = onAccount()
             val settled = syncNow()
             val pendingAfter = state.read(account)?.pending?.containsKey(videoId)
             step(
-                "liked in GlowPlayer reaches the account",
+                "liked in Flow reaches the account",
                 pushed && pendingAfter == false,
                 "on account $pushed, pending $pendingAfter; $settled",
             )
@@ -216,18 +216,18 @@ internal class LibrarySyncProbe(
             delay(SETTLE_MS * 2)
             val removed = !onAccount()
             val after = syncNow()
-            step("unliked in GlowPlayer leaves the account and stays unliked", removed && !inGlowPlayer(), "gone from account $removed; $after")
+            step("unliked in Flow leaves the account and stays unliked", removed && !inFlow(), "gone from account $removed; $after")
             syncNow(full = true)
             step("a full read reaches the end of the likes", sync.lastRun?.complete == true, sync.lastRun.toString())
         } finally {
             if (onAccount()) accounts.call("like/removelike", target, CallPurpose.DEFAULT)
-            if (inGlowPlayer()) likes.removeLikeState(videoId)
+            if (inFlow()) likes.removeLikeState(videoId)
         }
         return result()
     }
 
     /**
-     * An album saved as YouTube Music saves it shows in GlowPlayer's music Library, and taking it out from there unsaves it on
+     * An album saved as YouTube Music saves it shows in Flow's music Library, and taking it out from there unsaves it on
      * the account. Leaves the album unsaved, as it began.
      */
     suspend fun albumRun(browseId: String): String {
@@ -249,12 +249,12 @@ internal class LibrarySyncProbe(
             accounts.call("like/like", target, CallPurpose.PERSONAL, YouTubeClient.WEB_REMIX, YouTubeAccounts.MUSIC_HOST)
             delay(SETTLE_MS)
             library.forgetPlaylists()
-            step("saved in YouTube Music shows in GlowPlayer's music Library", browseId in musicLibraryIds(), "")
+            step("saved in YouTube Music shows in Flow's music Library", browseId in musicLibraryIds(), "")
             val removed = playlists.setInLibrary(browseId, saved = false)
             delay(SETTLE_MS)
             library.forgetPlaylists()
             val gone = browseId !in musicLibraryIds()
-            step("taken out in GlowPlayer leaves the account's library", removed && gone, "accepted $removed, gone $gone")
+            step("taken out in Flow leaves the account's library", removed && gone, "accepted $removed, gone $gone")
         } finally {
             library.forgetPlaylists()
             if (browseId in musicLibraryIds()) {
@@ -265,7 +265,7 @@ internal class LibrarySyncProbe(
     }
 
     /**
-     * The account's YouTube Music library songs and artists as GlowPlayer reads them, and how many of GlowPlayer's follows of those
+     * The account's YouTube Music library songs and artists as Flow reads them, and how many of Flow's follows of those
      * artists sit under Music once the follow sync ran. Reads, and the follow sync's own changes, only.
      */
     suspend fun musicLibraryRun(
@@ -314,7 +314,7 @@ internal class LibrarySyncProbe(
     }
 
     /**
-     * A playlist changed in the official app shows the change in GlowPlayer after GlowPlayer comes back to the front, and one GlowPlayer
+     * A playlist changed in the official app shows the change in Flow after Flow comes back to the front, and one Flow
      * deletes stays out of the lists even when a read still holds it. Makes one private playlist and deletes it again.
      */
     suspend fun contentsRun(
@@ -323,7 +323,7 @@ internal class LibrarySyncProbe(
         pages: YouTubePlaylistRepository,
         signer: AuthRequestSigner,
     ): String {
-        val id = makeAsOfficialApp("GlowPlayer contents test ${System.currentTimeMillis() % 100_000}", music = false, listOf(firstVideo))
+        val id = makeAsOfficialApp("Flow contents test ${System.currentTimeMillis() % 100_000}", music = false, listOf(firstVideo))
         step("create", id != null, id)
         if (id == null) return result()
         // A private playlist reads only when signed, which the library lists arrange once they hold it.
@@ -331,7 +331,7 @@ internal class LibrarySyncProbe(
         try {
             delay(SETTLE_MS)
             val before = pages.firstPage(id)?.videos?.map { it.id }
-            step("GlowPlayer reads it", before == listOf(firstVideo), before)
+            step("Flow reads it", before == listOf(firstVideo), before)
             accounts.editPlaylist(id, secondVideo, saved = true)
             delay(SETTLE_MS)
             library.forgetAll()
@@ -340,14 +340,14 @@ internal class LibrarySyncProbe(
         } finally {
             val deleted = playlists.delete(id)
             val listed = library.playlists(music = false).first().any { it.playlist.id == id }
-            step("deleted in GlowPlayer stays out of the list", deleted && !listed, "accepted $deleted, listed $listed")
+            step("deleted in Flow stays out of the list", deleted && !listed, "accepted $deleted, listed $listed")
         }
         return result()
     }
 
     /**
-     * The account's YouTube history as GlowPlayer reads it carries a remove token for each watch, and with [videoId] (a watch
-     * on the first page, made for the test) taking it out in GlowPlayer takes it out of the account's history too.
+     * The account's YouTube history as Flow reads it carries a remove token for each watch, and with [videoId] (a watch
+     * on the first page, made for the test) taking it out in Flow takes it out of the account's history too.
      */
     suspend fun historyRemoveRun(videoId: String?): String {
         if (!videoId.isNullOrBlank()) {
@@ -429,7 +429,7 @@ internal class LibrarySyncProbe(
         return result()
     }
 
-    /** Which of YouTube Music's liked songs GlowPlayer's Liked music lacks, and why. Reads only. */
+    /** Which of YouTube Music's liked songs Flow's Liked music lacks, and why. Reads only. */
     suspend fun likedMusicRun(likes: LikedVideosRepository): String {
         val songs = mutableListOf<Video>()
         var page = YouTube.videoPlaylistPage("LM").getOrNull()
@@ -449,10 +449,10 @@ internal class LibrarySyncProbe(
         val disliked = likes.dislikedVideoIds().toSet()
         val notLiked = missing.filter { liked[it.id] == null }
         step(
-            "every liked song is in GlowPlayer's Liked music",
+            "every liked song is in Flow's Liked music",
             missing.isEmpty(),
-            "missing ${missing.size}: ${asVideo.size} liked in GlowPlayer as videos, ${notLiked.count { it.id in disliked }} disliked in GlowPlayer, " +
-                "${notLiked.count { it.id !in disliked }} not liked in GlowPlayer; e.g. " +
+            "missing ${missing.size}: ${asVideo.size} liked in Flow as videos, ${notLiked.count { it.id in disliked }} disliked in Flow, " +
+                "${notLiked.count { it.id !in disliked }} not liked in Flow; e.g. " +
                 missing.take(4).map { "${it.title} (${it.id})" },
         )
         return result()

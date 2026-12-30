@@ -26,9 +26,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerActionButton
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMaxContentWidth
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowActionButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMaxContentWidth
 
 private val BarPadding = 20.dp
 private val BarSpacing = 12.dp
@@ -42,11 +42,11 @@ internal fun UpdateActionBar(
     onSecondary: () -> Unit,
 ) {
     Box(
-        Modifier.fillMaxWidth().padding(bottom = LocalGlowPlayerBottomInsets.current.contentBottom),
+        Modifier.fillMaxWidth().padding(bottom = LocalFlowBottomInsets.current.contentBottom),
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            modifier = Modifier.widthIn(max = GlowPlayerMaxContentWidth).fillMaxWidth().padding(BarPadding),
+            modifier = Modifier.widthIn(max = FlowMaxContentWidth).fillMaxWidth().padding(BarPadding),
             horizontalArrangement = Arrangement.spacedBy(BarSpacing, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -64,7 +64,7 @@ internal fun UpdateActionBar(
                     is UpdateStage.Installing -> stage.progress ?: 0f
                     else -> null
                 }
-            GlowPlayerActionButton(
+            FlowActionButton(
                 text = action.label(),
                 onClick = onPrimary,
                 enabled = action.enabled,

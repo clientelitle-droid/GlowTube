@@ -8,8 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.theme.SubtitleEdgeSwatches
 import java.util.Locale
 
@@ -22,11 +22,11 @@ internal fun SubtitleBoxControls(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.subtitle_caption_box), style = MaterialTheme.typography.labelLarge)
-        GlowPlayerConnectedToggleGroup(
+        FlowConnectedToggleGroup(
             options =
                 listOf(
-                    GlowPlayerToggleOption(value = SubtitleBoxShape.LINES, label = stringResource(R.string.subtitle_box_lines)),
-                    GlowPlayerToggleOption(value = SubtitleBoxShape.BOX, label = stringResource(R.string.subtitle_box_box)),
+                    FlowToggleOption(value = SubtitleBoxShape.LINES, label = stringResource(R.string.subtitle_box_lines)),
+                    FlowToggleOption(value = SubtitleBoxShape.BOX, label = stringResource(R.string.subtitle_box_box)),
                 ),
             selected = style.boxShape,
             onSelected = { onStyleChange(style.copy(boxShape = it)) },

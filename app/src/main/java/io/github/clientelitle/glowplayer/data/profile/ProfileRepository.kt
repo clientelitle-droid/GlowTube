@@ -5,8 +5,8 @@ import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.video.downloader.collection.DownloadedCollections
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -23,7 +23,7 @@ class ProfileRepository
     ) {
         private val registry: ProfileRegistry get() = ActiveProfile.registry(context)
 
-        val state: GlowPlayer<ProfileRegistryState> get() = registry.state
+        val state: Flow<ProfileRegistryState> get() = registry.state
 
         /** The profile this process runs as. */
         fun running(): RunningProfile = ActiveProfile.get(context)

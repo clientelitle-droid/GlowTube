@@ -37,8 +37,8 @@ class EmbeddedTagsTest {
     @Test
     fun `embedded tags come from mdta entries and fill gaps from display frames`() {
         val entries =
-            GlowPlayerTagFields.encode(full.copy(album = null, lyrics = null)).map { (field, value) ->
-                MdtaMetadataEntry(GlowPlayerTagFields.mdtaKey(field), value.toByteArray(), MdtaMetadataEntry.TYPE_INDICATOR_STRING)
+            FlowTagFields.encode(full.copy(album = null, lyrics = null)).map { (field, value) ->
+                MdtaMetadataEntry(FlowTagFields.mdtaKey(field), value.toByteArray(), MdtaMetadataEntry.TYPE_INDICATOR_STRING)
             } +
                 listOf(
                     TextInformationFrame("TALB", null, listOf("Frame album")),
@@ -84,7 +84,7 @@ class EmbeddedTagsTest {
         val entries =
             listOf(
                 InternalFrame("com.apple.iTunes", "videoId", "nope"),
-                InternalFrame(GlowPlayerTagFields.NAMESPACE, "kind", "VIDEO"),
+                InternalFrame(FlowTagFields.NAMESPACE, "kind", "VIDEO"),
                 TextInformationFrame("TIT2", null, listOf("Plain title")),
                 TextInformationFrame("TPE1", null, listOf("Plain artist")),
             )
@@ -100,16 +100,16 @@ class EmbeddedTagsTest {
     fun `track frame fills number and total`() {
         val entries =
             listOf(
-                InternalFrame(GlowPlayerTagFields.NAMESPACE, "videoId", "v"),
-                InternalFrame(GlowPlayerTagFields.NAMESPACE, "kind", "MUSIC"),
+                InternalFrame(FlowTagFields.NAMESPACE, "videoId", "v"),
+                InternalFrame(FlowTagFields.NAMESPACE, "kind", "MUSIC"),
                 TextInformationFrame("TIT2", null, listOf("Song")),
                 TextInformationFrame("TRCK", null, listOf("4/9")),
             )
 
         val flow = EmbeddedTags.fromEntries(entries).flow!!
 
-        assertThat(glowplayer.title).isEqualTo("Song")
-        assertThat(glowplayer.trackNumber).isEqualTo(4)
-        assertThat(glowplayer.trackTotal).isEqualTo(9)
+        assertThat(flow.title).isEqualTo("Song")
+        assertThat(flow.trackNumber).isEqualTo(4)
+        assertThat(flow.trackTotal).isEqualTo(9)
     }
 }

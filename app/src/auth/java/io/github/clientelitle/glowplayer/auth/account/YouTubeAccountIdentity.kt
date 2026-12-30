@@ -2,10 +2,10 @@ package io.github.clientelitle.glowplayer.auth.account
 
 import io.github.clientelitle.glowplayer.auth.session.SessionState
 import io.github.clientelitle.glowplayer.data.account.AccountIdentity
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onStart
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,7 +19,7 @@ class YouTubeAccountIdentity
     ) : AccountIdentity {
         private val asked = AtomicBoolean(false)
 
-        override val ownChannelId: GlowPlayer<String?> =
+        override val ownChannelId: Flow<String?> =
             accounts.state
                 .onStart { accounts.awaitRestored() }
                 .map { state ->

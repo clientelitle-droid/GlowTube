@@ -42,7 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -65,7 +65,7 @@ import io.github.clientelitle.glowplayer.ui.components.shared.MediaPlayPauseButt
 import io.github.clientelitle.glowplayer.ui.components.shared.titleMarquee
 import io.github.clientelitle.glowplayer.ui.screens.playon.LocalPlayOn
 import io.github.clientelitle.glowplayer.ui.screens.playon.PlayOnButton
-import kotlinx.coroutines.glowplayer.conflate
+import kotlinx.coroutines.flow.conflate
 import kotlin.math.abs
 
 private const val RING_GLIDE_MILLIS = 900
@@ -182,7 +182,7 @@ internal fun MiniPlayerContent(
                             style = MaterialTheme.typography.titleSmall,
                             maxLines = 1,
                             color = MaterialTheme.colorScheme.onSurface,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = if (animationsEnabled) Modifier.titleMarquee() else Modifier,
                         )
                     }
@@ -201,7 +201,7 @@ internal fun MiniPlayerContent(
                             style = MaterialTheme.typography.bodySmall,
                             color = artistColor,
                             maxLines = 1,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     if (lyrics != null && elsewhere == null) {
@@ -269,7 +269,7 @@ private fun rememberRingProgress(
     val latestDuration by rememberUpdatedState(durationMillis)
     val mayGlide by rememberUpdatedState(animationsEnabled)
     LaunchedEffect(ring) {
-        snapshotGlowPlayer { latestFraction }.conflate().collect { target ->
+        snapshotFlow { latestFraction }.conflate().collect { target ->
             if (mayGlide && ringStepGlides(ring.value, target, latestDuration)) {
                 ring.animateTo(target, tween(RING_GLIDE_MILLIS, easing = LinearEasing))
             } else {

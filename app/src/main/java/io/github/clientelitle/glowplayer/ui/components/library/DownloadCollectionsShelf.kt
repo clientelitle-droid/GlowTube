@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.dao.DownloadCollectionSummary
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
 
 /**
  * The playlists and albums downloaded as one item, above the loose downloads of the same tab. A
@@ -63,7 +63,7 @@ internal fun RemoveDownloadCollectionDialog(
     onKeepFiles: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.download_collection_remove_title, title)) },
         text = { Text(stringResource(R.string.download_collection_remove_body)) },

@@ -6,7 +6,7 @@ import io.github.clientelitle.glowplayer.auth.account.accountKey
 import io.github.clientelitle.glowplayer.auth.library.AccountHistory
 import io.github.clientelitle.glowplayer.auth.sync.WatchPageRating
 import io.github.clientelitle.glowplayer.data.account.AccountWatch
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.serialization.json.JsonElement
 import javax.inject.Inject
@@ -14,8 +14,8 @@ import javax.inject.Singleton
 
 /**
  * Lets a video go on from where the viewer left it in YouTube's apps. [run] reads the newest page of the account's
- * history and keeps each video's place; starting a video then takes the later of that and GlowPlayer's own, as
- * [resumeOver] decides. The same page says whether the account's history is paused. The other way is [WatchHistoryReporter]'s. GlowPlayer's history itself is never written.
+ * history and keeps each video's place; starting a video then takes the later of that and Flow's own, as
+ * [resumeOver] decides. The same page says whether the account's history is paused. The other way is [WatchHistoryReporter]'s. Flow's history itself is never written.
  */
 @Singleton
 class WatchProgressSync

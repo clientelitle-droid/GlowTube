@@ -25,11 +25,11 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.filterNotNull
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -54,7 +54,7 @@ class ChannelTabControllerTest {
     @Test
     fun `the landing response fills the Home tab without a request of its own`() =
         runTest(UnconfinedTestDispatcher()) {
-            val controller = ChannelTabController(backgroundScope, MutableStateGlowPlayer(HiddenContent()), MutableStateGlowPlayer(WatchedIds()))
+            val controller = ChannelTabController(backgroundScope, MutableStateFlow(HiddenContent()), MutableStateFlow(WatchedIds()))
             controller.reset("UC1", owner)
 
             controller.seedSections(ChannelTabKind.Home, ChannelTabContent(kind = ChannelTabKind.Home, owner = owner))
@@ -78,7 +78,7 @@ class ChannelTabControllerTest {
                 answer.await()
             }
             val scope = CoroutineScope(SupervisorJob())
-            val controller = ChannelTabController(scope, MutableStateGlowPlayer(HiddenContent()), MutableStateGlowPlayer(WatchedIds()))
+            val controller = ChannelTabController(scope, MutableStateFlow(HiddenContent()), MutableStateFlow(WatchedIds()))
             controller.reset("UC1", owner)
 
             controller.ensureLoaded(ChannelTabKind.Home, "EghmZWF0dXJlZPIG")
@@ -135,9 +135,9 @@ class ChannelTabControllerTest {
                 Result.success(
                     ChannelTabContent(kind = ChannelTabKind.Videos, items = listOf(video("v3"), video("v4")), filters = listOf(sort)),
                 )
-            val watched = MutableStateGlowPlayer(WatchedIds(asVideo = setOf("v1", "v3")))
+            val watched = MutableStateFlow(WatchedIds(asVideo = setOf("v1", "v3")))
             val scope = CoroutineScope(SupervisorJob())
-            val controller = ChannelTabController(scope, MutableStateGlowPlayer(HiddenContent()), watched)
+            val controller = ChannelTabController(scope, MutableStateFlow(HiddenContent()), watched)
             val presenter = Presenter()
             scope.launch {
                 controller.states

@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelGroupBadge
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButton
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberChannelOrganizeActions
 import io.github.clientelitle.glowplayer.ui.components.shared.toOrganizeTarget
 
@@ -104,7 +104,7 @@ internal fun SubscriptionManagerItem(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             if (channel.isMusic) {
                 SubscriptionMusicPill()
@@ -113,7 +113,7 @@ internal fun SubscriptionManagerItem(
 
         Spacer(modifier = Modifier.width(TitleActionSpacing))
 
-        GlowPlayerSubscribeButton(
+        FlowSubscribeButton(
             isSubscribed = true,
             onSubscribeClick = {},
             isNotificationsEnabled = isNotificationsEnabled,

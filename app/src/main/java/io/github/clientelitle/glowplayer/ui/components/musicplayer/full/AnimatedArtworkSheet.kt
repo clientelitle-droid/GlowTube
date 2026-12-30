@@ -18,9 +18,9 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.music.artwork.ArtworkChoice
 import io.github.clientelitle.glowplayer.data.music.artwork.ArtworkSource
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.artworkSourceDescription
 import io.github.clientelitle.glowplayer.ui.components.shared.artworkSourceLabel
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
@@ -83,11 +83,11 @@ internal fun AnimatedArtworkSheet(
             onBack = null,
             onClose = sheet::close,
         )
-        GlowPlayerRowGroup {
+        FlowRowGroup {
             ArtworkChoiceRows.forEachIndexed { index, row ->
                 val selected = if (row == null) choice == null else choice != null && row.source == choice?.source
                 val asksASource = row == null || row.source != null
-                GlowPlayerSelectionRow(
+                FlowSelectionRow(
                     title = artworkChoiceLabel(row),
                     supportingText =
                         if (selected && asksASource && nothingFoundFor == track.videoId) {
@@ -102,8 +102,8 @@ internal fun AnimatedArtworkSheet(
             }
         }
         Spacer(Modifier.height(SearchRowSpacing))
-        GlowPlayerRowGroup {
-            GlowPlayerNavRow(
+        FlowRowGroup {
+            FlowNavRow(
                 title = stringResource(R.string.animated_artwork_search),
                 leadingIcon = Icons.Outlined.Search,
                 onClick = { searching = true },

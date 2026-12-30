@@ -3,8 +3,8 @@ package io.github.clientelitle.glowplayer.ui.screens.sync.linked
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsGroup
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsSheet
@@ -21,7 +21,7 @@ internal fun LinkedSyncChoiceSheet(
     onDismiss: () -> Unit,
 ) {
     QuickActionsSheet(onDismiss = onDismiss, expandFully = true) {
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = stringResource(R.string.linked_sync_choice),
             subtitle = stringResource(R.string.linked_sync_choice_body),
             onClose = null,
@@ -33,7 +33,7 @@ internal fun LinkedSyncChoiceSheet(
             rows =
                 COLLECTION_KEYS.map { key ->
                     QuickActionRow(key) { shape ->
-                        GlowPlayerSwitchRow(
+                        FlowSwitchRow(
                             title = collectionLabel(key),
                             checked = key !in leftOut,
                             onCheckedChange = { on -> onLeftOut(if (on) leftOut - key else leftOut + key) },

@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.music.section
@@ -50,7 +50,7 @@ import io.github.clientelitle.glowplayer.ui.components.music.item.MusicCollectio
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicItemDensity
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicTrackItem
 import io.github.clientelitle.glowplayer.ui.components.shared.ChartRankBadge
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
 import io.github.clientelitle.glowplayer.ui.components.shared.flowArtistShape
 import io.github.clientelitle.glowplayer.ui.components.shared.flowGridCellWidth
 import io.github.clientelitle.glowplayer.ui.components.shared.flowGridColumns
@@ -423,7 +423,7 @@ fun MusicHomeChipRow(
     ) {
         items(items = chips.distinctBy { it.title }, key = { it.title }) { chip ->
             val isSelected = selectedChipTitle == chip.title
-            GlowPlayerFilterChip(
+            FlowFilterChip(
                 label = chip.title,
                 selected = isSelected,
                 onClick = { onChipToggle(if (isSelected) null else chip) },

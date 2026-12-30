@@ -6,7 +6,7 @@ import io.github.clientelitle.glowplayer.data.account.AccountWatchLater
 import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test

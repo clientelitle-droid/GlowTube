@@ -23,10 +23,10 @@ import io.github.clientelitle.glowplayer.innertube.models.YouTubeClient
 import io.github.clientelitle.glowplayer.innertube.pages.stringOrNull
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -70,7 +70,7 @@ class YouTubePlaylistEditor
                         if (account != null) signer.rememberPlaylists(account, choices.map { it.id }.filterNot { it == WATCH_LATER_ID })
                         val listed = split.await()
                         val thumbnails = (listed.music + listed.videos).associate { it.playlist.id to it.playlist.thumbnailUrl }
-                        // One neither list shows yet nor GlowPlayer made is offered in both sheets rather than in neither.
+                        // One neither list shows yet nor Flow made is offered in both sheets rather than in neither.
                         Result.success(
                             listOfNotNull(episodes.await()) +
                                 choices
@@ -185,7 +185,7 @@ class YouTubePlaylistEditor
         // The save sheet is the one answer that names each playlist's privacy; it needs a video, and any will do.
         override suspend fun privacyOf(playlistId: String): PlaylistPrivacy? = saveChoice(playlistId, ANY_VIDEO_ID)?.privacy
 
-        override val isSignedIn: GlowPlayer<Boolean> = accounts.state.map { it is SessionState.Active }.distinctUntilChanged()
+        override val isSignedIn: Flow<Boolean> = accounts.state.map { it is SessionState.Active }.distinctUntilChanged()
 
         private suspend fun saveChoice(
             playlistId: String,
@@ -316,7 +316,7 @@ class YouTubePlaylistEditor
             return songs.mapNotNull { song -> song.setVideoId?.let { song.id to it } }
         }
 
-        /** After an edit YouTube accepted, the lists GlowPlayer keeps are read again, so every screen shows the change. */
+        /** After an edit YouTube accepted, the lists Flow keeps are read again, so every screen shows the change. */
         private fun changed(done: Boolean): Boolean {
             if (done) {
                 playlistCache.trimMemory()

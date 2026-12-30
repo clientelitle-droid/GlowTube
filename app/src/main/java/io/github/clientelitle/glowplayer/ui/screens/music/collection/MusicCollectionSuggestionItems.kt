@@ -20,7 +20,7 @@ import io.github.clientelitle.glowplayer.ui.components.music.header.MusicSection
 import io.github.clientelitle.glowplayer.ui.components.music.header.MusicSectionHeader
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicItemDensity
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicTrackItem
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.flowSegmentShape
 import io.github.clientelitle.glowplayer.ui.theme.Dimensions
 
@@ -45,7 +45,7 @@ internal fun LazyListScope.collectionSuggestions(suggestions: CollectionSuggesti
     }
     if (state.isLoading) {
         item(key = "suggestions-loading", contentType = "loading") {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { GlowPlayerSpinner() }
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { FlowSpinner() }
         }
         return
     }

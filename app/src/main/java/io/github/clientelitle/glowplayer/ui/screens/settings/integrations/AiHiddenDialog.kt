@@ -27,7 +27,7 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.contentfilter.aislist.AiHiddenEntries
 import io.github.clientelitle.glowplayer.data.contentfilter.aislist.AiHiddenEntry
 import io.github.clientelitle.glowplayer.data.contentfilter.aislist.AiHideCounts
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -57,7 +57,7 @@ internal fun AiHiddenDialog(
     val since = counts.sinceMs
     val channels = if (channelsOn) entries.channels else emptyList()
     val artists = if (musicOn) entries.artists else emptyList()
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ai_hidden_title)) },
         text = {
@@ -114,7 +114,7 @@ private fun LazyListScope.hiddenGroup(
                 entry.name.ifBlank { entry.id },
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             TextButton(onClick = { onShow(entry) }) { Text(stringResource(R.string.ai_hidden_show)) }

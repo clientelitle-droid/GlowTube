@@ -7,12 +7,12 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.util.Log
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.callbackGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
  * Observes network connectivity changes and provides reactive state.
@@ -28,8 +28,8 @@ class NetworkConnectivityObserver(
     private val connectivityManager =
         context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
-    private val _isConnected = MutableStateGlowPlayer(checkCurrentConnectivity())
-    val isConnected: StateGlowPlayer<Boolean> = _isConnected.asStateGlowPlayer()
+    private val _isConnected = MutableStateFlow(checkCurrentConnectivity())
+    val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
@@ -121,8 +121,8 @@ class NetworkConnectivityObserver(
      * changes. A general network callback cannot tell: a network the system keeps the app off (a
      * firewall rule, Data Saver, a standby bucket) still reports internet.
      */
-    fun observeReachability(): GlowPlayer<Boolean> =
-        callbackGlowPlayer {
+    fun observeReachability(): Flow<Boolean> =
+        callbackFlow {
             val callback =
                 object : ConnectivityManager.NetworkCallback() {
                     override fun onAvailable(network: Network) {

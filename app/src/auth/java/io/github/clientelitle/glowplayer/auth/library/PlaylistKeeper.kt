@@ -19,8 +19,8 @@ import kotlinx.coroutines.coroutineScope
 import javax.inject.Inject
 
 /**
- * Saves the account's playlists, albums, podcasts, Watch later and Saved Shorts in GlowPlayer's own library, so they stay after
- * signing out. It only adds to what GlowPlayer holds, so running it again after a failure finishes the job.
+ * Saves the account's playlists, albums, podcasts, Watch later and Saved Shorts in Flow's own library, so they stay after
+ * signing out. It only adds to what Flow holds, so running it again after a failure finishes the job.
  */
 class PlaylistKeeper
     @Inject
@@ -38,7 +38,7 @@ class PlaylistKeeper
         ): Boolean {
             pages.trimMemory()
             val held = library.everyPlaylist(account) ?: return false
-            // GlowPlayer lists the newest first, so the account's first playlist is saved last.
+            // Flow lists the newest first, so the account's first playlist is saved last.
             val all = (held.videos.map { it to false } + held.music.map { it to true }).asReversed()
             val total = all.size + FIXED_LISTS
             var done = 0

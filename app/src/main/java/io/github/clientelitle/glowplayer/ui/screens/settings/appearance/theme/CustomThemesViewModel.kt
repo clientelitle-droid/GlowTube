@@ -9,14 +9,14 @@ import io.github.clientelitle.glowplayer.data.local.CustomThemeCodec
 import io.github.clientelitle.glowplayer.data.local.LocalDataManager
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
 import io.github.clientelitle.glowplayer.ui.theme.CustomTheme
-import io.github.clientelitle.glowplayer.ui.theme.GlowPlayerPalettes
+import io.github.clientelitle.glowplayer.ui.theme.FlowPalettes
 import io.github.clientelitle.glowplayer.ui.theme.ThemeMode
 import io.github.clientelitle.glowplayer.ui.theme.ThemeVariant
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
@@ -44,18 +44,18 @@ class CustomThemesViewModel
         @ApplicationContext private val context: Context,
         private val dataManager: LocalDataManager,
     ) : SettingsViewModel() {
-        val themes: StateGlowPlayer<List<CustomTheme>?> = dataManager.customThemes.asState<List<CustomTheme>?>(null)
+        val themes: StateFlow<List<CustomTheme>?> = dataManager.customThemes.asState<List<CustomTheme>?>(null)
 
         /** The custom theme the app shows right now, or null when a built-in palette is showing. */
-        val inUseId: StateGlowPlayer<String?> =
+        val inUseId: StateFlow<String?> =
             combine(dataManager.themeMode, dataManager.activeCustomTheme) { mode, active ->
                 active?.id?.takeIf { mode == ThemeMode.CUSTOM }
             }.asState(null)
 
         private val currentVariant = dataManager.themeVariant.asState(ThemeVariant.DARK)
 
-        private val _message = MutableStateGlowPlayer<CustomThemeMessage?>(null)
-        val message: StateGlowPlayer<CustomThemeMessage?> = _message.asStateGlowPlayer()
+        private val _message = MutableStateFlow<CustomThemeMessage?>(null)
+        val message: StateFlow<CustomThemeMessage?> = _message.asStateFlow()
 
         fun consumeMessage() {
             _message.value = null
@@ -72,7 +72,7 @@ class CustomThemesViewModel
                 _message.value = CustomThemeMessage.LimitReached
                 return null
             }
-            val theme = CustomTheme.from(newId(), name, GlowPlayerPalettes.forMode(base))
+            val theme = CustomTheme.from(newId(), name, FlowPalettes.forMode(base))
             write { dataManager.saveCustomTheme(theme) }
             return theme.id
         }
@@ -120,7 +120,7 @@ class CustomThemesViewModel
                     }
             }
 
-        /** Writes [exported] to [uri]: one theme as an object, several as a list, as GlowPlayer Desktop stores them. */
+        /** Writes [exported] to [uri]: one theme as an object, several as a list, as Flow Desktop stores them. */
         fun export(
             uri: Uri,
             exported: List<CustomTheme>,

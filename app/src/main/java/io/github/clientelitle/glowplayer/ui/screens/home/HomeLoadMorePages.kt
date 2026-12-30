@@ -5,14 +5,14 @@ import io.github.clientelitle.glowplayer.data.feed.FeedPrefetchQueue
 import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheRepository
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroScoring
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -54,8 +54,8 @@ internal class HomeLoadMorePages(
         try {
             val now = System.currentTimeMillis()
             val userSubs = session.subscriptionScope().boosted
-            val brain = GlowPlayerNeuroEngine.getBrainSnapshot()
-            val taste = feedTasteProfile(brain, GlowPlayerNeuroEngine.getPersona(brain))
+            val brain = FlowNeuroEngine.getBrainSnapshot()
+            val taste = feedTasteProfile(brain, FlowNeuroEngine.getPersona(brain))
             val currentIds =
                 uiState.value.videos
                     .map { it.id }
@@ -71,7 +71,7 @@ internal class HomeLoadMorePages(
             val relatedTo = HashMap<String, String>()
             val queries = HashMap<String, String>()
             val requestFailed = AtomicBoolean(false)
-            val subjects = PageSubjects(cooled = GlowPlayerNeuroEngine.cooledSubjects())
+            val subjects = PageSubjects(cooled = FlowNeuroEngine.cooledSubjects())
             held?.origins?.values?.forEach { origin ->
                 if (origin.kind == HomeCardOrigin.Kind.SEARCH) origin.detail?.let { subjects.placed(searchSubject(it)) }
             }
@@ -127,7 +127,7 @@ internal class HomeLoadMorePages(
             }
 
             if (session.currentQueryIndex >= session.discoveryQueries.size) {
-                session.discoveryQueries.addAll(unaskedQueries(GlowPlayerNeuroEngine.generateDiscoveryQueries(), session.discoveryQueries))
+                session.discoveryQueries.addAll(unaskedQueries(FlowNeuroEngine.generateDiscoveryQueries(), session.discoveryQueries))
             }
 
             // The next page of a search already filling Home takes one of the two searches.
@@ -163,7 +163,7 @@ internal class HomeLoadMorePages(
             val rawVideos = searches.flatMap { it.second }
             if (!homePrefetchQueue.isCurrent(generation)) return PrefetchAttempt(LoadMoreOutcome.EXHAUSTED)
 
-            // Extract shorts for shelf — rank through GlowPlayerNeuro
+            // Extract shorts for shelf — rank through FlowNeuro
             val moreShorts =
                 rawVideos
                     .extractShorts()
@@ -172,7 +172,7 @@ internal class HomeLoadMorePages(
                     .filterNot(session.feedExclusions()::hidesFromRecommendations)
             if (moreShorts.isNotEmpty() && playerPreferences.effectiveHomeShortsShelfEnabled.first()) {
                 val rankedMore =
-                    GlowPlayerNeuroEngine
+                    FlowNeuroEngine
                         .rank(moreShorts, userSubs)
                         .recentlyShownLast { NeuroScoring.isRecentlySeen(brain.feedHistory[it], now) }
                 uiState.update { state ->
@@ -186,13 +186,13 @@ internal class HomeLoadMorePages(
                         .filterValid()
                         .filterWatched(session.watchedVideoIds.value)
                         .filterRecentHomeSuggestion(now)
-                        .let { GlowPlayerNeuroEngine.splitLive(it).live }
+                        .let { FlowNeuroEngine.splitLive(it).live }
                 if (newVideos.isEmpty()) return
                 val rankedDiscovery =
-                    GlowPlayerNeuroEngine
+                    FlowNeuroEngine
                         .shareByInterest(
                             demoteByFit(
-                                GlowPlayerNeuroEngine.rank(newVideos, userSubs, NeuroScoring.LANE_RELEVANCE_FLOOR, session.snapshotTrace),
+                                FlowNeuroEngine.rank(newVideos, userSubs, NeuroScoring.LANE_RELEVANCE_FLOOR, session.snapshotTrace),
                                 taste,
                             ),
                         ).let { spreadAcrossSearches(it, queries::get, it.size) }
@@ -301,7 +301,7 @@ internal class HomeLoadMorePages(
         val followed = session.subscriptionScope().boosted
         var updatedSnapshot: List<Video>? = null
         var appendedPage = emptyList<Video>()
-        val topics = GlowPlayerNeuroEngine.primaryTopics(page + uiState.value.videos.takeLast(CHANNEL_GAP))
+        val topics = FlowNeuroEngine.primaryTopics(page + uiState.value.videos.takeLast(CHANNEL_GAP))
         uiState.update { state ->
             if (!homePrefetchQueue.isCurrent(generation)) return@update state
             val existingVideoIds = state.videos.mapTo(HashSet()) { it.id }

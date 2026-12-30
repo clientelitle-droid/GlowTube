@@ -15,9 +15,9 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.ChannelSubscription
 import io.github.clientelitle.glowplayer.data.video.DownloadBatchQuality
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 
 private val AvatarSize = 40.dp
 
@@ -40,9 +40,9 @@ internal fun ChannelAutoDownloadQualityDialog(
     onSelect: (DownloadBatchQuality) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerChoiceDialog(
+    FlowChoiceDialog(
         title = stringResource(R.string.channel_auto_download_quality),
-        options = DownloadBatchQuality.entries.map { GlowPlayerChoice(it, stringResource(downloadBatchQualityLabel(it))) },
+        options = DownloadBatchQuality.entries.map { FlowChoice(it, stringResource(downloadBatchQualityLabel(it))) },
         selected = selected,
         onSelect = onSelect,
         onDismiss = onDismiss,
@@ -58,7 +58,7 @@ internal fun ChannelAutoDownloadRow(
     onCheckedChange: (Boolean) -> Unit,
     shape: Shape,
 ) {
-    GlowPlayerSwitchRow(
+    FlowSwitchRow(
         title = channel.channelName,
         checked = checked,
         onCheckedChange = onCheckedChange,

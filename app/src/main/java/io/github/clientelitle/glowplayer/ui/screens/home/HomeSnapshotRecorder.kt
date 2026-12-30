@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.ui.screens.home
 import io.github.clientelitle.glowplayer.BuildConfig
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroKeySpec
 import io.github.clientelitle.glowplayer.data.recommendation.RankTrace
 import io.github.clientelitle.glowplayer.data.recommendation.snapshot.HomeSnapshot
@@ -14,7 +14,7 @@ import io.github.clientelitle.glowplayer.data.recommendation.snapshot.SnapshotSe
 import io.github.clientelitle.glowplayer.data.recommendation.snapshot.SnapshotSeed
 import io.github.clientelitle.glowplayer.data.recommendation.snapshot.SnapshotShown
 import io.github.clientelitle.glowplayer.data.recommendation.snapshot.SnapshotVideo
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 /** Saves a Home load as a [HomeSnapshot] while the viewer has recording switched on in Diagnostics. */
@@ -40,7 +40,7 @@ class HomeSnapshotRecorder
             sourceOf: (String) -> FeedSource?,
             trace: RankTrace,
         ) {
-            val state = runCatching { GlowPlayerNeuroEngine.diagnosticState() }.getOrNull() ?: return
+            val state = runCatching { FlowNeuroEngine.diagnosticState() }.getOrNull() ?: return
             val snapshot =
                 HomeSnapshot(
                     appVersion = BuildConfig.VERSION_NAME,

@@ -22,7 +22,7 @@ import io.github.clientelitle.glowplayer.player.stream.CaptionTrackResolver
 import io.github.clientelitle.glowplayer.player.stream.InnerTubeVideoStreamExtractor
 import io.github.clientelitle.glowplayer.player.stream.InnerTubeVideoStreamExtractor.VideoExtractionResult
 import io.github.clientelitle.glowplayer.player.stream.ResolvedCaption
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 

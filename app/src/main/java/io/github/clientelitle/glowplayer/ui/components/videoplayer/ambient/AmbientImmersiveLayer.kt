@@ -11,7 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.FilterQuality
@@ -20,7 +20,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import io.github.clientelitle.glowplayer.ui.theme.PlayerGround
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.collectLatest
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.roundToInt
 
 /** How much of the light stays while the page is being scrolled. */
@@ -64,7 +64,7 @@ fun AmbientImmersiveLayer(
     val dim = remember { Animatable(1f) }
     val dimSpec = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
     LaunchedEffect(dim) {
-        snapshotGlowPlayer(isScrolling).collectLatest { scrolling ->
+        snapshotFlow(isScrolling).collectLatest { scrolling ->
             if (scrolling) {
                 dim.animateTo(SCROLL_DIM, dimSpec)
             } else {

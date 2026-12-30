@@ -3,17 +3,17 @@ package io.github.clientelitle.glowplayer.ui.screens.player
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.player.state.EnhancedPlayerState
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.launchIn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onEach
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 /** Applies the Live chat settings for as long as [scope] lives; background loading rests while the video is paused. */
 internal fun LiveChatController.followSettings(
     preferences: PlayerPreferences,
-    playerState: GlowPlayer<EnhancedPlayerState>,
+    playerState: Flow<EnhancedPlayerState>,
     scope: CoroutineScope,
 ) {
     preferences.liveChatEnabled.onEach(::setEnabled).launchIn(scope)

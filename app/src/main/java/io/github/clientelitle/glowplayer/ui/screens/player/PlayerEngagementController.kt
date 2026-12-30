@@ -5,8 +5,8 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.ui.screens.player.state.VideoPlayerUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 internal class PlayerEngagementController(
     private val engagement: VideoEngagementUseCase,
     private val scope: CoroutineScope,
-    private val state: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val state: MutableStateFlow<VideoPlayerUiState>,
     private val richVideoFor: (String) -> Video?,
 ) {
     private var job: Job? = null

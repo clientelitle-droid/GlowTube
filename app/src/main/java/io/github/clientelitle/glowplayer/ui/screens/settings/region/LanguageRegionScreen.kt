@@ -24,8 +24,8 @@ import io.github.clientelitle.glowplayer.data.translation.TranslationSettings
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.LanguageRegionIndex
 import io.github.clientelitle.glowplayer.utils.AppLanguageManager
 import io.github.clientelitle.glowplayer.utils.RegionCatalog
@@ -144,18 +144,18 @@ internal fun LanguageRegionScreen(
 
     when (dialog) {
         LanguageRegionDialog.APP_LANGUAGE -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_language_dialog_title),
                 options =
                     listOf(
-                        GlowPlayerChoice(
+                        FlowChoice(
                             AppLanguageManager.SYSTEM_DEFAULT,
                             systemDefault,
                             stringResource(R.string.settings_item_app_language_subtitle),
                         ),
                     ) +
                         appLanguages.map { option ->
-                            GlowPlayerChoice(option.tag, option.nativeName, option.localizedName.takeIf { it != option.nativeName })
+                            FlowChoice(option.tag, option.nativeName, option.localizedName.takeIf { it != option.nativeName })
                         },
                 selected = normalizedAppLanguage,
                 onSelect = { tag ->
@@ -168,11 +168,11 @@ internal fun LanguageRegionScreen(
         }
 
         LanguageRegionDialog.CONTENT_LANGUAGE -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.music_content_language_dialog_title),
                 options =
-                    listOf(GlowPlayerChoice(CONTENT_LANGUAGE_FOLLOW_APP, followApp)) +
-                        viewModel.contentLanguages.map { GlowPlayerChoice(it.tag, it.nativeName, it.localizedName) },
+                    listOf(FlowChoice(CONTENT_LANGUAGE_FOLLOW_APP, followApp)) +
+                        viewModel.contentLanguages.map { FlowChoice(it.tag, it.nativeName, it.localizedName) },
                 selected = contentLanguage,
                 onSelect = viewModel::setContentLanguage,
                 onDismiss = { dialog = null },
@@ -180,9 +180,9 @@ internal fun LanguageRegionScreen(
         }
 
         LanguageRegionDialog.CONTENT_COUNTRY -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_region_dialog_title),
-                options = remember { RegionCatalog.sorted().map { (code, name) -> GlowPlayerChoice(code, name) } },
+                options = remember { RegionCatalog.sorted().map { (code, name) -> FlowChoice(code, name) } },
                 selected = contentCountry,
                 onSelect = viewModel::setContentCountry,
                 onDismiss = { dialog = null },
@@ -190,12 +190,12 @@ internal fun LanguageRegionScreen(
         }
 
         LanguageRegionDialog.TRANSLATE_WITH -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_translate_with),
                 options =
                     listOf(
-                        GlowPlayerChoice(false, stringResource(R.string.translate_with_app), stringResource(R.string.translate_with_app_summary)),
-                        GlowPlayerChoice(
+                        FlowChoice(false, stringResource(R.string.translate_with_app), stringResource(R.string.translate_with_app_summary)),
+                        FlowChoice(
                             true,
                             stringResource(R.string.translate_with_server),
                             stringResource(R.string.translate_with_server_summary),
@@ -222,11 +222,11 @@ internal fun LanguageRegionScreen(
         }
 
         LanguageRegionDialog.TRANSLATE_TO -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_translate_to),
                 options =
-                    listOf(GlowPlayerChoice("", stringResource(R.string.translate_to_content_language))) +
-                        viewModel.contentLanguages.map { GlowPlayerChoice(it.tag, it.nativeName, it.localizedName) },
+                    listOf(FlowChoice("", stringResource(R.string.translate_to_content_language))) +
+                        viewModel.contentLanguages.map { FlowChoice(it.tag, it.nativeName, it.localizedName) },
                 selected = translation.target,
                 onSelect = viewModel::setTranslationTarget,
                 onDismiss = { dialog = null },

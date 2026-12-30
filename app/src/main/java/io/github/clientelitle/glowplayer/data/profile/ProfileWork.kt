@@ -11,7 +11,7 @@ import androidx.work.await
  * a switch can cancel it first, and a run that still outlives a switch does nothing in the next profile.
  */
 object ProfileWork {
-    const val KEY_PROFILE_ID = "glowplayer_profile_id"
+    const val KEY_PROFILE_ID = "flow_profile_id"
     private const val TAG_PREFIX = "profile:"
 
     fun tag(context: Context): String = TAG_PREFIX + ActiveProfile.get(context).id

@@ -11,7 +11,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.profile.ProfileFiles
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import io.github.clientelitle.glowplayer.data.recommendation.music.MusicBrainEngine
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import java.io.InputStream
@@ -80,7 +80,7 @@ class LinkedWatchTime
 
         private companion object {
             const val TAG = "LinkedWatchTime"
-            const val FILE_NAME = "glowplayer_linked_watch_time_v1.json"
+            const val FILE_NAME = "flow_linked_watch_time_v1.json"
         }
     }
 

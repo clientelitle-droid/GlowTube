@@ -15,13 +15,13 @@ class BackupRulesTest {
         setOf(
             "file:datastore/player_preferences.preferences_pb",
             "file:datastore/device_preferences.preferences_pb",
-            "file:datastore/glowplayer_preferences.preferences_pb",
+            "file:datastore/flow_preferences.preferences_pb",
             "file:datastore/app_font.preferences_pb",
             "file:datastore/app_ui_mode.preferences_pb",
             "file:datastore/audio_settings.preferences_pb",
             "file:datastore/artwork_choices.preferences_pb",
             "file:datastore/local_media.preferences_pb",
-            "sharedpref:glowplayer_language_prefs.xml",
+            "sharedpref:flow_language_prefs.xml",
             "file:datastore/profiles_registry.json",
             "file:profile_settings",
             "file:profile_avatars",
@@ -29,9 +29,9 @@ class BackupRulesTest {
 
     private val library =
         setOf(
-            "database:glowplayer_database",
-            "database:glowplayer_database-wal",
-            "database:glowplayer_database-shm",
+            "database:flow_database",
+            "database:flow_database-wal",
+            "database:flow_database-shm",
             "file:datastore/liked_videos.preferences_pb",
             "file:datastore/subscriptions.preferences_pb",
             "file:datastore/search_history.preferences_pb",
@@ -40,13 +40,13 @@ class BackupRulesTest {
             "file:datastore/favourite_artists.preferences_pb",
             "file:datastore/saved_playlist_sync.preferences_pb",
             "file:datastore/watch_later_metadata_migration.preferences_pb",
-            "file:datastore/glowplayer_recap.preferences_pb",
-            "file:datastore/glowplayer_recap_images.preferences_pb",
-            "file:datastore/glowplayer_video_stats_v1.json",
-            "file:datastore/glowplayer_video_stats_hot_v1.json",
-            "file:datastore/glowplayer_music_stats_v1.json",
-            "file:datastore/glowplayer_music_stats_hot_v1.json",
-            "file:datastore/glowplayer_linked_watch_time_v1.json",
+            "file:datastore/flow_recap.preferences_pb",
+            "file:datastore/flow_recap_images.preferences_pb",
+            "file:datastore/flow_video_stats_v1.json",
+            "file:datastore/flow_video_stats_hot_v1.json",
+            "file:datastore/flow_music_stats_v1.json",
+            "file:datastore/flow_music_stats_hot_v1.json",
+            "file:datastore/flow_linked_watch_time_v1.json",
             "file:playlist-covers",
             "file:profile_library",
         )
@@ -54,16 +54,16 @@ class BackupRulesTest {
     /** Stores that belong to this install: the engine, sync, secrets, queues, widgets and caches. */
     private val installOnly =
         setOf(
-            "glowplayer_neuro_brain_v7.json",
-            "glowplayer_neuro_brain_v8.json",
-            "glowplayer_neuro_brain_v9.json",
-            "glowplayer_neuro_brain_v10.json",
-            "glowplayer_neuro_content_v1.json",
-            "glowplayer_neuro_categories_v1.json",
-            "glowplayer_neuro_cowatch_v1.json",
-            "glowplayer_neuro_neighbours_v1.json",
-            "glowplayer_blocked_channel_names_v1.json",
-            "glowplayer_music_brain_v1.json",
+            "flow_neuro_brain_v7.json",
+            "flow_neuro_brain_v8.json",
+            "flow_neuro_brain_v9.json",
+            "flow_neuro_brain_v10.json",
+            "flow_neuro_content_v1.json",
+            "flow_neuro_categories_v1.json",
+            "flow_neuro_cowatch_v1.json",
+            "flow_neuro_neighbours_v1.json",
+            "flow_blocked_channel_names_v1.json",
+            "flow_music_brain_v1.json",
             "sync_identity",
             "linked_device",
             "linked_lan_met",
@@ -71,9 +71,9 @@ class BackupRulesTest {
             "sync_music_brain_crdt",
             "scrobbling",
             "youtube_identity",
-            "glowplayer_prefs",
-            "glowplayer_crash_prefs",
-            "glowplayer_storage_prefs",
+            "flow_prefs",
+            "flow_crash_prefs",
+            "flow_storage_prefs",
             "music_queue",
             "video_queue",
             "now_playing_widget",
@@ -83,7 +83,7 @@ class BackupRulesTest {
             "animated_artwork",
             "moved_songs",
             "playback_errors",
-            "glowplayer_file_tombstones",
+            "flow_file_tombstones",
             "music_home_cache_prefs",
         )
 
@@ -125,7 +125,7 @@ class BackupRulesTest {
             Regex(
                 """(?:PreferencesDataStore\(\s*name\s*=\s*|getSharedPreferences\(\s*|const val (?:[A-Z]+_)*PREFS(?:_NAME|_FILE)? = )"([^"]+)"""",
             )
-        val typed = Regex(""""(glowplayer_[a-z_]+_v\d+\.json)"""")
+        val typed = Regex(""""(flow_[a-z_]+_v\d+\.json)"""")
         val names =
             File("src/main/java")
                 .walkTopDown()
@@ -158,9 +158,9 @@ class BackupRulesTest {
                 .toFile()
         val datastore = File(dir, "datastore").apply { mkdirs() }
         listOf(
-            "glowplayer_neuro_brain_v10.json",
-            "glowplayer_neuro_brain_v9.json",
-            "glowplayer_neuro_content_v1.json",
+            "flow_neuro_brain_v10.json",
+            "flow_neuro_brain_v9.json",
+            "flow_neuro_content_v1.json",
             "sync_identity.preferences_pb",
             "sync_ledger_likes.json",
         ).forEach { File(datastore, it).writeText("{}") }
@@ -171,9 +171,9 @@ class BackupRulesTest {
 
         assertThat(deleted).containsExactly(
             "user_neuro_brain.json",
-            "glowplayer_neuro_brain_v9.json",
-            "glowplayer_neuro_brain_v10.json",
-            "glowplayer_neuro_content_v1.json",
+            "flow_neuro_brain_v9.json",
+            "flow_neuro_brain_v10.json",
+            "flow_neuro_content_v1.json",
             "sync_identity.preferences_pb",
             "sync_ledger_likes.json",
         )

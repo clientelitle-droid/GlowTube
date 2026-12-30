@@ -10,9 +10,9 @@ import androidx.room.Upsert
 import io.github.clientelitle.glowplayer.sync2.roster.Entry
 import io.github.clientelitle.glowplayer.sync2.roster.canonicalEntry
 import io.github.clientelitle.glowplayer.sync2.roster.parseEntry
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 
 /** The [GroupRecord.storeUrl] of a group that lives on its devices alone (spec/live.md, LAN groups). */
@@ -24,7 +24,7 @@ const val WEBDAV_STORE = "webdav:"
 /** The WebDAV folder the group lives in, or null when it lives elsewhere. */
 val GroupRecord.webDavUrl: String? get() = storeUrl.takeIf { it.startsWith(WEBDAV_STORE) }?.removePrefix(WEBDAV_STORE)
 
-/** The GlowPlayer server the group lives on, or null for a group on WebDAV or on its devices alone. */
+/** The Flow server the group lives on, or null for a group on WebDAV or on its devices alone. */
 val GroupRecord.serverUrl: String? get() = storeUrl.takeIf { it != LAN_STORE && webDavUrl == null }
 
 /** The devices a restore keeps, or null when no restore is unfinished. */
@@ -87,7 +87,7 @@ interface GroupDao {
     suspend fun group(): GroupRecord?
 
     @Query("SELECT * FROM group_record WHERE id = 1")
-    fun observeGroup(): GlowPlayer<GroupRecord?>
+    fun observeGroup(): Flow<GroupRecord?>
 
     @Query("UPDATE group_record SET ownSeq = :seq, ownPrev = :prev WHERE id = 1")
     suspend fun setOwn(
@@ -136,7 +136,7 @@ interface GroupDao {
     suspend fun roster(): List<RosterRow>
 
     @Query("SELECT * FROM roster ORDER BY seq")
-    fun observeRoster(): GlowPlayer<List<RosterRow>>
+    fun observeRoster(): Flow<List<RosterRow>>
 
     @Upsert
     suspend fun addRoster(rows: List<RosterRow>)
@@ -182,7 +182,7 @@ private fun rows(entries: List<Entry>) = entries.map { RosterRow(it.seq, canonic
 fun List<RosterRow>.toEntries(): List<Entry> = map { parseEntry(Json.parseToJsonElement(it.entry)) }
 
 /** The verified roster's current epoch, or null while this device holds no roster. */
-fun GroupDao.observeEpoch(): GlowPlayer<Int?> =
+fun GroupDao.observeEpoch(): Flow<Int?> =
     observeRoster().map { rows -> rows.toEntries().mapNotNull { it.epoch?.n }.lastOrNull() }.distinctUntilChanged()
 
 suspend fun GroupDao.addEntries(entries: List<Entry>) = addRoster(rows(entries))

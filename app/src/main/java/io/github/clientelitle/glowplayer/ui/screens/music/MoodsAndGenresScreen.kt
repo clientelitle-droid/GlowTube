@@ -22,10 +22,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.innertube.pages.MoodAndGenres
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.music.section.MoodCategorySection
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
 import io.github.clientelitle.glowplayer.ui.components.shared.ShimmerHost
 import io.github.clientelitle.glowplayer.ui.components.shared.ShimmerMoodButton
 import io.github.clientelitle.glowplayer.ui.components.shared.flowGridColumns
@@ -45,7 +45,7 @@ fun MoodsAndGenresScreen(
 
     Scaffold(
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = stringResource(R.string.section_moods_and_genres),
                 onBack = onBackClick,
             )
@@ -93,14 +93,14 @@ fun MoodsAndGenresScreen(
                 }
 
                 error != null && moodAndGenresList == null -> {
-                    GlowPlayerErrorState(
+                    FlowErrorState(
                         error = error ?: stringResource(R.string.unknown_error),
                         onRetry = { viewModel.retry() },
                     )
                 }
 
                 moodAndGenresList.isNullOrEmpty() -> {
-                    GlowPlayerEmptyState(title = stringResource(R.string.empty_moods_genres))
+                    FlowEmptyState(title = stringResource(R.string.empty_moods_genres))
                 }
 
                 else -> {

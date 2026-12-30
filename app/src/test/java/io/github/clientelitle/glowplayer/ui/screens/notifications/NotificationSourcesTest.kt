@@ -27,7 +27,7 @@ class NotificationSourcesTest {
             )
 
         assertThat(mergeInbox(own, account, InboxOrigin.ALL).map { it.id }).containsExactly(1, -2, -3, 2).inOrder()
-        assertThat(mergeInbox(own, account, InboxOrigin.GLOWPLAYER)).isEqualTo(own)
+        assertThat(mergeInbox(own, account, InboxOrigin.FLOW)).isEqualTo(own)
         assertThat(mergeInbox(own, account, InboxOrigin.YOUTUBE)).isEqualTo(account)
     }
 

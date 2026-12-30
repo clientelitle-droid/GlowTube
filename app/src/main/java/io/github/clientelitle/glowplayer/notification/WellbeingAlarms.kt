@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.notification
 
 import android.content.Context
 import io.github.clientelitle.glowplayer.data.local.LocalDataManager
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 
 /**
  * The bedtime reminder of the running profile. Alarms outlive the process, so a switch cancels it and the next profile

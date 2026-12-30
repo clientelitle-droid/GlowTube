@@ -23,14 +23,14 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.filterNotNull
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
@@ -91,12 +91,12 @@ class LyricsHelper
             }
 
         // What each running song's run shows now, so a caller joining late still gets it.
-        private val runAnswers = MutableStateGlowPlayer<Map<String, LyricsAnswer>>(emptyMap())
+        private val runAnswers = MutableStateFlow<Map<String, LyricsAnswer>>(emptyMap())
 
-        private val shownLyrics = MutableStateGlowPlayer<ShownLyrics?>(null)
+        private val shownLyrics = MutableStateFlow<ShownLyrics?>(null)
 
         /** The synced lyrics the player screen shows now, with the offset chosen there. */
-        val shown: StateGlowPlayer<ShownLyrics?> = shownLyrics.asStateGlowPlayer()
+        val shown: StateFlow<ShownLyrics?> = shownLyrics.asStateFlow()
 
         fun publishShown(value: ShownLyrics?) {
             shownLyrics.value = value

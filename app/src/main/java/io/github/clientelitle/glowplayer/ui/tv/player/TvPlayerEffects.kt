@@ -8,7 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -22,7 +22,7 @@ import io.github.clientelitle.glowplayer.ui.tv.player.state.TvOverlayState
 import io.github.clientelitle.glowplayer.ui.tv.player.state.TvPlayerOverlayController
 import io.github.clientelitle.glowplayer.ui.tv.player.state.TvScrubController
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.combine
 
 internal enum class TvPlayerFocusTarget { PLAY_PAUSE, SEEK_BAR, UP_NEXT }
 
@@ -94,7 +94,7 @@ internal fun TvPlayerSheetEffects(
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(viewModel, lifecycle) {
-        combine(lifecycle.currentStateGlowPlayer, snapshotGlowPlayer { screenState.activeSheet is PlayerSheet.LiveChat }) { state, shown ->
+        combine(lifecycle.currentStateFlow, snapshotFlow { screenState.activeSheet is PlayerSheet.LiveChat }) { state, shown ->
             val inFront = state.isAtLeast(Lifecycle.State.RESUMED)
             LiveChatSurface(panelVisible = shown && inFront, inFront = inFront)
         }.collect(viewModel::setLiveChatSurface)

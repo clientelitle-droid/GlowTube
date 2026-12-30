@@ -21,14 +21,14 @@ import io.github.clientelitle.glowplayer.notification.ReminderManager
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -95,10 +95,10 @@ class WellbeingViewModel
 
         val dailyLimit = dailyLimitStore.settings.asState(DailyLimitSettings())
 
-        private val _pendingLimit = MutableStateGlowPlayer<PendingLimitChange?>(null)
+        private val _pendingLimit = MutableStateFlow<PendingLimitChange?>(null)
 
         /** A change that loosens a limit already used up today, waiting out its pause before it can be applied. */
-        val pendingLimit: StateGlowPlayer<PendingLimitChange?> = _pendingLimit.asStateGlowPlayer()
+        val pendingLimit: StateFlow<PendingLimitChange?> = _pendingLimit.asStateFlow()
 
         fun changeDailyLimit(next: DailyLimitSettings) =
             write {
@@ -151,8 +151,8 @@ class WellbeingViewModel
         }
 
         private fun timeOf(
-            hour: GlowPlayer<Int>,
-            minute: GlowPlayer<Int>,
+            hour: Flow<Int>,
+            minute: Flow<Int>,
             initial: LocalTime,
         ) = combine(hour, minute) { h, m -> LocalTime.of(h.coerceIn(0, 23), m.coerceIn(0, 59)) }
             .asState(initial)

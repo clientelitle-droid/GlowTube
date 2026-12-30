@@ -40,9 +40,9 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.WatchState
 import io.github.clientelitle.glowplayer.innertube.pages.channel.ChannelFilterGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerDropdownFilterChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowDropdownFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
 
 /**
  * A tab's filter bar. YouTube ships two controls here and they are not interchangeable: a sort menu
@@ -71,7 +71,7 @@ internal fun ChannelFilterBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (searchActive && showListControls) {
-            GlowPlayerSearchField(
+            FlowSearchField(
                 query = searchQuery,
                 onQueryChange = onSearchQueryChange,
                 placeholder = stringResource(R.string.channel_search_hint),
@@ -127,7 +127,7 @@ internal fun ChannelFilterBar(
                         )
                     } else {
                         val option = group.options[optionIndex]
-                        GlowPlayerFilterChip(
+                        FlowFilterChip(
                             label = option.label,
                             selected = optionIndex == chosen,
                             onClick = { onFilterSelected(groupIndex, optionIndex) },
@@ -137,7 +137,7 @@ internal fun ChannelFilterBar(
                 if (watchState != null) {
                     items(items = WATCH_CHIPS, key = { (state, _) -> "watch_${state.name.lowercase()}" }) { (state, label) ->
                         val chosen = watchState == state
-                        GlowPlayerFilterChip(
+                        FlowFilterChip(
                             label = stringResource(label),
                             selected = chosen,
                             onClick = { onWatchStateChange(if (chosen) WatchState.ANY else state) },
@@ -174,7 +174,7 @@ private fun ChannelFilterDropdown(
             .orEmpty()
 
     Box {
-        GlowPlayerDropdownFilterChip(
+        FlowDropdownFilterChip(
             label = label,
             selected = selectedIndex >= 0,
             onClick = { expanded = true },

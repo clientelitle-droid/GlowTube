@@ -12,7 +12,7 @@ import io.github.clientelitle.glowplayer.data.music.model.toMusicTrack
 import io.github.clientelitle.glowplayer.ui.components.library.LibraryMediaItem
 import io.github.clientelitle.glowplayer.ui.components.library.toLibraryMediaItem
 
-/** One Library list with the account's items after GlowPlayer's own, and the whole list's length for its count. */
+/** One Library list with the account's items after Flow's own, and the whole list's length for its count. */
 internal data class LibraryList<T>(
     val items: List<T>,
     val count: Int,
@@ -40,7 +40,7 @@ internal fun mergedLikedMusic(
     return LibraryList(merged, mergedCount(merged.size, account))
 }
 
-/** GlowPlayer's recent history with the account's, newest first, as the Library shelf shows it. */
+/** Flow's recent history with the account's, newest first, as the Library shelf shows it. */
 internal fun mergedRecentHistory(
     recent: List<VideoHistoryEntry>,
     account: AccountListRead,

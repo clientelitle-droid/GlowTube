@@ -11,14 +11,14 @@ import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.player.EnhancedMusicPlayerManager
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.lyrics.playerLyricLineEntries
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /** A song's synced lines for the lock screen player, with the offset the user set for it. */
@@ -40,7 +40,7 @@ internal class LockScreenLyricsViewModel
         private val lyricsHelper: LyricsHelper,
     ) : ViewModel() {
         @OptIn(ExperimentalCoroutinesApi::class)
-        val lyrics: StateGlowPlayer<LockScreenLyrics?> =
+        val lyrics: StateFlow<LockScreenLyrics?> =
             combine(EnhancedMusicPlayerManager.currentTrack, lyricsHelper.shown) { track, shown ->
                 track to shown?.takeIf { track != null && it.videoId == track.videoId && it.entries.isNotEmpty() }
             }.distinctUntilChanged()

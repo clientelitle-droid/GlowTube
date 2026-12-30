@@ -42,7 +42,7 @@ class DiscordTokenStoreInstrumentedTest {
         assertEquals(tokens, store.load())
         val bytes = File(context.noBackupFilesDir, "discord_tokens.enc").readBytes()
         assertFalse(bytes.toString(Charsets.UTF_8).contains(tokens.accessToken))
-        assertTrue(androidKeyStore().containsAlias("glowplayer_discord_tokens_v1"))
+        assertTrue(androidKeyStore().containsAlias("flow_discord_tokens_v1"))
     }
 
     @Test
@@ -53,7 +53,7 @@ class DiscordTokenStoreInstrumentedTest {
 
         assertNull(store.load())
         assertFalse(File(context.noBackupFilesDir, "discord_tokens.enc").exists())
-        assertFalse(androidKeyStore().containsAlias("glowplayer_discord_tokens_v1"))
+        assertFalse(androidKeyStore().containsAlias("flow_discord_tokens_v1"))
     }
 
     private fun androidKeyStore(): KeyStore = KeyStore.getInstance("AndroidKeyStore").apply {

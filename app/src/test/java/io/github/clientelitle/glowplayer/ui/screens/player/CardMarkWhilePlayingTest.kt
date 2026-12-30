@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.screens.player
@@ -9,7 +9,7 @@ package io.github.clientelitle.glowplayer.ui.screens.player
 import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.engagement.VideoFeedbackUseCase
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.player.GlobalPlayerState
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionMessage
@@ -25,8 +25,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -56,8 +56,8 @@ class CardMarkWhilePlayingTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         harness = VideoPlayerViewModelHarness(testDispatcher)
-        every { GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any(), any()) } just Runs
-        every { GlobalPlayerState.currentVideo } returns MutableStateGlowPlayer(video("playing"))
+        every { FlowNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any(), any()) } just Runs
+        every { GlobalPlayerState.currentVideo } returns MutableStateFlow(video("playing"))
         coEvery { harness.viewHistory.getEntries(any()) } returns emptyList()
         coEvery {
             harness.viewHistory.savePlaybackPosition(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
@@ -132,7 +132,7 @@ class CardMarkWhilePlayingTest {
 
             assertThat(written.filter { it.first == "playing" }.map { it.second }).containsExactly(10_000L, 120_000L).inOrder()
             verify(exactly = 1) {
-                GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "playing" }, InteractionType.WATCHED, 0.5f, true)
+                FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "playing" }, InteractionType.WATCHED, 0.5f, true)
             }
         }
 

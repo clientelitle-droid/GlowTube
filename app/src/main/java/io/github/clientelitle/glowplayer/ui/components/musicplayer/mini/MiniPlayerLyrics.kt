@@ -8,8 +8,8 @@ import io.github.clientelitle.glowplayer.data.lyrics.LyricsUtils
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.lyrics.SyncedLines
 import io.github.clientelitle.glowplayer.ui.screens.music.MusicPlayerViewModel
 import io.github.clientelitle.glowplayer.ui.screens.music.sharedMusicPlayerViewModel
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * The synced lyrics the music player already holds for [videoId], for the mini player's lyric line.

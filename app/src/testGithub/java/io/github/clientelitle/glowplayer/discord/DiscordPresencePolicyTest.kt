@@ -14,7 +14,7 @@ class DiscordPresencePolicyTest {
         mediaId = "video-1",
         details = "Title",
         state = "by Creator",
-        largeImage = "glowplayer_logo",
+        largeImage = "flow_logo",
         largeImageText = "Title",
         startTimestampSeconds = 100L,
         endTimestampSeconds = 200L,

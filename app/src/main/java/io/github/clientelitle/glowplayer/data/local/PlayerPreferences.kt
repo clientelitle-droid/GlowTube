@@ -46,12 +46,12 @@ import io.github.clientelitle.glowplayer.utils.DateDisplayMode
 import io.github.clientelitle.glowplayer.utils.DateFormatStyle
 import io.github.clientelitle.glowplayer.utils.NetworkState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -76,7 +76,7 @@ internal val Context.playerPreferencesDataStore: DataStore<Preferences> by safeP
     produceMigrations = { listOf(PlayerPreferences.watchActionDefaultsMigration()) },
 )
 
-const val DEEP_GLOWPLAYER_NEVER_EXPIRES_HOURS = 0
+const val DEEP_FLOW_NEVER_EXPIRES_HOURS = 0
 private const val PLAYLIST_SORT_SEPARATOR = "|"
 private const val CHANNEL_SPEED_SEPARATOR = "|"
 const val CONTENT_LANGUAGE_FOLLOW_APP = "app"
@@ -531,13 +531,13 @@ class PlayerPreferences(
         val HIDE_UNPLAYABLE_SUBSCRIPTIONS = booleanPreferencesKey("hide_unplayable_subscriptions")
         val HIDE_MEMBERS_ONLY = booleanPreferencesKey("hide_members_only")
 
-        // Deep GlowPlayer (Incognito / No-Engine) mode
-        val DEEP_GLOWPLAYER_ACTIVE = booleanPreferencesKey("deep_glowplayer_active")
-        val DEEP_GLOWPLAYER_ACTIVATED_AT = longPreferencesKey("deep_glowplayer_activated_at")
-        val DEEP_GLOWPLAYER_EXPIRE_HOURS = intPreferencesKey("deep_glowplayer_expire_hours")
-        val DEEP_GLOWPLAYER_SAVE_HISTORY = booleanPreferencesKey("deep_glowplayer_save_history")
-        val DEEP_GLOWPLAYER_SCROBBLE = booleanPreferencesKey("deep_glowplayer_scrobble")
-        val DEEP_GLOWPLAYER_ON_SEARCH = booleanPreferencesKey("deep_glowplayer_on_search")
+        // Deep Flow (Incognito / No-Engine) mode
+        val DEEP_FLOW_ACTIVE = booleanPreferencesKey("deep_flow_active")
+        val DEEP_FLOW_ACTIVATED_AT = longPreferencesKey("deep_flow_activated_at")
+        val DEEP_FLOW_EXPIRE_HOURS = intPreferencesKey("deep_flow_expire_hours")
+        val DEEP_FLOW_SAVE_HISTORY = booleanPreferencesKey("deep_flow_save_history")
+        val DEEP_FLOW_SCROBBLE = booleanPreferencesKey("deep_flow_scrobble")
+        val DEEP_FLOW_ON_SEARCH = booleanPreferencesKey("deep_flow_on_search")
 
         // Home subscription feed rotation cursor
         val HOME_SUBS_ROTATION_CURSOR = intPreferencesKey("home_subs_rotation_cursor")
@@ -803,7 +803,7 @@ class PlayerPreferences(
     }
 
     // Grid item size preference
-    val gridItemSize: GlowPlayer<String> =
+    val gridItemSize: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.GRID_ITEM_SIZE] ?: "BIG"
@@ -816,7 +816,7 @@ class PlayerPreferences(
     }
 
     // ── Volume boost (#491): opt-in, default OFF ──
-    val allowVolumeBoost: GlowPlayer<Boolean> =
+    val allowVolumeBoost: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.ALLOW_VOLUME_BOOST] ?: false
@@ -832,7 +832,7 @@ class PlayerPreferences(
      * Settings key to when it was first seen on this device, in epoch milliseconds (an epoch day from
      * builds before #2664); null before Settings first opened.
      */
-    val settingsFirstSeen: GlowPlayer<Map<String, Long>?> =
+    val settingsFirstSeen: Flow<Map<String, Long>?> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.SETTINGS_FIRST_SEEN]?.let(::decodeFirstSeen) }
             .distinctUntilChanged()
@@ -847,7 +847,7 @@ class PlayerPreferences(
     }
 
     /** Whether settings added in an update get a dot; off unless the user turns it on. */
-    val newSettingsHighlight: GlowPlayer<Boolean> =
+    val newSettingsHighlight: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.NEW_SETTINGS_HIGHLIGHT] ?: DEFAULT_NEW_SETTINGS_HIGHLIGHT }
             .distinctUntilChanged()
@@ -859,7 +859,7 @@ class PlayerPreferences(
     }
 
     /** How many hours a new setting keeps its dot while [newSettingsHighlight] is on; older builds stored days. */
-    val newSettingsHighlightHours: GlowPlayer<Int> =
+    val newSettingsHighlightHours: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.NEW_SETTINGS_HIGHLIGHT_HOURS]
@@ -878,7 +878,7 @@ class PlayerPreferences(
         runCatching { Json.decodeFromString(FirstSeenSerializer, raw) }.getOrNull()
 
     // ── Shorts playback speed (#496): remembered across sessions ──
-    val shortsPlaybackSpeed: GlowPlayer<Float> =
+    val shortsPlaybackSpeed: Flow<Float> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHORTS_PLAYBACK_SPEED] ?: 1.0f
@@ -891,7 +891,7 @@ class PlayerPreferences(
     }
 
     // ── Date & time display──
-    val dateDisplayMode: GlowPlayer<DateDisplayMode> =
+    val dateDisplayMode: Flow<DateDisplayMode> =
         context.playerPreferencesDataStore.data
             .map { preferences -> DateDisplayMode.fromString(preferences[Keys.DATE_DISPLAY_MODE]) }
 
@@ -901,7 +901,7 @@ class PlayerPreferences(
         }
     }
 
-    val dateFormatStyle: GlowPlayer<DateFormatStyle> =
+    val dateFormatStyle: Flow<DateFormatStyle> =
         context.playerPreferencesDataStore.data
             .map { preferences -> DateFormatStyle.fromString(preferences[Keys.DATE_FORMAT_STYLE]) }
 
@@ -911,13 +911,13 @@ class PlayerPreferences(
         }
     }
 
-    val dateModeLists: GlowPlayer<DateContextMode> =
+    val dateModeLists: Flow<DateContextMode> =
         context.playerPreferencesDataStore.data
             .map { DateContextMode.fromString(it[Keys.DATE_MODE_LISTS]) }
-    val dateModeWatch: GlowPlayer<DateContextMode> =
+    val dateModeWatch: Flow<DateContextMode> =
         context.playerPreferencesDataStore.data
             .map { DateContextMode.fromString(it[Keys.DATE_MODE_WATCH]) }
-    val dateModeDescription: GlowPlayer<DateContextMode> =
+    val dateModeDescription: Flow<DateContextMode> =
         context.playerPreferencesDataStore.data
             .map { DateContextMode.fromString(it[Keys.DATE_MODE_DESCRIPTION]) }
 
@@ -934,13 +934,13 @@ class PlayerPreferences(
     }
 
     // Swipe gestures (brightness/volume) enabled preference
-    val swipeGesturesEnabled: GlowPlayer<Boolean> =
+    val swipeGesturesEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.SWIPE_GESTURES_ENABLED] ?: true
             }
 
-    val brightnessSwipeGesturesEnabled: GlowPlayer<Boolean> =
+    val brightnessSwipeGesturesEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.BRIGHTNESS_SWIPE_GESTURES_ENABLED]
@@ -948,19 +948,19 @@ class PlayerPreferences(
                     ?: true
             }
 
-    val rememberBrightnessEnabled: GlowPlayer<Boolean> =
+    val rememberBrightnessEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.REMEMBER_BRIGHTNESS_ENABLED] ?: false
             }
 
-    val rememberedBrightnessLevel: GlowPlayer<Float> =
+    val rememberedBrightnessLevel: Flow<Float> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.REMEMBERED_BRIGHTNESS_LEVEL] ?: -1f
             }
 
-    val volumeSwipeGesturesEnabled: GlowPlayer<Boolean> =
+    val volumeSwipeGesturesEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.VOLUME_SWIPE_GESTURES_ENABLED]
@@ -968,7 +968,7 @@ class PlayerPreferences(
                     ?: true
             }
 
-    val seekSwipeGesturesEnabled: GlowPlayer<Boolean> =
+    val seekSwipeGesturesEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.SEEK_SWIPE_GESTURES_ENABLED]
@@ -1012,7 +1012,7 @@ class PlayerPreferences(
         }
     }
 
-    val moreVideosSwipeEnabled: GlowPlayer<Boolean> =
+    val moreVideosSwipeEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.MORE_VIDEOS_SWIPE_ENABLED] ?: true }
 
@@ -1022,7 +1022,7 @@ class PlayerPreferences(
         }
     }
 
-    val chapterSkipGestureEnabled: GlowPlayer<Boolean> =
+    val chapterSkipGestureEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.CHAPTER_SKIP_GESTURE_ENABLED] ?: true }
 
@@ -1033,7 +1033,7 @@ class PlayerPreferences(
     }
 
     // SponsorBlock per-category action preferences
-    fun sbActionForCategory(category: String): GlowPlayer<SponsorBlockAction> {
+    fun sbActionForCategory(category: String): Flow<SponsorBlockAction> {
         val key =
             when (category) {
                 "sponsor" -> Keys.SB_ACTION_SPONSOR
@@ -1096,7 +1096,7 @@ class PlayerPreferences(
 
     private fun sbColorKey(category: String): Preferences.Key<Int> = sbColorKeys[category] ?: Keys.SB_COLOR_SPONSOR
 
-    fun sbColorForCategory(category: String): GlowPlayer<Int?> {
+    fun sbColorForCategory(category: String): Flow<Int?> {
         val key = sbColorKey(category)
         return context.playerPreferencesDataStore.data.map { prefs -> prefs[key] }
     }
@@ -1167,7 +1167,7 @@ class PlayerPreferences(
         )
     }
 
-    val overlayPreferences: GlowPlayer<PlayerOverlayPreferences> =
+    val overlayPreferences: Flow<PlayerOverlayPreferences> =
         combine(context.playerPreferencesDataStore.data, context.devicePreferencesDataStore.data, ::toOverlayPreferences)
 
     suspend fun setSbColorForCategory(
@@ -1180,8 +1180,8 @@ class PlayerPreferences(
         }
     }
 
-    // GlowPlayer for reading the stored SB User ID (may be null)
-    val sbUserId: GlowPlayer<String?> =
+    // Flow for reading the stored SB User ID (may be null)
+    val sbUserId: Flow<String?> =
         context.playerPreferencesDataStore.data
             .map { prefs -> prefs[Keys.SB_USER_ID]?.takeIf { it.isNotBlank() } }
 
@@ -1191,7 +1191,7 @@ class PlayerPreferences(
         }
     }
 
-    val sbSubmitEnabled: GlowPlayer<Boolean> =
+    val sbSubmitEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SB_SUBMIT_ENABLED] ?: false }
 
@@ -1202,7 +1202,7 @@ class PlayerPreferences(
     }
 
     /** Whether an automatic skip shows a message. The Notify action has its own message and ignores this. */
-    val sbSkipNoticeEnabled: GlowPlayer<Boolean> =
+    val sbSkipNoticeEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SB_SKIP_NOTICE_ENABLED] ?: true }
 
@@ -1212,7 +1212,7 @@ class PlayerPreferences(
         }
     }
 
-    val sbStartOff: GlowPlayer<Boolean> =
+    val sbStartOff: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SB_START_OFF] ?: false }
 
@@ -1222,7 +1222,7 @@ class PlayerPreferences(
         }
     }
 
-    val sbSkipButtonStyle: GlowPlayer<SponsorBlockSkipButtonStyle> =
+    val sbSkipButtonStyle: Flow<SponsorBlockSkipButtonStyle> =
         context.playerPreferencesDataStore.data
             .map { preferences -> SponsorBlockSkipButtonStyle.fromStored(preferences[Keys.SB_SKIP_BUTTON_STYLE]) }
 
@@ -1247,7 +1247,7 @@ class PlayerPreferences(
     }
 
     // Slider Style preference.
-    val sliderStyle: GlowPlayer<SliderStyle> =
+    val sliderStyle: Flow<SliderStyle> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 when (val stored = preferences[Keys.SLIDER_STYLE]) {
@@ -1264,7 +1264,7 @@ class PlayerPreferences(
         }
     }
 
-    val musicPlayerBackgroundStyle: GlowPlayer<MusicPlayerBackgroundStyle> =
+    val musicPlayerBackgroundStyle: Flow<MusicPlayerBackgroundStyle> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching {
@@ -1282,7 +1282,7 @@ class PlayerPreferences(
     }
 
     /** Whether the music player's buttons and seek bar take the artwork's colors. */
-    val musicArtworkControlColors: GlowPlayer<Boolean> =
+    val musicArtworkControlColors: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_ARTWORK_CONTROL_COLORS] ?: true }
 
@@ -1293,7 +1293,7 @@ class PlayerPreferences(
     }
 
     /** Whether the video description, comments, chapters and transcript sheets take the thumbnail's colors. */
-    val videoArtworkColors: GlowPlayer<Boolean> =
+    val videoArtworkColors: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.VIDEO_ARTWORK_COLORS] ?: true }
 
@@ -1304,7 +1304,7 @@ class PlayerPreferences(
     }
 
     /** Whether the artwork backgrounds turn light while the app theme is light. */
-    val musicPlayerFollowLightTheme: GlowPlayer<Boolean> =
+    val musicPlayerFollowLightTheme: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_PLAYER_FOLLOW_LIGHT_THEME] ?: false }
 
@@ -1318,7 +1318,7 @@ class PlayerPreferences(
      * The music player's action row, in its order; empty when every button is off. Until the user picks
      * their own, the old sleep timer switch still decides whether the default row ends with it.
      */
-    val musicPlayerButtons: GlowPlayer<List<PlayerRowButton>> =
+    val musicPlayerButtons: Flow<List<PlayerRowButton>> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 parsePlayerRowButtons(preferences[Keys.MUSIC_PLAYER_BUTTONS], preferences[Keys.MUSIC_SLEEP_TIMER_BUTTON] ?: false)
@@ -1331,7 +1331,7 @@ class PlayerPreferences(
     }
 
     /** How the music mini player cuts out its cover. */
-    val miniCoverShape: GlowPlayer<MiniCoverShape> =
+    val miniCoverShape: Flow<MiniCoverShape> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { MiniCoverShape.valueOf(preferences[Keys.MINI_COVER_SHAPE] ?: MiniCoverShape.MORPHING.name) }
@@ -1345,7 +1345,7 @@ class PlayerPreferences(
     }
 
     /** When a morphing mini player cover changes shape. */
-    val miniCoverMotion: GlowPlayer<MiniCoverMotion> =
+    val miniCoverMotion: Flow<MiniCoverMotion> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { MiniCoverMotion.valueOf(preferences[Keys.MINI_COVER_MOTION] ?: MiniCoverMotion.ON_PLAY.name) }
@@ -1359,7 +1359,7 @@ class PlayerPreferences(
     }
 
     /** The shapes tracks draw their mini player cover from, in the order they were stored. */
-    val miniCoverShapes: GlowPlayer<List<CoverShape>> =
+    val miniCoverShapes: Flow<List<CoverShape>> =
         context.playerPreferencesDataStore.data
             .map { preferences -> parseCoverShapes(preferences[Keys.MINI_COVER_SHAPES]) }
 
@@ -1370,7 +1370,7 @@ class PlayerPreferences(
     }
 
     /** The shape a paused morphing cover rests in; null keeps the track's own shape. */
-    val miniCoverPausedShape: GlowPlayer<CoverShape?> =
+    val miniCoverPausedShape: Flow<CoverShape?> =
         context.playerPreferencesDataStore.data
             .map { preferences -> parsePausedCoverShape(preferences[Keys.MINI_COVER_PAUSED_SHAPE]) }
 
@@ -1381,7 +1381,7 @@ class PlayerPreferences(
     }
 
     /** How the music mini player's bar shows how far the song is, beside or instead of the cover's ring. */
-    val miniBarProgress: GlowPlayer<MiniBarProgress> =
+    val miniBarProgress: Flow<MiniBarProgress> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { MiniBarProgress.valueOf(preferences[Keys.MINI_BAR_PROGRESS] ?: MiniBarProgress.NONE.name) }
@@ -1395,7 +1395,7 @@ class PlayerPreferences(
     }
 
     /** What the music mini player is painted with. */
-    val miniBarBackground: GlowPlayer<MiniBarBackground> =
+    val miniBarBackground: Flow<MiniBarBackground> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { MiniBarBackground.valueOf(preferences[Keys.MINI_BAR_BACKGROUND] ?: MiniBarBackground.TINTED.name) }
@@ -1409,7 +1409,7 @@ class PlayerPreferences(
     }
 
     /** Whether the mini player's cover keeps its progress ring. */
-    val miniCoverRing: GlowPlayer<Boolean> =
+    val miniCoverRing: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MINI_COVER_RING] ?: true }
 
@@ -1420,7 +1420,7 @@ class PlayerPreferences(
     }
 
     /** The music mini player's buttons, in their order; empty when every one is off. */
-    val miniBarButtons: GlowPlayer<List<MiniBarButton>> =
+    val miniBarButtons: Flow<List<MiniBarButton>> =
         context.playerPreferencesDataStore.data
             .map { preferences -> parseMiniBarButtons(preferences[Keys.MINI_BAR_BUTTONS]) }
 
@@ -1431,7 +1431,7 @@ class PlayerPreferences(
     }
 
     /** What a tap on the mini player's cover does. */
-    val miniCoverTap: GlowPlayer<MiniCoverTap> =
+    val miniCoverTap: Flow<MiniCoverTap> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { MiniCoverTap.valueOf(preferences[Keys.MINI_COVER_TAP] ?: MiniCoverTap.OPEN.name) }
@@ -1445,7 +1445,7 @@ class PlayerPreferences(
     }
 
     /** What holding the mini player does. */
-    val miniLongPress: GlowPlayer<MiniLongPress> =
+    val miniLongPress: Flow<MiniLongPress> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { MiniLongPress.valueOf(preferences[Keys.MINI_LONG_PRESS] ?: MiniLongPress.NOTHING.name) }
@@ -1459,7 +1459,7 @@ class PlayerPreferences(
     }
 
     /** Whether previous and next sit flat against play/pause as a split button, or stand apart as pills. */
-    val musicSplitTransport: GlowPlayer<Boolean> =
+    val musicSplitTransport: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_SPLIT_TRANSPORT] ?: true }
 
@@ -1470,7 +1470,7 @@ class PlayerPreferences(
     }
 
     /** Whether the Classic style's play button drops its filled shape for a plain icon. */
-    val musicClassicPlainPlay: GlowPlayer<Boolean> =
+    val musicClassicPlainPlay: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_CLASSIC_PLAIN_PLAY] ?: false }
 
@@ -1481,7 +1481,7 @@ class PlayerPreferences(
     }
 
     /** The colors the controls use when artwork colors are off. */
-    val musicPlainControlColors: GlowPlayer<MusicPlainControlColors> =
+    val musicPlainControlColors: Flow<MusicPlainControlColors> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching {
@@ -1497,7 +1497,7 @@ class PlayerPreferences(
         }
     }
 
-    val hideMusicPlayerArtwork: GlowPlayer<Boolean> =
+    val hideMusicPlayerArtwork: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.HIDE_MUSIC_PLAYER_ARTWORK] ?: false
@@ -1509,7 +1509,7 @@ class PlayerPreferences(
         }
     }
 
-    val shortsPlayerUiMode: GlowPlayer<ShortsPlayerUiMode> =
+    val shortsPlayerUiMode: Flow<ShortsPlayerUiMode> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHORTS_PLAYER_UI_MODE]
@@ -1523,7 +1523,7 @@ class PlayerPreferences(
         }
     }
 
-    val gestureOverlayStyle: GlowPlayer<GestureOverlayStyle> =
+    val gestureOverlayStyle: Flow<GestureOverlayStyle> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.GESTURE_OVERLAY_STYLE]
@@ -1532,7 +1532,7 @@ class PlayerPreferences(
             }
 
     /** Whether this device syncs linked devices on its own, or only on Sync now. */
-    val linkedAutoSync: GlowPlayer<Boolean> =
+    val linkedAutoSync: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.LINKED_AUTO_SYNC] ?: true }
 
@@ -1543,7 +1543,7 @@ class PlayerPreferences(
     }
 
     /** The linked-devices collections this device leaves out (spec/protocol.md, Leaving collections out). */
-    val linkedLeftOut: GlowPlayer<Set<String>> =
+    val linkedLeftOut: Flow<Set<String>> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.LINKED_LEFT_OUT].orEmpty() }
 
@@ -1559,7 +1559,7 @@ class PlayerPreferences(
     }
 
     /** Collections taken back that are still catching up from the links' snapshots. */
-    val linkedTakenBack: GlowPlayer<Set<String>> =
+    val linkedTakenBack: Flow<Set<String>> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.LINKED_TAKEN_BACK].orEmpty() }
 
@@ -1569,7 +1569,7 @@ class PlayerPreferences(
         }
     }
 
-    val hapticsEnabled: GlowPlayer<Boolean> =
+    val hapticsEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.PLAYER_HAPTICS_ENABLED] ?: true }
 
@@ -1579,7 +1579,7 @@ class PlayerPreferences(
         }
     }
 
-    val hapticsIgnoreSystem: GlowPlayer<Boolean> =
+    val hapticsIgnoreSystem: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.HAPTICS_IGNORE_SYSTEM] ?: false }
 
@@ -1589,8 +1589,8 @@ class PlayerPreferences(
         }
     }
 
-    /** GlowPlayer animates even while the system's animations are turned off (#2643). */
-    val animationsIgnoreSystem: GlowPlayer<Boolean> =
+    /** Flow animates even while the system's animations are turned off (#2643). */
+    val animationsIgnoreSystem: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.ANIMATIONS_IGNORE_SYSTEM] ?: false }
 
@@ -1606,7 +1606,7 @@ class PlayerPreferences(
         }
     }
 
-    val groupedQualitySelectorEnabled: GlowPlayer<Boolean> =
+    val groupedQualitySelectorEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.GROUPED_QUALITY_SELECTOR_ENABLED] ?: false
@@ -1619,7 +1619,7 @@ class PlayerPreferences(
     }
 
     /** Shows about how much data each quality uses in the player's quality menu (#1519). */
-    val qualitySizesEnabled: GlowPlayer<Boolean> =
+    val qualitySizesEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.QUALITY_SIZES_ENABLED] ?: false }
 
@@ -1627,7 +1627,7 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.edit { preferences -> preferences[Keys.QUALITY_SIZES_ENABLED] = enabled }
     }
 
-    val paidPromotionLabel: GlowPlayer<Boolean> =
+    val paidPromotionLabel: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.PAID_PROMOTION_LABEL] ?: false }
 
@@ -1639,7 +1639,7 @@ class PlayerPreferences(
 
     // The notes master switch. The two surface switches below are ANDed with it, so turning this off
     // hides both without clearing either of their own settings.
-    val notesEnabled: GlowPlayer<Boolean> =
+    val notesEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.NOTES_ENABLED] ?: true }
 
@@ -1647,7 +1647,7 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.edit { preferences -> preferences[Keys.NOTES_ENABLED] = enabled }
     }
 
-    val channelNotesEnabled: GlowPlayer<Boolean> =
+    val channelNotesEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.CHANNEL_NOTES_ENABLED] ?: true }
 
@@ -1655,7 +1655,7 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.edit { preferences -> preferences[Keys.CHANNEL_NOTES_ENABLED] = enabled }
     }
 
-    val videoNotesEnabled: GlowPlayer<Boolean> =
+    val videoNotesEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.VIDEO_NOTES_ENABLED] ?: true }
 
@@ -1663,10 +1663,10 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.edit { preferences -> preferences[Keys.VIDEO_NOTES_ENABLED] = enabled }
     }
 
-    val effectiveChannelNotesEnabled: GlowPlayer<Boolean> =
+    val effectiveChannelNotesEnabled: Flow<Boolean> =
         combine(notesEnabled, channelNotesEnabled) { master, own -> master && own }
 
-    val effectiveVideoNotesEnabled: GlowPlayer<Boolean> =
+    val effectiveVideoNotesEnabled: Flow<Boolean> =
         combine(notesEnabled, videoNotesEnabled) { master, own -> master && own }
 
     /**
@@ -1676,7 +1676,7 @@ class PlayerPreferences(
      *
      * Hiding only. Saved Shorts and Shorts watch history stay in the database untouched.
      */
-    val shortsContentEnabled: GlowPlayer<Boolean> =
+    val shortsContentEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHORTS_CONTENT_ENABLED] ?: true
@@ -1689,13 +1689,13 @@ class PlayerPreferences(
     }
 
     /** Keeps a channel's Shorts tab while the master switch hides Shorts everywhere else. */
-    val channelShortsTabWhenHidden: GlowPlayer<Boolean> =
+    val channelShortsTabWhenHidden: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.CHANNEL_SHORTS_TAB_WHEN_HIDDEN] ?: false
             }
 
-    val effectiveChannelShortsTabEnabled: GlowPlayer<Boolean> =
+    val effectiveChannelShortsTabEnabled: Flow<Boolean> =
         combine(shortsContentEnabled, channelShortsTabWhenHidden) { master, keep -> master || keep }
 
     suspend fun setChannelShortsTabWhenHidden(enabled: Boolean) {
@@ -1705,13 +1705,13 @@ class PlayerPreferences(
     }
 
     /** Keeps the Shorts chip in search while the master switch hides Shorts everywhere else. */
-    val searchShortsWhenHidden: GlowPlayer<Boolean> =
+    val searchShortsWhenHidden: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SEARCH_SHORTS_WHEN_HIDDEN] ?: false
             }
 
-    val effectiveSearchShortsChip: GlowPlayer<Boolean> =
+    val effectiveSearchShortsChip: Flow<Boolean> =
         combine(shortsContentEnabled, searchShortsWhenHidden) { master, keep -> master || keep }
 
     suspend fun setSearchShortsWhenHidden(enabled: Boolean) {
@@ -1724,7 +1724,7 @@ class PlayerPreferences(
      * When OFF the Library screen drops the horizontal preview shelves and lists each section as a
      * single navigation row with its item count.
      */
-    val libraryShelfPreviewsEnabled: GlowPlayer<Boolean> =
+    val libraryShelfPreviewsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.LIBRARY_SHELF_PREVIEWS_ENABLED] ?: true
@@ -1737,7 +1737,7 @@ class PlayerPreferences(
     }
 
     /** Library lists video and music playlists as two separate entries instead of one. */
-    val separatePlaylistKinds: GlowPlayer<Boolean> =
+    val separatePlaylistKinds: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SEPARATE_PLAYLIST_KINDS] ?: false }
             .distinctUntilChanged()
@@ -1748,7 +1748,7 @@ class PlayerPreferences(
         }
     }
 
-    val playlistListOrder: GlowPlayer<PlaylistListOrder> =
+    val playlistListOrder: Flow<PlaylistListOrder> =
         context.playerPreferencesDataStore.data
             .map { preferences -> PlaylistListOrder.fromStorageValue(preferences[Keys.PLAYLIST_LIST_ORDER]) }
             .distinctUntilChanged()
@@ -1759,7 +1759,7 @@ class PlayerPreferences(
         }
     }
 
-    val playlistsCompactLayout: GlowPlayer<Boolean> =
+    val playlistsCompactLayout: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.PLAYLISTS_COMPACT_LAYOUT] ?: false }
             .distinctUntilChanged()
@@ -1771,7 +1771,7 @@ class PlayerPreferences(
     }
 
     /** The list or grid choice for music playlists (#2769); [playlistsCompactLayout] stays the video one. */
-    val musicPlaylistsCompactLayout: GlowPlayer<Boolean> =
+    val musicPlaylistsCompactLayout: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 resolveMusicPlaylistsCompactLayout(
@@ -1787,7 +1787,7 @@ class PlayerPreferences(
     }
 
     /** Compact playlists drawn as cards with a Play button instead of plain rows. */
-    val playlistsCompactCards: GlowPlayer<Boolean> =
+    val playlistsCompactCards: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.PLAYLISTS_COMPACT_CARDS] ?: false }
             .distinctUntilChanged()
@@ -1799,7 +1799,7 @@ class PlayerPreferences(
     }
 
     /** Where the playlist cards take their colour from (#2769). */
-    val playlistCardColour: GlowPlayer<PlaylistCardColour> =
+    val playlistCardColour: Flow<PlaylistCardColour> =
         context.playerPreferencesDataStore.data
             .map { preferences -> PlaylistCardColour.fromStored(preferences[Keys.PLAYLISTS_CARD_COLOUR]) }
             .distinctUntilChanged()
@@ -1811,7 +1811,7 @@ class PlayerPreferences(
     }
 
     /** The Videos/Music choice on the playlists page, kept between visits. */
-    val playlistsShowMusic: GlowPlayer<Boolean> =
+    val playlistsShowMusic: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.PLAYLISTS_SHOW_MUSIC] ?: false }
             .distinctUntilChanged()
@@ -1823,13 +1823,13 @@ class PlayerPreferences(
     }
 
     // Shorts shelf enabled preference
-    val shortsShelfEnabled: GlowPlayer<Boolean> =
+    val shortsShelfEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHORTS_SHELF_ENABLED] ?: true
             }
 
-    val effectiveShortsShelfEnabled: GlowPlayer<Boolean> =
+    val effectiveShortsShelfEnabled: Flow<Boolean> =
         combine(shortsContentEnabled, shortsShelfEnabled) { master, own -> master && own }
 
     suspend fun setShortsShelfEnabled(enabled: Boolean) {
@@ -1839,13 +1839,13 @@ class PlayerPreferences(
     }
 
     // Home Shorts shelf enabled preference
-    val homeShortsShelfEnabled: GlowPlayer<Boolean> =
+    val homeShortsShelfEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.HOME_SHORTS_SHELF_ENABLED] ?: true
             }
 
-    val effectiveHomeShortsShelfEnabled: GlowPlayer<Boolean> =
+    val effectiveHomeShortsShelfEnabled: Flow<Boolean> =
         combine(shortsContentEnabled, homeShortsShelfEnabled) { master, own -> master && own }
 
     suspend fun setHomeShortsShelfEnabled(enabled: Boolean) {
@@ -1854,7 +1854,7 @@ class PlayerPreferences(
         }
     }
 
-    val homeSubscriptionsEnabled: GlowPlayer<Boolean> =
+    val homeSubscriptionsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HOME_SUBSCRIPTIONS_ENABLED] ?: true }
 
@@ -1868,7 +1868,7 @@ class PlayerPreferences(
      * The engine's last answer that this viewer needs no onboarding, so a cold start can pick its
      * first screen without waiting for the recommendation engine to load.
      */
-    val onboardingDone: GlowPlayer<Boolean> =
+    val onboardingDone: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.ONBOARDING_DONE] ?: false }
 
@@ -1879,7 +1879,7 @@ class PlayerPreferences(
     }
 
     /** Keeps a copy of each Home load on the device so it can be exported for a recommendation report. */
-    val homeSnapshotRecording: GlowPlayer<Boolean> =
+    val homeSnapshotRecording: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HOME_SNAPSHOT_RECORDING] ?: false }
 
@@ -1893,7 +1893,7 @@ class PlayerPreferences(
      * Title reading (#907): Home searches for phrases that watched titles share in place of two learned
      * words put together, and leaves out subjects the viewer moved on from.
      */
-    val homeTitlePhrases: GlowPlayer<Boolean> =
+    val homeTitlePhrases: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map(::readsWatchedTitles)
 
@@ -1907,7 +1907,7 @@ class PlayerPreferences(
      * The viewer's choice to keep Home close to their interests: fewer videos from channels they do
      * not know that only share a topic, and nothing searched for or placed to try something new.
      */
-    val homeNarrowTaste: GlowPlayer<Boolean> =
+    val homeNarrowTaste: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HOME_NARROW_TASTE] ?: false }
 
@@ -1918,7 +1918,7 @@ class PlayerPreferences(
     }
 
     /** Collaborations of followed channels that someone else uploaded, in Subscriptions (#840). */
-    val subscriptionCollaborationsEnabled: GlowPlayer<Boolean> =
+    val subscriptionCollaborationsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBSCRIPTION_COLLABORATIONS_ENABLED] ?: true }
             .distinctUntilChanged()
@@ -1930,7 +1930,7 @@ class PlayerPreferences(
     }
 
     /** The Notes page's sort, by enum name; kept so a hand-made order is still there next visit. */
-    val notesSort: GlowPlayer<String?> = context.playerPreferencesDataStore.data.map { preferences -> preferences[Keys.NOTES_SORT] }
+    val notesSort: Flow<String?> = context.playerPreferencesDataStore.data.map { preferences -> preferences[Keys.NOTES_SORT] }
 
     suspend fun setNotesSort(name: String) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -1938,7 +1938,7 @@ class PlayerPreferences(
         }
     }
 
-    val showWatchProgress: GlowPlayer<Boolean> =
+    val showWatchProgress: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SHOW_WATCH_PROGRESS] ?: true }
 
@@ -1948,7 +1948,7 @@ class PlayerPreferences(
         }
     }
 
-    val watchHistoryPaused: GlowPlayer<Boolean> =
+    val watchHistoryPaused: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.WATCH_HISTORY_PAUSED] ?: false }
 
@@ -1958,7 +1958,7 @@ class PlayerPreferences(
         }
     }
 
-    val homeNavigationEnabled: GlowPlayer<Boolean> =
+    val homeNavigationEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HOME_NAVIGATION_ENABLED] ?: true }
 
@@ -1969,13 +1969,13 @@ class PlayerPreferences(
     }
 
     // Shorts navigation enabled preference
-    val shortsNavigationEnabled: GlowPlayer<Boolean> =
+    val shortsNavigationEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHORTS_NAVIGATION_ENABLED] ?: true
             }
 
-    val effectiveShortsNavigationEnabled: GlowPlayer<Boolean> =
+    val effectiveShortsNavigationEnabled: Flow<Boolean> =
         combine(shortsContentEnabled, shortsNavigationEnabled) { master, own -> master && own }
 
     suspend fun setShortsNavigationEnabled(enabled: Boolean) {
@@ -1985,7 +1985,7 @@ class PlayerPreferences(
     }
 
     // When OFF, the bottom navigation bar stays pinned instead of hiding/showing on scroll.
-    val bottomNavHideOnScroll: GlowPlayer<Boolean> =
+    val bottomNavHideOnScroll: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.BOTTOM_NAV_HIDE_ON_SCROLL] ?: true
@@ -1998,7 +1998,7 @@ class PlayerPreferences(
     }
 
     // When OFF, the feed tabs' top bar stays pinned instead of scrolling away with the feed.
-    val topBarHideOnScroll: GlowPlayer<Boolean> =
+    val topBarHideOnScroll: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.TOP_BAR_HIDE_ON_SCROLL] ?: true
@@ -2010,7 +2010,7 @@ class PlayerPreferences(
         }
     }
 
-    val videoCardStyle: GlowPlayer<VideoCardStyle> =
+    val videoCardStyle: Flow<VideoCardStyle> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.VIDEO_CARD_STYLE]
@@ -2024,7 +2024,7 @@ class PlayerPreferences(
         }
     }
 
-    val thumbnailSize: GlowPlayer<ThumbnailSize> =
+    val thumbnailSize: Flow<ThumbnailSize> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.THUMBNAIL_SIZE]
@@ -2038,7 +2038,7 @@ class PlayerPreferences(
         }
     }
 
-    val bottomNavLabels: GlowPlayer<NavBarLabels> =
+    val bottomNavLabels: Flow<NavBarLabels> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.BOTTOM_NAV_LABELS]
@@ -2052,7 +2052,7 @@ class PlayerPreferences(
         }
     }
 
-    val bottomNavStyle: GlowPlayer<NavBarStyle> =
+    val bottomNavStyle: Flow<NavBarStyle> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.BOTTOM_NAV_STYLE]
@@ -2067,7 +2067,7 @@ class PlayerPreferences(
     }
 
     // The top and bottom bars show the page behind them, blurred. Off by default.
-    val barBlur: GlowPlayer<Boolean> =
+    val barBlur: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.BAR_BLUR] ?: false }
             .distinctUntilChanged()
@@ -2079,7 +2079,7 @@ class PlayerPreferences(
     }
 
     // Dragging along the floating bar moves between tabs.
-    val bottomNavScrub: GlowPlayer<Boolean> =
+    val bottomNavScrub: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.BOTTOM_NAV_SCRUB] ?: true }
             .distinctUntilChanged()
@@ -2090,7 +2090,7 @@ class PlayerPreferences(
         }
     }
 
-    val bottomNavIconPop: GlowPlayer<Boolean> =
+    val bottomNavIconPop: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.BOTTOM_NAV_ICON_POP] ?: false }
             .distinctUntilChanged()
@@ -2101,7 +2101,7 @@ class PlayerPreferences(
         }
     }
 
-    val bottomNavBouncyPill: GlowPlayer<Boolean> =
+    val bottomNavBouncyPill: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.BOTTOM_NAV_BOUNCY_PILL] ?: false }
             .distinctUntilChanged()
@@ -2112,7 +2112,7 @@ class PlayerPreferences(
         }
     }
 
-    val bottomNavScroll: GlowPlayer<NavBarScroll> =
+    val bottomNavScroll: Flow<NavBarScroll> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.BOTTOM_NAV_SCROLL]
@@ -2127,7 +2127,7 @@ class PlayerPreferences(
     }
 
     // Beside the shrunk floating bar, the mini player drops into the bar's row.
-    val bottomNavMiniBeside: GlowPlayer<Boolean> =
+    val bottomNavMiniBeside: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.BOTTOM_NAV_MINI_BESIDE] ?: false }
             .distinctUntilChanged()
@@ -2138,7 +2138,7 @@ class PlayerPreferences(
         }
     }
 
-    val bottomNavColours: GlowPlayer<NavBarColours> =
+    val bottomNavColours: Flow<NavBarColours> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.BOTTOM_NAV_COLOURS]
@@ -2152,7 +2152,7 @@ class PlayerPreferences(
         }
     }
 
-    val bottomNavLook: GlowPlayer<NavBarLook> =
+    val bottomNavLook: Flow<NavBarLook> =
         combine(
             bottomNavStyle,
             bottomNavLabels,
@@ -2167,14 +2167,14 @@ class PlayerPreferences(
             .distinctUntilChanged()
 
     // Search keeps its full-screen layout unless this is on.
-    val searchShowsNavBar: GlowPlayer<Boolean> =
+    val searchShowsNavBar: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SEARCH_SHOWS_NAV_BAR] ?: false
             }
 
     // Channels, playlists and the other pages inside a tab keep the bar only when this is on (#1489).
-    val innerPagesShowNavBar: GlowPlayer<Boolean> =
+    val innerPagesShowNavBar: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.INNER_PAGES_SHOW_NAV_BAR] ?: false }
             .distinctUntilChanged()
@@ -2191,7 +2191,7 @@ class PlayerPreferences(
         }
     }
 
-    val subsSearchOpensGlobal: GlowPlayer<Boolean> =
+    val subsSearchOpensGlobal: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_SEARCH_OPENS_GLOBAL] ?: false }
             .distinctUntilChanged()
@@ -2202,7 +2202,7 @@ class PlayerPreferences(
         }
     }
 
-    val hideTopSearchWithTab: GlowPlayer<Boolean> =
+    val hideTopSearchWithTab: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HIDE_TOP_SEARCH_WITH_TAB] ?: false }
             .distinctUntilChanged()
@@ -2213,7 +2213,7 @@ class PlayerPreferences(
         }
     }
 
-    val channelOpensOnVideos: GlowPlayer<Boolean> =
+    val channelOpensOnVideos: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.CHANNEL_OPENS_ON_VIDEOS] ?: false }
             .distinctUntilChanged()
@@ -2225,7 +2225,7 @@ class PlayerPreferences(
     }
 
     /** The Unwatched or Watched chip last chosen on a channel's video tabs. */
-    val channelWatchFilter: GlowPlayer<WatchState> =
+    val channelWatchFilter: Flow<WatchState> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { WatchState.valueOf(preferences[Keys.CHANNEL_WATCH_FILTER] ?: WatchState.ANY.name) }
@@ -2239,7 +2239,7 @@ class PlayerPreferences(
     }
 
     // Music navigation enabled preference
-    val musicNavigationEnabled: GlowPlayer<Boolean> =
+    val musicNavigationEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.MUSIC_NAVIGATION_ENABLED] ?: true
@@ -2252,7 +2252,7 @@ class PlayerPreferences(
     }
 
     // Search nav tab enabled preference
-    val searchNavigationEnabled: GlowPlayer<Boolean> =
+    val searchNavigationEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SEARCH_NAV_TAB_ENABLED] ?: false
@@ -2265,7 +2265,7 @@ class PlayerPreferences(
     }
 
     // Categories nav tab enabled preference
-    val categoriesNavigationEnabled: GlowPlayer<Boolean> =
+    val categoriesNavigationEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.CATEGORIES_NAV_TAB_ENABLED] ?: false
@@ -2277,7 +2277,7 @@ class PlayerPreferences(
         }
     }
 
-    val downloadsNavigationEnabled: GlowPlayer<Boolean> =
+    val downloadsNavigationEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DOWNLOADS_NAV_TAB_ENABLED] ?: false }
 
@@ -2287,7 +2287,7 @@ class PlayerPreferences(
         }
     }
 
-    val localMediaNavigationEnabled: GlowPlayer<Boolean> =
+    val localMediaNavigationEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.LOCAL_MEDIA_NAV_TAB_ENABLED] ?: false }
 
@@ -2298,7 +2298,7 @@ class PlayerPreferences(
     }
 
     // Continue Watching shelf enabled preference
-    val continueWatchingEnabled: GlowPlayer<Boolean> =
+    val continueWatchingEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.CONTINUE_WATCHING_ENABLED] ?: true
@@ -2311,7 +2311,7 @@ class PlayerPreferences(
     }
 
     // Show related videos preference
-    val showRelatedVideos: GlowPlayer<Boolean> =
+    val showRelatedVideos: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHOW_RELATED_VIDEOS] ?: true
@@ -2324,7 +2324,7 @@ class PlayerPreferences(
     }
 
     /** Playlists, Mixes and the Shorts shelf among related videos. */
-    val showRelatedCollections: GlowPlayer<Boolean> =
+    val showRelatedCollections: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SHOW_RELATED_COLLECTIONS] ?: true }
 
@@ -2335,7 +2335,7 @@ class PlayerPreferences(
     }
 
     /** Seconds a double tap on either side jumps; 0 turns double-tap seek off. */
-    val doubleTapSeekSeconds: GlowPlayer<Int> =
+    val doubleTapSeekSeconds: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 (preferences[DeviceKeys.DOUBLE_TAP_SEEK_SECONDS] ?: 10).coerceAtLeast(0)
@@ -2347,7 +2347,7 @@ class PlayerPreferences(
         }
     }
 
-    val seekIndicatorStyle: GlowPlayer<SeekIndicatorStyle> =
+    val seekIndicatorStyle: Flow<SeekIndicatorStyle> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.SEEK_INDICATOR_STYLE]
@@ -2361,7 +2361,7 @@ class PlayerPreferences(
         }
     }
 
-    val seekBarDrag: GlowPlayer<SeekBarDrag> =
+    val seekBarDrag: Flow<SeekBarDrag> =
         context.devicePreferencesDataStore.data
             .map { preferences -> resolveSeekBarDrag(preferences[DeviceKeys.SEEK_BAR_DRAG]) }
             .distinctUntilChanged()
@@ -2372,7 +2372,7 @@ class PlayerPreferences(
         }
     }
 
-    val doubleTapSeekZone: GlowPlayer<DoubleTapSeekZone> =
+    val doubleTapSeekZone: Flow<DoubleTapSeekZone> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.DOUBLE_TAP_SEEK_ZONE]
@@ -2390,7 +2390,7 @@ class PlayerPreferences(
      * How long a tap waits before it shows the player controls (#2254). Until it is set, the switch it
      * replaced decides: on waited for the double-tap window (#2751), off showed them at once.
      */
-    val controlsShowDelay: GlowPlayer<ControlsShowDelay> =
+    val controlsShowDelay: Flow<ControlsShowDelay> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 ControlsShowDelay.resolve(
@@ -2406,7 +2406,7 @@ class PlayerPreferences(
     }
 
     // Home view mode preference
-    val homeViewMode: GlowPlayer<HomeViewMode> =
+    val homeViewMode: Flow<HomeViewMode> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 HomeViewMode.valueOf(preferences[Keys.HOME_VIEW_MODE] ?: HomeViewMode.GRID.name)
@@ -2418,7 +2418,7 @@ class PlayerPreferences(
         }
     }
 
-    val homeFeedColumns: GlowPlayer<HomeFeedColumns> =
+    val homeFeedColumns: Flow<HomeFeedColumns> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching {
@@ -2433,7 +2433,7 @@ class PlayerPreferences(
     }
 
     // Home feed enabled preference
-    val homeFeedEnabled: GlowPlayer<Boolean> =
+    val homeFeedEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.HOME_FEED_ENABLED] ?: true
@@ -2445,7 +2445,7 @@ class PlayerPreferences(
         }
     }
 
-    val refreshHomeOnReselect: GlowPlayer<Boolean> =
+    val refreshHomeOnReselect: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.REFRESH_HOME_ON_RESELECT] ?: true }
 
@@ -2455,7 +2455,7 @@ class PlayerPreferences(
         }
     }
 
-    val searchAutoKeyboard: GlowPlayer<Boolean> =
+    val searchAutoKeyboard: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SEARCH_AUTO_KEYBOARD] ?: true }
 
@@ -2465,7 +2465,7 @@ class PlayerPreferences(
         }
     }
 
-    val feedAutoplay: GlowPlayer<FeedAutoplay> =
+    val feedAutoplay: Flow<FeedAutoplay> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { FeedAutoplay.valueOf(preferences[Keys.FEED_AUTOPLAY] ?: FeedAutoplay.OFF.name) }
@@ -2478,13 +2478,13 @@ class PlayerPreferences(
         }
     }
 
-    val homeSource: GlowPlayer<HomeSource> = homeSourceOf(Keys.HOME_SOURCE)
+    val homeSource: Flow<HomeSource> = homeSourceOf(Keys.HOME_SOURCE)
 
-    val musicHomeSource: GlowPlayer<HomeSource> = homeSourceOf(Keys.MUSIC_HOME_SOURCE)
+    val musicHomeSource: Flow<HomeSource> = homeSourceOf(Keys.MUSIC_HOME_SOURCE)
 
-    private fun homeSourceOf(key: Preferences.Key<String>): GlowPlayer<HomeSource> =
+    private fun homeSourceOf(key: Preferences.Key<String>): Flow<HomeSource> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> HomeSource.entries.firstOrNull { it.name == preferences[key] } ?: HomeSource.GLOWPLAYER }
+            .map { preferences -> HomeSource.entries.firstOrNull { it.name == preferences[key] } ?: HomeSource.FLOW }
             .distinctUntilChanged()
 
     suspend fun setHomeSource(source: HomeSource) {
@@ -2495,7 +2495,7 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.edit { it[Keys.MUSIC_HOME_SOURCE] = source.name }
     }
 
-    val homeChipsEnabled: GlowPlayer<Boolean> =
+    val homeChipsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HOME_CHIPS_ENABLED] ?: true }
 
@@ -2505,7 +2505,7 @@ class PlayerPreferences(
         }
     }
 
-    val homeNewVideosButtonEnabled: GlowPlayer<Boolean> =
+    val homeNewVideosButtonEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HOME_NEW_VIDEOS_BUTTON_ENABLED] ?: true }
 
@@ -2516,7 +2516,7 @@ class PlayerPreferences(
     }
 
     // Home subscription rotation cursor
-    val homeSubsRotationCursor: GlowPlayer<Int> =
+    val homeSubsRotationCursor: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.HOME_SUBS_ROTATION_CURSOR] ?: 0
@@ -2529,7 +2529,7 @@ class PlayerPreferences(
     }
 
     // Related video card style preference (tablet/player panel)
-    val playerRelatedCardStyle: GlowPlayer<PlayerRelatedCardStyle> =
+    val playerRelatedCardStyle: Flow<PlayerRelatedCardStyle> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 try {
@@ -2545,7 +2545,7 @@ class PlayerPreferences(
         }
     }
 
-    val trendingRegion: GlowPlayer<String> =
+    val trendingRegion: Flow<String> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.TRENDING_REGION] ?: "US"
@@ -2557,7 +2557,7 @@ class PlayerPreferences(
         }
     }
 
-    val appLanguage: GlowPlayer<String> =
+    val appLanguage: Flow<String> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.APP_LANGUAGE] ?: "system"
@@ -2569,7 +2569,7 @@ class PlayerPreferences(
         }
     }
 
-    val contentLanguage: GlowPlayer<String> =
+    val contentLanguage: Flow<String> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.CONTENT_LANGUAGE] ?: CONTENT_LANGUAGE_FOLLOW_APP
@@ -2582,7 +2582,7 @@ class PlayerPreferences(
     }
 
     /** Titles and descriptions in the video's own language instead of YouTube's translation (#1230). */
-    val originalTitles: GlowPlayer<Boolean> =
+    val originalTitles: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.ORIGINAL_TITLES] ?: false }
             .distinctUntilChanged()
@@ -2593,7 +2593,7 @@ class PlayerPreferences(
         }
     }
 
-    val musicLoudnessNormalizationEnabled: GlowPlayer<Boolean> =
+    val musicLoudnessNormalizationEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.MUSIC_LOUDNESS_NORMALIZATION_ENABLED] ?: DEFAULT_MUSIC_LOUDNESS_NORMALIZATION
@@ -2605,7 +2605,7 @@ class PlayerPreferences(
         }
     }
 
-    val musicAudioOffloadEnabled: GlowPlayer<Boolean> =
+    val musicAudioOffloadEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.MUSIC_AUDIO_OFFLOAD_ENABLED] ?: false
@@ -2618,20 +2618,20 @@ class PlayerPreferences(
     }
 
     // Quality preferences
-    val defaultQualityWifi: GlowPlayer<VideoQuality> =
+    val defaultQualityWifi: Flow<VideoQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 VideoQuality.fromString(preferences[DeviceKeys.DEFAULT_QUALITY_WIFI] ?: VideoQuality.AUTO.label)
             }
 
-    val defaultQualityCellular: GlowPlayer<VideoQuality> =
+    val defaultQualityCellular: Flow<VideoQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 VideoQuality.fromString(preferences[DeviceKeys.DEFAULT_QUALITY_CELLULAR] ?: VideoQuality.AUTO.label)
             }
 
     /** Playback keeps to 30 fps streams where a video has them; see FrameRateLimit. */
-    val limitFrameRate30: GlowPlayer<Boolean> =
+    val limitFrameRate30: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.LIMIT_FRAME_RATE_30] ?: false }
 
@@ -2642,7 +2642,7 @@ class PlayerPreferences(
     }
 
     /** Metered Wi-Fi (a hotspot, or a network marked metered) gets the mobile data quality settings (#2152). */
-    val meteredWifiAsMobile: GlowPlayer<Boolean> =
+    val meteredWifiAsMobile: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.METERED_WIFI_AS_MOBILE] ?: DEFAULT_METERED_WIFI_AS_MOBILE }
 
@@ -2665,7 +2665,7 @@ class PlayerPreferences(
     }
 
     /** Whether a quality picked in the player becomes the default for the network it was picked on (#2178). */
-    val rememberVideoQuality: GlowPlayer<Boolean> =
+    val rememberVideoQuality: Flow<Boolean> =
         context.devicePreferencesDataStore.data.map { it[DeviceKeys.REMEMBER_VIDEO_QUALITY] ?: false }
 
     suspend fun setRememberVideoQuality(enabled: Boolean) {
@@ -2673,7 +2673,7 @@ class PlayerPreferences(
     }
 
     /** Whether Auto keeps to 480p while the mini player or a PiP window shows the video (#2257). */
-    val lowerQualityWhenSmall: GlowPlayer<Boolean> =
+    val lowerQualityWhenSmall: Flow<Boolean> =
         context.devicePreferencesDataStore.data.map { it[DeviceKeys.LOWER_QUALITY_WHEN_SMALL] ?: true }
 
     suspend fun setLowerQualityWhenSmall(enabled: Boolean) {
@@ -2691,7 +2691,7 @@ class PlayerPreferences(
     }
 
     /** The client the video ladder asks first; Automatic keeps the built-in order (#2235). */
-    val streamClient: GlowPlayer<StreamClient> =
+    val streamClient: Flow<StreamClient> =
         context.devicePreferencesDataStore.data
             .map { preferences -> StreamClient.fromKey(preferences[DeviceKeys.STREAM_CLIENT]) }
 
@@ -2701,7 +2701,7 @@ class PlayerPreferences(
         }
     }
 
-    val defaultVideoCodec: GlowPlayer<VideoCodec> =
+    val defaultVideoCodec: Flow<VideoCodec> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 VideoCodec.fromString(preferences[DeviceKeys.DEFAULT_VIDEO_CODEC] ?: VideoCodec.H264.label)
@@ -2714,7 +2714,7 @@ class PlayerPreferences(
     }
 
     /** Codec to use when a video carries no [defaultVideoCodec] variant. AUTO keeps the built-in order. */
-    val fallbackVideoCodec: GlowPlayer<VideoCodec> =
+    val fallbackVideoCodec: Flow<VideoCodec> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 VideoCodec.fromString(preferences[DeviceKeys.FALLBACK_VIDEO_CODEC] ?: VideoCodec.AUTO.label)
@@ -2731,7 +2731,7 @@ class PlayerPreferences(
      * stream selector ranks against. "auto" means no preference, leaving the built-in codec order.
      * A fallback without a preferred codec is meaningless, so AUTO on the primary wins outright.
      */
-    val videoCodecPriority: GlowPlayer<String> =
+    val videoCodecPriority: Flow<String> =
         combine(defaultVideoCodec, fallbackVideoCodec) { preferred, fallback ->
             if (preferred == VideoCodec.AUTO) {
                 VideoCodec.AUTO.codecKey
@@ -2745,13 +2745,13 @@ class PlayerPreferences(
         }.distinctUntilChanged()
 
     // Shorts quality preferences (default to 720p WiFi, 480p Cellular)
-    val shortsQualityWifi: GlowPlayer<VideoQuality> =
+    val shortsQualityWifi: Flow<VideoQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 VideoQuality.fromString(preferences[DeviceKeys.SHORTS_QUALITY_WIFI] ?: "720p")
             }
 
-    val shortsQualityCellular: GlowPlayer<VideoQuality> =
+    val shortsQualityCellular: Flow<VideoQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 VideoQuality.fromString(preferences[DeviceKeys.SHORTS_QUALITY_CELLULAR] ?: "480p")
@@ -2769,11 +2769,11 @@ class PlayerPreferences(
         }
     }
 
-    val thumbnailQualityWifi: GlowPlayer<ThumbnailQuality> =
+    val thumbnailQualityWifi: Flow<ThumbnailQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences -> ThumbnailQuality.fromName(preferences[DeviceKeys.THUMBNAIL_QUALITY_WIFI]) }
 
-    val thumbnailQualityCellular: GlowPlayer<ThumbnailQuality> =
+    val thumbnailQualityCellular: Flow<ThumbnailQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences -> ThumbnailQuality.fromName(preferences[DeviceKeys.THUMBNAIL_QUALITY_CELLULAR]) }
 
@@ -2793,7 +2793,7 @@ class PlayerPreferences(
     suspend fun currentThumbnailQuality(): ThumbnailQuality =
         ThumbnailQuality.effective(NetworkState.isOnWifi(context), thumbnailQualityWifi.first(), thumbnailQualityCellular.first())
 
-    val musicAudioQuality: GlowPlayer<MusicAudioQuality> =
+    val musicAudioQuality: Flow<MusicAudioQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 MusicAudioQuality.fromString(preferences[DeviceKeys.MUSIC_AUDIO_QUALITY] ?: MusicAudioQuality.AUTO.label)
@@ -2806,7 +2806,7 @@ class PlayerPreferences(
     }
 
     /** The sound of regular videos (#3020). Shorts, live streams and downloads keep their own. */
-    val videoAudioQuality: GlowPlayer<MusicAudioQuality> =
+    val videoAudioQuality: Flow<MusicAudioQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.VIDEO_AUDIO_QUALITY]?.let(MusicAudioQuality::fromString) ?: MusicAudioQuality.HIGH
@@ -2817,7 +2817,7 @@ class PlayerPreferences(
     }
 
     // Background play
-    val backgroundPlayEnabled: GlowPlayer<Boolean> =
+    val backgroundPlayEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.BACKGROUND_PLAY_ENABLED] ?: DEFAULT_BACKGROUND_PLAY_ENABLED
@@ -2829,8 +2829,8 @@ class PlayerPreferences(
         }
     }
 
-    /** Whether swiping GlowPlayer away from recent apps leaves a playing video or song going (#1468). */
-    val keepPlayingAfterSwipe: GlowPlayer<Boolean> =
+    /** Whether swiping Flow away from recent apps leaves a playing video or song going (#1468). */
+    val keepPlayingAfterSwipe: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.KEEP_PLAYING_AFTER_SWIPE] ?: DEFAULT_KEEP_PLAYING_AFTER_SWIPE
@@ -2843,7 +2843,7 @@ class PlayerPreferences(
     }
 
     // Autoplay
-    val autoplayEnabled: GlowPlayer<Boolean> =
+    val autoplayEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.AUTOPLAY_ENABLED] ?: true
@@ -2856,7 +2856,7 @@ class PlayerPreferences(
     }
 
     /** A video the viewer opens loads and waits for play; what plays after it is the autoplay settings' call. */
-    val startVideosPaused: GlowPlayer<Boolean> =
+    val startVideosPaused: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.START_VIDEOS_PAUSED] ?: false }
 
@@ -2867,7 +2867,7 @@ class PlayerPreferences(
     }
 
     /** A video the viewer opens goes straight to fullscreen; what plays after it stays where the viewer is. */
-    val openVideosFullscreen: GlowPlayer<Boolean> =
+    val openVideosFullscreen: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.OPEN_VIDEOS_FULLSCREEN] ?: false }
 
@@ -2878,7 +2878,7 @@ class PlayerPreferences(
     }
 
     /** With related videos off, whether the wide player's side pane rests on the comments, as last left there. */
-    val sidePaneComments: GlowPlayer<Boolean> =
+    val sidePaneComments: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.SIDE_PANE_COMMENTS] ?: false }
 
@@ -2889,7 +2889,7 @@ class PlayerPreferences(
     }
 
     /** Turning the phone sideways enters fullscreen even while the system rotation lock is on. */
-    val tiltFullscreenRotationLocked: GlowPlayer<Boolean> =
+    val tiltFullscreenRotationLocked: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.TILT_FULLSCREEN_ROTATION_LOCKED] ?: false }
 
@@ -2900,7 +2900,7 @@ class PlayerPreferences(
     }
 
     /** Turning the phone looks around a 360 video (#1295). Dragging always does. */
-    val sphericalMotionEnabled: GlowPlayer<Boolean> =
+    val sphericalMotionEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data.map { it[DeviceKeys.SPHERICAL_MOTION_ENABLED] ?: true }
 
     suspend fun setSphericalMotionEnabled(enabled: Boolean) {
@@ -2908,15 +2908,15 @@ class PlayerPreferences(
     }
 
     /** How far a drag turns a 360 video, as a multiple of Media3's own rate (#2001). */
-    val sphericalDragSpeed: GlowPlayer<Float> =
+    val sphericalDragSpeed: Flow<Float> =
         context.devicePreferencesDataStore.data.map { it[DeviceKeys.SPHERICAL_DRAG_SPEED] ?: DEFAULT_SPHERICAL_DRAG_SPEED }
 
     suspend fun setSphericalDragSpeed(speed: Float) {
         context.devicePreferencesDataStore.edit { it[DeviceKeys.SPHERICAL_DRAG_SPEED] = speed }
     }
 
-    /** A Play button on headphones may start the last songs after GlowPlayer was closed. */
-    val resumeFromHeadphones: GlowPlayer<Boolean> =
+    /** A Play button on headphones may start the last songs after Flow was closed. */
+    val resumeFromHeadphones: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.RESUME_FROM_HEADPHONES] ?: true }
 
@@ -2927,7 +2927,7 @@ class PlayerPreferences(
     }
 
     // Music endless radio — its own switch, independent of the VIDEO autoplay toggles.
-    val musicEndlessRadioEnabled: GlowPlayer<Boolean> =
+    val musicEndlessRadioEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.MUSIC_ENDLESS_RADIO_ENABLED] ?: true
@@ -2939,7 +2939,7 @@ class PlayerPreferences(
         }
     }
 
-    val musicRadioSimilarMix: GlowPlayer<Boolean> =
+    val musicRadioSimilarMix: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_RADIO_SIMILAR_MIX] ?: true }
 
@@ -2950,7 +2950,7 @@ class PlayerPreferences(
     }
 
     // Autoplay for the playback queue (playlists / watch later) — independent of related-video autoplay.
-    val queueAutoplayEnabled: GlowPlayer<Boolean> =
+    val queueAutoplayEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.QUEUE_AUTOPLAY_ENABLED] ?: true
@@ -2962,7 +2962,7 @@ class PlayerPreferences(
         }
     }
 
-    val autoplayCountdownSeconds: GlowPlayer<Int> =
+    val autoplayCountdownSeconds: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 (preferences[Keys.AUTOPLAY_COUNTDOWN_SECONDS] ?: 0).coerceIn(0, 30)
@@ -2974,7 +2974,7 @@ class PlayerPreferences(
         }
     }
 
-    val showControlsWhileLoading: GlowPlayer<Boolean> =
+    val showControlsWhileLoading: Flow<Boolean> =
         overlayPreferences.map { it.showControlsWhileLoading }.distinctUntilChanged()
 
     suspend fun setShowControlsWhileLoading(enabled: Boolean) {
@@ -2984,7 +2984,7 @@ class PlayerPreferences(
     }
 
     // Video Ambient Mode
-    val videoAmbientModeEnabled: GlowPlayer<Boolean> =
+    val videoAmbientModeEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.VIDEO_AMBIENT_MODE_ENABLED] ?: false
@@ -2996,7 +2996,7 @@ class PlayerPreferences(
         }
     }
 
-    val videoAmbientGlowEnabled: GlowPlayer<Boolean> =
+    val videoAmbientGlowEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.VIDEO_AMBIENT_GLOW_ENABLED] ?: false
@@ -3008,7 +3008,7 @@ class PlayerPreferences(
         }
     }
 
-    val videoAmbientImmersiveEnabled: GlowPlayer<Boolean> =
+    val videoAmbientImmersiveEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.VIDEO_AMBIENT_IMMERSIVE_ENABLED] ?: false
@@ -3020,7 +3020,7 @@ class PlayerPreferences(
         }
     }
 
-    val videoAmbientImmersiveScrollDim: GlowPlayer<Boolean> =
+    val videoAmbientImmersiveScrollDim: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.VIDEO_AMBIENT_IMMERSIVE_SCROLL_DIM] ?: true
@@ -3032,7 +3032,7 @@ class PlayerPreferences(
         }
     }
 
-    val videoAmbientGlowInBatterySaver: GlowPlayer<Boolean> =
+    val videoAmbientGlowInBatterySaver: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.VIDEO_AMBIENT_GLOW_BATTERY_SAVER] ?: false
@@ -3045,7 +3045,7 @@ class PlayerPreferences(
     }
 
     /** Whether the ambient light follows the picture quickly instead of gliding (#2234). */
-    val videoAmbientResponsive: GlowPlayer<Boolean> =
+    val videoAmbientResponsive: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.VIDEO_AMBIENT_RESPONSIVE] ?: false
@@ -3058,7 +3058,7 @@ class PlayerPreferences(
     }
 
     // Video Loop
-    val videoLoopEnabled: GlowPlayer<Boolean> =
+    val videoLoopEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.VIDEO_LOOP_ENABLED] ?: false
@@ -3074,7 +3074,7 @@ class PlayerPreferences(
     }
 
     // Skip Silence
-    val skipSilenceEnabled: GlowPlayer<Boolean> =
+    val skipSilenceEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SKIP_SILENCE_ENABLED] ?: false
@@ -3087,7 +3087,7 @@ class PlayerPreferences(
     }
 
     /** Videos and Shorts are turned down to YouTube's loudness level, as on youtube.com (#1641). */
-    val videoVolumeNormalizationEnabled: GlowPlayer<Boolean> =
+    val videoVolumeNormalizationEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.VIDEO_VOLUME_NORMALIZATION] ?: DEFAULT_VIDEO_VOLUME_NORMALIZATION }
             .distinctUntilChanged()
@@ -3099,7 +3099,7 @@ class PlayerPreferences(
     }
 
     /** Videos and Shorts play YouTube's dynamic-range-compressed copy of their audio when it has one. */
-    val videoStableVolume: GlowPlayer<Boolean> =
+    val videoStableVolume: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.VIDEO_STABLE_VOLUME] ?: DEFAULT_VIDEO_STABLE_VOLUME }
             .distinctUntilChanged()
@@ -3111,7 +3111,7 @@ class PlayerPreferences(
     }
 
     // SponsorBlock
-    val sponsorBlockEnabled: GlowPlayer<Boolean> =
+    val sponsorBlockEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SPONSOR_BLOCK_ENABLED] ?: false
@@ -3124,7 +3124,7 @@ class PlayerPreferences(
     }
 
     // DeArrow
-    val deArrowEnabled: GlowPlayer<Boolean> =
+    val deArrowEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.DEARROW_ENABLED] ?: false
@@ -3136,7 +3136,7 @@ class PlayerPreferences(
         }
     }
 
-    val deArrowBadgeEnabled: GlowPlayer<Boolean> =
+    val deArrowBadgeEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEARROW_BADGE_ENABLED] ?: false }
 
@@ -3147,7 +3147,7 @@ class PlayerPreferences(
     }
 
     /** DeArrow's own default: a video with no thumbnail submission shows a frame from the video. */
-    val deArrowRandomFrame: GlowPlayer<Boolean> =
+    val deArrowRandomFrame: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEARROW_RANDOM_FRAME] ?: true }
 
@@ -3158,7 +3158,7 @@ class PlayerPreferences(
     }
 
     /** Never load the uploader's thumbnail: DeArrow's, or else a frame YouTube takes from the video (#1633). */
-    val deArrowThumbnailsOnly: GlowPlayer<Boolean> =
+    val deArrowThumbnailsOnly: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEARROW_THUMBNAILS_ONLY] ?: false }
 
@@ -3169,7 +3169,7 @@ class PlayerPreferences(
     }
 
     /** Swap titles only and keep the uploader's thumbnail (#2841). */
-    val deArrowTitlesOnly: GlowPlayer<Boolean> =
+    val deArrowTitlesOnly: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEARROW_TITLES_ONLY] ?: false }
 
@@ -3180,7 +3180,7 @@ class PlayerPreferences(
     }
 
     // AI channel list
-    val aiListBlockEnabled: GlowPlayer<Boolean> =
+    val aiListBlockEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.AI_LIST_BLOCK_ENABLED] ?: false }
 
@@ -3190,7 +3190,7 @@ class PlayerPreferences(
         }
     }
 
-    val aiMusicBlockEnabled: GlowPlayer<Boolean> =
+    val aiMusicBlockEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.AI_MUSIC_BLOCK_ENABLED] ?: false }
 
@@ -3200,7 +3200,7 @@ class PlayerPreferences(
         }
     }
 
-    val aiListWarnEnabled: GlowPlayer<Boolean> =
+    val aiListWarnEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.AI_LIST_WARN_ENABLED] ?: false }
 
@@ -3211,7 +3211,7 @@ class PlayerPreferences(
     }
 
     /** The channels shown despite the AI list, as the JSON its repository writes. */
-    val aiListAllowed: GlowPlayer<String?> =
+    val aiListAllowed: Flow<String?> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.AI_LIST_ALLOWED] }
 
@@ -3221,8 +3221,8 @@ class PlayerPreferences(
         }
     }
 
-    /** The custom list source as entered, URL then public key; both null means GlowPlayer's own mirror. */
-    val aiListSource: GlowPlayer<Pair<String?, String?>> =
+    /** The custom list source as entered, URL then public key; both null means Flow's own mirror. */
+    val aiListSource: Flow<Pair<String?, String?>> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.AI_LIST_SOURCE_URL] to preferences[DeviceKeys.AI_LIST_SOURCE_KEY] }
             .distinctUntilChanged()
@@ -3237,7 +3237,7 @@ class PlayerPreferences(
         }
     }
 
-    val translationSettings: GlowPlayer<TranslationSettings> =
+    val translationSettings: Flow<TranslationSettings> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 TranslationSettings(
@@ -3285,7 +3285,7 @@ class PlayerPreferences(
         }
     }
 
-    val aiListReportEnabled: GlowPlayer<Boolean> =
+    val aiListReportEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.AI_LIST_REPORT_ENABLED] ?: false }
 
@@ -3296,7 +3296,7 @@ class PlayerPreferences(
     }
 
     /** The name AiSList shows beside this viewer's reports on its public leaderboard. */
-    val aiListReportName: GlowPlayer<String> =
+    val aiListReportName: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.AI_LIST_REPORT_NAME].orEmpty() }
 
@@ -3308,7 +3308,7 @@ class PlayerPreferences(
 
     // ========== NOTIFICATION PREFERENCES ==========
 
-    val notificationsEnabled: GlowPlayer<Boolean> =
+    val notificationsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.NOTIFICATIONS_ENABLED] ?: true }
 
@@ -3318,7 +3318,7 @@ class PlayerPreferences(
         }
     }
 
-    val notifNewVideosEnabled: GlowPlayer<Boolean> =
+    val notifNewVideosEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.NOTIF_NEW_VIDEOS_ENABLED] ?: true }
 
@@ -3328,7 +3328,7 @@ class PlayerPreferences(
         }
     }
 
-    val notifShortsEnabled: GlowPlayer<Boolean> =
+    val notifShortsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.NOTIF_SHORTS_ENABLED] ?: true }
 
@@ -3338,7 +3338,7 @@ class PlayerPreferences(
         }
     }
 
-    val notifDownloadsEnabled: GlowPlayer<Boolean> =
+    val notifDownloadsEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.NOTIF_DOWNLOADS_ENABLED] ?: true }
 
@@ -3349,7 +3349,7 @@ class PlayerPreferences(
     }
 
     /** The video media card shows rewind and forward in place of previous and next. */
-    val notificationSeekButtons: GlowPlayer<Boolean> =
+    val notificationSeekButtons: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.NOTIF_SEEK_BUTTONS] ?: false }
 
@@ -3359,7 +3359,7 @@ class PlayerPreferences(
         }
     }
 
-    val videoNotificationButtons: GlowPlayer<NotificationButtonPair> =
+    val videoNotificationButtons: Flow<NotificationButtonPair> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 NotificationButtonPair.parse(
@@ -3375,7 +3375,7 @@ class PlayerPreferences(
         }
     }
 
-    val musicNotificationButtons: GlowPlayer<NotificationButtonPair> =
+    val musicNotificationButtons: Flow<NotificationButtonPair> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 NotificationButtonPair.parse(
@@ -3391,7 +3391,7 @@ class PlayerPreferences(
         }
     }
 
-    val notifRemindersEnabled: GlowPlayer<Boolean> =
+    val notifRemindersEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.NOTIF_REMINDERS_ENABLED] ?: true }
 
@@ -3401,7 +3401,7 @@ class PlayerPreferences(
         }
     }
 
-    val notifUpdatesEnabled: GlowPlayer<Boolean> =
+    val notifUpdatesEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.NOTIF_UPDATES_ENABLED] ?: true }
 
@@ -3411,7 +3411,7 @@ class PlayerPreferences(
         }
     }
 
-    val updatePageOnLaunch: GlowPlayer<Boolean> =
+    val updatePageOnLaunch: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.UPDATE_PAGE_ON_LAUNCH] ?: true }
 
@@ -3421,7 +3421,7 @@ class PlayerPreferences(
         }
     }
 
-    val notifGeneralEnabled: GlowPlayer<Boolean> =
+    val notifGeneralEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.NOTIF_GENERAL_ENABLED] ?: true }
 
@@ -3433,7 +3433,7 @@ class PlayerPreferences(
 
     // ========== OVERLAY CONTROLS PREFERENCES ==========
 
-    val overlayCastEnabled: GlowPlayer<Boolean> =
+    val overlayCastEnabled: Flow<Boolean> =
         overlayPreferences.map { it.castEnabled }.distinctUntilChanged()
 
     suspend fun setOverlayCastEnabled(enabled: Boolean) {
@@ -3442,7 +3442,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlayAudioOnlyEnabled: GlowPlayer<Boolean> =
+    val overlayAudioOnlyEnabled: Flow<Boolean> =
         overlayPreferences.map { it.audioOnlyEnabled }.distinctUntilChanged()
 
     suspend fun setOverlayAudioOnlyEnabled(enabled: Boolean) {
@@ -3451,7 +3451,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlayCommentsEnabled: GlowPlayer<Boolean> =
+    val overlayCommentsEnabled: Flow<Boolean> =
         overlayPreferences.map { it.commentsEnabled }.distinctUntilChanged()
 
     suspend fun setOverlayCommentsEnabled(enabled: Boolean) {
@@ -3460,7 +3460,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlayFullscreenActionsEnabled: GlowPlayer<Boolean> =
+    val overlayFullscreenActionsEnabled: Flow<Boolean> =
         overlayPreferences.map { it.fullscreenActionsEnabled }.distinctUntilChanged()
 
     suspend fun setOverlayFullscreenActionsEnabled(enabled: Boolean) {
@@ -3469,7 +3469,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlaySponsorBlockEnabled: GlowPlayer<Boolean> =
+    val overlaySponsorBlockEnabled: Flow<Boolean> =
         overlayPreferences.map { it.sponsorBlockEnabled }.distinctUntilChanged()
 
     suspend fun setOverlaySponsorBlockEnabled(enabled: Boolean) {
@@ -3478,7 +3478,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlayNextPrevEnabled: GlowPlayer<Boolean> =
+    val overlayNextPrevEnabled: Flow<Boolean> =
         overlayPreferences.map { it.nextPrevButtonsEnabled }.distinctUntilChanged()
 
     suspend fun setOverlayNextPrevEnabled(enabled: Boolean) {
@@ -3487,7 +3487,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlayCcEnabled: GlowPlayer<Boolean> =
+    val overlayCcEnabled: Flow<Boolean> =
         overlayPreferences.map { it.captionsEnabled }.distinctUntilChanged()
 
     suspend fun setOverlayCcEnabled(enabled: Boolean) {
@@ -3496,7 +3496,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlayPipEnabled: GlowPlayer<Boolean> =
+    val overlayPipEnabled: Flow<Boolean> =
         overlayPreferences.map { it.pipEnabled }.distinctUntilChanged()
 
     suspend fun setOverlayPipEnabled(enabled: Boolean) {
@@ -3505,7 +3505,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlayAutoplayEnabled: GlowPlayer<Boolean> =
+    val overlayAutoplayEnabled: Flow<Boolean> =
         overlayPreferences.map { it.autoplayEnabled }.distinctUntilChanged()
 
     suspend fun setOverlayAutoplayEnabled(enabled: Boolean) {
@@ -3514,7 +3514,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlaySleepTimerEnabled: GlowPlayer<Boolean> =
+    val overlaySleepTimerEnabled: Flow<Boolean> =
         overlayPreferences.map { it.sleepTimerEnabled }.distinctUntilChanged()
 
     suspend fun setOverlaySleepTimerEnabled(enabled: Boolean) {
@@ -3523,7 +3523,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlaySaveFrameEnabled: GlowPlayer<Boolean> =
+    val overlaySaveFrameEnabled: Flow<Boolean> =
         overlayPreferences.map { it.saveFrameEnabled }.distinctUntilChanged()
 
     suspend fun setOverlaySaveFrameEnabled(enabled: Boolean) {
@@ -3532,7 +3532,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlayLockModeEnabled: GlowPlayer<Boolean> =
+    val overlayLockModeEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.OVERLAY_LOCK_MODE_ENABLED] ?: false }
 
@@ -3542,7 +3542,7 @@ class PlayerPreferences(
         }
     }
 
-    val overlaySpeedIndicatorEnabled: GlowPlayer<Boolean> =
+    val overlaySpeedIndicatorEnabled: Flow<Boolean> =
         overlayPreferences.map { it.speedIndicatorEnabled }.distinctUntilChanged()
 
     suspend fun setOverlaySpeedIndicatorEnabled(enabled: Boolean) {
@@ -3551,7 +3551,7 @@ class PlayerPreferences(
         }
     }
 
-    val adaptivePlayerSizeEnabled: GlowPlayer<Boolean> =
+    val adaptivePlayerSizeEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.ADAPTIVE_PLAYER_SIZE_ENABLED] ?: true }
 
@@ -3561,7 +3561,7 @@ class PlayerPreferences(
         }
     }
 
-    val playerScrollAwayEnabled: GlowPlayer<Boolean> =
+    val playerScrollAwayEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.PLAYER_SCROLL_AWAY_ENABLED] ?: false }
 
@@ -3571,7 +3571,7 @@ class PlayerPreferences(
         }
     }
 
-    val portraitSeekbarPaddingMode: GlowPlayer<SeekbarPaddingMode> =
+    val portraitSeekbarPaddingMode: Flow<SeekbarPaddingMode> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 resolvePortraitSeekbarPaddingMode(preferences[DeviceKeys.PORTRAIT_SEEKBAR_PADDING_MODE])
@@ -3583,7 +3583,7 @@ class PlayerPreferences(
         }
     }
 
-    val portraitSeekbarCustomPaddingDp: GlowPlayer<Int> =
+    val portraitSeekbarCustomPaddingDp: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 (preferences[DeviceKeys.PORTRAIT_SEEKBAR_CUSTOM_PADDING_DP] ?: DEFAULT_PORTRAIT_SEEKBAR_PADDING_DP)
@@ -3597,7 +3597,7 @@ class PlayerPreferences(
         }
     }
 
-    val idleProgressBar: GlowPlayer<IdleProgressBar> =
+    val idleProgressBar: Flow<IdleProgressBar> =
         context.devicePreferencesDataStore.data
             .map { preferences -> resolveIdleProgressBar(preferences[DeviceKeys.PORTRAIT_IDLE_PROGRESS_BAR]) }
 
@@ -3607,7 +3607,7 @@ class PlayerPreferences(
         }
     }
 
-    val fullscreenSeekbarPaddingMode: GlowPlayer<SeekbarPaddingMode> =
+    val fullscreenSeekbarPaddingMode: Flow<SeekbarPaddingMode> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.FULLSCREEN_SEEKBAR_PADDING_MODE]
@@ -3621,7 +3621,7 @@ class PlayerPreferences(
         }
     }
 
-    val fullscreenSeekbarCustomPaddingDp: GlowPlayer<Int> =
+    val fullscreenSeekbarCustomPaddingDp: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 (preferences[DeviceKeys.FULLSCREEN_SEEKBAR_CUSTOM_PADDING_DP] ?: DEFAULT_FULLSCREEN_SEEKBAR_PADDING_DP)
@@ -3635,7 +3635,7 @@ class PlayerPreferences(
         }
     }
 
-    val fullscreenSidePanelWidth: GlowPlayer<FullscreenSidePanelWidth> =
+    val fullscreenSidePanelWidth: Flow<FullscreenSidePanelWidth> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.FULLSCREEN_SIDE_PANEL_WIDTH]
@@ -3649,7 +3649,7 @@ class PlayerPreferences(
         }
     }
 
-    val fullscreenPictureSize: GlowPlayer<FullscreenPictureSize> =
+    val fullscreenPictureSize: Flow<FullscreenPictureSize> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 resolveFullscreenPictureSize(
@@ -3665,7 +3665,7 @@ class PlayerPreferences(
     }
 
     /** The size a fullscreen video starts with: the one picked in Settings, or with Last used the one picked last. */
-    val fullscreenStartSize: GlowPlayer<FullscreenPictureSize> =
+    val fullscreenStartSize: Flow<FullscreenPictureSize> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 fullscreenStartSize(
@@ -3684,7 +3684,7 @@ class PlayerPreferences(
         }
     }
 
-    val scrubPreviewStyle: GlowPlayer<ScrubPreviewStyle> =
+    val scrubPreviewStyle: Flow<ScrubPreviewStyle> =
         context.playerPreferencesDataStore.data
             .map { preferences -> resolveScrubPreviewStyle(preferences[Keys.SCRUB_PREVIEW_STYLE]) }
 
@@ -3694,7 +3694,7 @@ class PlayerPreferences(
         }
     }
 
-    val frameStepButtonsEnabled: GlowPlayer<Boolean> =
+    val frameStepButtonsEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.FRAME_STEP_BUTTONS_ENABLED] ?: false }
 
@@ -3705,7 +3705,7 @@ class PlayerPreferences(
     }
 
     // Subtitles
-    val subtitleStyle: GlowPlayer<SubtitleStyle> =
+    val subtitleStyle: Flow<SubtitleStyle> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 val bottomPadding = preferences[Keys.SUBTITLE_BOTTOM_PADDING] ?: SubtitleStyle.DEFAULT_BOTTOM_PADDING
@@ -3765,7 +3765,7 @@ class PlayerPreferences(
     }
 
     // Audio Language Preference
-    val preferredAudioLanguage: GlowPlayer<String> =
+    val preferredAudioLanguage: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.PREFERRED_AUDIO_LANGUAGE] ?: "original" // Default to original/native
@@ -3782,7 +3782,7 @@ class PlayerPreferences(
      * [CaptionTrackResolver.NO_PREFERRED_LANGUAGE]. Written from the player whenever a caption
      * track is picked, so turning captions off and on again returns to the same language.
      */
-    val preferredSubtitleLanguage: GlowPlayer<String> =
+    val preferredSubtitleLanguage: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.PREFERRED_SUBTITLE_LANGUAGE] ?: CaptionTrackResolver.NO_PREFERRED_LANGUAGE
@@ -3799,7 +3799,7 @@ class PlayerPreferences(
      * [CaptionTrackResolver.NO_PREFERRED_LANGUAGE]. Kept apart from the subtitle language, which
      * also decides which caption tracks load and when captions turn on.
      */
-    val transcriptLanguage: GlowPlayer<String> =
+    val transcriptLanguage: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.TRANSCRIPT_LANGUAGE] ?: CaptionTrackResolver.NO_PREFERRED_LANGUAGE
@@ -3815,7 +3815,7 @@ class PlayerPreferences(
      * Captions in Shorts: empty follows [autoEnableSubtitles] and [preferredSubtitleLanguage],
      * "off" keeps them off, anything else is the language picked last for a reel.
      */
-    val shortsCaptions: GlowPlayer<String> =
+    val shortsCaptions: Flow<String> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.SHORTS_CAPTIONS].orEmpty() }
             .distinctUntilChanged()
@@ -3827,14 +3827,14 @@ class PlayerPreferences(
     }
 
     /** Turn captions on by themselves whenever the preferred language is available. */
-    val autoEnableSubtitles: GlowPlayer<Boolean> =
+    val autoEnableSubtitles: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.AUTO_ENABLE_SUBTITLES] ?: false
             }.distinctUntilChanged()
 
     /** True only once the viewer switched automatic captions off; unset is not a choice. */
-    val autoSubtitlesTurnedOff: GlowPlayer<Boolean> =
+    val autoSubtitlesTurnedOff: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.AUTO_ENABLE_SUBTITLES] == false }
             .distinctUntilChanged()
@@ -3846,7 +3846,7 @@ class PlayerPreferences(
     }
 
     // Playback speed
-    val playbackSpeed: GlowPlayer<Float> =
+    val playbackSpeed: Flow<Float> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.PLAYBACK_SPEED] ?: 1.0f
@@ -3860,7 +3860,7 @@ class PlayerPreferences(
         }
     }
 
-    val sleepTimerCloseAppOnExpiry: GlowPlayer<Boolean> =
+    val sleepTimerCloseAppOnExpiry: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SLEEP_TIMER_CLOSE_APP_ON_EXPIRY] ?: false
@@ -3873,7 +3873,7 @@ class PlayerPreferences(
     }
 
     // Remember playback speed
-    val rememberPlaybackSpeed: GlowPlayer<Boolean> =
+    val rememberPlaybackSpeed: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.REMEMBER_PLAYBACK_SPEED] ?: false
@@ -3885,7 +3885,7 @@ class PlayerPreferences(
         }
     }
 
-    val hiddenMusicHomeShelves: GlowPlayer<Set<String>> =
+    val hiddenMusicHomeShelves: Flow<Set<String>> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HIDDEN_MUSIC_HOME_SHELVES].orEmpty() }
             .distinctUntilChanged()
@@ -3900,7 +3900,7 @@ class PlayerPreferences(
         }
     }
 
-    val hiddenLibrarySections: GlowPlayer<Set<String>> =
+    val hiddenLibrarySections: Flow<Set<String>> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HIDDEN_LIBRARY_SECTIONS].orEmpty() }
             .distinctUntilChanged()
@@ -3916,7 +3916,7 @@ class PlayerPreferences(
     }
 
     /** The Everything, Videos or Music tab the recap was last left on. */
-    val recapSource: GlowPlayer<String?> = context.playerPreferencesDataStore.data.map { preferences -> preferences[Keys.RECAP_SOURCE] }
+    val recapSource: Flow<String?> = context.playerPreferencesDataStore.data.map { preferences -> preferences[Keys.RECAP_SOURCE] }
 
     suspend fun setRecapSource(source: String) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -3924,7 +3924,7 @@ class PlayerPreferences(
         }
     }
 
-    val autoDownloadLikedMusic: GlowPlayer<Boolean> =
+    val autoDownloadLikedMusic: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.AUTO_DOWNLOAD_LIKED_MUSIC] ?: false }
             .distinctUntilChanged()
@@ -3935,7 +3935,7 @@ class PlayerPreferences(
         }
     }
 
-    val autoDownloadPlaylistAdditions: GlowPlayer<Boolean> =
+    val autoDownloadPlaylistAdditions: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.AUTO_DOWNLOAD_PLAYLIST_ADDITIONS] ?: false }
             .distinctUntilChanged()
@@ -3947,7 +3947,7 @@ class PlayerPreferences(
     }
 
     /** Music videos start at 1x whatever speed would otherwise apply. */
-    val musicAtNormalSpeed: GlowPlayer<Boolean> =
+    val musicAtNormalSpeed: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_AT_NORMAL_SPEED] ?: false }
             .distinctUntilChanged()
@@ -3959,7 +3959,7 @@ class PlayerPreferences(
     }
 
     /** The tallest picture the song and video switch plays, on this device. */
-    val musicVideoQuality: GlowPlayer<MusicVideoQuality> =
+    val musicVideoQuality: Flow<MusicVideoQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences -> resolveMusicVideoQuality(preferences[DeviceKeys.MUSIC_VIDEO_QUALITY]) }
             .distinctUntilChanged()
@@ -3970,7 +3970,7 @@ class PlayerPreferences(
         }
     }
 
-    val musicVideoSwitch: GlowPlayer<Boolean> =
+    val musicVideoSwitch: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_VIDEO_SWITCH] ?: false }
             .distinctUntilChanged()
@@ -3981,7 +3981,7 @@ class PlayerPreferences(
         }
     }
 
-    val pauseMusicWhenMuted: GlowPlayer<Boolean> =
+    val pauseMusicWhenMuted: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.PAUSE_MUSIC_WHEN_MUTED] ?: false }
             .distinctUntilChanged()
@@ -3992,7 +3992,7 @@ class PlayerPreferences(
         }
     }
 
-    val pauseVideoWhenMuted: GlowPlayer<Boolean> =
+    val pauseVideoWhenMuted: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.PAUSE_VIDEO_WHEN_MUTED] ?: false }
             .distinctUntilChanged()
@@ -4004,7 +4004,7 @@ class PlayerPreferences(
     }
 
     /** Seconds a video jumps back when it plays again after a pause; 0 turns it off (#2731). */
-    val resumeRewindSeconds: GlowPlayer<Int> =
+    val resumeRewindSeconds: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences -> (preferences[DeviceKeys.RESUME_REWIND_SECONDS] ?: 0).coerceAtLeast(0) }
             .distinctUntilChanged()
@@ -4016,7 +4016,7 @@ class PlayerPreferences(
     }
 
     /** How long the pause must have lasted before [resumeRewindSeconds] applies. */
-    val resumeRewindMinPauseSeconds: GlowPlayer<Int> =
+    val resumeRewindMinPauseSeconds: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences -> (preferences[DeviceKeys.RESUME_REWIND_MIN_PAUSE_SECONDS] ?: 30).coerceAtLeast(0) }
             .distinctUntilChanged()
@@ -4028,7 +4028,7 @@ class PlayerPreferences(
     }
 
     /** Whether a song blends into the next (#1675). Before the switch, a length above 0 seconds meant on. */
-    val musicCrossfadeEnabled: GlowPlayer<Boolean> =
+    val musicCrossfadeEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.MUSIC_CROSSFADE_ENABLED] ?: ((preferences[Keys.MUSIC_CROSSFADE_SECONDS] ?: 0) > 0)
@@ -4041,7 +4041,7 @@ class PlayerPreferences(
     }
 
     /** How long a crossfade lasts, carried over from the length in seconds that settings saved before. */
-    val musicCrossfadeMs: GlowPlayer<Int> =
+    val musicCrossfadeMs: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.MUSIC_CROSSFADE_MS]
@@ -4056,7 +4056,7 @@ class PlayerPreferences(
     }
 
     /** Tracks of one album play gapless even with crossfade on. */
-    val musicCrossfadeKeepAlbums: GlowPlayer<Boolean> =
+    val musicCrossfadeKeepAlbums: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_CROSSFADE_KEEP_ALBUMS] ?: true }
             .distinctUntilChanged()
@@ -4068,7 +4068,7 @@ class PlayerPreferences(
     }
 
     /** Whether a song blends into the next when it ends by itself. */
-    val musicCrossfadeOnAutoAdvance: GlowPlayer<Boolean> =
+    val musicCrossfadeOnAutoAdvance: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_CROSSFADE_AUTO_ADVANCE] ?: true }
             .distinctUntilChanged()
@@ -4080,7 +4080,7 @@ class PlayerPreferences(
     }
 
     /** Whether a song blends into the one the user skips to; off keeps Next immediate. */
-    val musicCrossfadeOnManualSkip: GlowPlayer<Boolean> =
+    val musicCrossfadeOnManualSkip: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_CROSSFADE_MANUAL_SKIP] ?: true }
             .distinctUntilChanged()
@@ -4092,7 +4092,7 @@ class PlayerPreferences(
     }
 
     /** Whether music fades out when paused and back in when played (#2552). */
-    val musicPauseFadeEnabled: GlowPlayer<Boolean> =
+    val musicPauseFadeEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.FADE_PAUSE_RESUME] ?: false }
             .distinctUntilChanged()
@@ -4103,7 +4103,7 @@ class PlayerPreferences(
         }
     }
 
-    val musicPauseFadeMs: GlowPlayer<Int> =
+    val musicPauseFadeMs: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.FADE_PAUSE_RESUME_MS] ?: DEFAULT_PAUSE_FADE_MS }
             .distinctUntilChanged()
@@ -4115,7 +4115,7 @@ class PlayerPreferences(
     }
 
     /** Whether a seek inside a song crossfades from the old position to the new one (#2775). */
-    val musicSeekCrossfadeEnabled: GlowPlayer<Boolean> =
+    val musicSeekCrossfadeEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SEEK_CROSSFADE] ?: false }
             .distinctUntilChanged()
@@ -4126,7 +4126,7 @@ class PlayerPreferences(
         }
     }
 
-    val musicSeekCrossfadeMs: GlowPlayer<Int> =
+    val musicSeekCrossfadeMs: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SEEK_CROSSFADE_MS] ?: DEFAULT_SEEK_CROSSFADE_MS }
             .distinctUntilChanged()
@@ -4138,7 +4138,7 @@ class PlayerPreferences(
     }
 
     /** A pause between songs, 0 for none (#2291). */
-    val musicTrackGapMs: GlowPlayer<Int> =
+    val musicTrackGapMs: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_TRACK_GAP_MS] ?: 0 }
             .distinctUntilChanged()
@@ -4150,7 +4150,7 @@ class PlayerPreferences(
     }
 
     /** Songs of one album played in order skip the pause between songs. */
-    val musicTrackGapKeepAlbums: GlowPlayer<Boolean> =
+    val musicTrackGapKeepAlbums: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_TRACK_GAP_KEEP_ALBUMS] ?: true }
             .distinctUntilChanged()
@@ -4162,7 +4162,7 @@ class PlayerPreferences(
     }
 
     /** How the two songs' volumes move during a crossfade. */
-    val musicCrossfadeCurve: GlowPlayer<CrossfadeCurve> =
+    val musicCrossfadeCurve: Flow<CrossfadeCurve> =
         context.playerPreferencesDataStore.data
             .map { preferences -> CrossfadeCurve.fromString(preferences[Keys.MUSIC_CROSSFADE_CURVE]) }
             .distinctUntilChanged()
@@ -4173,7 +4173,7 @@ class PlayerPreferences(
         }
     }
 
-    val musicPodcasts: GlowPlayer<MusicPodcasts> =
+    val musicPodcasts: Flow<MusicPodcasts> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences.musicPodcasts() }
             .distinctUntilChanged()
@@ -4192,7 +4192,7 @@ class PlayerPreferences(
             ?: MusicPodcasts()
 
     /** Long tracks other than podcast episodes, which always do, pick up where they stopped when played again. */
-    val musicResumeLongTracks: GlowPlayer<Boolean> =
+    val musicResumeLongTracks: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_RESUME_LONG_TRACKS] ?: false }
             .distinctUntilChanged()
@@ -4206,7 +4206,7 @@ class PlayerPreferences(
     // Both switches replace the one music_side_swipes switch (#2517), so each starts from its value.
 
     /** Vertical swipes on the music player's left third change the speed. */
-    val musicSpeedSwipe: GlowPlayer<Boolean> =
+    val musicSpeedSwipe: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.MUSIC_SPEED_SWIPE] ?: preferences[DeviceKeys.MUSIC_SIDE_SWIPES] ?: false }
             .distinctUntilChanged()
@@ -4218,7 +4218,7 @@ class PlayerPreferences(
     }
 
     /** Vertical swipes on the music player's right third change the volume. */
-    val musicVolumeSwipe: GlowPlayer<Boolean> =
+    val musicVolumeSwipe: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.MUSIC_VOLUME_SWIPE] ?: preferences[DeviceKeys.MUSIC_SIDE_SWIPES] ?: false }
             .distinctUntilChanged()
@@ -4230,7 +4230,7 @@ class PlayerPreferences(
     }
 
     /** Whether a player with the cover and controls opens over the lock screen when the screen turns off during music. */
-    val lockScreenPlayer: GlowPlayer<Boolean> =
+    val lockScreenPlayer: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.LOCK_SCREEN_PLAYER] ?: false }
             .distinctUntilChanged()
@@ -4242,7 +4242,7 @@ class PlayerPreferences(
     }
 
     /** The app lock, for the whole device: a profile switch must not be a way past it. */
-    val appLockSettings: GlowPlayer<AppLockSettings> =
+    val appLockSettings: Flow<AppLockSettings> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 AppLockSettings(
@@ -4271,7 +4271,7 @@ class PlayerPreferences(
     }
 
     /** The music player's repeat mode, as Media3's own Player.REPEAT_MODE_* value. */
-    val musicRepeatMode: GlowPlayer<Int> =
+    val musicRepeatMode: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.MUSIC_REPEAT_MODE] ?: 0 }
             .distinctUntilChanged()
@@ -4282,7 +4282,7 @@ class PlayerPreferences(
         }
     }
 
-    val animatedArtwork: GlowPlayer<Boolean> =
+    val animatedArtwork: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.ANIMATED_ARTWORK] ?: false }
             .distinctUntilChanged()
@@ -4297,7 +4297,7 @@ class PlayerPreferences(
      * The animated artwork sources in the order they are asked, each on or off. Until the list is first saved it
      * is read from the single source choice, Canvas-first and music video switches it replaced.
      */
-    val animatedArtworkSources: GlowPlayer<List<RankedArtworkSource>> =
+    val animatedArtworkSources: Flow<List<RankedArtworkSource>> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 ArtworkSourceOrder.resolve(
@@ -4315,7 +4315,7 @@ class PlayerPreferences(
     }
 
     /** How a music video plays as animated artwork: its quality, and short clips or the whole video. */
-    val musicVideoArtworkOptions: GlowPlayer<MusicVideoArtworkOptions> =
+    val musicVideoArtworkOptions: Flow<MusicVideoArtworkOptions> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 MusicVideoArtworkOptions(
@@ -4336,7 +4336,7 @@ class PlayerPreferences(
         }
     }
 
-    val animatedArtworkWifiOnly: GlowPlayer<Boolean> =
+    val animatedArtworkWifiOnly: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.ANIMATED_ARTWORK_WIFI_ONLY] ?: true }
             .distinctUntilChanged()
@@ -4347,7 +4347,7 @@ class PlayerPreferences(
         }
     }
 
-    val animatedArtworkQuality: GlowPlayer<ArtworkLoopQuality> =
+    val animatedArtworkQuality: Flow<ArtworkLoopQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences -> resolveArtworkLoopQuality(preferences[DeviceKeys.ANIMATED_ARTWORK_QUALITY]) }
             .distinctUntilChanged()
@@ -4358,7 +4358,7 @@ class PlayerPreferences(
         }
     }
 
-    val speedPerChannel: GlowPlayer<Boolean> =
+    val speedPerChannel: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SPEED_PER_CHANNEL] ?: false }
             .distinctUntilChanged()
@@ -4393,7 +4393,7 @@ class PlayerPreferences(
     }
 
     // Subscription check interval (default: 360 minutes / 6 hours)
-    val subscriptionCheckIntervalMinutes: GlowPlayer<Int> =
+    val subscriptionCheckIntervalMinutes: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SUBSCRIPTION_CHECK_INTERVAL_MINUTES] ?: 360
@@ -4406,7 +4406,7 @@ class PlayerPreferences(
     }
 
     // Custom playback speeds
-    val customSpeedsEnabled: GlowPlayer<Boolean> =
+    val customSpeedsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.CUSTOM_SPEEDS_ENABLED] ?: false
@@ -4418,7 +4418,7 @@ class PlayerPreferences(
         }
     }
 
-    val customSpeedPresets: GlowPlayer<String> =
+    val customSpeedPresets: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.CUSTOM_SPEED_PRESETS] ?: ""
@@ -4430,7 +4430,7 @@ class PlayerPreferences(
         }
     }
 
-    val speedSliderEnabled: GlowPlayer<Boolean> =
+    val speedSliderEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SPEED_SLIDER_ENABLED] ?: false
@@ -4442,7 +4442,7 @@ class PlayerPreferences(
         }
     }
 
-    val longPressPlaybackSpeed: GlowPlayer<Float> =
+    val longPressPlaybackSpeed: Flow<Float> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 (preferences[DeviceKeys.LONG_PRESS_PLAYBACK_SPEED] ?: 2.0f)
@@ -4456,7 +4456,7 @@ class PlayerPreferences(
         }
     }
 
-    val speedSwipeSide: GlowPlayer<SpeedSwipeSide> =
+    val speedSwipeSide: Flow<SpeedSwipeSide> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.SPEED_SWIPE_SIDE]
@@ -4464,7 +4464,7 @@ class PlayerPreferences(
                     ?: SpeedSwipeSide.OFF
             }
 
-    val audioBarTap: GlowPlayer<AudioBarTap> =
+    val audioBarTap: Flow<AudioBarTap> =
         context.devicePreferencesDataStore.data
             .map { preferences -> AudioBarTap.fromStored(preferences[DeviceKeys.AUDIO_BAR_TAP]) }
 
@@ -4480,7 +4480,7 @@ class PlayerPreferences(
         }
     }
 
-    val speedSwipeStep: GlowPlayer<Float> =
+    val speedSwipeStep: Flow<Float> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.SPEED_SWIPE_STEP]?.takeIf { it in SPEED_SWIPE_STEPS } ?: DEFAULT_SPEED_SWIPE_STEP
@@ -4493,7 +4493,7 @@ class PlayerPreferences(
     }
 
     /** A two-finger vertical swipe in fullscreen changes the speed, leaving both screen halves to brightness and volume. */
-    val twoFingerSpeedSwipe: GlowPlayer<Boolean> =
+    val twoFingerSpeedSwipe: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.TWO_FINGER_SPEED_SWIPE] ?: false }
 
@@ -4503,7 +4503,7 @@ class PlayerPreferences(
         }
     }
 
-    val pinchZoomMode: GlowPlayer<PinchZoomMode> =
+    val pinchZoomMode: Flow<PinchZoomMode> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.PINCH_ZOOM_MODE]
@@ -4518,7 +4518,7 @@ class PlayerPreferences(
     }
 
     /** How quickly the video and music players settle when they open or close (#2068). */
-    val playerSheetSpeed: GlowPlayer<PlayerSheetSpeed> =
+    val playerSheetSpeed: Flow<PlayerSheetSpeed> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.PLAYER_SHEET_SPEED]
@@ -4533,7 +4533,7 @@ class PlayerPreferences(
     }
 
     /** A sideways slide during a press-and-hold steps the held speed. */
-    val holdSpeedSlide: GlowPlayer<Boolean> =
+    val holdSpeedSlide: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.HOLD_SPEED_SLIDE] ?: true }
 
@@ -4544,7 +4544,7 @@ class PlayerPreferences(
     }
 
     // Subscriptions feed view mode
-    val subsFullWidthView: GlowPlayer<Boolean> =
+    val subsFullWidthView: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 screenLayoutFlag(preferences[Keys.SUBS_FULL_WIDTH_VIEW], preferences[Keys.HOME_VIEW_MODE], flagMeansList = false)
@@ -4557,7 +4557,7 @@ class PlayerPreferences(
     }
 
     // Subscriptions channel sort mode (persisted as the enum name)
-    val subsSortMode: GlowPlayer<String> =
+    val subsSortMode: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_SORT_MODE] ?: "" }
 
@@ -4567,7 +4567,7 @@ class PlayerPreferences(
         }
     }
 
-    val selectedSubscriptionGroup: GlowPlayer<String?> =
+    val selectedSubscriptionGroup: Flow<String?> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_SELECTED_GROUP]?.takeIf { it.isNotBlank() } }
 
@@ -4582,7 +4582,7 @@ class PlayerPreferences(
     }
 
     /** Off takes channel groups out of Subscriptions without deleting them; the feed then covers every channel. */
-    val subscriptionGroupsEnabled: GlowPlayer<Boolean> =
+    val subscriptionGroupsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_GROUPS_ENABLED] ?: true }
 
@@ -4590,7 +4590,7 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.edit { preferences -> preferences[Keys.SUBS_GROUPS_ENABLED] = enabled }
     }
 
-    val subscriptionUngroupedEnabled: GlowPlayer<Boolean> =
+    val subscriptionUngroupedEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_UNGROUPED_ENABLED] ?: false }
 
@@ -4599,7 +4599,7 @@ class PlayerPreferences(
     }
 
     /** Ungrouped's index among the group chips; -1 keeps it after every group. */
-    val subscriptionUngroupedPosition: GlowPlayer<Int> =
+    val subscriptionUngroupedPosition: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_UNGROUPED_POSITION] ?: -1 }
 
@@ -4607,7 +4607,7 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.edit { preferences -> preferences[Keys.SUBS_UNGROUPED_POSITION] = position }
     }
 
-    val subscriptionPostsChip: GlowPlayer<Boolean> =
+    val subscriptionPostsChip: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_POSTS_CHIP] ?: true }
 
@@ -4615,7 +4615,7 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.edit { preferences -> preferences[Keys.SUBS_POSTS_CHIP] = enabled }
     }
 
-    val subscriptionAllChip: GlowPlayer<Boolean> =
+    val subscriptionAllChip: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_ALL_CHIP] ?: true }
 
@@ -4624,12 +4624,12 @@ class PlayerPreferences(
     }
 
     /** Group names whose chip is hidden; their channels are left out of All and its refreshes (#1387). */
-    val subscriptionHiddenGroups: GlowPlayer<Set<String>> =
+    val subscriptionHiddenGroups: Flow<Set<String>> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_HIDDEN_GROUPS].orEmpty() }
 
     /** Group names that keep their chip but whose channels All leaves out (#1387). */
-    val subscriptionGroupsOutOfAll: GlowPlayer<Set<String>> =
+    val subscriptionGroupsOutOfAll: Flow<Set<String>> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_GROUPS_OUT_OF_ALL].orEmpty() }
 
@@ -4664,7 +4664,7 @@ class PlayerPreferences(
     }
 
     /** Pinned channel ids in pin order, comma separated. */
-    val subscriptionPinnedChannels: GlowPlayer<String> =
+    val subscriptionPinnedChannels: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_PINNED_CHANNELS].orEmpty() }
 
@@ -4673,7 +4673,7 @@ class PlayerPreferences(
     }
 
     /** When each subscribed channel's page was last opened, for the Quick access dots (#1755). */
-    val subscriptionChannelSeenAt: GlowPlayer<String> =
+    val subscriptionChannelSeenAt: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_CHANNEL_SEEN_AT].orEmpty() }
 
@@ -4684,7 +4684,7 @@ class PlayerPreferences(
     }
 
     /** Uploads before this time never get a Quick access dot; 0 until the dots first run. */
-    val subscriptionNewVideosSince: GlowPlayer<Long> =
+    val subscriptionNewVideosSince: Flow<Long> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_NEW_VIDEOS_SINCE] ?: 0L }
 
@@ -4695,7 +4695,7 @@ class PlayerPreferences(
         }
     }
 
-    val subscriptionRefreshOnStartup: GlowPlayer<Boolean> =
+    val subscriptionRefreshOnStartup: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_REFRESH_ON_STARTUP] ?: false }
 
@@ -4706,7 +4706,7 @@ class PlayerPreferences(
     }
 
     /** Off: Subscriptions refreshes only on a pull, a tab tap or Retry, and new uploads wait behind New videos (#2574). */
-    val subscriptionRefreshWhenOpened: GlowPlayer<Boolean> =
+    val subscriptionRefreshWhenOpened: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_REFRESH_WHEN_OPENED] ?: true }
 
@@ -4716,15 +4716,15 @@ class PlayerPreferences(
         }
     }
 
-    val subscriptionLastRefreshTime: GlowPlayer<Long> =
+    val subscriptionLastRefreshTime: Flow<Long> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_LAST_REFRESH_TIME] ?: 0L }
 
-    val subscriptionLastRefreshedCount: GlowPlayer<Int> =
+    val subscriptionLastRefreshedCount: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_LAST_REFRESHED_COUNT] ?: 0 }
 
-    val showChannelGroupBadges: GlowPlayer<Boolean> =
+    val showChannelGroupBadges: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SHOW_CHANNEL_GROUP_BADGES] ?: false }
 
@@ -4734,7 +4734,7 @@ class PlayerPreferences(
         }
     }
 
-    val subscriptionShowCheckedVideoCount: GlowPlayer<Boolean> =
+    val subscriptionShowCheckedVideoCount: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBS_SHOW_CHECKED_VIDEO_COUNT] ?: true }
 
@@ -4757,7 +4757,7 @@ class PlayerPreferences(
     }
 
     /** Which followed channels the inbox lists new uploads from; the phone notifications always follow the bell. */
-    val inboxSource: GlowPlayer<InboxSource> =
+    val inboxSource: Flow<InboxSource> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.INBOX_SOURCE]
@@ -4782,15 +4782,15 @@ class PlayerPreferences(
     }
 
     // ── Donation / support prompt ───────────────────────────────────────────
-    val donationFirstLaunchTime: GlowPlayer<Long> =
+    val donationFirstLaunchTime: Flow<Long> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.DONATION_FIRST_LAUNCH_TIME] ?: 0L }
 
-    val donationPromptLastShownTime: GlowPlayer<Long> =
+    val donationPromptLastShownTime: Flow<Long> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.DONATION_PROMPT_LAST_SHOWN] ?: 0L }
 
-    val donationPromptDisabled: GlowPlayer<Boolean> =
+    val donationPromptDisabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.DONATION_PROMPT_DISABLED] ?: false }
 
@@ -4812,7 +4812,7 @@ class PlayerPreferences(
         }
     }
 
-    val navTabOrder: GlowPlayer<List<Int>> =
+    val navTabOrder: Flow<List<Int>> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.NAV_TAB_ORDER]
@@ -4828,7 +4828,7 @@ class PlayerPreferences(
         }
     }
 
-    val defaultNavTabIndex: GlowPlayer<Int> =
+    val defaultNavTabIndex: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEFAULT_NAV_TAB_INDEX] ?: 0 }
 
@@ -4838,7 +4838,7 @@ class PlayerPreferences(
         }
     }
 
-    val commentsPreviewEnabled: GlowPlayer<Boolean> =
+    val commentsPreviewEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.COMMENTS_PREVIEW_ENABLED] ?: true }
 
@@ -4848,7 +4848,7 @@ class PlayerPreferences(
         }
     }
 
-    val commentGifsEnabled: GlowPlayer<Boolean> =
+    val commentGifsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.COMMENT_GIFS_ENABLED] ?: true }
             .distinctUntilChanged()
@@ -4859,7 +4859,7 @@ class PlayerPreferences(
         }
     }
 
-    val commentGifsWifiOnly: GlowPlayer<Boolean> =
+    val commentGifsWifiOnly: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.COMMENT_GIFS_WIFI_ONLY] ?: false }
             .distinctUntilChanged()
@@ -4870,7 +4870,7 @@ class PlayerPreferences(
         }
     }
 
-    val timedCommentsFollow: GlowPlayer<Boolean> =
+    val timedCommentsFollow: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.TIMED_COMMENTS_FOLLOW] ?: true }
 
@@ -4880,7 +4880,7 @@ class PlayerPreferences(
         }
     }
 
-    val commentsEnabled: GlowPlayer<Boolean> =
+    val commentsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.COMMENTS_ENABLED] ?: true }
 
@@ -4890,7 +4890,7 @@ class PlayerPreferences(
         }
     }
 
-    val liveChatEnabled: GlowPlayer<Boolean> =
+    val liveChatEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.LIVE_CHAT_ENABLED] ?: true }
             .distinctUntilChanged()
@@ -4901,7 +4901,7 @@ class PlayerPreferences(
         }
     }
 
-    val liveChatInBackground: GlowPlayer<Boolean> =
+    val liveChatInBackground: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.LIVE_CHAT_IN_BACKGROUND] ?: false }
             .distinctUntilChanged()
@@ -4912,7 +4912,7 @@ class PlayerPreferences(
         }
     }
 
-    val subscriptionShowVideos: GlowPlayer<Boolean> =
+    val subscriptionShowVideos: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBSCRIPTION_SHOW_VIDEOS] ?: true }
 
@@ -4922,11 +4922,11 @@ class PlayerPreferences(
         }
     }
 
-    val subscriptionShowShorts: GlowPlayer<Boolean> =
+    val subscriptionShowShorts: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBSCRIPTION_SHOW_SHORTS] ?: true }
 
-    val effectiveSubscriptionShowShorts: GlowPlayer<Boolean> =
+    val effectiveSubscriptionShowShorts: Flow<Boolean> =
         combine(shortsContentEnabled, subscriptionShowShorts) { master, own -> master && own }
 
     suspend fun setSubscriptionShowShorts(enabled: Boolean) {
@@ -4935,7 +4935,7 @@ class PlayerPreferences(
         }
     }
 
-    val subscriptionShowLive: GlowPlayer<Boolean> =
+    val subscriptionShowLive: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBSCRIPTION_SHOW_LIVE] ?: true }
 
@@ -4945,7 +4945,7 @@ class PlayerPreferences(
         }
     }
 
-    val subscriptionShowUpcoming: GlowPlayer<Boolean> =
+    val subscriptionShowUpcoming: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SUBSCRIPTION_SHOW_UPCOMING] ?: true }
 
@@ -4956,7 +4956,7 @@ class PlayerPreferences(
     }
 
     // PiP Preferences
-    val autoPipEnabled: GlowPlayer<Boolean> =
+    val autoPipEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.AUTO_PIP_ENABLED] ?: true
@@ -4968,7 +4968,7 @@ class PlayerPreferences(
         }
     }
 
-    val manualPipButtonEnabled: GlowPlayer<Boolean> =
+    val manualPipButtonEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.MANUAL_PIP_BUTTON_ENABLED] ?: true // Default ON
@@ -4981,7 +4981,7 @@ class PlayerPreferences(
     }
 
     // Content filtering
-    val hideWatchedVideosFromHome: GlowPlayer<Boolean> =
+    val hideWatchedVideosFromHome: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 resolveMigratedHideWatchedPreference(
@@ -4996,7 +4996,7 @@ class PlayerPreferences(
         }
     }
 
-    val hideWatchedVideosFromSubscriptions: GlowPlayer<Boolean> =
+    val hideWatchedVideosFromSubscriptions: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 resolveMigratedHideWatchedPreference(
@@ -5012,7 +5012,7 @@ class PlayerPreferences(
     }
 
     /** Watched Shorts leave the Home and Subscriptions shelves and every Shorts queue, whatever the video settings say. */
-    val hideWatchedShorts: GlowPlayer<Boolean> =
+    val hideWatchedShorts: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HIDE_WATCHED_SHORTS] ?: true }
 
@@ -5023,7 +5023,7 @@ class PlayerPreferences(
     }
 
     /** Watched videos leave the suggestions under the player, and with them autoplay and the queue. */
-    val hideWatchedSuggestions: GlowPlayer<Boolean> =
+    val hideWatchedSuggestions: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HIDE_WATCHED_SUGGESTIONS] ?: false }
 
@@ -5034,7 +5034,7 @@ class PlayerPreferences(
     }
 
     // Defaults to ALMOST_FINISHED so long videos only disappear in their final minute instead of at a flat 90%.
-    val watchedThreshold: GlowPlayer<WatchedThreshold> =
+    val watchedThreshold: Flow<WatchedThreshold> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { WatchedThreshold.valueOf(preferences[Keys.WATCHED_THRESHOLD] ?: WatchedThreshold.ALMOST_FINISHED.name) }
@@ -5048,7 +5048,7 @@ class PlayerPreferences(
     }
 
     /** Rows from a YouTube history import count as watched, though Takeout doesn't say how far they were watched (#2060). */
-    val countImportedAsWatched: GlowPlayer<Boolean> =
+    val countImportedAsWatched: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.COUNT_IMPORTED_AS_WATCHED] ?: false }
 
@@ -5058,8 +5058,8 @@ class PlayerPreferences(
         }
     }
 
-    /** What a video link shared to GlowPlayer from another app does; links tapped elsewhere always play. */
-    val sharedLinkAction: GlowPlayer<SharedLinkAction> =
+    /** What a video link shared to Flow from another app does; links tapped elsewhere always play. */
+    val sharedLinkAction: Flow<SharedLinkAction> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { SharedLinkAction.valueOf(preferences[Keys.SHARED_LINK_ACTION] ?: SharedLinkAction.ASK_WHILE_PLAYING.name) }
@@ -5073,7 +5073,7 @@ class PlayerPreferences(
     }
 
     /** When ON, sharing a video link sends only the bare URL, without the "Check out this video" text. */
-    val shareWithoutText: GlowPlayer<Boolean> =
+    val shareWithoutText: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHARE_WITHOUT_TEXT] ?: false
@@ -5086,7 +5086,7 @@ class PlayerPreferences(
     }
 
     /** When ON, a video leaves Watch later once it counts as watched under [watchedThreshold]. */
-    val removeWatchedFromWatchLater: GlowPlayer<Boolean> =
+    val removeWatchedFromWatchLater: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.REMOVE_WATCHED_FROM_WATCH_LATER] ?: false
@@ -5098,13 +5098,13 @@ class PlayerPreferences(
         }
     }
 
-    val disableShortsPlayer: GlowPlayer<Boolean> =
+    val disableShortsPlayer: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.DISABLE_SHORTS_PLAYER] ?: false
             }
 
-    val effectiveDisableShortsPlayer: GlowPlayer<Boolean> =
+    val effectiveDisableShortsPlayer: Flow<Boolean> =
         combine(shortsContentEnabled, disableShortsPlayer) { master, own -> !master || own }
 
     suspend fun setDisableShortsPlayer(enabled: Boolean) {
@@ -5113,7 +5113,7 @@ class PlayerPreferences(
         }
     }
 
-    val showShortsPlayerPrompt: GlowPlayer<Boolean> =
+    val showShortsPlayerPrompt: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHOW_SHORTS_PLAYER_PROMPT] ?: true
@@ -5126,7 +5126,7 @@ class PlayerPreferences(
     }
 
     // Shorts background playback (default OFF — pauses when app goes to background)
-    val shortsBackgroundPlay: GlowPlayer<Boolean> =
+    val shortsBackgroundPlay: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHORTS_BACKGROUND_PLAY] ?: false
@@ -5138,7 +5138,7 @@ class PlayerPreferences(
         }
     }
 
-    val shortsPipEnabled: GlowPlayer<Boolean> =
+    val shortsPipEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHORTS_PIP_ENABLED] ?: false
@@ -5151,7 +5151,7 @@ class PlayerPreferences(
     }
 
     // Shorts playback mode (default LOOP — repeats the current short)
-    val shortsPlaybackMode: GlowPlayer<String> =
+    val shortsPlaybackMode: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHORTS_PLAYBACK_MODE] ?: "loop"
@@ -5163,7 +5163,7 @@ class PlayerPreferences(
         }
     }
 
-    val shortsAutoScrollSeconds: GlowPlayer<Int> =
+    val shortsAutoScrollSeconds: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 (preferences[Keys.SHORTS_AUTO_SCROLL_SECONDS] ?: 10).coerceIn(5, 20)
@@ -5175,7 +5175,7 @@ class PlayerPreferences(
         }
     }
 
-    val shortsQueueContinuesIntoFeed: GlowPlayer<Boolean> =
+    val shortsQueueContinuesIntoFeed: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHORTS_QUEUE_CONTINUE_INTO_FEED] ?: true
@@ -5187,7 +5187,7 @@ class PlayerPreferences(
         }
     }
 
-    val subscriptionShortsExcludedChannels: GlowPlayer<Set<String>> =
+    val subscriptionShortsExcludedChannels: Flow<Set<String>> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SUBSCRIPTION_SHORTS_EXCLUDED_CHANNELS].orEmpty()
@@ -5205,14 +5205,14 @@ class PlayerPreferences(
         }
     }
 
-    val channelAutoDownloadEnabled: GlowPlayer<Boolean> =
+    val channelAutoDownloadEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data.map { it[DeviceKeys.CHANNEL_AUTO_DOWNLOAD_ENABLED] ?: false }
 
     suspend fun setChannelAutoDownloadEnabled(enabled: Boolean) {
         context.devicePreferencesDataStore.edit { it[DeviceKeys.CHANNEL_AUTO_DOWNLOAD_ENABLED] = enabled }
     }
 
-    val channelAutoDownloadQuality: GlowPlayer<DownloadBatchQuality> =
+    val channelAutoDownloadQuality: Flow<DownloadBatchQuality> =
         context.devicePreferencesDataStore.data.map {
             DownloadBatchQuality.fromStorage(it[DeviceKeys.CHANNEL_AUTO_DOWNLOAD_QUALITY])
         }
@@ -5222,7 +5222,7 @@ class PlayerPreferences(
     }
 
     /** The quality a playlist download sheet last downloaded at, which it opens on next time. */
-    val lastBatchDownloadQuality: GlowPlayer<DownloadBatchQuality> =
+    val lastBatchDownloadQuality: Flow<DownloadBatchQuality> =
         context.devicePreferencesDataStore.data.map {
             DownloadBatchQuality.fromStorage(it[DeviceKeys.LAST_BATCH_DOWNLOAD_QUALITY])
         }
@@ -5231,14 +5231,14 @@ class PlayerPreferences(
         context.devicePreferencesDataStore.edit { it[DeviceKeys.LAST_BATCH_DOWNLOAD_QUALITY] = quality.name }
     }
 
-    val channelAutoDownloadShorts: GlowPlayer<Boolean> =
+    val channelAutoDownloadShorts: Flow<Boolean> =
         context.devicePreferencesDataStore.data.map { it[DeviceKeys.CHANNEL_AUTO_DOWNLOAD_SHORTS] ?: false }
 
     suspend fun setChannelAutoDownloadShorts(enabled: Boolean) {
         context.devicePreferencesDataStore.edit { it[DeviceKeys.CHANNEL_AUTO_DOWNLOAD_SHORTS] = enabled }
     }
 
-    val channelAutoDownloadWifiOnly: GlowPlayer<Boolean> =
+    val channelAutoDownloadWifiOnly: Flow<Boolean> =
         context.devicePreferencesDataStore.data.map { it[DeviceKeys.CHANNEL_AUTO_DOWNLOAD_WIFI_ONLY] ?: true }
 
     suspend fun setChannelAutoDownloadWifiOnly(enabled: Boolean) {
@@ -5246,7 +5246,7 @@ class PlayerPreferences(
     }
 
     /** Channels whose new uploads download on their own while [channelAutoDownloadEnabled] is on. */
-    val autoDownloadChannels: GlowPlayer<Set<String>> =
+    val autoDownloadChannels: Flow<Set<String>> =
         context.playerPreferencesDataStore.data.map { it[Keys.AUTO_DOWNLOAD_CHANNELS].orEmpty() }
 
     suspend fun setChannelAutoDownload(
@@ -5261,7 +5261,7 @@ class PlayerPreferences(
     }
 
     /** New uploads waiting for Wi-Fi, each stored as [PendingChannelDownloads] encodes it. */
-    internal val channelAutoDownloadPending: GlowPlayer<Set<String>> =
+    internal val channelAutoDownloadPending: Flow<Set<String>> =
         context.playerPreferencesDataStore.data.map { it[Keys.CHANNEL_AUTO_DOWNLOAD_PENDING].orEmpty() }
 
     internal suspend fun addChannelAutoDownloadPending(entries: List<PendingChannelDownload>) {
@@ -5280,7 +5280,7 @@ class PlayerPreferences(
         }
     }
 
-    val upcomingVideoReminderIds: GlowPlayer<Set<String>> =
+    val upcomingVideoReminderIds: Flow<Set<String>> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.UPCOMING_VIDEO_REMINDER_IDS].orEmpty()
@@ -5300,7 +5300,7 @@ class PlayerPreferences(
     }
 
     /** The premiere reminders this profile set, with what it takes to queue them again. */
-    val upcomingReminders: GlowPlayer<List<UpcomingReminder>> =
+    val upcomingReminders: Flow<List<UpcomingReminder>> =
         context.playerPreferencesDataStore.data.map { preferences -> preferences.readReminders() }
 
     suspend fun saveUpcomingReminder(reminder: UpcomingReminder) {
@@ -5324,7 +5324,7 @@ class PlayerPreferences(
     }
 
     /** Opt-in: off by default, so the feed never hides anything unless the user asks for it. */
-    val hideUnplayableVideosFromSubscriptions: GlowPlayer<Boolean> =
+    val hideUnplayableVideosFromSubscriptions: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.HIDE_UNPLAYABLE_SUBSCRIPTIONS] ?: false
@@ -5336,7 +5336,7 @@ class PlayerPreferences(
         }
     }
 
-    val hideMembersOnly: GlowPlayer<Boolean> =
+    val hideMembersOnly: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HIDE_MEMBERS_ONLY] ?: false }
 
@@ -5351,7 +5351,7 @@ class PlayerPreferences(
      * unplayable). Recorded regardless of the filter toggle so that enabling
      * [hideUnplayableVideosFromSubscriptions] takes effect retroactively.
      */
-    val unplayableVideoIds: GlowPlayer<Set<String>> =
+    val unplayableVideoIds: Flow<Set<String>> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.UNPLAYABLE_VIDEO_IDS].decodeUnplayableIds()
@@ -5373,7 +5373,7 @@ class PlayerPreferences(
     }
 
     /** When each recently failed playback gave up, by video id; see [markPlaybackFailed]. */
-    val failedPlaybackMarks: GlowPlayer<Map<String, Long>> =
+    val failedPlaybackMarks: Flow<Map<String, Long>> =
         context.devicePreferencesDataStore.data
             .map { preferences -> decodeFailedPlaybackMarks(preferences[DeviceKeys.FAILED_PLAYBACK_VIDEO_IDS]) }
 
@@ -5408,7 +5408,7 @@ class PlayerPreferences(
     }
 
     /** The video and Shorts cache size in MB; 0 means unlimited. Stored under the original single-cache key. */
-    val mediaCacheSizeMb: GlowPlayer<Int> =
+    val mediaCacheSizeMb: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.MEDIA_CACHE_SIZE_MB] ?: MediaCacheSizes.DEFAULT_MEDIA_MB
@@ -5421,7 +5421,7 @@ class PlayerPreferences(
     }
 
     /** The song cache size in MB; 0 means unlimited. */
-    val musicCacheSizeMb: GlowPlayer<Int> =
+    val musicCacheSizeMb: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.MUSIC_CACHE_SIZE_MB] ?: MediaCacheSizes.DEFAULT_MEDIA_MB }
 
@@ -5432,7 +5432,7 @@ class PlayerPreferences(
     }
 
     /** The image cache size in MB; [MediaCacheSizes.ARTWORK_AUTOMATIC_MB] leaves it to Coil. */
-    val artworkCacheSizeMb: GlowPlayer<Int> =
+    val artworkCacheSizeMb: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.ARTWORK_CACHE_SIZE_MB] ?: MediaCacheSizes.ARTWORK_AUTOMATIC_MB }
 
@@ -5444,7 +5444,7 @@ class PlayerPreferences(
 
     // Show region picker globe icon in CategoriesScreen top bar
     // Selected app icon — component suffix string saved on each icon switch so it can be backed up/restored
-    val selectedAppIcon: GlowPlayer<String?> =
+    val selectedAppIcon: Flow<String?> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.APP_ICON_SUFFIX]
@@ -5462,7 +5462,7 @@ class PlayerPreferences(
      * [playlistId]'s own sort order. A playlist never sorted falls back to the single order older
      * versions kept for every playlist, so nothing changes until the person picks one.
      */
-    fun playlistSortOrder(playlistId: String): GlowPlayer<String> =
+    fun playlistSortOrder(playlistId: String): Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.PLAYLIST_SORT_ORDERS]
@@ -5486,7 +5486,7 @@ class PlayerPreferences(
         }
     }
 
-    val videoTitleMaxLines: GlowPlayer<Int> =
+    val videoTitleMaxLines: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.VIDEO_TITLE_MAX_LINES] ?: 1
@@ -5499,7 +5499,7 @@ class PlayerPreferences(
     }
 
     /** The hashtags, or the place, YouTube prints above a video's title (#2665). */
-    val videoHashtagsAboveTitle: GlowPlayer<Boolean> =
+    val videoHashtagsAboveTitle: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.VIDEO_HASHTAGS_ABOVE_TITLE] ?: true }
 
@@ -5510,11 +5510,11 @@ class PlayerPreferences(
     }
 
     /** The buttons under a video in the user's order, as comma-joined names; empty keeps the default order. */
-    val watchActionOrder: GlowPlayer<String> =
+    val watchActionOrder: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.WATCH_ACTION_ORDER] ?: "" }
 
-    val hiddenWatchActions: GlowPlayer<Set<String>> =
+    val hiddenWatchActions: Flow<Set<String>> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.HIDDEN_WATCH_ACTIONS] ?: emptySet() }
 
@@ -5538,7 +5538,7 @@ class PlayerPreferences(
      * Share also covers both copy buttons, which leave the row. On by default only for a profile made
      * after sharing moved up, so nobody's row changes under them.
      */
-    val combineShareActions: GlowPlayer<Boolean> =
+    val combineShareActions: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.COMBINE_SHARE_ACTIONS] ?: (preferences[WatchActionDefaultsMigration.UPGRADED] != true) }
 
@@ -5549,7 +5549,7 @@ class PlayerPreferences(
     }
 
     /** The action row shows icons alone, its labels in tooltips, so more buttons fit on screen. */
-    val iconOnlyWatchActions: GlowPlayer<Boolean> =
+    val iconOnlyWatchActions: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.WATCH_ACTIONS_ICON_ONLY] ?: false }
 
@@ -5560,7 +5560,7 @@ class PlayerPreferences(
     }
 
     /** Apps a link was shared to from this device, newest first, as flattened component names. */
-    val recentShareTargets: GlowPlayer<List<String>> =
+    val recentShareTargets: Flow<List<String>> =
         context.devicePreferencesDataStore.data
             .map { preferences -> RecentShareTargets.decode(preferences[DeviceKeys.RECENT_SHARE_TARGETS]) }
 
@@ -5586,7 +5586,7 @@ class PlayerPreferences(
     }
 
     // Video card inline like/dislike action buttons (default off)
-    val videoCardActionsEnabled: GlowPlayer<Boolean> =
+    val videoCardActionsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.VIDEO_CARD_ACTIONS_ENABLED] ?: false }
 
@@ -5597,7 +5597,7 @@ class PlayerPreferences(
     }
 
     // Video card inline mark-as-watched action controls (default off)
-    val videoCardMarkWatchedEnabled: GlowPlayer<Boolean> =
+    val videoCardMarkWatchedEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.VIDEO_CARD_MARK_WATCHED_ENABLED] ?: false }
 
@@ -5608,7 +5608,7 @@ class PlayerPreferences(
     }
 
     // Show app logo icon in home screen top bar (default on)
-    val showAppLogoIcon: GlowPlayer<Boolean> =
+    val showAppLogoIcon: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SHOW_APP_LOGO_ICON] ?: true }
 
@@ -5618,7 +5618,7 @@ class PlayerPreferences(
         }
     }
 
-    val showProfileInTopBar: GlowPlayer<Boolean> =
+    val showProfileInTopBar: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SHOW_PROFILE_IN_TOP_BAR] ?: true }
 
@@ -5628,7 +5628,7 @@ class PlayerPreferences(
         }
     }
 
-    val settingsInProfileMenu: GlowPlayer<Boolean> =
+    val settingsInProfileMenu: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SETTINGS_IN_PROFILE_MENU] ?: false }
 
@@ -5638,7 +5638,7 @@ class PlayerPreferences(
         }
     }
 
-    val showNotificationsInTopBar: GlowPlayer<Boolean> =
+    val showNotificationsInTopBar: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.SHOW_NOTIFICATIONS_IN_TOP_BAR] ?: true }
 
@@ -5649,7 +5649,7 @@ class PlayerPreferences(
     }
 
     // Screen-level view mode toggles
-    val searchIsGridMode: GlowPlayer<Boolean> =
+    val searchIsGridMode: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 screenLayoutFlag(preferences[Keys.SEARCH_IS_GRID_MODE], preferences[Keys.HOME_VIEW_MODE], flagMeansList = true)
@@ -5661,7 +5661,7 @@ class PlayerPreferences(
         }
     }
 
-    val channelIsGridView: GlowPlayer<Boolean> =
+    val channelIsGridView: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 screenLayoutFlag(preferences[Keys.CHANNEL_IS_GRID_VIEW], preferences[Keys.HOME_VIEW_MODE], flagMeansList = false)
@@ -5673,7 +5673,7 @@ class PlayerPreferences(
         }
     }
 
-    val categoriesIsListView: GlowPlayer<Boolean> =
+    val categoriesIsListView: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 screenLayoutFlag(preferences[Keys.CATEGORIES_IS_LIST_VIEW], preferences[Keys.HOME_VIEW_MODE], flagMeansList = true)
@@ -5685,7 +5685,7 @@ class PlayerPreferences(
         }
     }
 
-    val exploreStartCategory: GlowPlayer<ExploreStartCategory> =
+    val exploreStartCategory: Flow<ExploreStartCategory> =
         context.playerPreferencesDataStore.data
             .map { preferences -> ExploreStartCategory.fromString(preferences[Keys.EXPLORE_START_CATEGORY]) }
 
@@ -5696,7 +5696,7 @@ class PlayerPreferences(
     }
 
     /** The name of the [io.github.clientelitle.glowplayer.innertube.pages.explore.ExploreDestination] last opened. */
-    val exploreLastCategory: GlowPlayer<String?> =
+    val exploreLastCategory: Flow<String?> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.EXPLORE_LAST_CATEGORY] }
 
@@ -5708,7 +5708,7 @@ class PlayerPreferences(
 
     // Buffer Preferences - Optimized for fast startup while maintaining stability
     // These are the defaults that balance quick playback start with smooth streaming
-    val minBufferMs: GlowPlayer<Int> =
+    val minBufferMs: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.MIN_BUFFER_MS] ?: BufferProfile.STABLE.minBuffer
@@ -5720,7 +5720,7 @@ class PlayerPreferences(
         }
     }
 
-    val maxBufferMs: GlowPlayer<Int> =
+    val maxBufferMs: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.MAX_BUFFER_MS] ?: BufferProfile.STABLE.maxBuffer
@@ -5732,7 +5732,7 @@ class PlayerPreferences(
         }
     }
 
-    val bufferForPlaybackMs: GlowPlayer<Int> =
+    val bufferForPlaybackMs: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.BUFFER_FOR_PLAYBACK_MS] ?: BufferProfile.STABLE.playbackBuffer
@@ -5744,7 +5744,7 @@ class PlayerPreferences(
         }
     }
 
-    val bufferForPlaybackAfterRebufferMs: GlowPlayer<Int> =
+    val bufferForPlaybackAfterRebufferMs: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS] ?: BufferProfile.STABLE.rebufferBuffer
@@ -5756,7 +5756,7 @@ class PlayerPreferences(
         }
     }
 
-    val bufferProfile: GlowPlayer<BufferProfile> =
+    val bufferProfile: Flow<BufferProfile> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 BufferProfile.fromString(preferences[DeviceKeys.BUFFER_PROFILE] ?: "STABLE")
@@ -5777,7 +5777,7 @@ class PlayerPreferences(
     }
 
     /** Minutes of video written to the cache ahead of playback; 0 is off, -1 the whole video (#1696). */
-    val diskReadAheadMinutes: GlowPlayer<Int> =
+    val diskReadAheadMinutes: Flow<Int> =
         context.devicePreferencesDataStore.data.map { it[DeviceKeys.DISK_READ_AHEAD_MINUTES] ?: 0 }
 
     suspend fun setDiskReadAheadMinutes(minutes: Int) {
@@ -5785,14 +5785,14 @@ class PlayerPreferences(
     }
 
     /** The last bandwidth estimate per network type, encoded by `BandwidthSeeds`. */
-    val bandwidthSeeds: GlowPlayer<String> =
+    val bandwidthSeeds: Flow<String> =
         context.devicePreferencesDataStore.data.map { it[DeviceKeys.BANDWIDTH_SEEDS].orEmpty() }
 
     suspend fun setBandwidthSeeds(encoded: String) {
         context.devicePreferencesDataStore.edit { it[DeviceKeys.BANDWIDTH_SEEDS] = encoded }
     }
 
-    val diskReadAheadUnmeteredOnly: GlowPlayer<Boolean> =
+    val diskReadAheadUnmeteredOnly: Flow<Boolean> =
         context.devicePreferencesDataStore.data.map { it[DeviceKeys.DISK_READ_AHEAD_UNMETERED_ONLY] ?: true }
 
     suspend fun setDiskReadAheadUnmeteredOnly(enabled: Boolean) {
@@ -5800,7 +5800,7 @@ class PlayerPreferences(
     }
 
     // Download Preferences
-    val downloadThreads: GlowPlayer<Int> =
+    val downloadThreads: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 (preferences[DeviceKeys.DOWNLOAD_THREADS] ?: 3).coerceIn(1, MAX_DOWNLOAD_THREADS)
@@ -5813,7 +5813,7 @@ class PlayerPreferences(
     }
 
     /** How many downloads transfer at the same time. */
-    val concurrentDownloads: GlowPlayer<Int> =
+    val concurrentDownloads: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 (preferences[DeviceKeys.CONCURRENT_DOWNLOADS] ?: DEFAULT_CONCURRENT_DOWNLOADS).coerceIn(1, MAX_CONCURRENT_DOWNLOADS)
@@ -5826,7 +5826,7 @@ class PlayerPreferences(
     }
 
     // Download dialog style (Classic full dialog vs new Compact dialog)
-    val downloadDialogStyle: GlowPlayer<DownloadDialogStyle> =
+    val downloadDialogStyle: Flow<DownloadDialogStyle> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 runCatching { DownloadDialogStyle.valueOf(preferences[DeviceKeys.DOWNLOAD_DIALOG_STYLE] ?: DownloadDialogStyle.FULL.name) }
@@ -5840,7 +5840,7 @@ class PlayerPreferences(
     }
 
     /** Download opens the download menu; off, it downloads the default choice at once. */
-    val downloadAskEveryTime: GlowPlayer<Boolean> =
+    val downloadAskEveryTime: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.DOWNLOAD_ASK_EVERY_TIME] ?: true }
 
@@ -5851,7 +5851,7 @@ class PlayerPreferences(
     }
 
     /** The space used and free, shown at the top of the Downloads page. */
-    val downloadsStorageCard: GlowPlayer<Boolean> =
+    val downloadsStorageCard: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.DOWNLOADS_STORAGE_CARD] ?: true }
 
@@ -5862,7 +5862,7 @@ class PlayerPreferences(
     }
 
     /** Delete in the Downloads menus asks first; a swipe never does, its snackbar can undo it. */
-    val downloadsConfirmDelete: GlowPlayer<Boolean> =
+    val downloadsConfirmDelete: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.DOWNLOADS_CONFIRM_DELETE] ?: true }
 
@@ -5873,7 +5873,7 @@ class PlayerPreferences(
     }
 
     /** Whether a video the viewer opens is also saved for offline, and on which networks. */
-    val autoDownloadOpenedVideos: GlowPlayer<AutoDownloadMode> =
+    val autoDownloadOpenedVideos: Flow<AutoDownloadMode> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 runCatching { AutoDownloadMode.valueOf(preferences[DeviceKeys.AUTO_DOWNLOAD_OPENED_VIDEOS] ?: AutoDownloadMode.OFF.name) }
@@ -5887,16 +5887,16 @@ class PlayerPreferences(
     }
 
     // Remembered last-used download options (used by the compact dialog to preselect).
-    val lastDownloadType: GlowPlayer<String?> =
+    val lastDownloadType: Flow<String?> =
         context.devicePreferencesDataStore.data
             .map { it[DeviceKeys.LAST_DOWNLOAD_TYPE] }
-    val lastDownloadHeight: GlowPlayer<Int?> =
+    val lastDownloadHeight: Flow<Int?> =
         context.devicePreferencesDataStore.data
             .map { it[DeviceKeys.LAST_DOWNLOAD_HEIGHT] }
-    val lastDownloadCodec: GlowPlayer<String?> =
+    val lastDownloadCodec: Flow<String?> =
         context.devicePreferencesDataStore.data
             .map { it[DeviceKeys.LAST_DOWNLOAD_CODEC] }
-    val lastDownloadAudioLabel: GlowPlayer<String?> =
+    val lastDownloadAudioLabel: Flow<String?> =
         context.devicePreferencesDataStore.data
             .map { it[DeviceKeys.LAST_DOWNLOAD_AUDIO_LABEL] }
 
@@ -5919,7 +5919,7 @@ class PlayerPreferences(
     }
 
     /** The subtitle language last chosen in the download dialog; blank for none, null if never chosen. */
-    val lastDownloadSubtitleLanguage: GlowPlayer<String?> =
+    val lastDownloadSubtitleLanguage: Flow<String?> =
         context.devicePreferencesDataStore.data
             .map { it[DeviceKeys.LAST_DOWNLOAD_SUBTITLE_LANGUAGE] }
 
@@ -5928,7 +5928,7 @@ class PlayerPreferences(
     }
 
     /** Whether downloads started without the dialog save a subtitle file in the preferred language. */
-    val downloadSubtitleFile: GlowPlayer<Boolean> =
+    val downloadSubtitleFile: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { it[DeviceKeys.DOWNLOAD_SUBTITLE_FILE] ?: false }
 
@@ -5936,7 +5936,7 @@ class PlayerPreferences(
         context.devicePreferencesDataStore.edit { it[DeviceKeys.DOWNLOAD_SUBTITLE_FILE] = enabled }
     }
 
-    val downloadOverWifiOnly: GlowPlayer<Boolean> =
+    val downloadOverWifiOnly: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.DOWNLOAD_OVER_WIFI_ONLY] ?: false
@@ -5948,7 +5948,7 @@ class PlayerPreferences(
         }
     }
 
-    val defaultDownloadQuality: GlowPlayer<VideoQuality> =
+    val defaultDownloadQuality: Flow<VideoQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 VideoQuality.fromString(preferences[DeviceKeys.DEFAULT_DOWNLOAD_QUALITY] ?: "720p")
@@ -5960,7 +5960,7 @@ class PlayerPreferences(
         }
     }
 
-    val defaultDownloadCodec: GlowPlayer<VideoCodec> =
+    val defaultDownloadCodec: Flow<VideoCodec> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 VideoCodec.fromString(preferences[DeviceKeys.DEFAULT_DOWNLOAD_CODEC] ?: VideoCodec.AUTO.label)
@@ -5973,7 +5973,7 @@ class PlayerPreferences(
     }
 
     /** The audio quality songs are downloaded in, apart from the streaming one; there is no Auto. */
-    val musicDownloadQuality: GlowPlayer<MusicAudioQuality> =
+    val musicDownloadQuality: Flow<MusicAudioQuality> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.MUSIC_DOWNLOAD_QUALITY]
@@ -5989,7 +5989,7 @@ class PlayerPreferences(
     }
 
     /** What the one pass that tagged older downloads did, once it has run; null before. */
-    val downloadRetagResult: GlowPlayer<RetagResult?> =
+    val downloadRetagResult: Flow<RetagResult?> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.DOWNLOAD_RETAG_RESULT]
@@ -6008,7 +6008,7 @@ class PlayerPreferences(
     }
 
     /** The folder video downloads go to; unset means the default folder. */
-    val downloadLocation: GlowPlayer<DownloadLocation> =
+    val downloadLocation: Flow<DownloadLocation> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 DownloadLocation(preferences[DeviceKeys.DOWNLOAD_LOCATION], preferences[DeviceKeys.DOWNLOAD_LOCATION_TREE])
@@ -6022,7 +6022,7 @@ class PlayerPreferences(
     }
 
     /** The folder music downloads go to; unset means they follow [downloadLocation]. */
-    val musicDownloadLocation: GlowPlayer<DownloadLocation> =
+    val musicDownloadLocation: Flow<DownloadLocation> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 DownloadLocation(preferences[DeviceKeys.MUSIC_DOWNLOAD_LOCATION], preferences[DeviceKeys.MUSIC_DOWNLOAD_LOCATION_TREE])
@@ -6042,7 +6042,7 @@ class PlayerPreferences(
         if (value.isNullOrBlank()) remove(key) else this[key] = value
     }
 
-    val proxyEnabled: GlowPlayer<Boolean> =
+    val proxyEnabled: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.PROXY_ENABLED] ?: false
@@ -6054,7 +6054,7 @@ class PlayerPreferences(
         }
     }
 
-    val proxyType: GlowPlayer<AppProxyType> =
+    val proxyType: Flow<AppProxyType> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 AppProxyType.fromStorageValue(preferences[DeviceKeys.PROXY_TYPE])
@@ -6066,7 +6066,7 @@ class PlayerPreferences(
         }
     }
 
-    val proxyHost: GlowPlayer<String> =
+    val proxyHost: Flow<String> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.PROXY_HOST].orEmpty()
@@ -6078,7 +6078,7 @@ class PlayerPreferences(
         }
     }
 
-    val proxyPort: GlowPlayer<Int> =
+    val proxyPort: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.PROXY_PORT] ?: 8080
@@ -6090,7 +6090,7 @@ class PlayerPreferences(
         }
     }
 
-    val proxyUsername: GlowPlayer<String> =
+    val proxyUsername: Flow<String> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.PROXY_USERNAME].orEmpty()
@@ -6102,7 +6102,7 @@ class PlayerPreferences(
         }
     }
 
-    val proxyConfig: GlowPlayer<AppProxyConfig> =
+    val proxyConfig: Flow<AppProxyConfig> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 AppProxyConfig(
@@ -6136,7 +6136,7 @@ class PlayerPreferences(
     }
 
     // Return YouTube Dislikes
-    val rytdEnabled: GlowPlayer<Boolean> =
+    val rytdEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.RYTD_ENABLED] ?: true
@@ -6149,7 +6149,7 @@ class PlayerPreferences(
     }
 
     // Surface timeout
-    val surfaceReadyTimeoutMs: GlowPlayer<Long> =
+    val surfaceReadyTimeoutMs: Flow<Long> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.SURFACE_READY_TIMEOUT_MS] ?: 1500L // Default 1.5s
@@ -6162,7 +6162,7 @@ class PlayerPreferences(
     }
 
     // Lyrics Provider ordering and enable/disable
-    val lyricsProviderOrder: GlowPlayer<String> =
+    val lyricsProviderOrder: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.LYRICS_PROVIDER_ORDER] ?: ""
@@ -6191,7 +6191,7 @@ class PlayerPreferences(
             "Limusic" to Keys.LYRICS_PROVIDER_ENABLED_LIMUSIC,
         )
 
-    fun isLyricsProviderEnabled(providerName: String): GlowPlayer<Boolean> =
+    fun isLyricsProviderEnabled(providerName: String): Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { preferences ->
             val key = providerEnabledKeys[providerName] ?: return@map true
             preferences[key] ?: true
@@ -6207,12 +6207,12 @@ class PlayerPreferences(
         }
     }
 
-    fun allLyricsProviderEnabledStates(): GlowPlayer<Map<String, Boolean>> =
+    fun allLyricsProviderEnabledStates(): Flow<Map<String, Boolean>> =
         context.playerPreferencesDataStore.data.map { preferences ->
             providerEnabledKeys.mapValues { (_, key) -> preferences[key] ?: true }
         }
 
-    val lyricsTextAlign: GlowPlayer<String> =
+    val lyricsTextAlign: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.LYRICS_TEXT_ALIGN] ?: LYRICS_ALIGN_CENTER
@@ -6224,28 +6224,28 @@ class PlayerPreferences(
         }
     }
 
-    val lyricsShowTranslation: GlowPlayer<Boolean> =
+    val lyricsShowTranslation: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_SHOW_TRANSLATION] ?: true }
 
     suspend fun setLyricsShowTranslation(show: Boolean) {
         context.playerPreferencesDataStore.edit { it[Keys.LYRICS_SHOW_TRANSLATION] = show }
     }
 
-    val lyricsShowRomanization: GlowPlayer<Boolean> =
+    val lyricsShowRomanization: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_SHOW_ROMANIZATION] ?: true }
 
     suspend fun setLyricsShowRomanization(show: Boolean) {
         context.playerPreferencesDataStore.edit { it[Keys.LYRICS_SHOW_ROMANIZATION] = show }
     }
 
-    val lyricsOnLockScreen: GlowPlayer<Boolean> =
+    val lyricsOnLockScreen: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_ON_LOCK_SCREEN] ?: false }
 
     suspend fun setLyricsOnLockScreen(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { it[Keys.LYRICS_ON_LOCK_SCREEN] = enabled }
     }
 
-    val lyricsInMiniPlayer: GlowPlayer<Boolean> =
+    val lyricsInMiniPlayer: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_IN_MINI_PLAYER] ?: false }
 
     suspend fun setLyricsInMiniPlayer(enabled: Boolean) {
@@ -6253,7 +6253,7 @@ class PlayerPreferences(
     }
 
     /** Whether the immersive player's lyrics button shows lyrics over the cover instead of opening the sheet. */
-    val immersiveLyricsOnCover: GlowPlayer<Boolean> =
+    val immersiveLyricsOnCover: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.IMMERSIVE_LYRICS_ON_COVER] ?: false }
 
     suspend fun setImmersiveLyricsOnCover(enabled: Boolean) {
@@ -6261,7 +6261,7 @@ class PlayerPreferences(
     }
 
     /** What lyrics on the cover do to Immersive Artwork behind them. */
-    val musicLyricsBackdrop: GlowPlayer<LyricsBackdrop> =
+    val musicLyricsBackdrop: Flow<LyricsBackdrop> =
         context.playerPreferencesDataStore.data.map { LyricsBackdrop.fromStored(it[Keys.MUSIC_LYRICS_BACKDROP]) }
 
     suspend fun setMusicLyricsBackdrop(backdrop: LyricsBackdrop) {
@@ -6269,7 +6269,7 @@ class PlayerPreferences(
     }
 
     /** Which colour sung lyrics take in the music player. */
-    val musicLyricsColour: GlowPlayer<LyricsColour> =
+    val musicLyricsColour: Flow<LyricsColour> =
         context.playerPreferencesDataStore.data.map { LyricsColour.fromStored(it[Keys.MUSIC_LYRICS_COLOUR]) }
 
     suspend fun setMusicLyricsColour(colour: LyricsColour) {
@@ -6277,7 +6277,7 @@ class PlayerPreferences(
     }
 
     /** How Immersive Artwork draws the art: covering the screen, fading out, centred, whole, or over its own reflection. */
-    val immersiveArtworkLook: GlowPlayer<ImmersiveArtworkLook> =
+    val immersiveArtworkLook: Flow<ImmersiveArtworkLook> =
         context.playerPreferencesDataStore.data
             .map {
                 ImmersiveLookSettings.look(
@@ -6292,7 +6292,7 @@ class PlayerPreferences(
     }
 
     /** Whether Immersive Artwork darkens the art behind the controls, in every look but Fill. */
-    val immersiveShade: GlowPlayer<Boolean> =
+    val immersiveShade: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map {
                 ImmersiveLookSettings.shade(
@@ -6307,7 +6307,7 @@ class PlayerPreferences(
     }
 
     /** What Immersive Artwork shows around and below the art: its blurred copy, the cover's colours, plain ground, Liquid or Blur + gradient. */
-    val immersiveBehindArt: GlowPlayer<ImmersiveBehindArt> =
+    val immersiveBehindArt: Flow<ImmersiveBehindArt> =
         context.playerPreferencesDataStore.data.map { ImmersiveBehindArt.fromStored(it[Keys.IMMERSIVE_BEHIND_ART]) }
 
     suspend fun setImmersiveBehindArt(behind: ImmersiveBehindArt) {
@@ -6315,7 +6315,7 @@ class PlayerPreferences(
     }
 
     /** Whether the Reflection look's mirror follows animated artwork as it plays, instead of mirroring the still cover. */
-    val immersiveMovingReflection: GlowPlayer<Boolean> =
+    val immersiveMovingReflection: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.IMMERSIVE_MOVING_REFLECTION] ?: false }
 
     suspend fun setImmersiveMovingReflection(enabled: Boolean) {
@@ -6323,7 +6323,7 @@ class PlayerPreferences(
     }
 
     /** Whether the full music player shows the line being sung under the title, as the lock screen does. */
-    val musicPlayerLyricLine: GlowPlayer<Boolean> =
+    val musicPlayerLyricLine: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.MUSIC_PLAYER_LYRIC_LINE] ?: false }
 
     suspend fun setMusicPlayerLyricLine(enabled: Boolean) {
@@ -6331,7 +6331,7 @@ class PlayerPreferences(
     }
 
     /** Whether the music player's top bar drops "Now playing" and the playing-from line (#2649). */
-    val musicPlayerHideTitle: GlowPlayer<Boolean> =
+    val musicPlayerHideTitle: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.MUSIC_PLAYER_HIDE_TITLE] ?: false }
 
     suspend fun setMusicPlayerHideTitle(enabled: Boolean) {
@@ -6339,7 +6339,7 @@ class PlayerPreferences(
     }
 
     /** Whether the song title takes the controls' accent colour instead of the plain text colour (#2439). */
-    val musicPlayerAccentTitle: GlowPlayer<Boolean> =
+    val musicPlayerAccentTitle: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.MUSIC_PLAYER_ACCENT_TITLE] ?: false }
 
     suspend fun setMusicPlayerAccentTitle(enabled: Boolean) {
@@ -6347,7 +6347,7 @@ class PlayerPreferences(
     }
 
     /** What a tap on the full music player's cover does. */
-    val musicCoverTap: GlowPlayer<MusicCoverTap> =
+    val musicCoverTap: Flow<MusicCoverTap> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { MusicCoverTap.valueOf(preferences[Keys.MUSIC_COVER_TAP] ?: MusicCoverTap.FULLSCREEN.name) }
@@ -6361,7 +6361,7 @@ class PlayerPreferences(
     }
 
     /** How the full music player draws its transport and action buttons. */
-    val musicButtonStyle: GlowPlayer<MusicButtonStyle> =
+    val musicButtonStyle: Flow<MusicButtonStyle> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching { MusicButtonStyle.valueOf(preferences[Keys.MUSIC_BUTTON_STYLE] ?: MusicButtonStyle.MODERN.name) }
@@ -6375,7 +6375,7 @@ class PlayerPreferences(
     }
 
     /** Whether lyrics are looked up only when the player or its lyrics open, or for lock screen lyrics. */
-    val lyricsOnDemand: GlowPlayer<Boolean> =
+    val lyricsOnDemand: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_ON_DEMAND] ?: false }
 
     suspend fun setLyricsOnDemand(enabled: Boolean) {
@@ -6383,7 +6383,7 @@ class PlayerPreferences(
     }
 
     /** How late lock screen lines appear, in milliseconds. Below zero they appear early. */
-    val lyricsOnLockScreenDelayMs: GlowPlayer<Int> =
+    val lyricsOnLockScreenDelayMs: Flow<Int> =
         context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_ON_LOCK_SCREEN_DELAY_MS] ?: 0 }
 
     suspend fun setLyricsOnLockScreenDelayMs(delayMs: Int) {
@@ -6391,7 +6391,7 @@ class PlayerPreferences(
     }
 
     /** Whether lyrics skip a music video's non-music parts. Each song played is looked up on SponsorBlock while on. */
-    val lyricsSponsorBlockTiming: GlowPlayer<Boolean> =
+    val lyricsSponsorBlockTiming: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_SPONSORBLOCK_TIMING] ?: false }
 
     suspend fun setLyricsSponsorBlockTiming(enabled: Boolean) {
@@ -6399,7 +6399,7 @@ class PlayerPreferences(
     }
 
     /** Whether lyrics in other scripts get a Latin-script line made on the device when the source has none. */
-    val lyricsAutoRomanize: GlowPlayer<Boolean> =
+    val lyricsAutoRomanize: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_AUTO_ROMANIZE] ?: false }
 
     suspend fun setLyricsAutoRomanize(enabled: Boolean) {
@@ -6407,7 +6407,7 @@ class PlayerPreferences(
     }
 
     /** Whether a line's Latin-script version takes the place of the original instead of sitting under it. */
-    val lyricsRomanizationOnly: GlowPlayer<Boolean> =
+    val lyricsRomanizationOnly: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_ROMANIZATION_ONLY] ?: false }
 
     suspend fun setLyricsRomanizationOnly(enabled: Boolean) {
@@ -6415,28 +6415,28 @@ class PlayerPreferences(
     }
 
     /** Whether the open music player holds the screen on while a song plays. */
-    val musicKeepScreenOn: GlowPlayer<Boolean> =
+    val musicKeepScreenOn: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.MUSIC_KEEP_SCREEN_ON] ?: true }
 
     suspend fun setMusicKeepScreenOn(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { it[Keys.MUSIC_KEEP_SCREEN_ON] = enabled }
     }
 
-    val lyricsBackground: GlowPlayer<LyricsBackgroundStyle> =
+    val lyricsBackground: Flow<LyricsBackgroundStyle> =
         context.playerPreferencesDataStore.data.map { LyricsBackgroundStyle.fromStored(it[Keys.LYRICS_BACKGROUND]) }
 
     suspend fun setLyricsBackground(style: LyricsBackgroundStyle) {
         context.playerPreferencesDataStore.edit { it[Keys.LYRICS_BACKGROUND] = style.name }
     }
 
-    val lyricsBlurOtherLines: GlowPlayer<Boolean> =
+    val lyricsBlurOtherLines: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_BLUR_OTHER_LINES] ?: true }
 
     suspend fun setLyricsBlurOtherLines(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { it[Keys.LYRICS_BLUR_OTHER_LINES] = enabled }
     }
 
-    val lyricsAnimationStyle: GlowPlayer<LyricsAnimationStyle> =
+    val lyricsAnimationStyle: Flow<LyricsAnimationStyle> =
         context.playerPreferencesDataStore.data.map { preferences ->
             runCatching { LyricsAnimationStyle.valueOf(preferences[Keys.LYRICS_ANIMATION_STYLE] ?: LyricsAnimationStyle.CADENCE.name) }
                 .getOrDefault(LyricsAnimationStyle.CADENCE)
@@ -6446,7 +6446,7 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.edit { it[Keys.LYRICS_ANIMATION_STYLE] = style.name }
     }
 
-    val lyricsGlow: GlowPlayer<LyricsGlow> =
+    val lyricsGlow: Flow<LyricsGlow> =
         context.playerPreferencesDataStore.data.map { preferences ->
             runCatching { LyricsGlow.valueOf(preferences[Keys.LYRICS_GLOW] ?: LyricsGlow.NORMAL.name) }.getOrDefault(LyricsGlow.NORMAL)
         }
@@ -6457,7 +6457,7 @@ class PlayerPreferences(
 
     // ========== MINI PLAYER PREFERENCES ==========
 
-    val miniPlayerScale: GlowPlayer<Float> =
+    val miniPlayerScale: Flow<Float> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.MINI_PLAYER_SCALE] ?: 0.45f
@@ -6469,7 +6469,7 @@ class PlayerPreferences(
         }
     }
 
-    val miniPlayerContinueWatchingEnabled: GlowPlayer<Boolean> =
+    val miniPlayerContinueWatchingEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.MINI_PLAYER_CONTINUE_WATCHING_ENABLED] ?: true
@@ -6482,7 +6482,7 @@ class PlayerPreferences(
     }
 
     /** The restored mini player the viewer closed, as `videoId@positionMs`; it stays away until that video moves on. */
-    val continueWatchingDismissed: GlowPlayer<String?> =
+    val continueWatchingDismissed: Flow<String?> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.CONTINUE_WATCHING_DISMISSED] }
 
@@ -6492,7 +6492,7 @@ class PlayerPreferences(
         }
     }
 
-    val minimizeToAudioBar: GlowPlayer<Boolean> =
+    val minimizeToAudioBar: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.MINIMIZE_TO_AUDIO_BAR] ?: false
@@ -6504,7 +6504,7 @@ class PlayerPreferences(
         }
     }
 
-    val showRestoredMusicMiniPlayer: GlowPlayer<Boolean> =
+    val showRestoredMusicMiniPlayer: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.SHOW_RESTORED_MUSIC_MINI_PLAYER] ?: true
@@ -6517,7 +6517,7 @@ class PlayerPreferences(
     }
 
     /** Whether starting a song opens the full player; off keeps it in the mini player. */
-    val openMusicPlayerOnPlay: GlowPlayer<Boolean> =
+    val openMusicPlayerOnPlay: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.OPEN_MUSIC_PLAYER_ON_PLAY] ?: false
@@ -6529,7 +6529,7 @@ class PlayerPreferences(
         }
     }
 
-    val playDuringCalls: GlowPlayer<Boolean> =
+    val playDuringCalls: Flow<Boolean> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 preferences[DeviceKeys.PLAY_DURING_CALLS] ?: false
@@ -6541,7 +6541,7 @@ class PlayerPreferences(
         }
     }
 
-    val miniPlayerShowSkipControls: GlowPlayer<Boolean> =
+    val miniPlayerShowSkipControls: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.MINI_PLAYER_SHOW_SKIP_CONTROLS] ?: false
@@ -6553,7 +6553,7 @@ class PlayerPreferences(
         }
     }
 
-    val miniPlayerShowNextPrevControls: GlowPlayer<Boolean> =
+    val miniPlayerShowNextPrevControls: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 preferences[Keys.MINI_PLAYER_SHOW_NEXT_PREV_CONTROLS] ?: false
@@ -6566,7 +6566,7 @@ class PlayerPreferences(
     }
 
     /** Whether the floating mini player shows a button for the video queue. */
-    val miniPlayerQueueButton: GlowPlayer<Boolean> =
+    val miniPlayerQueueButton: Flow<Boolean> =
         context.playerPreferencesDataStore.data.map { it[Keys.MINI_PLAYER_QUEUE_BUTTON] ?: false }
 
     suspend fun setMiniPlayerQueueButton(show: Boolean) {
@@ -6574,7 +6574,7 @@ class PlayerPreferences(
     }
 
     /** What swiping the music bar or the background video bar to the left does. */
-    val miniBarSwipeLeftAction: GlowPlayer<MiniBarSwipeAction> =
+    val miniBarSwipeLeftAction: Flow<MiniBarSwipeAction> =
         context.devicePreferencesDataStore.data
             .map { preferences -> MiniBarSwipeAction.fromString(preferences[DeviceKeys.MINI_BAR_SWIPE_LEFT_ACTION]) }
 
@@ -6585,7 +6585,7 @@ class PlayerPreferences(
     }
 
     /** What swiping the music bar or the background video bar to the right does. */
-    val miniBarSwipeRightAction: GlowPlayer<MiniBarSwipeAction> =
+    val miniBarSwipeRightAction: Flow<MiniBarSwipeAction> =
         context.devicePreferencesDataStore.data
             .map { preferences -> MiniBarSwipeAction.fromString(preferences[DeviceKeys.MINI_BAR_SWIPE_RIGHT_ACTION]) }
 
@@ -6596,7 +6596,7 @@ class PlayerPreferences(
     }
 
     /** What swiping a song in the music queue to the left does. */
-    val queueSwipeLeftAction: GlowPlayer<QueueSwipeAction> =
+    val queueSwipeLeftAction: Flow<QueueSwipeAction> =
         context.devicePreferencesDataStore.data
             .map { preferences -> QueueSwipeAction.fromString(preferences[DeviceKeys.QUEUE_SWIPE_LEFT_ACTION], QueueSwipeAction.PLAY_NEXT) }
 
@@ -6607,7 +6607,7 @@ class PlayerPreferences(
     }
 
     /** What swiping a song in the music queue to the right does. */
-    val queueSwipeRightAction: GlowPlayer<QueueSwipeAction> =
+    val queueSwipeRightAction: Flow<QueueSwipeAction> =
         context.devicePreferencesDataStore.data
             .map { preferences -> QueueSwipeAction.fromString(preferences[DeviceKeys.QUEUE_SWIPE_RIGHT_ACTION], QueueSwipeAction.REMOVE) }
 
@@ -6618,7 +6618,7 @@ class PlayerPreferences(
     }
 
     /** What swiping a video in one of the viewer's playlists to the left and to the right does. */
-    val playlistSwipeActions: GlowPlayer<PlaylistSwipes> =
+    val playlistSwipeActions: Flow<PlaylistSwipes> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 PlaylistSwipes(
@@ -6639,73 +6639,73 @@ class PlayerPreferences(
         }
     }
 
-    // DEEP GLOWPLAYER (INCOGNITO / NO-ENGINE) MODE
+    // DEEP FLOW (INCOGNITO / NO-ENGINE) MODE
 
-    val deepGlowPlayerActive: GlowPlayer<Boolean> =
+    val deepFlowActive: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_GLOWPLAYER_ACTIVE] ?: false }
+            .map { preferences -> preferences[Keys.DEEP_FLOW_ACTIVE] ?: false }
 
-    val deepGlowPlayerActivatedAt: GlowPlayer<Long> =
+    val deepFlowActivatedAt: Flow<Long> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_GLOWPLAYER_ACTIVATED_AT] ?: 0L }
+            .map { preferences -> preferences[Keys.DEEP_FLOW_ACTIVATED_AT] ?: 0L }
 
-    val deepGlowPlayerExpireHours: GlowPlayer<Int> =
+    val deepFlowExpireHours: Flow<Int> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_GLOWPLAYER_EXPIRE_HOURS] ?: 4 }
+            .map { preferences -> preferences[Keys.DEEP_FLOW_EXPIRE_HOURS] ?: 4 }
 
-    val deepGlowPlayerSaveToHistory: GlowPlayer<Boolean> =
+    val deepFlowSaveToHistory: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_GLOWPLAYER_SAVE_HISTORY] ?: false }
+            .map { preferences -> preferences[Keys.DEEP_FLOW_SAVE_HISTORY] ?: false }
 
-    suspend fun setDeepGlowPlayerSaveToHistory(enabled: Boolean) {
+    suspend fun setDeepFlowSaveToHistory(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.DEEP_GLOWPLAYER_SAVE_HISTORY] = enabled
+            preferences[Keys.DEEP_FLOW_SAVE_HISTORY] = enabled
         }
     }
 
-    suspend fun isDeepGlowPlayerSaveToHistoryEnabled(): Boolean =
-        context.playerPreferencesDataStore.data.first()[Keys.DEEP_GLOWPLAYER_SAVE_HISTORY] ?: false
+    suspend fun isDeepFlowSaveToHistoryEnabled(): Boolean =
+        context.playerPreferencesDataStore.data.first()[Keys.DEEP_FLOW_SAVE_HISTORY] ?: false
 
-    val deepGlowPlayerScrobble: GlowPlayer<Boolean> =
+    val deepFlowScrobble: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_GLOWPLAYER_SCROBBLE] ?: false }
+            .map { preferences -> preferences[Keys.DEEP_FLOW_SCROBBLE] ?: false }
 
-    suspend fun setDeepGlowPlayerScrobble(enabled: Boolean) {
+    suspend fun setDeepFlowScrobble(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.DEEP_GLOWPLAYER_SCROBBLE] = enabled
+            preferences[Keys.DEEP_FLOW_SCROBBLE] = enabled
         }
     }
 
-    /** Off by default: the search screen shows its Deep GlowPlayer switch only once this is turned on. */
-    val deepGlowPlayerOnSearch: GlowPlayer<Boolean> =
+    /** Off by default: the search screen shows its Deep Flow switch only once this is turned on. */
+    val deepFlowOnSearch: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_GLOWPLAYER_ON_SEARCH] ?: false }
+            .map { preferences -> preferences[Keys.DEEP_FLOW_ON_SEARCH] ?: false }
 
-    suspend fun setDeepGlowPlayerOnSearch(enabled: Boolean) {
+    suspend fun setDeepFlowOnSearch(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.DEEP_GLOWPLAYER_ON_SEARCH] = enabled
+            preferences[Keys.DEEP_FLOW_ON_SEARCH] = enabled
         }
     }
 
-    suspend fun setDeepGlowPlayerActive(enabled: Boolean) {
+    suspend fun setDeepFlowActive(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.DEEP_GLOWPLAYER_ACTIVE] = enabled
+            preferences[Keys.DEEP_FLOW_ACTIVE] = enabled
             if (enabled) {
-                preferences[Keys.DEEP_GLOWPLAYER_ACTIVATED_AT] = System.currentTimeMillis()
+                preferences[Keys.DEEP_FLOW_ACTIVATED_AT] = System.currentTimeMillis()
             } else {
-                preferences[Keys.DEEP_GLOWPLAYER_ACTIVATED_AT] = 0L
+                preferences[Keys.DEEP_FLOW_ACTIVATED_AT] = 0L
             }
         }
     }
 
-    suspend fun setDeepGlowPlayerExpireHours(hours: Int) {
+    suspend fun setDeepFlowExpireHours(hours: Int) {
         context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.DEEP_GLOWPLAYER_EXPIRE_HOURS] = hours
+            preferences[Keys.DEEP_FLOW_EXPIRE_HOURS] = hours
         }
     }
 
     // AUTO-BACKUP SETTINGS
-    val autoBackupFrequency: GlowPlayer<LocalDataManager.AutoBackupFrequency> =
+    val autoBackupFrequency: Flow<LocalDataManager.AutoBackupFrequency> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 runCatching {
@@ -6721,7 +6721,7 @@ class PlayerPreferences(
         }
     }
 
-    val autoBackupFolderUri: GlowPlayer<String?> =
+    val autoBackupFolderUri: Flow<String?> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.AUTO_BACKUP_FOLDER_URI]?.takeIf { it.isNotBlank() } }
 
@@ -6735,7 +6735,7 @@ class PlayerPreferences(
         }
     }
 
-    val autoBackupType: GlowPlayer<LocalDataManager.AutoBackupType> =
+    val autoBackupType: Flow<LocalDataManager.AutoBackupType> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
                 runCatching {
@@ -6751,21 +6751,21 @@ class PlayerPreferences(
         }
     }
 
-    /** Whether a watch may be written to history: paused history and Deep GlowPlayer both stop it. */
+    /** Whether a watch may be written to history: paused history and Deep Flow both stop it. */
     suspend fun isWatchHistorySavingBlocked(): Boolean =
-        watchHistoryPaused.first() || (isDeepGlowPlayerCurrentlyActive() && !isDeepGlowPlayerSaveToHistoryEnabled())
+        watchHistoryPaused.first() || (isDeepFlowCurrentlyActive() && !isDeepFlowSaveToHistoryEnabled())
 
-    suspend fun isDeepGlowPlayerCurrentlyActive(): Boolean {
+    suspend fun isDeepFlowCurrentlyActive(): Boolean {
         val prefs = context.playerPreferencesDataStore.data.first()
-        val active = prefs[Keys.DEEP_GLOWPLAYER_ACTIVE] ?: false
+        val active = prefs[Keys.DEEP_FLOW_ACTIVE] ?: false
         if (!active) return false
-        val activatedAt = prefs[Keys.DEEP_GLOWPLAYER_ACTIVATED_AT] ?: 0L
-        val expireHours = prefs[Keys.DEEP_GLOWPLAYER_EXPIRE_HOURS] ?: 4
-        if (expireHours == DEEP_GLOWPLAYER_NEVER_EXPIRES_HOURS) return true
+        val activatedAt = prefs[Keys.DEEP_FLOW_ACTIVATED_AT] ?: 0L
+        val expireHours = prefs[Keys.DEEP_FLOW_EXPIRE_HOURS] ?: 4
+        if (expireHours == DEEP_FLOW_NEVER_EXPIRES_HOURS) return true
         val elapsedHours = (System.currentTimeMillis() - activatedAt) / 3_600_000.0
         val stillActive = elapsedHours < expireHours
         if (!stillActive) {
-            setDeepGlowPlayerActive(false)
+            setDeepFlowActive(false)
         }
         return stillActive
     }
@@ -7059,7 +7059,7 @@ enum class CoverShape(
     SOFT_BURST,
     BOOM,
     SOFT_BOOM,
-    GLOWPLAYERER,
+    FLOWER,
     PUFFY,
     PUFFY_DIAMOND,
     PIXEL_CIRCLE,
@@ -7070,7 +7070,7 @@ enum class CoverShape(
 
 /** The shapes a morphing cover uses until the user picks their own. */
 val DefaultCoverShapes =
-    listOf(CoverShape.COOKIE_9, CoverShape.CLOVER_4, CoverShape.COOKIE_6, CoverShape.GLOWPLAYERER, CoverShape.SUNNY, CoverShape.SOFT_BURST)
+    listOf(CoverShape.COOKIE_9, CoverShape.CLOVER_4, CoverShape.COOKIE_6, CoverShape.FLOWER, CoverShape.SUNNY, CoverShape.SOFT_BURST)
 
 private const val KEEP_TRACK_SHAPE = "TRACK"
 

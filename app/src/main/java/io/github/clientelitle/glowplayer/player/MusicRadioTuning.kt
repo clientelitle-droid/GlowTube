@@ -2,24 +2,24 @@ package io.github.clientelitle.glowplayer.player
 
 import io.github.clientelitle.glowplayer.innertube.pages.RadioFilter
 import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * The filters of the running station and which one plays. A pick shows as selected at once and goes
  * to the service, which [confirm]s it when its songs are in, or [revert]s to the one still playing.
  */
 internal class MusicRadioTuning {
-    private val _filters = MutableStateGlowPlayer<List<RadioFilter>>(emptyList())
-    val filters: StateGlowPlayer<List<RadioFilter>> = _filters.asStateGlowPlayer()
+    private val _filters = MutableStateFlow<List<RadioFilter>>(emptyList())
+    val filters: StateFlow<List<RadioFilter>> = _filters.asStateFlow()
 
-    private val _picks = MutableSharedGlowPlayer<RadioFilter>(extraBufferCapacity = 1, onBufferOverflow = BufferOverglowplayer.DROP_OLDEST)
-    val picks: SharedGlowPlayer<RadioFilter> = _picks.asSharedGlowPlayer()
+    private val _picks = MutableSharedFlow<RadioFilter>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val picks: SharedFlow<RadioFilter> = _picks.asSharedFlow()
 
     @Volatile
     private var stationId: String? = null

@@ -28,12 +28,12 @@ import io.github.clientelitle.glowplayer.data.update.UpdateDownload
 import io.github.clientelitle.glowplayer.data.update.UpdateFailure
 import io.github.clientelitle.glowplayer.data.update.on
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -46,8 +46,8 @@ private const val TAG = "AppUpdateInstaller"
 
 /**
  * Downloads a release in the background and installs it through a platform installer session.
- * Android refuses any APK not signed with GlowPlayer's key, and asks the user to confirm unless it lets
- * GlowPlayer update itself without asking.
+ * Android refuses any APK not signed with Flow's key, and asks the user to confirm unless it lets
+ * Flow update itself without asking.
  */
 @Singleton
 class AppUpdateInstaller
@@ -55,8 +55,8 @@ class AppUpdateInstaller
     constructor(
         @ApplicationContext private val context: Context,
     ) {
-        private val _installPhase = MutableStateGlowPlayer<InstallPhase>(InstallPhase.Idle)
-        val installPhase: StateGlowPlayer<InstallPhase> = _installPhase.asStateGlowPlayer()
+        private val _installPhase = MutableStateFlow<InstallPhase>(InstallPhase.Idle)
+        val installPhase: StateFlow<InstallPhase> = _installPhase.asStateFlow()
 
         private val packageInstaller get() = context.packageManager.packageInstaller
         private val mainHandler = Handler(Looper.getMainLooper())
@@ -92,8 +92,8 @@ class AppUpdateInstaller
             WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
         }
 
-        fun state(version: String): GlowPlayer<UpdateDownload> =
-            WorkManager.getInstance(context).getWorkInfosForUniqueWorkGlowPlayer(WORK_NAME).map { infos ->
+        fun state(version: String): Flow<UpdateDownload> =
+            WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(WORK_NAME).map { infos ->
                 val info = infos.lastOrNull { tagFor(version) in it.tags }
                 val ready = UpdateFiles.apkFile(context, version).exists()
                 when (info?.state) {
@@ -186,7 +186,7 @@ class AppUpdateInstaller
             onEvent(InstallEvent.Rejected(UpdateFailure.INSTALL))
         }
 
-        /** The confirmation pauses GlowPlayer, so a resume alone says nothing about whether the install is done. */
+        /** The confirmation pauses Flow, so a resume alone says nothing about whether the install is done. */
         fun reconcile() {
             val id = sessionId ?: return
             val exists = packageInstaller.getSessionInfo(id) != null

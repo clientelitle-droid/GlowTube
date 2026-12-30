@@ -11,9 +11,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.sync2.service.LinkedDevice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.components.shared.deviceKindIcon
 import io.github.clientelitle.glowplayer.ui.screens.sync.SyncRowGroup
 import io.github.clientelitle.glowplayer.ui.screens.sync.SyncSection
@@ -49,7 +49,7 @@ internal fun LinkedDeviceRows(
         SyncRowGroup(count = devices.size + 1) { index, shape ->
             val device = devices.getOrNull(index)
             if (device != null) {
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = names[device.id] ?: device.name,
                     onClick = { open = device.id },
                     supportingText = deviceStatus(device, presence, nearby, unreadable),
@@ -58,7 +58,7 @@ internal fun LinkedDeviceRows(
                     shape = shape,
                 )
             } else {
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.linked_add_device),
                     onClick = { if (onScanNewDevice == null) onAddDevice() else choosingAdd = true },
                     supportingText =
@@ -74,16 +74,16 @@ internal fun LinkedDeviceRows(
         }
     }
     if (choosingAdd && onScanNewDevice != null) {
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.linked_add_device),
             options =
                 listOf(
-                    GlowPlayerChoice(
+                    FlowChoice(
                         AddWay.SHOW_CODE,
                         stringResource(R.string.linked_add_show_code),
                         stringResource(R.string.linked_add_show_code_hint),
                     ),
-                    GlowPlayerChoice(
+                    FlowChoice(
                         AddWay.SCAN_CODE,
                         stringResource(R.string.linked_add_scan_code),
                         stringResource(R.string.linked_add_scan_code_hint),

@@ -11,11 +11,11 @@ import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.pages.HomePage
 import io.github.clientelitle.glowplayer.innertube.pages.WebGridPage
 import io.github.clientelitle.glowplayer.innertube.pages.reel.ReelSequencePage
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.emitAll
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,7 +31,7 @@ class YouTubeAccountFeeds
         override val homeLabel: Int = R.string.auth_source_youtube
         override val musicHomeLabel: Int = R.string.auth_source_youtube_music
 
-        override val accountKey: GlowPlayer<String?> =
+        override val accountKey: Flow<String?> =
             flow {
                 accounts.awaitRestored()
                 emitAll(accounts.state.map(::keyOf))

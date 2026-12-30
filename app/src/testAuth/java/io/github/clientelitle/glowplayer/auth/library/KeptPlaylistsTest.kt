@@ -9,7 +9,7 @@ class KeptPlaylistsTest {
         PlaylistEntity(id = "PL1", name = "Mix", description = "", thumbnailUrl = "a", isPrivate = true, createdAt = 1L)
 
     @Test
-    fun `what GlowPlayer fills in by itself is not a change`() {
+    fun `what Flow fills in by itself is not a change`() {
         val refreshed = stored.copy(thumbnailUrl = "b", position = 3, syncId = "s")
 
         assertThat(playlistContents(refreshed, emptyList())).isEqualTo(playlistContents(stored, emptyList()))

@@ -13,7 +13,7 @@ import io.github.clientelitle.glowplayer.auth.login.GoogleLoginActivity
 import io.github.clientelitle.glowplayer.auth.session.SessionState
 import io.github.clientelitle.glowplayer.data.local.AppFontPreferences
 import io.github.clientelitle.glowplayer.data.local.LocalDataManager
-import io.github.clientelitle.glowplayer.ui.startup.GlowPlayerTheme
+import io.github.clientelitle.glowplayer.ui.startup.FlowTheme
 import io.github.clientelitle.glowplayer.ui.startup.themeSettings
 import javax.inject.Inject
 
@@ -29,7 +29,7 @@ class YouTubeAccountActivity : ComponentActivity() {
         val theme = LocalDataManager(applicationContext).themeSettings(appFontPreferences)
         setContent {
             val settings = theme.collectAsState(initial = null).value ?: return@setContent
-            GlowPlayerTheme(settings) {
+            FlowTheme(settings) {
                 AccountWindow {
                     val state = viewModel.state.collectAsStateWithLifecycle().value
                     LaunchedEffect(state) { if (state == SessionState.SignedOut) finish() }

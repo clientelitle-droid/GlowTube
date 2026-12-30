@@ -3,8 +3,8 @@ package io.github.clientelitle.glowplayer.sync2.service
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -52,7 +52,7 @@ class AutoSync
     ) {
         private val preferences = PlayerPreferences(context)
 
-        val enabled: GlowPlayer<Boolean> = preferences.linkedAutoSync
+        val enabled: Flow<Boolean> = preferences.linkedAutoSync
 
         internal suspend fun allows(trigger: SyncTrigger): Boolean = trigger.runs(enabled.first())
 

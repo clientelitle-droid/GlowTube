@@ -5,10 +5,10 @@ import io.github.clientelitle.glowplayer.data.recommendation.FeedExclusions
 import io.github.clientelitle.glowplayer.data.recommendation.featuresAnyChannel
 import io.github.clientelitle.glowplayer.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.scan
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -73,7 +73,7 @@ class HiddenContentStore
     constructor(
         @ApplicationScope scope: CoroutineScope,
     ) {
-        val hidden: StateGlowPlayer<HiddenContent> =
+        val hidden: StateFlow<HiddenContent> =
             FeedInvalidationBus.events
                 .scan(HiddenContent(), HiddenContent::after)
                 .stateIn(scope, SharingStarted.Eagerly, HiddenContent())

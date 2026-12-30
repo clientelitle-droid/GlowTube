@@ -92,7 +92,7 @@ internal fun List<InboxItem>.toNotifications(
     }
 }
 
-/** Negative, so it never meets the id of one GlowPlayer stored. */
+/** Negative, so it never meets the id of one Flow stored. */
 internal fun inboxId(youTubeId: String): Int = youTubeId.hashCode() or Int.MIN_VALUE
 
 private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull

@@ -5,7 +5,7 @@ import androidx.media3.common.util.UnstableApi
 import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.player.state.EnhancedPlayerState
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
 
 /** The failure context a refused stream is logged and retry-limited with, read off the streams in play. */
@@ -17,7 +17,7 @@ class StreamFailureContextTest {
     private val recovery =
         StreamDenialRecovery(
             appContext = mockk<Context>(relaxed = true),
-            stateGlowPlayer = MutableStateGlowPlayer(EnhancedPlayerState()),
+            stateFlow = MutableStateFlow(EnhancedPlayerState()),
             onPlaybackShutdown = {},
             onStreamExpired = {},
             onPlaybackAbandoned = {},

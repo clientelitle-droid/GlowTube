@@ -14,7 +14,7 @@ import io.github.clientelitle.glowplayer.player.state.EnhancedPlayerState
 import io.github.clientelitle.glowplayer.player.stream.ClientGateTracker
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -35,14 +35,14 @@ class PlayerErrorRecoveryTest {
     private var gatedCodecFallback = false
     private var currentVideo = RecoveryStreams.noVideo()
     private var currentAudio = RecoveryStreams.noAudio()
-    private val state = MutableStateGlowPlayer(EnhancedPlayerState())
+    private val state = MutableStateFlow(EnhancedPlayerState())
     private val player = mockk<ExoPlayer>(relaxed = true) { every { currentPosition } returns 42_000L }
     private val context = mockk<Context> { every { getString(any()) } answers { "s:${firstArg<Int>()}" } }
 
     private val handler =
         PlayerErrorHandler(
             appContext = context,
-            stateGlowPlayer = state,
+            stateFlow = state,
             onReloadStream = { position, reason -> events += "reload-stream $position $reason" },
             onQualityDowngrade = { events += "downgrade" },
             onPlaybackShutdown = { events += "shutdown" },

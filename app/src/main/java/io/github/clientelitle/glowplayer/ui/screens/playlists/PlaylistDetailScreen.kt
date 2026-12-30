@@ -44,14 +44,14 @@ import io.github.clientelitle.glowplayer.ui.components.library.PlaylistHeaderPan
 import io.github.clientelitle.glowplayer.ui.components.library.PlaylistSearchBar
 import io.github.clientelitle.glowplayer.ui.components.library.PlaylistSortChip
 import io.github.clientelitle.glowplayer.ui.components.library.PlaylistSortOrder
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerGoneState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionAction
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionToolbar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSidePanes
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowGoneState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionAction
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionToolbar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSidePanes
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.sharedQuickActionsViewModel
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerPaneState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowPaneState
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberShareLinksWithoutText
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
 import io.github.clientelitle.glowplayer.utils.PLAYLIST_FILE_MIME_TYPE
@@ -106,7 +106,7 @@ fun PlaylistDetailScreen(
             target?.let(viewModel::exportTo)
         }
     val listState = rememberLazyListState()
-    val panes = rememberGlowPlayerPaneState()
+    val panes = rememberFlowPaneState()
     val twoPane = panes.showsSidePane
 
     val isUserCreated = uiState.isLocalPlaylist && !uiState.isSaved
@@ -270,15 +270,15 @@ fun PlaylistDetailScreen(
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
                 uiState.isLoading -> {
-                    GlowPlayerLoadingIndicator()
+                    FlowLoadingIndicator()
                 }
 
                 uiState.isGone -> {
-                    GlowPlayerGoneState(message = uiState.errorMessage.orEmpty(), icon = Icons.Outlined.PlaylistRemove, onBack = onNavigateBack)
+                    FlowGoneState(message = uiState.errorMessage.orEmpty(), icon = Icons.Outlined.PlaylistRemove, onBack = onNavigateBack)
                 }
 
                 uiState.errorMessage != null -> {
-                    GlowPlayerErrorState(error = uiState.errorMessage.orEmpty(), onRetry = viewModel::retry)
+                    FlowErrorState(error = uiState.errorMessage.orEmpty(), onRetry = viewModel::retry)
                 }
 
                 else -> {
@@ -322,7 +322,7 @@ fun PlaylistDetailScreen(
                             header = header,
                         )
                     }
-                    GlowPlayerSidePanes(
+                    FlowSidePanes(
                         panes = panes,
                         sidePaneWidth = HeaderPaneWidth,
                         sidePane = {
@@ -343,16 +343,16 @@ fun PlaylistDetailScreen(
                     )
                 }
             }
-            GlowPlayerSelectionToolbar(
+            FlowSelectionToolbar(
                 visible = selectionMode && selectedIds.isNotEmpty(),
                 summary = pluralStringResource(R.plurals.selected_count_template, selectedIds.size, selectedIds.size),
                 actions =
                     listOfNotNull(
-                        GlowPlayerSelectionAction(Icons.Outlined.Download, stringResource(R.string.download)) {
+                        FlowSelectionAction(Icons.Outlined.Download, stringResource(R.string.download)) {
                             leftOut?.let(viewModel::downloadAllExcept) ?: viewModel.downloadVideos(selectedIds)
                             exitSelection()
                         },
-                        GlowPlayerSelectionAction(Icons.Outlined.Delete, stringResource(R.string.remove)) {
+                        FlowSelectionAction(Icons.Outlined.Delete, stringResource(R.string.remove)) {
                             dialog = PlaylistDialog.RemoveSelected(selectedIds)
                         }.takeIf { canModify },
                     ),

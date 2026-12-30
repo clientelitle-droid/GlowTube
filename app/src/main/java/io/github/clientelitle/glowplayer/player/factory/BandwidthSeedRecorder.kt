@@ -9,7 +9,7 @@ import androidx.media3.exoplayer.upstream.BandwidthMeter
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**

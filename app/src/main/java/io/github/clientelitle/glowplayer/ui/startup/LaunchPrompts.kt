@@ -1,7 +1,7 @@
 package io.github.clientelitle.glowplayer.ui.startup
 
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,7 +16,7 @@ private const val UPDATE_WAIT_MS = 15_000L
 class LaunchPrompts
     @Inject
     constructor() {
-        private val updateSettled = MutableStateGlowPlayer(false)
+        private val updateSettled = MutableStateFlow(false)
 
         @Volatile
         private var updateShown = false

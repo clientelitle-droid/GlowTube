@@ -5,7 +5,7 @@ import org.junit.Test
 
 class VideoFrameSourceTest {
     @Test
-    fun `the file names the video and the moment, as on GlowPlayer Desktop`() {
+    fun `the file names the video and the moment, as on Flow Desktop`() {
         assertThat(frameFileName("My video", 3_723_900L)).isEqualTo("My video 1h02m03s.png")
         assertThat(frameFileName("My video", 125_000L)).isEqualTo("My video 2m05s.png")
         assertThat(frameFileName("My video", 7_000L)).isEqualTo("My video 7s.png")
@@ -14,8 +14,8 @@ class VideoFrameSourceTest {
     @Test
     fun `the file name keeps every script and drops characters file systems refuse`() {
         assertThat(frameFileName("Мои: видео/1", 0L)).isEqualTo("Мои_ видео_1 0s.png")
-        assertThat(frameFileName(null, -5L)).isEqualTo("GlowPlayer 0s.png")
-        assertThat(frameFileName("  ", 0L)).isEqualTo("GlowPlayer 0s.png")
+        assertThat(frameFileName(null, -5L)).isEqualTo("Flow 0s.png")
+        assertThat(frameFileName("  ", 0L)).isEqualTo("Flow 0s.png")
     }
 
     @Test

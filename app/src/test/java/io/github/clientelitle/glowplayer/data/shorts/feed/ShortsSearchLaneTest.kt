@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.data.shorts.feed
 import io.github.clientelitle.glowplayer.data.model.ShortVideo
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.model.toShortVideo
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroContentStore
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroMaintenance
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroStorage
@@ -35,7 +35,7 @@ class ShortsSearchLaneTest {
     private val brain = UserBrain(schemaVersion = NeuroMaintenance.TARGET_SCHEMA_VERSION, languageProfile = "en")
     private val storage: NeuroStorage = mockk(relaxed = true) { coEvery { load() } returns brain }
     private val neuro =
-        GlowPlayerNeuroEngine(
+        FlowNeuroEngine(
             mockk(relaxed = true),
             storage,
             NeuroContentStore(mockk(relaxed = true)),

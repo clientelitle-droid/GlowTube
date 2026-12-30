@@ -17,7 +17,7 @@ internal fun buildSubscriptionFailureReport(
     sessionLogs: String,
 ): String =
     buildString {
-        appendLine("GlowPlayer — subscription refresh failure")
+        appendLine("Flow — subscription refresh failure")
         appendLine("=".repeat(60))
         appendLine()
         append(deviceInfo)

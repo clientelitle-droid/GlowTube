@@ -9,7 +9,7 @@
         <activity
             android:name="io.github.clientelitle.glowplayer.discord.DiscordLoginActivity"
             android:exported="false"
-            android:theme="@style/Theme.GlowPlayer" />
+            android:theme="@style/Theme.Flow" />
 
         <receiver
             android:name="io.github.clientelitle.glowplayer.updater.UpdateInstallReceiver"

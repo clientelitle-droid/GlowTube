@@ -167,7 +167,7 @@ private fun QueueNextUpRow(
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             if (playlistName.isNotBlank()) {
                 Text(
@@ -175,7 +175,7 @@ private fun QueueNextUpRow(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

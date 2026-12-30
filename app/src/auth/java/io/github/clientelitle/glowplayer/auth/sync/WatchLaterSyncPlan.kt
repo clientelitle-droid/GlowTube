@@ -6,11 +6,11 @@ import io.github.clientelitle.glowplayer.innertube.pages.stringOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
-/** The videos of GlowPlayer's own Watch later that the account's has held too. */
+/** The videos of Flow's own Watch later that the account's has held too. */
 @Serializable
 internal data class WatchLaterSyncRecord(
     val seen: Set<String> = emptySet(),
-    /** When each video of GlowPlayer's list was last asked about. */
+    /** When each video of Flow's list was last asked about. */
     val askedAt: Map<String, Long> = emptyMap(),
 )
 
@@ -25,9 +25,9 @@ internal class WatchLaterSyncPlan(
 internal const val WATCH_LATER_SETTLE_MS = 10 * 60_000L
 
 /**
- * What leaves GlowPlayer's own Watch later: a video the account held before and holds no longer was taken out in YouTube's
- * apps. [own] is GlowPlayer's list with when each was saved, [held] what YouTube answered for each video asked about; one it
- * did not answer for stays as it was. A video the account never held is GlowPlayer's alone and is never taken out.
+ * What leaves Flow's own Watch later: a video the account held before and holds no longer was taken out in YouTube's
+ * apps. [own] is Flow's list with when each was saved, [held] what YouTube answered for each video asked about; one it
+ * did not answer for stays as it was. A video the account never held is Flow's alone and is never taken out.
  */
 internal fun planWatchLaterSync(
     own: Map<String, Long>,

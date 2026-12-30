@@ -1,14 +1,14 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.screens.player
 
 import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.mockk.every
 import io.mockk.mockk
@@ -53,8 +53,8 @@ class WatchGradingTest {
 
     @Before
     fun setUp() {
-        mockkObject(GlowPlayerNeuroEngine.Companion)
-        every { GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any(), any()) } answers {
+        mockkObject(FlowNeuroEngine.Companion)
+        every { FlowNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any(), any()) } answers {
             taught += Taught(secondArg<Video>().id, thirdArg(), arg(3), arg(4))
         }
     }

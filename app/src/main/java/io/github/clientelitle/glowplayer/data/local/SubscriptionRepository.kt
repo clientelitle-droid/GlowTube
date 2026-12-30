@@ -10,13 +10,13 @@ import io.github.clientelitle.glowplayer.data.engagement.FeedInvalidationBus
 import io.github.clientelitle.glowplayer.data.local.AppDatabase
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import io.github.clientelitle.glowplayer.utils.ThumbnailUrlResolver
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 private val Context.subscriptionsDataStore: DataStore<Preferences> by safePreferencesDataStore(
     name = "subscriptions",
@@ -140,7 +140,7 @@ class SubscriptionRepository private constructor(
     /**
      * Check if subscribed to a channel
      */
-    fun isSubscribed(channelId: String): GlowPlayer<Boolean> =
+    fun isSubscribed(channelId: String): Flow<Boolean> =
         context.subscriptionsDataStore.data.map { preferences ->
             preferences.contains(channelKey(channelId))
         }
@@ -148,7 +148,7 @@ class SubscriptionRepository private constructor(
     /**
      * Get all subscriptions
      */
-    fun getAllSubscriptions(): GlowPlayer<List<ChannelSubscription>> =
+    fun getAllSubscriptions(): Flow<List<ChannelSubscription>> =
         context.subscriptionsDataStore.data.map { preferences ->
             val orderString = preferences[stringPreferencesKey(SUBSCRIPTIONS_ORDER_KEY)] ?: ""
             if (orderString.isEmpty()) {
@@ -163,7 +163,7 @@ class SubscriptionRepository private constructor(
         }
 
     /** The channels whose bell is on. */
-    fun notifyingChannelIds(): GlowPlayer<Set<String>> =
+    fun notifyingChannelIds(): Flow<Set<String>> =
         getAllSubscriptions()
             .map(::notifyingIds)
             .distinctUntilChanged()
@@ -235,7 +235,7 @@ class SubscriptionRepository private constructor(
     /**
      * Get subscription by channel ID
      */
-    fun getSubscription(channelId: String): GlowPlayer<ChannelSubscription?> =
+    fun getSubscription(channelId: String): Flow<ChannelSubscription?> =
         context.subscriptionsDataStore.data.map { preferences ->
             val channelData = preferences[channelKey(channelId)]
             channelData?.let { deserializeChannel(it) }
@@ -320,15 +320,15 @@ class SubscriptionRepository private constructor(
 
     // Every bell in the app writes through updateNotificationState, so this is the one place that
     // knows a viewer just asked for alerts. Nothing replays: with no shell listening, it is dropped.
-    private val bellsTurnedOn = MutableSharedGlowPlayer<String>(extraBufferCapacity = 1)
+    private val bellsTurnedOn = MutableSharedFlow<String>(extraBufferCapacity = 1)
 
-    private val bellTaps = MutableSharedGlowPlayer<BellTap>(extraBufferCapacity = 16)
+    private val bellTaps = MutableSharedFlow<BellTap>(extraBufferCapacity = 16)
 
     /** Each bell the viewer turns on or off, as it happens. */
-    val bellsTapped: SharedGlowPlayer<BellTap> = bellTaps.asSharedGlowPlayer()
+    val bellsTapped: SharedFlow<BellTap> = bellTaps.asSharedFlow()
 
     /** A channel whose bell the viewer just turned on. */
-    val notificationsTurnedOn: SharedGlowPlayer<String> = bellsTurnedOn.asSharedGlowPlayer()
+    val notificationsTurnedOn: SharedFlow<String> = bellsTurnedOn.asSharedFlow()
 
     /**
      * Record that the subscription feed has just fetched these channels.

@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 
 private val ContentHorizontalPadding = 16.dp
 private val SelectorVerticalPadding = 8.dp
@@ -122,15 +122,15 @@ internal fun SubscriptionsManageContent(
     )
 
     Column(modifier = modifier.fillMaxSize()) {
-        GlowPlayerConnectedToggleGroup(
+        FlowConnectedToggleGroup(
             options =
                 listOf(
-                    GlowPlayerToggleOption(
+                    FlowToggleOption(
                         value = 0,
                         label = stringResource(R.string.video),
                         icon = Icons.Default.OndemandVideo,
                     ),
-                    GlowPlayerToggleOption(
+                    FlowToggleOption(
                         value = 1,
                         label = stringResource(R.string.subscriptions_music_chip_label),
                         icon = Icons.Default.MusicNote,

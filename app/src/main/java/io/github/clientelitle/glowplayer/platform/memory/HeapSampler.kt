@@ -17,7 +17,7 @@ import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.player.factory.LoadControlFactory
 import io.github.clientelitle.glowplayer.player.factory.PlayerBuffers
 import io.github.clientelitle.glowplayer.player.sabr.integration.SabrSegmentBuffer
-import io.github.clientelitle.glowplayer.utils.GlowPlayerCrashHandler
+import io.github.clientelitle.glowplayer.utils.FlowCrashHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -26,7 +26,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * While GlowPlayer is on screen, checks the Java heap every 30 s, or every 5 s while it is over 60 % full,
+ * While Flow is on screen, checks the Java heap every 30 s, or every 5 s while it is over 60 % full,
  * and then adds a crash breadcrumb naming what holds memory and what the collector did since the last
  * check. An OutOfMemoryError report also gets both at the moment of the crash, so it shows what grew
  * (#2204, #2542, #2580).
@@ -50,10 +50,10 @@ class HeapSampler
         private var lastGc: GcSample? = null
 
         fun install() {
-            GlowPlayerCrashHandler.holdingsReader = { HeapPressure.describeHoldings(holdings(), gcSince(lastGc, readGc())) }
+            FlowCrashHandler.holdingsReader = { HeapPressure.describeHoldings(holdings(), gcSince(lastGc, readGc())) }
             scope.launch(Dispatchers.Main.immediate) {
                 ProcessLifecycleOwner.get().lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    // A fresh baseline, so no window spans the time GlowPlayer spent in the background.
+                    // A fresh baseline, so no window spans the time Flow spent in the background.
                     lastGc = readGc()
                     var high = false
                     while (true) {
@@ -72,7 +72,7 @@ class HeapSampler
             val used = runtime.totalMemory() - runtime.freeMemory()
             val max = runtime.maxMemory()
             if (!HeapPressure.isHigh(used, max)) return false
-            GlowPlayerCrashHandler.recordPhase("heap", HeapPressure.describe(used, max, holdings(), gcSince(previous, gc)))
+            FlowCrashHandler.recordPhase("heap", HeapPressure.describe(used, max, holdings(), gcSince(previous, gc)))
             return true
         }
 

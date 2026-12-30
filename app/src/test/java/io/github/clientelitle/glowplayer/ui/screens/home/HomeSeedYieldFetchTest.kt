@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.screens.home
@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheFilters
 import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheRepository
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.ContentVector
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedInput
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedSource
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroCategoryStore
@@ -54,7 +54,7 @@ class HomeSeedYieldFetchTest {
     private val storage: NeuroStorage = mockk(relaxed = true) { coEvery { load() } answers { brain } }
 
     private fun engine() =
-        GlowPlayerNeuroEngine(
+        FlowNeuroEngine(
             mockk(relaxed = true),
             storage,
             store,
@@ -64,7 +64,7 @@ class HomeSeedYieldFetchTest {
             liveInterests = { false },
         )
 
-    private fun sources(engine: GlowPlayerNeuroEngine) = HomeFeedSources(repository, cache, mockk(), mockk(), mockk(), engine)
+    private fun sources(engine: FlowNeuroEngine) = HomeFeedSources(repository, cache, mockk(), mockk(), mockk(), engine)
 
     private fun video(
         id: String,
@@ -105,7 +105,7 @@ class HomeSeedYieldFetchTest {
     private val filters: suspend () -> HomeFeedCacheFilters = { HomeFeedCacheFilters() }
 
     /** Three Home loads with nothing cached between them, as on three different days. */
-    private suspend fun threeLoads(engine: GlowPlayerNeuroEngine) {
+    private suspend fun threeLoads(engine: FlowNeuroEngine) {
         lists["dead"] = offSubject("dead")
         lists["good"] = onSubject("good")
         val seeds = listOf(seed("dead", "Qworp flumbit handbook"), seed("good", "Zig server internals", 90.0))

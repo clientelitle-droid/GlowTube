@@ -23,7 +23,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -42,11 +42,11 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class UpcomingPremiereControllerTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val uiState = MutableStateGlowPlayer(VideoPlayerUiState())
+    private val uiState = MutableStateFlow(VideoPlayerUiState())
     private val context: Context = mockk(relaxed = true)
     private val playerPreferences: PlayerPreferences = mockk(relaxed = true)
     private val probe: UpcomingPremiereProbe = mockk()
-    private val reminderIds = MutableStateGlowPlayer<Set<String>>(emptySet())
+    private val reminderIds = MutableStateFlow<Set<String>>(emptySet())
     private val controllerScope = CoroutineScope(testDispatcher)
 
     @Before

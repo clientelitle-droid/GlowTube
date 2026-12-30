@@ -8,7 +8,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.audioSettingsDataStore
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import java.util.UUID
 import javax.inject.Inject

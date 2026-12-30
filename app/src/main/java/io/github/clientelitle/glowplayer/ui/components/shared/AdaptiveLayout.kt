@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.shared
@@ -16,7 +16,7 @@ import io.github.clientelitle.glowplayer.ui.utils.isExpandedWidth
 import io.github.clientelitle.glowplayer.ui.utils.isMediumWidth
 
 /** Widest a single column of rows grows, so it stays readable on a tablet or an unfolded foldable. */
-val GlowPlayerMaxContentWidth: Dp = 720.dp
+val FlowMaxContentWidth: Dp = 720.dp
 
 private val MinLaneItemWidth = 240.dp
 private val MinHeroArtworkSize = 180.dp

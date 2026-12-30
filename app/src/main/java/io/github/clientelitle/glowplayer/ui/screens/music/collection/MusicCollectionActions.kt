@@ -18,7 +18,7 @@ import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionAction
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionAction
 
 /**
  * The header's ⋮ menu: add songs, edit or delete your own playlist, or add all of these to one of yours.
@@ -94,17 +94,17 @@ internal fun selectionActions(
     onDownload: () -> Unit,
     onRemove: () -> Unit,
     onStartRadio: (() -> Unit)?,
-): List<GlowPlayerSelectionAction> =
+): List<FlowSelectionAction> =
     buildList {
-        onStartRadio?.let { add(GlowPlayerSelectionAction(Icons.Rounded.Radio, stringResource(R.string.start_radio), onClick = it)) }
-        add(GlowPlayerSelectionAction(Icons.Rounded.QueuePlayNext, stringResource(R.string.play_next), onClick = onPlayNext))
-        add(GlowPlayerSelectionAction(Icons.Rounded.AddToQueue, stringResource(R.string.add_to_queue), onClick = onAddToQueue))
-        add(GlowPlayerSelectionAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.add_to_playlist), onClick = onAddTo))
-        add(GlowPlayerSelectionAction(Icons.Rounded.Download, stringResource(R.string.download), onClick = onDownload))
+        onStartRadio?.let { add(FlowSelectionAction(Icons.Rounded.Radio, stringResource(R.string.start_radio), onClick = it)) }
+        add(FlowSelectionAction(Icons.Rounded.QueuePlayNext, stringResource(R.string.play_next), onClick = onPlayNext))
+        add(FlowSelectionAction(Icons.Rounded.AddToQueue, stringResource(R.string.add_to_queue), onClick = onAddToQueue))
+        add(FlowSelectionAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.add_to_playlist), onClick = onAddTo))
+        add(FlowSelectionAction(Icons.Rounded.Download, stringResource(R.string.download), onClick = onDownload))
         when {
             state.canEdit -> {
                 add(
-                    GlowPlayerSelectionAction(
+                    FlowSelectionAction(
                         Icons.Rounded.RemoveCircleOutline,
                         stringResource(R.string.remove),
                         onClick = onRemove,
@@ -113,7 +113,7 @@ internal fun selectionActions(
             }
 
             state.kind == MusicCollectionKind.LIKED -> {
-                add(GlowPlayerSelectionAction(Icons.Rounded.HeartBroken, stringResource(R.string.unlike), onClick = onRemove))
+                add(FlowSelectionAction(Icons.Rounded.HeartBroken, stringResource(R.string.unlike), onClick = onRemove))
             }
 
             else -> {

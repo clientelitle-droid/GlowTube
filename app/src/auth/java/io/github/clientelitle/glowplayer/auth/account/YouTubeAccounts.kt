@@ -25,7 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
@@ -47,7 +47,7 @@ class CapturedLogin(
 
 enum class SignInOutcome { SIGNED_IN, REJECTED, FAILED }
 
-/** The signed-in YouTube account of this GlowPlayer profile: restoring it, signing in, and signing out. */
+/** The signed-in YouTube account of this Flow profile: restoring it, signing in, and signing out. */
 @Singleton
 class YouTubeAccounts
     @Inject
@@ -67,7 +67,7 @@ class YouTubeAccounts
     ) {
         private val restored = scope.async(start = CoroutineStart.LAZY) { sessions.restore() }
 
-        val state: StateGlowPlayer<SessionState> get() = sessions.state
+        val state: StateFlow<SessionState> get() = sessions.state
 
         /** Starts reading the stored session if nothing has yet. Never waits. */
         fun ensureRestoring() {
@@ -174,7 +174,7 @@ class YouTubeAccounts
             sessions.markValidated(session.generation, display.copy(email = display.email ?: session.display.email))
         }
 
-        /** Forgets the account here and in the login WebView. GlowPlayer's own likes, history and feed stay. */
+        /** Forgets the account here and in the login WebView. Flow's own likes, history and feed stay. */
         suspend fun signOut() {
             sessions.signOut()
             settings.clear()

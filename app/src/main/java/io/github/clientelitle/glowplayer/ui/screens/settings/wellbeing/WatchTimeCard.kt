@@ -34,7 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.stats.spentTimeLabel
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -79,7 +79,7 @@ internal fun WatchTimeCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (summary == null) {
-                Box(Modifier.fillMaxWidth().height(ChartHeight), contentAlignment = Alignment.Center) { GlowPlayerLoadingIndicator() }
+                Box(Modifier.fillMaxWidth().height(ChartHeight), contentAlignment = Alignment.Center) { FlowLoadingIndicator() }
                 return@Column
             }
             Text(

@@ -5,7 +5,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.clientelitle.glowplayer.data.local.safePreferencesDataStore
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
 
 /** A song's new id and when YouTube Music last gave it. */

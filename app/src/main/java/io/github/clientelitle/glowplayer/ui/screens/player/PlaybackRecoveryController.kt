@@ -8,10 +8,10 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.player.EnhancedPlayerManager
 import io.github.clientelitle.glowplayer.ui.screens.player.state.VideoPlayerUiState
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.launchIn
-import kotlinx.coroutines.glowplayer.onEach
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 
 /**
  * What the screen does when the player gives up on the streams it is playing: stop its own load and
@@ -21,7 +21,7 @@ import kotlinx.coroutines.glowplayer.update
  */
 internal class PlaybackRecoveryController(
     private val context: Context,
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     private val playerManager: EnhancedPlayerManager,
     private val playerPreferences: PlayerPreferences,
     private val scope: CoroutineScope,

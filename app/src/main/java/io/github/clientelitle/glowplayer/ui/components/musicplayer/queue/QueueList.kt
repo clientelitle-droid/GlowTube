@@ -60,10 +60,10 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.innertube.pages.RadioFilter
 import io.github.clientelitle.glowplayer.player.RepeatMode
-import io.github.clientelitle.glowplayer.ui.components.layout.GlowPlayerBottomInsets
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionToolbar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitch
+import io.github.clientelitle.glowplayer.ui.components.layout.FlowBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionToolbar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -322,8 +322,8 @@ internal fun QueueList(
             }
         }
         // The toolbar floats over the queue's own bottom edge, not above the app's bars under the player.
-        CompositionLocalProvider(LocalGlowPlayerBottomInsets provides GlowPlayerBottomInsets.None) {
-            GlowPlayerSelectionToolbar(
+        CompositionLocalProvider(LocalFlowBottomInsets provides FlowBottomInsets.None) {
+            FlowSelectionToolbar(
                 visible = selecting && picked.isNotEmpty(),
                 summary = pluralStringResource(R.plurals.selected_count_template, picked.size, picked.size),
                 actions =

@@ -1,9 +1,9 @@
 /*
- * Copyright (C) 2026 GlowPlayer | A-EDev
+ * Copyright (C) 2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
- * GlowPlayer is free software: you can redistribute it and/or modify
+ * Flow is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * any later version.
@@ -50,7 +50,7 @@ object PerformanceDispatcher {
             Thread({
                 Process.setThreadPriority(NETWORK_THREAD_NICE)
                 runnable.run()
-            }, "GlowPlayerNetwork-${networkThreadCounter.incrementAndGet()}").apply {
+            }, "FlowNetwork-${networkThreadCounter.incrementAndGet()}").apply {
                 isDaemon = true
             }
         }

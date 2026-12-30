@@ -1,9 +1,9 @@
 package io.github.clientelitle.glowplayer.player
 
 import io.github.clientelitle.glowplayer.data.model.Video
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlin.random.Random
 
 /**
@@ -42,11 +42,11 @@ data class RemovedQueueEntry(
  * reaches here, so the fields are deliberately unsynchronised, as the state they replaced was.
  */
 internal class PlaybackQueueController {
-    private val _videos = MutableStateGlowPlayer<List<Video>>(emptyList())
-    val videos: StateGlowPlayer<List<Video>> = _videos.asStateGlowPlayer()
+    private val _videos = MutableStateFlow<List<Video>>(emptyList())
+    val videos: StateFlow<List<Video>> = _videos.asStateFlow()
 
-    private val _currentIndex = MutableStateGlowPlayer(-1)
-    val currentIndexState: StateGlowPlayer<Int> = _currentIndex.asStateGlowPlayer()
+    private val _currentIndex = MutableStateFlow(-1)
+    val currentIndexState: StateFlow<Int> = _currentIndex.asStateFlow()
 
     /** Pre-shuffle order, kept so shuffle can be turned back off. */
     private var originalItems: List<Video> = emptyList()

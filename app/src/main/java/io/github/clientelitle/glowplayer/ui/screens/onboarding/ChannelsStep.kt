@@ -25,12 +25,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Channel
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPopIn
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerQuickSearchChips
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPopIn
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowQuickSearchChips
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaChannelSubscribeRow
 import io.github.clientelitle.glowplayer.ui.components.shared.dismissKeyboardOnPress
 import io.github.clientelitle.glowplayer.ui.components.shared.flowSegmentShape
@@ -58,7 +58,7 @@ internal fun ChannelsStep(
     ) {
         header()
         item(key = "search") {
-            GlowPlayerSearchField(
+            FlowSearchField(
                 query = state.query,
                 onQueryChange = onQueryChange,
                 placeholder = stringResource(R.string.onboarding_channels_search_placeholder),
@@ -69,7 +69,7 @@ internal fun ChannelsStep(
             )
         }
         item(key = "quick") {
-            GlowPlayerQuickSearchChips(
+            FlowQuickSearchChips(
                 searches = state.topics.take(MAX_QUICK_SEARCHES),
                 query = state.query,
                 onQueryChange = onQueryChange,
@@ -105,7 +105,7 @@ private fun LazyListScope.channelResults(
         }
 
         state.results.isNotEmpty() -> {
-            item(key = "results") { GlowPlayerSectionHeader(stringResource(R.string.onboarding_channels_results_header)) }
+            item(key = "results") { FlowSectionHeader(stringResource(R.string.onboarding_channels_results_header)) }
             itemsIndexed(state.results, key = { _, channel -> channel.id }) { index, channel ->
                 val row: @Composable () -> Unit = {
                     MediaChannelSubscribeRow(
@@ -122,8 +122,8 @@ private fun LazyListScope.channelResults(
                         onNotificationsChange = { onNotificationsChange(channel.id, it) },
                     )
                 }
-                val modifier = Modifier.animateItem().padding(bottom = GlowPlayerSegmentedGap)
-                if (index < MAX_POPPED_ROWS) GlowPlayerPopIn(index, modifier) { row() } else Box(modifier) { row() }
+                val modifier = Modifier.animateItem().padding(bottom = FlowSegmentedGap)
+                if (index < MAX_POPPED_ROWS) FlowPopIn(index, modifier) { row() } else Box(modifier) { row() }
             }
         }
     }
@@ -132,7 +132,7 @@ private fun LazyListScope.channelResults(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SearchLoading() {
-    GlowPlayerSpinner(Modifier.size(SearchLoadingSize))
+    FlowSpinner(Modifier.size(SearchLoadingSize))
 }
 
 @Composable

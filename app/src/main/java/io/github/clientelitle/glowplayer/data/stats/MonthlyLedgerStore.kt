@@ -10,7 +10,7 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import io.github.clientelitle.glowplayer.data.profile.ProfileFiles
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable

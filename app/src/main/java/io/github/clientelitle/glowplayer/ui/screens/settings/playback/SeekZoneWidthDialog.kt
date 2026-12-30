@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.DoubleTapSeekZone
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
 
 private const val DIAGRAM_ASPECT_RATIO = 16f / 9f
 
@@ -78,7 +78,7 @@ internal fun SeekZoneWidthDialog(
     onSelect: (DoubleTapSeekZone) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.player_settings_seek_zone_width)) },
         text = {

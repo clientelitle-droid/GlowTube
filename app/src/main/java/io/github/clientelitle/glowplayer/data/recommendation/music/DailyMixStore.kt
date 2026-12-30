@@ -1,9 +1,9 @@
 package io.github.clientelitle.glowplayer.data.recommendation.music
 
 import io.github.clientelitle.glowplayer.data.recommendation.MusicSection
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -15,8 +15,8 @@ import javax.inject.Singleton
 class DailyMixStore
     @Inject
     constructor() {
-        private val _mixes = MutableStateGlowPlayer<List<MusicSection>>(emptyList())
-        val mixes: StateGlowPlayer<List<MusicSection>> = _mixes.asStateGlowPlayer()
+        private val _mixes = MutableStateFlow<List<MusicSection>>(emptyList())
+        val mixes: StateFlow<List<MusicSection>> = _mixes.asStateFlow()
 
         fun publish(mixes: List<MusicSection>) {
             _mixes.value = mixes

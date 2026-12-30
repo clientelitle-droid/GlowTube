@@ -49,15 +49,15 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.account.isFromAccount
 import io.github.clientelitle.glowplayer.data.local.entity.NotificationEntity
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
 import io.github.clientelitle.glowplayer.ui.components.layout.floatAboveBottomChrome
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMaxContentWidth
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMaxContentWidth
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
 import io.github.clientelitle.glowplayer.ui.components.shared.flowSegmentShape
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.VideoQuickActionsBottomSheet
 import kotlinx.coroutines.launch
@@ -78,10 +78,10 @@ fun NotificationScreen(
     val ownNewIds by viewModel.newIds.collectAsStateWithLifecycle()
     val account by viewModel.accountInbox.collectAsStateWithLifecycle()
     var chosenOrigin by rememberSaveable { mutableStateOf(InboxOrigin.ALL) }
-    val origin = if (account == null) InboxOrigin.GLOWPLAYER else chosenOrigin
+    val origin = if (account == null) InboxOrigin.FLOW else chosenOrigin
     val notifications = remember(own, account, origin) { mergeInbox(own, account?.items.orEmpty(), origin) }
     val newIds = remember(ownNewIds, account) { ownNewIds + account?.newIds.orEmpty() }
-    val hasMore = origin != InboxOrigin.GLOWPLAYER && account?.hasMore == true
+    val hasMore = origin != InboxOrigin.FLOW && account?.hasMore == true
     val uriHandler = LocalUriHandler.current
     val zone = remember { ZoneId.systemDefault() }
     val today = rememberToday(zone)
@@ -143,10 +143,10 @@ fun NotificationScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalGlowPlayerBottomInsets.current))
+            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
         },
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = stringResource(R.string.notifications),
                 onBack = onBackClick,
                 actions = {
@@ -168,7 +168,7 @@ fun NotificationScreen(
         }
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
-                modifier = Modifier.widthIn(max = GlowPlayerMaxContentWidth).fillMaxWidth(),
+                modifier = Modifier.widthIn(max = FlowMaxContentWidth).fillMaxWidth(),
                 contentPadding =
                     PaddingValues(
                         start = GroupPadding,
@@ -184,7 +184,7 @@ fun NotificationScreen(
                 }
                 sectionRows.forEach { (section, rows) ->
                     item(key = section.bucket, contentType = "header") {
-                        GlowPlayerSectionHeader(stringResource(section.bucket.titleRes))
+                        FlowSectionHeader(stringResource(section.bucket.titleRes))
                     }
                     val isNew = section.bucket == NotificationBucket.NEW
                     val lines = inboxLines(rows, expanded.toSet())
@@ -194,7 +194,7 @@ fun NotificationScreen(
                         contentType = { _, line -> line is InboxLine.Header },
                     ) { index, line ->
                         val shape = flowSegmentShape(index, lines.size)
-                        val rowModifier = Modifier.animateItem().padding(bottom = GlowPlayerSegmentedGap)
+                        val rowModifier = Modifier.animateItem().padding(bottom = FlowSegmentedGap)
                         when (line) {
                             is InboxLine.Item -> {
                                 val item = line.notification
@@ -276,7 +276,7 @@ private fun EmptyInbox(
     onOpenSettings: () -> Unit,
     modifier: Modifier,
 ) {
-    GlowPlayerEmptyState(
+    FlowEmptyState(
         title = stringResource(R.string.peace_and_quiet),
         subtitle = stringResource(R.string.notifications_empty_body),
         icon = Icons.Outlined.NotificationsNone,
@@ -297,7 +297,7 @@ private fun ClearAllDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null) },
         title = { Text(stringResource(R.string.notifications_clear_title)) },

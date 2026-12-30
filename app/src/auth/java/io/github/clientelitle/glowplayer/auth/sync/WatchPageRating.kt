@@ -4,7 +4,7 @@ import io.github.clientelitle.glowplayer.auth.account.AccountSettings
 import io.github.clientelitle.glowplayer.auth.account.YouTubeAccounts
 import io.github.clientelitle.glowplayer.auth.account.accountKey
 import io.github.clientelitle.glowplayer.data.local.LikedVideosRepository
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -13,7 +13,7 @@ import kotlinx.serialization.json.contentOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** What to do with GlowPlayer's own rating after reading the account's on a watch page. */
+/** What to do with Flow's own rating after reading the account's on a watch page. */
 internal enum class DislikeChange { SET, CLEAR }
 
 /**
@@ -57,8 +57,8 @@ class WatchPageRating
     }
 
 /**
- * A dislike on the account is GlowPlayer's too. One gone from it is taken back in GlowPlayer only when the account was [known] to
- * have had it: a dislike made in GlowPlayer before signing in was never the account's.
+ * A dislike on the account is Flow's too. One gone from it is taken back in Flow only when the account was [known] to
+ * have had it: a dislike made in Flow before signing in was never the account's.
  */
 internal fun dislikeChange(
     onAccount: Boolean,

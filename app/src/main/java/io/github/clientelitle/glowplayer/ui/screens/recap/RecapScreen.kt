@@ -32,12 +32,12 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.stats.RecapPeriod
 import io.github.clientelitle.glowplayer.data.stats.RecapSummary
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -69,7 +69,7 @@ internal fun RecapScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { GlowPlayerTopBar(title = stringResource(R.string.recap_title), onBack = onBack) },
+        topBar = { FlowTopBar(title = stringResource(R.string.recap_title), onBack = onBack) },
     ) { padding ->
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Adaptive(CardMinWidth),
@@ -87,13 +87,13 @@ internal fun RecapScreen(
             when {
                 state.loading -> {
                     item(key = "loading", span = StaggeredGridItemSpan.FullLine) {
-                        GlowPlayerLoadingIndicator(Modifier.fillMaxWidth().height(LoadingHeight))
+                        FlowLoadingIndicator(Modifier.fillMaxWidth().height(LoadingHeight))
                     }
                 }
 
                 state.isEmpty -> {
                     item(key = "empty", span = StaggeredGridItemSpan.FullLine) {
-                        GlowPlayerEmptyState(
+                        FlowEmptyState(
                             title = stringResource(R.string.recap_empty_title),
                             subtitle = stringResource(R.string.recap_empty_body),
                             icon = Icons.Outlined.Insights,
@@ -120,7 +120,7 @@ private fun LazyStaggeredGridScope.recapCards(
 ) {
     if (summary.isEmpty) {
         item(key = "period-empty", span = StaggeredGridItemSpan.FullLine) {
-            GlowPlayerEmptyState(title = stringResource(R.string.recap_period_empty), icon = Icons.Outlined.Insights)
+            FlowEmptyState(title = stringResource(R.string.recap_period_empty), icon = Icons.Outlined.Insights)
         }
         return
     }
@@ -199,18 +199,18 @@ private fun RecapControls(
         }
     val scopes =
         listOf(
-            GlowPlayerToggleOption(RecapScope.MONTH, stringResource(R.string.recap_period_month)),
-            GlowPlayerToggleOption(RecapScope.YEAR, stringResource(R.string.recap_period_year)),
-            GlowPlayerToggleOption(RecapScope.ALL, stringResource(R.string.recap_period_all)),
+            FlowToggleOption(RecapScope.MONTH, stringResource(R.string.recap_period_month)),
+            FlowToggleOption(RecapScope.YEAR, stringResource(R.string.recap_period_year)),
+            FlowToggleOption(RecapScope.ALL, stringResource(R.string.recap_period_all)),
         )
     val sources =
         listOf(
-            GlowPlayerToggleOption(RecapSource.ALL, stringResource(R.string.recap_source_all)),
-            GlowPlayerToggleOption(RecapSource.VIDEO, stringResource(R.string.recap_source_video)),
-            GlowPlayerToggleOption(RecapSource.MUSIC, stringResource(R.string.recap_source_music)),
+            FlowToggleOption(RecapSource.ALL, stringResource(R.string.recap_source_all)),
+            FlowToggleOption(RecapSource.VIDEO, stringResource(R.string.recap_source_video)),
+            FlowToggleOption(RecapSource.MUSIC, stringResource(R.string.recap_source_music)),
         )
     Column(verticalArrangement = Arrangement.spacedBy(ControlSpacing)) {
-        GlowPlayerConnectedToggleGroup(options = scopes, selected = scope, onSelected = { selected ->
+        FlowConnectedToggleGroup(options = scopes, selected = scope, onSelected = { selected ->
             when (selected) {
                 RecapScope.MONTH -> state.months.firstOrNull()?.let { onPeriod(RecapPeriod.Month(it)) }
                 RecapScope.YEAR -> state.years.firstOrNull()?.let { onPeriod(RecapPeriod.Year(it)) }
@@ -221,7 +221,7 @@ private fun RecapControls(
             is RecapPeriod.Month -> {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(ControlSpacing)) {
                     items(state.months, key = { it.toString() }) { month ->
-                        GlowPlayerFilterChip(
+                        FlowFilterChip(
                             label = "${month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale)} ${month.year}",
                             selected = month == period.month,
                             onClick = { onPeriod(RecapPeriod.Month(month)) },
@@ -233,7 +233,7 @@ private fun RecapControls(
             is RecapPeriod.Year -> {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(ControlSpacing)) {
                     items(state.years, key = { it }) { year ->
-                        GlowPlayerFilterChip(
+                        FlowFilterChip(
                             label = year.toString(),
                             selected = year == period.year,
                             onClick = { onPeriod(RecapPeriod.Year(year)) },
@@ -246,6 +246,6 @@ private fun RecapControls(
                 Unit
             }
         }
-        GlowPlayerConnectedToggleGroup(options = sources, selected = state.source, onSelected = onSource)
+        FlowConnectedToggleGroup(options = sources, selected = state.source, onSelected = onSource)
     }
 }

@@ -115,7 +115,7 @@ suspend fun createWebDavGroup(
         SyncSerialization
             .canonicalJson(
                 buildJsonObject {
-                    put("format", "GLOWPLAYER-SYNC/2")
+                    put("format", "FLOW-SYNC/2")
                     put("group", group)
                 },
             ).toByteArray(),

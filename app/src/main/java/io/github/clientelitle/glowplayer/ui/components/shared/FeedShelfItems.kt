@@ -209,7 +209,7 @@ internal fun ShelfHeader(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
         if (hasMore) {
             Icon(

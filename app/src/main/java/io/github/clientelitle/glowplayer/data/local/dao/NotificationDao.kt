@@ -2,12 +2,12 @@ package io.github.clientelitle.glowplayer.data.local.dao
 
 import androidx.room.*
 import io.github.clientelitle.glowplayer.data.local.entity.NotificationEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface NotificationDao {
     @Query("SELECT * FROM notifications ORDER BY timestamp DESC")
-    fun getAllNotifications(): GlowPlayer<List<NotificationEntity>>
+    fun getAllNotifications(): Flow<List<NotificationEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertNotifications(notifications: List<NotificationEntity>)
@@ -28,5 +28,5 @@ interface NotificationDao {
     suspend fun deleteAllNotifications()
 
     @Query("SELECT COUNT(*) FROM notifications WHERE isRead = 0")
-    fun getUnreadCount(): GlowPlayer<Int>
+    fun getUnreadCount(): Flow<Int>
 }

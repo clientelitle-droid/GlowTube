@@ -5,9 +5,9 @@ import android.util.Log
 import androidx.media3.common.util.UnstableApi
 import io.github.clientelitle.glowplayer.data.model.Video
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Mini player expansion states for in-app PiP functionality
@@ -27,37 +27,37 @@ enum class MiniPlayerExpansionState {
 object GlobalPlayerState {
     private const val TAG = "GlobalPlayerState"
 
-    private val _currentVideo = MutableStateGlowPlayer<Video?>(null)
-    val currentVideo: StateGlowPlayer<Video?> = _currentVideo.asStateGlowPlayer()
+    private val _currentVideo = MutableStateFlow<Video?>(null)
+    val currentVideo: StateFlow<Video?> = _currentVideo.asStateFlow()
 
-    private val _isMiniPlayerVisible = MutableStateGlowPlayer(false)
-    val isMiniPlayerVisible: StateGlowPlayer<Boolean> = _isMiniPlayerVisible.asStateGlowPlayer()
+    private val _isMiniPlayerVisible = MutableStateFlow(false)
+    val isMiniPlayerVisible: StateFlow<Boolean> = _isMiniPlayerVisible.asStateFlow()
 
-    private val _miniPlayerExpansionState = MutableStateGlowPlayer(MiniPlayerExpansionState.HIDDEN)
-    val miniPlayerExpansionState: StateGlowPlayer<MiniPlayerExpansionState> = _miniPlayerExpansionState.asStateGlowPlayer()
+    private val _miniPlayerExpansionState = MutableStateFlow(MiniPlayerExpansionState.HIDDEN)
+    val miniPlayerExpansionState: StateFlow<MiniPlayerExpansionState> = _miniPlayerExpansionState.asStateFlow()
 
-    private val _isInPipMode = MutableStateGlowPlayer(false)
-    val isInPipMode: StateGlowPlayer<Boolean> = _isInPipMode.asStateGlowPlayer()
+    private val _isInPipMode = MutableStateFlow(false)
+    val isInPipMode: StateFlow<Boolean> = _isInPipMode.asStateFlow()
 
-    private val _isEnteringPip = MutableStateGlowPlayer(false)
+    private val _isEnteringPip = MutableStateFlow(false)
 
     /** Android 15+: the PiP entry animation has started but the window is not in PiP yet. */
-    val isEnteringPip: StateGlowPlayer<Boolean> = _isEnteringPip.asStateGlowPlayer()
+    val isEnteringPip: StateFlow<Boolean> = _isEnteringPip.asStateFlow()
 
-    private val _isExplicitBackgroundPlaybackActive = MutableStateGlowPlayer(false)
-    val isExplicitBackgroundPlaybackActive: StateGlowPlayer<Boolean> =
-        _isExplicitBackgroundPlaybackActive.asStateGlowPlayer()
+    private val _isExplicitBackgroundPlaybackActive = MutableStateFlow(false)
+    val isExplicitBackgroundPlaybackActive: StateFlow<Boolean> =
+        _isExplicitBackgroundPlaybackActive.asStateFlow()
 
     // Mirrors the video bar for the activity, which decides auto PiP but holds no view model.
-    private val _isVideoSoundOnly = MutableStateGlowPlayer(false)
-    val isVideoSoundOnly: StateGlowPlayer<Boolean> = _isVideoSoundOnly.asStateGlowPlayer()
+    private val _isVideoSoundOnly = MutableStateFlow(false)
+    val isVideoSoundOnly: StateFlow<Boolean> = _isVideoSoundOnly.asStateFlow()
 
-    private val _dismissRequested = MutableStateGlowPlayer(false)
-    val dismissRequested: StateGlowPlayer<Boolean> = _dismissRequested.asStateGlowPlayer()
+    private val _dismissRequested = MutableStateFlow(false)
+    val dismissRequested: StateFlow<Boolean> = _dismissRequested.asStateFlow()
 
     // Delegate to EnhancedPlayerManager for player state. This is the single reactive
     // source of truth for playback; collect playerState for isPlaying/position/duration.
-    val playerState: StateGlowPlayer<EnhancedPlayerState> = EnhancedPlayerManager.getInstance().playerState
+    val playerState: StateFlow<EnhancedPlayerState> = EnhancedPlayerManager.getInstance().playerState
 
     /**
      * Initialize the player - delegates to EnhancedPlayerManager.

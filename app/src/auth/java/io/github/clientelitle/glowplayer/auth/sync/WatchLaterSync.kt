@@ -6,7 +6,7 @@ import io.github.clientelitle.glowplayer.auth.account.YouTubeAccounts
 import io.github.clientelitle.glowplayer.auth.account.accountKey
 import io.github.clientelitle.glowplayer.auth.signing.CallPurpose
 import io.github.clientelitle.glowplayer.data.local.PlaylistRepository
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
@@ -15,8 +15,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Takes out of GlowPlayer's own Watch later what the viewer took out of the account's in YouTube's apps, as
- * [planWatchLaterSync] lays out. The rest of the account's list is shown beside GlowPlayer's own without being copied. Runs
+ * Takes out of Flow's own Watch later what the viewer took out of the account's in YouTube's apps, as
+ * [planWatchLaterSync] lays out. The rest of the account's list is shown beside Flow's own without being copied. Runs
  * only while the account page's sync switch is on.
  */
 @Singleton
@@ -30,7 +30,7 @@ class WatchLaterSync
     ) {
         private val running = Mutex()
 
-        /** The videos taken out of GlowPlayer's list. */
+        /** The videos taken out of Flow's list. */
         suspend fun run(): Set<String> {
             if (!running.tryLock()) return emptySet()
             try {

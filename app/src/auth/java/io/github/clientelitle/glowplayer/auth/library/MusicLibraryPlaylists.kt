@@ -14,7 +14,7 @@ private val CountPattern = Regex("""(\d[\d,.\s]*)""")
 /**
  * The playlists in the account's YouTube Music library, from `FEmusic_liked_playlists`. A playlist the account made
  * names no other channel in its subtitle; one it saved links the channel that made it. Liked music and episodes are
- * GlowPlayer lists of their own, so they are left out.
+ * Flow lists of their own, so they are left out.
  */
 internal fun parseMusicLibraryPlaylists(body: JsonElement): List<AccountLibraryPlaylist> {
     val playlists = mutableListOf<AccountLibraryPlaylist>()

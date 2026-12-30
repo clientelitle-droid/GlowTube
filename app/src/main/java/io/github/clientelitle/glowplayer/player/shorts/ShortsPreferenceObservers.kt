@@ -6,8 +6,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.emptyGlowPlayer
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 internal class ShortsPreferenceObservers(
@@ -19,15 +19,15 @@ internal class ShortsPreferenceObservers(
         get() = scope != null
 
     fun start(
-        preferredAudioLanguage: GlowPlayer<String>,
-        playbackMode: GlowPlayer<String>,
-        playbackSpeed: GlowPlayer<Float>,
+        preferredAudioLanguage: Flow<String>,
+        playbackMode: Flow<String>,
+        playbackSpeed: Flow<Float>,
         onPreferredAudioLanguage: (String) -> Unit,
         onPlaybackMode: (String) -> Unit,
         onPlaybackSpeed: (Float) -> Unit,
-        volumeNormalization: GlowPlayer<Boolean> = emptyGlowPlayer(),
+        volumeNormalization: Flow<Boolean> = emptyFlow(),
         onVolumeNormalization: (Boolean) -> Unit = {},
-        captionPolicy: GlowPlayer<SubtitleAutoPolicy> = emptyGlowPlayer(),
+        captionPolicy: Flow<SubtitleAutoPolicy> = emptyFlow(),
         onCaptionPolicy: (SubtitleAutoPolicy) -> Unit = {},
     ) {
         stop()

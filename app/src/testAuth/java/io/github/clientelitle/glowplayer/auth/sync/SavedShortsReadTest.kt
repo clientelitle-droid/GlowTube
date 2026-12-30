@@ -26,7 +26,7 @@ class SavedShortsReadTest {
     }
 
     @Test
-    fun `an empty or short read answers for none, so nothing leaves GlowPlayer's list`() {
+    fun `an empty or short read answers for none, so nothing leaves Flow's list`() {
         assertThat(page(emptyList(), 0).wholeIds()).isNull()
         assertThat(page(listOf("a"), 3).wholeIds()).isNull()
     }

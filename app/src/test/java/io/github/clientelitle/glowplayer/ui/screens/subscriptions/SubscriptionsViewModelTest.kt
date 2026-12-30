@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.local.dao.SubscriptionGroupDao
 import io.github.clientelitle.glowplayer.data.local.entity.SubscriptionGroupEntity
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.FeedExclusions
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionFeedRefreshProgress
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionFeedRepository
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionRefreshPlan
@@ -25,11 +25,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.onStart
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -51,7 +51,7 @@ class SubscriptionsViewModelTest {
     private val database: AppDatabase = mockk(relaxed = true)
     private val playerPreferences: PlayerPreferences = mockk(relaxed = true)
     private val subscriptionGroupDao: SubscriptionGroupDao = mockk(relaxed = true)
-    private val neuroEngine: GlowPlayerNeuroEngine = mockk(relaxed = true)
+    private val neuroEngine: FlowNeuroEngine = mockk(relaxed = true)
 
     private lateinit var viewModel: SubscriptionsViewModel
     private val viewModelStore = ViewModelStore()
@@ -204,7 +204,7 @@ class SubscriptionsViewModelTest {
                 List(373) { index ->
                     ChannelSubscription(channelId = "channel-$index", channelName = "Channel $index", channelThumbnail = "")
                 }
-            val subscriptions = MutableStateGlowPlayer(original)
+            val subscriptions = MutableStateFlow(original)
             val refreshStarted = stallRefresh(subscriptions)
             val removed = original.first()
             coEvery { subscriptionRepository.unsubscribe(removed.channelId) } coAnswers {
@@ -232,7 +232,7 @@ class SubscriptionsViewModelTest {
     fun `notification and channel metadata changes publish without another feed fetch`() =
         runTest {
             val original = ChannelSubscription(channelId = "channel", channelName = "Original", channelThumbnail = "")
-            val subscriptions = MutableStateGlowPlayer(listOf(original))
+            val subscriptions = MutableStateFlow(listOf(original))
             val refreshStarted = stallRefresh(subscriptions)
             coEvery { subscriptionRepository.updateNotificationState(original.channelId, true) } coAnswers {
                 subscriptions.value = listOf(original.copy(channelName = "Updated", isNotificationEnabled = true, isMusic = true))
@@ -252,7 +252,7 @@ class SubscriptionsViewModelTest {
     fun `successive notification changes do not wait behind a stalled feed refresh`() =
         runTest {
             val original = ChannelSubscription(channelId = "channel", channelName = "Channel", channelThumbnail = "")
-            val subscriptions = MutableStateGlowPlayer(listOf(original))
+            val subscriptions = MutableStateFlow(listOf(original))
             val refreshStarted = stallRefresh(subscriptions)
             val upstreamCollections = AtomicInteger()
             coEvery { subscriptionRepository.getAllSubscriptions() } returns subscriptions.onStart { upstreamCollections.incrementAndGet() }
@@ -277,7 +277,7 @@ class SubscriptionsViewModelTest {
     fun `unsubscribing the last channel clears the list while the feed refresh is stalled`() =
         runTest {
             val original = ChannelSubscription(channelId = "channel", channelName = "Channel", channelThumbnail = "")
-            val subscriptions = MutableStateGlowPlayer(listOf(original))
+            val subscriptions = MutableStateFlow(listOf(original))
             val refreshStarted = stallRefresh(subscriptions)
             coEvery { subscriptionRepository.unsubscribe(original.channelId) } coAnswers {
                 subscriptions.value = emptyList()
@@ -297,7 +297,7 @@ class SubscriptionsViewModelTest {
     fun `channel changes preserve progressive feed results and enrich their avatars`() =
         runTest {
             val original = ChannelSubscription(channelId = "channel", channelName = "Original", channelThumbnail = "")
-            val subscriptions = MutableStateGlowPlayer(listOf(original))
+            val subscriptions = MutableStateFlow(listOf(original))
             val refreshStarted = stallRefresh(subscriptions)
             val releasePreview = CompletableDeferred<Unit>()
             val cached =
@@ -435,7 +435,7 @@ class SubscriptionsViewModelTest {
             }
         }
 
-    private fun stallRefresh(subscriptions: MutableStateGlowPlayer<List<ChannelSubscription>>): CompletableDeferred<Unit> {
+    private fun stallRefresh(subscriptions: MutableStateFlow<List<ChannelSubscription>>): CompletableDeferred<Unit> {
         val started = CompletableDeferred<Unit>()
         val plan = SubscriptionRefreshPlan(subscriptions.value.map { it.channelId }, isFullRefresh = true)
         coEvery { subscriptionRepository.getAllSubscriptions() } returns subscriptions

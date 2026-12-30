@@ -5,8 +5,8 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -70,7 +70,7 @@ class AiChannelReporter
         private val aiList: AiListRepository,
         private val client: OkHttpClient,
     ) {
-        val enabled: GlowPlayer<Boolean> = preferences.aiListReportEnabled
+        val enabled: Flow<Boolean> = preferences.aiListReportEnabled
 
         suspend fun check(video: Video): AiReportCheck {
             if (preferences.aiListReportName.first().isBlank()) return AiReportCheck.NoName
@@ -96,7 +96,7 @@ class AiChannelReporter
                     Request
                         .Builder()
                         .url(SUBMIT_URL)
-                        .header("User-Agent", "GlowPlayer/${BuildConfig.VERSION_NAME}")
+                        .header("User-Agent", "Flow/${BuildConfig.VERSION_NAME}")
                         .cacheControl(CacheControl.Builder().noStore().build())
                         .post(body.toRequestBody(JSON))
                         .build()

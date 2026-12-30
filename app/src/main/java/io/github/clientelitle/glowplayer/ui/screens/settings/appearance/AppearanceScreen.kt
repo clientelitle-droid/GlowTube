@@ -45,9 +45,9 @@ import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.AppearanceIndex
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DestinationIndex
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.NewSettingsPolicy
@@ -58,7 +58,7 @@ import io.github.clientelitle.glowplayer.ui.theme.ThemeMode
 import io.github.clientelitle.glowplayer.ui.utils.backdropBlurSupported
 import kotlinx.coroutines.launch
 
-/** Everything about how GlowPlayer looks: theme, icon, layout, and the sub-pages for finer control. */
+/** Everything about how Flow looks: theme, icon, layout, and the sub-pages for finer control. */
 @Composable
 internal fun AppearanceScreen(
     onBack: (() -> Unit)?,
@@ -112,8 +112,8 @@ internal fun AppearanceScreen(
     val interfaceSummary = stringResource(interfaceModeLabel(interfaceMode))
     val viewModeOptions =
         listOf(
-            GlowPlayerToggleOption(HomeViewMode.GRID, stringResource(R.string.content_settings_layout_grid), Icons.Outlined.GridView),
-            GlowPlayerToggleOption(
+            FlowToggleOption(HomeViewMode.GRID, stringResource(R.string.content_settings_layout_grid), Icons.Outlined.GridView),
+            FlowToggleOption(
                 HomeViewMode.LIST,
                 stringResource(R.string.content_settings_layout_list),
                 Icons.AutoMirrored.Outlined.ViewList,
@@ -121,27 +121,27 @@ internal fun AppearanceScreen(
         )
     val columnOptions =
         HomeFeedColumns.entries.map { columns ->
-            GlowPlayerToggleOption(
+            FlowToggleOption(
                 columns,
                 columns.fixedCount?.toString() ?: stringResource(R.string.content_settings_home_columns_auto),
             )
         }
     val cardStyleOptions =
         listOf(
-            GlowPlayerToggleOption(VideoCardStyle.ROUNDED, stringResource(R.string.settings_video_card_style_rounded)),
-            GlowPlayerToggleOption(VideoCardStyle.FULL_WIDTH, stringResource(R.string.settings_video_card_style_full_width)),
+            FlowToggleOption(VideoCardStyle.ROUNDED, stringResource(R.string.settings_video_card_style_rounded)),
+            FlowToggleOption(VideoCardStyle.FULL_WIDTH, stringResource(R.string.settings_video_card_style_full_width)),
         )
     val thumbnailSizeOptions =
         listOf(
-            GlowPlayerToggleOption(ThumbnailSize.DEFAULT, stringResource(R.string.settings_thumbnail_size_default)),
-            GlowPlayerToggleOption(ThumbnailSize.SMALL, stringResource(R.string.settings_thumbnail_size_small)),
+            FlowToggleOption(ThumbnailSize.DEFAULT, stringResource(R.string.settings_thumbnail_size_default)),
+            FlowToggleOption(ThumbnailSize.SMALL, stringResource(R.string.settings_thumbnail_size_small)),
         )
     val cardColourOptions =
-        PlaylistCardColour.entries.map { colour -> GlowPlayerToggleOption(colour, stringResource(playlistCardColourLabel(colour))) }
+        PlaylistCardColour.entries.map { colour -> FlowToggleOption(colour, stringResource(playlistCardColourLabel(colour))) }
     val artworkOptions =
         listOf(
-            GlowPlayerToggleOption(GridItemSize.BIG, stringResource(R.string.content_settings_grid_big_title)),
-            GlowPlayerToggleOption(GridItemSize.SMALL, stringResource(R.string.content_settings_grid_small_title)),
+            FlowToggleOption(GridItemSize.BIG, stringResource(R.string.content_settings_grid_big_title)),
+            FlowToggleOption(GridItemSize.SMALL, stringResource(R.string.content_settings_grid_small_title)),
         )
 
     SettingsPage(
@@ -289,9 +289,9 @@ internal fun AppearanceScreen(
 
     if (showNewSettingsDialog) {
         val hours by viewModel.newSettingsHours.collectAsStateWithLifecycle()
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.settings_highlight_new_days_title),
-            options = NewSettingsPolicy.HOUR_OPTIONS.map { GlowPlayerChoice(it, newSettingsWindowLabel(it)) },
+            options = NewSettingsPolicy.HOUR_OPTIONS.map { FlowChoice(it, newSettingsWindowLabel(it)) },
             selected = hours,
             onSelect = viewModel::setNewSettingsHours,
             onDismiss = { showNewSettingsDialog = false },
@@ -300,9 +300,9 @@ internal fun AppearanceScreen(
 
     if (showLoadingAnimationDialog) {
         val animation by viewModel.loadingAnimation.collectAsStateWithLifecycle()
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.settings_loading_animation_title),
-            options = LoadingAnimation.entries.map { GlowPlayerChoice(it, stringResource(loadingAnimationLabel(it))) },
+            options = LoadingAnimation.entries.map { FlowChoice(it, stringResource(loadingAnimationLabel(it))) },
             selected = animation,
             onSelect = viewModel::setLoadingAnimation,
             onDismiss = { showLoadingAnimationDialog = false },
@@ -310,11 +310,11 @@ internal fun AppearanceScreen(
     }
 
     if (showInterfaceDialog) {
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.interface_mode_title),
             options =
                 AppUiMode.entries.map { mode ->
-                    GlowPlayerChoice(mode, stringResource(interfaceModeLabel(mode)), stringResource(interfaceModeSummary(mode)))
+                    FlowChoice(mode, stringResource(interfaceModeLabel(mode)), stringResource(interfaceModeSummary(mode)))
                 },
             selected = interfaceMode,
             onSelect = viewModel::setInterfaceMode,

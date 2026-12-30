@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation.eval
@@ -9,8 +9,8 @@ package io.github.clientelitle.glowplayer.data.recommendation.eval
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerPersona
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowPersona
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroDiscovery
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroTokenizer
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroTopicCatalog
@@ -57,7 +57,7 @@ class OneWordSearchScenarioTest {
                     brain.copy(clusterRotation = rotation),
                     clock,
                     depth = load % 3,
-                ) { GlowPlayerPersona.EXPLORER }
+                ) { FlowPersona.EXPLORER }
             searches += queries.map { it.query.lowercase() }
             val served = queries.mapNotNull { it.clusterKey }.distinct()
             if (served.isNotEmpty()) rotation = rotation + served.associateWith { clock }
@@ -69,8 +69,8 @@ class OneWordSearchScenarioTest {
     private fun String.searchesTheWord() = split(' ').any { it == word }
 
     private fun viewerAfter(
-        history: suspend GlowPlayerNeuroEngine.() -> Unit = { longHistory() },
-        watch: suspend GlowPlayerNeuroEngine.() -> Unit,
+        history: suspend FlowNeuroEngine.() -> Unit = { longHistory() },
+        watch: suspend FlowNeuroEngine.() -> Unit,
     ): UserBrain =
         runBlocking {
             val engine = NeuroLearningBenchmark.engine(random = NeuroLearningBenchmark.NO_JITTER)
@@ -79,7 +79,7 @@ class OneWordSearchScenarioTest {
             engine.getBrainSnapshot().also { engine.shutdown() }
         }
 
-    private val oneSubject: suspend GlowPlayerNeuroEngine.() -> Unit = { repeat(ONE_SUBJECT_WATCHES) { watch(NeuroLearningBenchmark.tech(it)) } }
+    private val oneSubject: suspend FlowNeuroEngine.() -> Unit = { repeat(ONE_SUBJECT_WATCHES) { watch(NeuroLearningBenchmark.tech(it)) } }
 
     @Test
     fun `one watched video does not turn a word of its title into a search`() {

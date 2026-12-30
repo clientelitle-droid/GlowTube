@@ -28,8 +28,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -45,9 +45,9 @@ internal class SessionLyrics(
     private val scope: CoroutineScope,
     private val lyricsHelper: LyricsHelper,
     private val localLyrics: LocalLyricsReader,
-    lockScreenSetting: GlowPlayer<Boolean>,
-    delaySetting: GlowPlayer<Int>,
-    private val onDemandSetting: GlowPlayer<Boolean>,
+    lockScreenSetting: Flow<Boolean>,
+    delaySetting: Flow<Int>,
+    private val onDemandSetting: Flow<Boolean>,
     private val videoTiming: MusicVideoLyricsTiming,
     private val isSavingData: suspend () -> Boolean,
 ) {

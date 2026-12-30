@@ -40,7 +40,7 @@ import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.clientelitle.glowplayer.ui.components.shared.ArtworkThumbnail
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarStack
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.MediaDetailsPage
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.MediaDetailsSubject
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionRow
@@ -57,8 +57,8 @@ import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.share
 import io.github.clientelitle.glowplayer.ui.screens.music.MusicPlayerViewModel
 import io.github.clientelitle.glowplayer.ui.screens.music.sharedMusicPlayerViewModel
 import io.github.clientelitle.glowplayer.utils.YouTubeLink
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 private enum class SongMenuPage { Actions, Artists, Credits, Details, Save }
 
@@ -202,7 +202,7 @@ private fun pageRow(
     onClick: () -> Unit,
 ): QuickActionRow =
     QuickActionRow(key) { shape ->
-        GlowPlayerNavRow(title = title, leadingIcon = icon, onClick = onClick, shape = shape)
+        FlowNavRow(title = title, leadingIcon = icon, onClick = onClick, shape = shape)
     }
 
 @Composable
@@ -386,7 +386,7 @@ private fun goToRows(
             val several = artists.size > 1
             add(
                 QuickActionRow("artist") { shape ->
-                    GlowPlayerNavRow(
+                    FlowNavRow(
                         title = if (several) artists.joinToString { it.name } else artists.first().name.ifBlank { track.artist },
                         onClick = {
                             if (several) {

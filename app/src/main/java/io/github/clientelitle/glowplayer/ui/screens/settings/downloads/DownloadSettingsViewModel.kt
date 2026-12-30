@@ -24,13 +24,13 @@ import io.github.clientelitle.glowplayer.data.video.storage.DownloadFiles
 import io.github.clientelitle.glowplayer.data.video.storage.DownloadLocation
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -88,7 +88,7 @@ class DownloadSettingsViewModel
         private val recoveryScanner: DownloadRecoveryScanner,
         subscriptionRepository: SubscriptionRepository,
     ) : SettingsViewModel() {
-        private val refreshTick = MutableStateGlowPlayer(0)
+        private val refreshTick = MutableStateFlow(0)
 
         val quickQuality = preferences.defaultDownloadQuality.asState(VideoQuality.Q_720P)
         val codec = preferences.defaultDownloadCodec.asState(VideoCodec.AUTO)
@@ -133,8 +133,8 @@ class DownloadSettingsViewModel
                 .asState(null)
 
         /** Null until the row is tapped. */
-        private val _earlierDownloads = MutableStateGlowPlayer<EarlierDownloadsSearch?>(null)
-        val earlierDownloads: StateGlowPlayer<EarlierDownloadsSearch?> = _earlierDownloads.asStateGlowPlayer()
+        private val _earlierDownloads = MutableStateFlow<EarlierDownloadsSearch?>(null)
+        val earlierDownloads: StateFlow<EarlierDownloadsSearch?> = _earlierDownloads.asStateFlow()
 
         fun findEarlierDownloads() {
             if (_earlierDownloads.value == EarlierDownloadsSearch.Running) return
@@ -235,7 +235,7 @@ class DownloadSettingsViewModel
 
         companion object {
             const val DEFAULT_THREADS = 3
-            private const val APP_FOLDER = "GlowPlayer"
+            private const val APP_FOLDER = "Flow"
             private const val INTERNAL_FOLDER = "downloads"
         }
     }

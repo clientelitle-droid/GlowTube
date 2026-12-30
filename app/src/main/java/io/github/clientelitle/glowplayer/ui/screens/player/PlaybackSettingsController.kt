@@ -7,12 +7,12 @@ import io.github.clientelitle.glowplayer.player.stream.MergedPlaybackAssembly
 import io.github.clientelitle.glowplayer.ui.screens.player.state.VideoPlayerUiState
 import io.github.clientelitle.glowplayer.ui.screens.player.state.applySelectedQuality
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.launchIn
-import kotlinx.coroutines.glowplayer.onEach
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
  * other, which is why both live on one class rather than on their own.
  */
 internal class PlaybackSettingsController(
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     private val playerManager: EnhancedPlayerManager,
     private val playerPreferences: PlayerPreferences,
     private val scope: CoroutineScope,

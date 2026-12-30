@@ -33,7 +33,7 @@ fun FeedPagingFooter(
 ) {
     when {
         appendState is LoadState.Loading -> {
-            GlowPlayerFeedProgress(modifier)
+            FlowFeedProgress(modifier)
         }
 
         appendState is LoadState.Error -> {

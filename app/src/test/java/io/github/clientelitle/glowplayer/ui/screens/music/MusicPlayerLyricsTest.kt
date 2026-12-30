@@ -24,9 +24,9 @@ import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -47,8 +47,8 @@ class MusicPlayerLyricsTest {
             every { entriesAreSynced(any()) } answers { firstArg<List<*>>().size >= 2 }
             coEvery { syncOffset(any()) } returns null
         }
-    private val onDemand = MutableStateGlowPlayer(false)
-    private val miniPlayerLyrics = MutableStateGlowPlayer(false)
+    private val onDemand = MutableStateFlow(false)
+    private val miniPlayerLyrics = MutableStateFlow(false)
     private val preferences =
         mockk<PlayerPreferences> {
             every { lyricsOnDemand } returns onDemand
@@ -70,7 +70,7 @@ class MusicPlayerLyricsTest {
                 LocalLyrics("[00:02.00]Saved\n[00:12.00]Offline", LocalLyricsSource.EMBEDDED)
         }
     private val downloads = mapOf("dQw4w9WgXcQ" to "/music/Song.m4a")
-    private val timingSetting = MutableStateGlowPlayer(false)
+    private val timingSetting = MutableStateFlow(false)
     private val timing =
         mockk<MusicVideoLyricsTiming> {
             every { enabled } returns timingSetting
@@ -85,7 +85,7 @@ class MusicPlayerLyricsTest {
     @Test
     fun `a device song reads its lrc and never asks an online provider`() =
         runTest {
-            val state = MutableStateGlowPlayer(MusicPlayerUiState())
+            val state = MutableStateFlow(MusicPlayerUiState())
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 
             lyrics.fetch(videoId = "local_7", artist = "Artist", title = "Song")
@@ -103,7 +103,7 @@ class MusicPlayerLyricsTest {
         runTest {
             mockkObject(NetworkState)
             every { NetworkState.isOnline(any()) } returns false
-            val state = MutableStateGlowPlayer(MusicPlayerUiState())
+            val state = MutableStateFlow(MusicPlayerUiState())
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 
             lyrics.fetch(videoId = "dQw4w9WgXcQ", artist = "Artist", title = "Song")
@@ -116,7 +116,7 @@ class MusicPlayerLyricsTest {
 
     private val providerLines = listOf(LyricsEntry(1_000L, "One"), LyricsEntry(9_000L, "Two"))
 
-    private fun TestScope.lyricsFromProvider(state: MutableStateGlowPlayer<MusicPlayerUiState>): MusicPlayerLyrics {
+    private fun TestScope.lyricsFromProvider(state: MutableStateFlow<MusicPlayerUiState>): MusicPlayerLyrics {
         mockkObject(NetworkState)
         every { NetworkState.isOnline(any()) } returns true
         coEvery { helper.getLyrics(any(), any(), any(), any(), any(), any(), any()) } returns (providerLines to "LrcLib")
@@ -128,7 +128,7 @@ class MusicPlayerLyricsTest {
     @Test
     fun `a song change looks lyrics up at once while they load on every song`() =
         runTest {
-            val state = MutableStateGlowPlayer(MusicPlayerUiState(currentTrack = song))
+            val state = MutableStateFlow(MusicPlayerUiState(currentTrack = song))
 
             lyricsFromProvider(state).onSongChanged(song)
 
@@ -140,7 +140,7 @@ class MusicPlayerLyricsTest {
     fun `on demand a song change waits for the player to open, then loads once`() =
         runTest {
             onDemand.value = true
-            val state = MutableStateGlowPlayer(MusicPlayerUiState(currentTrack = song))
+            val state = MutableStateFlow(MusicPlayerUiState(currentTrack = song))
             val lyrics = lyricsFromProvider(state)
 
             lyrics.onSongChanged(song)
@@ -157,7 +157,7 @@ class MusicPlayerLyricsTest {
     fun `on demand a song change while the player is open looks lyrics up at once`() =
         runTest {
             onDemand.value = true
-            val state = MutableStateGlowPlayer(MusicPlayerUiState())
+            val state = MutableStateFlow(MusicPlayerUiState())
             val lyrics = lyricsFromProvider(state)
             lyrics.setPlayerOpen(true)
 
@@ -173,7 +173,7 @@ class MusicPlayerLyricsTest {
         runTest {
             onDemand.value = true
             miniPlayerLyrics.value = true
-            val state = MutableStateGlowPlayer(MusicPlayerUiState(currentTrack = song))
+            val state = MutableStateFlow(MusicPlayerUiState(currentTrack = song))
             val lyrics = lyricsFromProvider(state)
 
             lyrics.onSongChanged(song)
@@ -185,7 +185,7 @@ class MusicPlayerLyricsTest {
     @Test
     fun `lyrics stay as they came and nothing is looked up with the setting off`() =
         runTest {
-            val state = MutableStateGlowPlayer(MusicPlayerUiState())
+            val state = MutableStateFlow(MusicPlayerUiState())
 
             lyricsFromProvider(state).fetch(videoId = "v", artist = "Artist", title = "Song", duration = 200)
             state.first { it.lyricsProviderName.isNotEmpty() }
@@ -199,7 +199,7 @@ class MusicPlayerLyricsTest {
     fun `lyrics move with the setting on and go back when it is switched off`() =
         runTest {
             timingSetting.value = true
-            val state = MutableStateGlowPlayer(MusicPlayerUiState())
+            val state = MutableStateFlow(MusicPlayerUiState())
 
             lyricsFromProvider(state).fetch(videoId = "v", artist = "Artist", title = "Song", duration = 200)
             state.first { it.syncedLyrics.firstOrNull()?.time == 11_000L }
@@ -213,7 +213,7 @@ class MusicPlayerLyricsTest {
     fun `a late answer doesn't touch the next song's lyrics`() =
         runTest {
             timingSetting.value = true
-            val state = MutableStateGlowPlayer(MusicPlayerUiState(currentTrack = mockk { every { videoId } returns "next" }))
+            val state = MutableStateFlow(MusicPlayerUiState(currentTrack = mockk { every { videoId } returns "next" }))
 
             lyricsFromProvider(state).fetch(videoId = "v", artist = "Artist", title = "Song", duration = 200)
             state.first { it.lyricsProviderName.isNotEmpty() }
@@ -228,7 +228,7 @@ class MusicPlayerLyricsTest {
             mockkObject(NetworkState)
             every { NetworkState.isOnline(any()) } returns true
             coEvery { helper.getLyrics(any(), any(), any(), any(), any(), any(), any()) } returns null
-            val state = MutableStateGlowPlayer(MusicPlayerUiState())
+            val state = MutableStateFlow(MusicPlayerUiState())
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 
             lyrics.fetch(videoId = "dQw4w9WgXcQ", artist = "Artist", title = "Song")
@@ -257,7 +257,7 @@ class MusicPlayerLyricsTest {
     fun `an early answer shows right away and a later one swaps it`() =
         runTest {
             answerEarlyThenSwap()
-            val state = MutableStateGlowPlayer(MusicPlayerUiState())
+            val state = MutableStateFlow(MusicPlayerUiState())
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 
             lyrics.fetch(videoId = "dQw4w9WgXcQ", artist = "Artist", title = "Song")
@@ -279,7 +279,7 @@ class MusicPlayerLyricsTest {
             answerEarlyThenSwap()
             val track = mockk<MusicTrack>(relaxed = true)
             val picked = listOf(LyricsEntry(1_000L, "picked one"), LyricsEntry(20_000L, "picked two"))
-            val state = MutableStateGlowPlayer(MusicPlayerUiState(currentTrack = track))
+            val state = MutableStateFlow(MusicPlayerUiState(currentTrack = track))
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 
             lyrics.fetch(videoId = "dQw4w9WgXcQ", artist = "Artist", title = "Song")
@@ -303,7 +303,7 @@ class MusicPlayerLyricsTest {
                 delay(1_000)
                 lineSynced to "YouTube"
             }
-            val state = MutableStateGlowPlayer(MusicPlayerUiState())
+            val state = MutableStateFlow(MusicPlayerUiState())
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 
             lyrics.fetch(videoId = "dQw4w9WgXcQ", artist = "Artist", title = "Song")
@@ -319,7 +319,7 @@ class MusicPlayerLyricsTest {
             answerEarlyThenSwap()
             coEvery { helper.syncOffset("dQw4w9WgXcQ") } returns -500L
             val track = mockk<MusicTrack>(relaxed = true)
-            val state = MutableStateGlowPlayer(MusicPlayerUiState(currentTrack = track))
+            val state = MutableStateFlow(MusicPlayerUiState(currentTrack = track))
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 
             lyrics.fetch(videoId = "dQw4w9WgXcQ", artist = "Artist", title = "Song")
@@ -337,7 +337,7 @@ class MusicPlayerLyricsTest {
     fun `quick nudges save once and reset clears the saved offset`() =
         runTest {
             val track = mockk<MusicTrack> { every { videoId } returns "v" }
-            val state = MutableStateGlowPlayer(MusicPlayerUiState(currentTrack = track))
+            val state = MutableStateFlow(MusicPlayerUiState(currentTrack = track))
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 
             lyrics.adjustSyncOffset(100L)
@@ -367,7 +367,7 @@ class MusicPlayerLyricsTest {
                 delay(1_000)
                 arg<suspend (LyricsCandidate) -> Unit>(5)(candidate)
             }
-            val state = MutableStateGlowPlayer(MusicPlayerUiState(currentTrack = track("a")))
+            val state = MutableStateFlow(MusicPlayerUiState(currentTrack = track("a")))
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 
             lyrics.browseCandidates()
@@ -384,7 +384,7 @@ class MusicPlayerLyricsTest {
     fun `a pick that lands after the song changed does not show on the new song`() =
         runTest {
             coEvery { helper.applyManualLyrics(any(), any(), any()) } coAnswers { delay(1_000) }
-            val state = MutableStateGlowPlayer(MusicPlayerUiState(currentTrack = track("a")))
+            val state = MutableStateFlow(MusicPlayerUiState(currentTrack = track("a")))
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 
             lyrics.applyCandidate(LyricsCandidate("LrcLib", lineSynced, synced = true))
@@ -400,7 +400,7 @@ class MusicPlayerLyricsTest {
     fun `a refresh that ends after the song changed does not fetch the old song`() =
         runTest {
             coEvery { helper.forceRefresh(any(), any()) } coAnswers { delay(1_000) }
-            val state = MutableStateGlowPlayer(MusicPlayerUiState(currentTrack = track("a")))
+            val state = MutableStateFlow(MusicPlayerUiState(currentTrack = track("a")))
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 
             lyrics.refresh()

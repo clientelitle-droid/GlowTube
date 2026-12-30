@@ -14,7 +14,7 @@ import io.github.clientelitle.glowplayer.data.video.storage.PlacedFile
 import io.github.clientelitle.glowplayer.player.stream.CaptionTrackResolver
 import io.github.clientelitle.glowplayer.player.stream.ResolvedCaption
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.URI
@@ -23,7 +23,7 @@ import javax.inject.Singleton
 
 /**
  * Saves a finished video's chosen caption track as `Title.en.srt` beside it, where other players
- * and GlowPlayer's Local media find it. The track comes from the copy GlowPlayer already stored for offline
+ * and Flow's Local media find it. The track comes from the copy Flow already stored for offline
  * playback, so only a machine translation needs the network. Never fails the download.
  */
 @Singleton

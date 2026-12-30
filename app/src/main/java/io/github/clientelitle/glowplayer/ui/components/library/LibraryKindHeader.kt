@@ -14,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import io.github.clientelitle.glowplayer.ui.utils.LocalWindowSizeClass
 import io.github.clientelitle.glowplayer.ui.utils.isMediumWidth
@@ -43,9 +43,9 @@ internal fun LibraryKindHeader(
     showKinds: Boolean = true,
 ) {
     val focusManager = LocalFocusManager.current
-    val options = MediaKind.entries.map { GlowPlayerToggleOption(it, stringResource(it.labelRes), it.icon) }
+    val options = MediaKind.entries.map { FlowToggleOption(it, stringResource(it.labelRes), it.icon) }
     val search: @Composable (Modifier) -> Unit = { fieldModifier ->
-        GlowPlayerSearchField(
+        FlowSearchField(
             query = query,
             onQueryChange = onQueryChange,
             placeholder = placeholder,
@@ -62,14 +62,14 @@ internal fun LibraryKindHeader(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             search(Modifier.weight(1f))
-            if (showKinds) GlowPlayerConnectedToggleGroup(options, selectedKind, onKindSelected, Modifier.width(KindSwitchWidth))
+            if (showKinds) FlowConnectedToggleGroup(options, selectedKind, onKindSelected, Modifier.width(KindSwitchWidth))
             trailing?.invoke()
         }
     } else {
         Column(modifier) {
             search(Modifier.padding(horizontal = 16.dp).fillMaxWidth())
             if (showKinds) {
-                GlowPlayerConnectedToggleGroup(options, selectedKind, onKindSelected, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                FlowConnectedToggleGroup(options, selectedKind, onKindSelected, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             } else {
                 Spacer(Modifier.height(8.dp))
             }

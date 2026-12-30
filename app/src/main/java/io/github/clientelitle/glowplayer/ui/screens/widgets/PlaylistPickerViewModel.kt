@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.widget.playlist.PlaylistWidgetSource
 import io.github.clientelitle.glowplayer.widget.playlist.WidgetPlaylist
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 @HiltViewModel
@@ -16,7 +16,7 @@ class PlaylistPickerViewModel
     constructor(
         source: PlaylistWidgetSource,
     ) : ViewModel() {
-        val playlists: StateGlowPlayer<List<WidgetPlaylist>?> =
+        val playlists: StateFlow<List<WidgetPlaylist>?> =
             source.options().stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5_000),

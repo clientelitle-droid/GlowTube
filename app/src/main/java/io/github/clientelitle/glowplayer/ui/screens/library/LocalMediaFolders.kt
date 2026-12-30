@@ -16,8 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
 
 /** A group's name; the songs tagged with no artist are named here. */
@@ -47,7 +47,7 @@ internal fun LocalFolderRow(
             folder.items.size,
         )
     val detail = if (view.musicOnly) folder.subtitle else Formatter.formatShortFileSize(context, folder.sizeBytes)
-    GlowPlayerNavRow(
+    FlowNavRow(
         title = localGroupName(folder),
         supportingText = if (detail.isBlank()) files else "$files $separator $detail",
         leadingIcon =
@@ -71,7 +71,7 @@ internal fun LocalFolderList(
 ) {
     LazyColumn(
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = flowBottomContentPadding()),
-        verticalArrangement = Arrangement.spacedBy(GlowPlayerSegmentedGap),
+        verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap),
     ) {
         itemsIndexed(state.folders, key = { _, folder -> folder.id }) { index, folder ->
             LocalFolderRow(

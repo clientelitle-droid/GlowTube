@@ -38,11 +38,11 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.entity.RecognitionHistoryEntity
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.music.common.MusicThumbnail
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
 
 private val HistoryArtworkSize = 56.dp
 
@@ -59,7 +59,7 @@ fun RecognitionHistoryScreen(
     var showClearDialog by remember { mutableStateOf(false) }
 
     if (showClearDialog) {
-        GlowPlayerAlertDialog(
+        FlowAlertDialog(
             onDismissRequest = { showClearDialog = false },
             title = { Text(stringResource(R.string.recognition_clear_history)) },
             text = { Text(stringResource(R.string.recognition_clear_history_body)) },
@@ -79,7 +79,7 @@ fun RecognitionHistoryScreen(
 
     Scaffold(
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = stringResource(R.string.recognition_history),
                 onBack = onBackClick,
                 actions = {
@@ -100,7 +100,7 @@ fun RecognitionHistoryScreen(
                     .fillMaxSize()
                     .padding(padding),
         ) {
-            GlowPlayerSearchField(
+            FlowSearchField(
                 query = query,
                 onQueryChange = viewModel::onQueryChange,
                 placeholder = stringResource(R.string.recognition_search_history),
@@ -117,7 +117,7 @@ fun RecognitionHistoryScreen(
             )
 
             if (history.isEmpty()) {
-                GlowPlayerEmptyState(
+                FlowEmptyState(
                     title = stringResource(R.string.recognition_history_empty),
                     icon = Icons.Rounded.History,
                 )
@@ -168,7 +168,7 @@ private fun HistoryRow(
                 Text(
                     text = item.artist,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = DateUtils.getRelativeTimeSpanString(item.recognizedAt).toString(),
@@ -186,7 +186,7 @@ private fun HistoryRow(
         Text(
             text = item.title,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

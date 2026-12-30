@@ -23,7 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -35,8 +35,8 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.model.distinctByNonBlankKey
 import io.github.clientelitle.glowplayer.ui.theme.extendedColors
-import kotlinx.coroutines.GlowPlayerPreview
-import kotlinx.coroutines.glowplayer.debounce
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
 
 private const val SHOWN_DEBOUNCE_MS = 500L
 
@@ -51,7 +51,7 @@ private val StripContentPadding = PaddingValues(horizontal = 12.dp)
  * A horizontal strip of reels under the Shorts heading. [title] is the server's shelf title where
  * one exists; the branded default otherwise.
  */
-@OptIn(GlowPlayerPreview::class)
+@OptIn(FlowPreview::class)
 @Composable
 fun MediaShortsShelf(
     shorts: List<Video>,
@@ -67,7 +67,7 @@ fun MediaShortsShelf(
     if (onShortsShown != null) {
         val currentOnShortsShown by rememberUpdatedState(onShortsShown)
         LaunchedEffect(rowState) {
-            snapshotGlowPlayer { rowState.layoutInfo.visibleItemsInfo.mapNotNull { it.key as? String } }
+            snapshotFlow { rowState.layoutInfo.visibleItemsInfo.mapNotNull { it.key as? String } }
                 .debounce(SHOWN_DEBOUNCE_MS)
                 .collect { currentOnShortsShown(it) }
         }

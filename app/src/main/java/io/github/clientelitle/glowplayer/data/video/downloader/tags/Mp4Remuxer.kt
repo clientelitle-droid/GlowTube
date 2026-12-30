@@ -21,7 +21,7 @@ import javax.inject.Inject
 
 /**
  * Copies YouTube DASH streams (fragmented MP4 or WebM) into one plain MP4, its `moov` box first
- * when the reserved room holds it, interleaving samples by timestamp and embedding the GlowPlayer ids as
+ * when the reserved room holds it, interleaving samples by timestamp and embedding the Flow ids as
  * `mdta` entries.
  * Accepts H.264, HEVC, VP9 and AV1 video and AAC audio only; Opus/Vorbis in MP4 is refused
  * (Media3 mis-reads Opus pre-skip in MP4, androidx/media#3431), so callers must pick AAC.
@@ -89,10 +89,10 @@ class Mp4Remuxer
                     var closed = false
                     try {
                         inputs.forEach { it.muxerTrack = muxer.addTrack(MediaFormatUtil.createFormatFromMediaFormat(it.format)) }
-                        tags?.let { GlowPlayerTagFields.encode(it) }?.forEach { (field, value) ->
+                        tags?.let { FlowTagFields.encode(it) }?.forEach { (field, value) ->
                             muxer.addMetadataEntry(
                                 MdtaMetadataEntry(
-                                    GlowPlayerTagFields.mdtaKey(field),
+                                    FlowTagFields.mdtaKey(field),
                                     value.toByteArray(Charsets.UTF_8),
                                     MdtaMetadataEntry.TYPE_INDICATOR_STRING,
                                 ),

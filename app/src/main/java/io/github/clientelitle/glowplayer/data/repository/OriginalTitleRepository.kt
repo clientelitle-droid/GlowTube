@@ -5,11 +5,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.filter
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onStart
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -41,7 +41,7 @@ class OriginalTitleRepository
         private val titleClient = client.newBuilder().callTimeout(CALL_TIMEOUT_S, TimeUnit.SECONDS).build()
         private val lookups = SharedLookups<String?>(CoroutineScope(SupervisorJob() + dispatcher), MAX_PARALLEL)
         private val answered =
-            MutableSharedGlowPlayer<String>(extraBufferCapacity = ANSWER_BUFFER, onBufferOverflow = BufferOverglowplayer.DROP_OLDEST)
+            MutableSharedFlow<String>(extraBufferCapacity = ANSWER_BUFFER, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
         /** What a request already answered, for a card's first frame. */
         fun cached(videoId: String): String? = answers[videoId]?.ifEmpty { null }
@@ -50,7 +50,7 @@ class OriginalTitleRepository
         fun isAnswered(videoId: String): Boolean = answers[videoId] != null
 
         /** [cached], updated when a lookup started elsewhere answers; never requests anything itself. */
-        fun cachedUpdates(videoId: String): GlowPlayer<String?> =
+        fun cachedUpdates(videoId: String): Flow<String?> =
             answered
                 .filter { it == videoId }
                 .map { cached(videoId) }

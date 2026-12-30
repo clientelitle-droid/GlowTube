@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.data.music.similarity.ArtistFacts
 import io.github.clientelitle.glowplayer.data.music.similarity.MusicSimilarity
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -18,8 +18,8 @@ class ArtistAboutViewModel
     constructor(
         private val similarity: MusicSimilarity,
     ) : ViewModel() {
-        private val _facts = MutableStateGlowPlayer<ArtistFacts?>(null)
-        val facts: StateGlowPlayer<ArtistFacts?> = _facts.asStateGlowPlayer()
+        private val _facts = MutableStateFlow<ArtistFacts?>(null)
+        val facts: StateFlow<ArtistFacts?> = _facts.asStateFlow()
         private var requested: String? = null
 
         fun load(artistName: String) {

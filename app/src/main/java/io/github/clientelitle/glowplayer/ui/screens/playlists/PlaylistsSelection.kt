@@ -27,8 +27,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.PlaylistInfo
 import io.github.clientelitle.glowplayer.ui.components.shared.CollectionEditDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionAction
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionToolbar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionAction
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionToolbar
 
 private const val MIN_TO_MERGE = 2
 private const val ORDER_MAX_LINES = 4
@@ -84,12 +84,12 @@ internal fun PlaylistsSelectionToolbar(
     onMerge: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlowPlayerSelectionToolbar(
+    FlowSelectionToolbar(
         visible = visible,
         summary = pluralStringResource(R.plurals.selected_count_template, count, count),
         actions =
             listOf(
-                GlowPlayerSelectionAction(
+                FlowSelectionAction(
                     icon = Icons.AutoMirrored.Rounded.CallMerge,
                     label = stringResource(R.string.playlists_merge),
                     enabled = count >= MIN_TO_MERGE,
@@ -120,7 +120,7 @@ internal fun MergePlaylistsDialog(
             text = stringResource(R.string.playlists_merge_order, playlists.joinToString { it.name }),
             style = MaterialTheme.typography.bodyMedium,
             maxLines = ORDER_MAX_LINES,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,

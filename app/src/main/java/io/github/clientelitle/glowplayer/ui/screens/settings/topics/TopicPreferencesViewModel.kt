@@ -5,9 +5,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroTopicCatalog
 import io.github.clientelitle.glowplayer.data.recommendation.TopicPreferencesRepository
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.Locale
 import javax.inject.Inject
@@ -18,15 +18,15 @@ class TopicPreferencesViewModel
     constructor(
         private val repository: TopicPreferencesRepository,
     ) : SettingsViewModel() {
-        private val _interests = MutableStateGlowPlayer<Set<String>>(emptySet())
-        val interests: StateGlowPlayer<Set<String>> = _interests.asStateGlowPlayer()
+        private val _interests = MutableStateFlow<Set<String>>(emptySet())
+        val interests: StateFlow<Set<String>> = _interests.asStateFlow()
 
-        private val _blocked = MutableStateGlowPlayer<Set<String>>(emptySet())
-        val blocked: StateGlowPlayer<Set<String>> = _blocked.asStateGlowPlayer()
+        private val _blocked = MutableStateFlow<Set<String>>(emptySet())
+        val blocked: StateFlow<Set<String>> = _blocked.asStateFlow()
 
         /** A topic the user is picking while a block hides it: asked about before it is picked. */
-        private val _blockedPick = MutableStateGlowPlayer<String?>(null)
-        val blockedPick: StateGlowPlayer<String?> = _blockedPick.asStateGlowPlayer()
+        private val _blockedPick = MutableStateFlow<String?>(null)
+        val blockedPick: StateFlow<String?> = _blockedPick.asStateFlow()
 
         /** Followed topics the catalogue does not list — the ones the user typed in. */
         val catalogueTopics: Set<String> = NeuroTopicCatalog.TOPIC_CATEGORIES.flatMap { it.topics }.toSet()

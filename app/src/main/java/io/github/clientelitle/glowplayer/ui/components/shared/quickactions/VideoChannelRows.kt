@@ -17,9 +17,9 @@ import io.github.clientelitle.glowplayer.data.model.VideoCollaborator
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarStack
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelOrganizeTarget
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButton
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButtonSize
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButtonSize
 import io.github.clientelitle.glowplayer.ui.components.shared.card.channelAvatarUrls
 import io.github.clientelitle.glowplayer.ui.components.shared.card.rememberCollaboratorChannelDisplayName
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberChannelOrganizeActions
@@ -53,7 +53,7 @@ internal fun channelRow(
     }
 
     return QuickActionRow("channel") { shape ->
-        GlowPlayerNavRow(
+        FlowNavRow(
             title = channelLabel,
             onClick = {
                 if (isCollaboration) {
@@ -92,13 +92,13 @@ internal fun channelRow(
                                 isSubscribed = isSubscribed,
                                 beforeOpen = onDismiss,
                             )
-                        GlowPlayerSubscribeButton(
+                        FlowSubscribeButton(
                             isSubscribed = isSubscribed,
                             onSubscribeClick = toggle,
                             onUnsubscribeClick = toggle,
                             isNotificationsEnabled = video.channelId in notifyingChannelIds,
                             onNotificationChange = { bell.setNotifications(video.channelId, it) },
-                            size = GlowPlayerSubscribeButtonSize.Compact,
+                            size = FlowSubscribeButtonSize.Compact,
                             showSubscribedLabel = false,
                             onAddNote = organize.onAddNote,
                             onManageGroups = organize.onManageGroups,
@@ -124,7 +124,7 @@ internal fun blockChannelRows(
     val ringColor = MaterialTheme.colorScheme.surfaceContainerHigh
     return collaborators.filter { it.channelId.isNotBlank() }.map { collaborator ->
         QuickActionRow("block:${collaborator.channelId}") { shape ->
-            GlowPlayerNavRow(
+            FlowNavRow(
                 title = collaborator.name.ifBlank { fallbackName },
                 supportingText = collaborator.subscriberCountText.takeIf { it.isNotBlank() },
                 onClick = {

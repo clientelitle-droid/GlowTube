@@ -16,11 +16,11 @@ class HistorySettingsViewModel
         private val playerPreferences: PlayerPreferences,
     ) : SettingsViewModel() {
         val watchHistoryPaused = playerPreferences.watchHistoryPaused.asState(false)
-        val historyEnabled = repository.isSearchHistoryEnabledGlowPlayer().asState(true)
-        val suggestionsEnabled = repository.isSearchSuggestionsEnabledGlowPlayer().asState(true)
-        val maxSize = repository.getMaxHistorySizeGlowPlayer().asState(DEFAULT_MAX_SIZE)
-        val autoDelete = repository.isAutoDeleteHistoryEnabledGlowPlayer().asState(false)
-        val retentionDays = repository.getHistoryRetentionDaysGlowPlayer().asState(DEFAULT_RETENTION_DAYS)
+        val historyEnabled = repository.isSearchHistoryEnabledFlow().asState(true)
+        val suggestionsEnabled = repository.isSearchSuggestionsEnabledFlow().asState(true)
+        val maxSize = repository.getMaxHistorySizeFlow().asState(DEFAULT_MAX_SIZE)
+        val autoDelete = repository.isAutoDeleteHistoryEnabledFlow().asState(false)
+        val retentionDays = repository.getHistoryRetentionDaysFlow().asState(DEFAULT_RETENTION_DAYS)
 
         fun setHistoryEnabled(value: Boolean) =
             write {

@@ -12,7 +12,7 @@ import io.github.clientelitle.glowplayer.data.shorts.sliceFrom
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionFeedRepository
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.pages.reel.ReelSequencePage
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull

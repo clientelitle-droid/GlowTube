@@ -9,7 +9,7 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,8 +24,8 @@ internal class LikesRead(
 )
 
 /**
- * Brings GlowPlayer's likes in step with the account's, both ways, as [planLikeSync] lays out: likes made in YouTube's apps
- * are added to GlowPlayer, ones removed there are removed in GlowPlayer, and a rating made in GlowPlayer the account does not show yet is
+ * Brings Flow's likes in step with the account's, both ways, as [planLikeSync] lays out: likes made in YouTube's apps
+ * are added to Flow, ones removed there are removed in Flow, and a rating made in Flow the account does not show yet is
  * sent again. [run] reads the first page of each list, where new likes land; [runFullWhenDue] reads them in full every
  * [FULL_LIKES_READ_MS], which takes minutes on a long list. Runs only while the account page's sync switch is on.
  */
@@ -104,7 +104,7 @@ class LikeSync
             likes.importLikes(added.filter { local[it.videoId] == null })
             added.filter { local[it.videoId] == LocalRating.DISLIKED }.forEach { likes.likeVideo(it) }
             if (plan.drop.isEmpty()) return
-            val songs = likes.getLikedMusicGlowPlayer().first().mapTo(HashSet()) { it.videoId }
+            val songs = likes.getLikedMusicFlow().first().mapTo(HashSet()) { it.videoId }
             plan.drop.forEach { id ->
                 likes.removeLikeState(id)
                 if (id in songs) musicLibrary.removeFromFavorites(id)

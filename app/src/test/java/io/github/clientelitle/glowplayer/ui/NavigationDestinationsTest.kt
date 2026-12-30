@@ -1,8 +1,8 @@
 package io.github.clientelitle.glowplayer.ui
 
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.NavigationVisibility
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.visibleGlowPlayerTabs
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.visibleFlowTabs
 import io.github.clientelitle.glowplayer.ui.screens.update.UPDATE_ROUTE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,33 +13,33 @@ import org.junit.Test
 class NavigationDestinationsTest {
     @Test
     fun tabRootsMapToTheirTab() {
-        GlowPlayerTab.entries.filter { it != GlowPlayerTab.Shorts }.forEach { tab ->
+        FlowTab.entries.filter { it != FlowTab.Shorts }.forEach { tab ->
             assertEquals(tab, flowTabForDestination(tab.route, shortsSourceArg = null))
         }
     }
 
     @Test
     fun onlyTheShortsFeedIsTheShortsTab() {
-        assertEquals(GlowPlayerTab.Shorts, flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = null))
-        assertEquals(GlowPlayerTab.Shorts, flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "feed"))
+        assertEquals(FlowTab.Shorts, flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = null))
+        assertEquals(FlowTab.Shorts, flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "feed"))
         assertNull(flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "feed:dQw4w9WgXcQ"))
         assertNull(flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "saved:"))
     }
 
     @Test
     fun aVideoOpenedFromShortsPlaysOverTheFirstOtherTab() {
-        assertEquals(GlowPlayerTab.Music, exitTab(listOf(GlowPlayerTab.Shorts, GlowPlayerTab.Music, GlowPlayerTab.Library), GlowPlayerTab.Shorts))
-        assertEquals(GlowPlayerTab.Home, exitTab(listOf(GlowPlayerTab.Home, GlowPlayerTab.Shorts), GlowPlayerTab.Shorts))
-        assertEquals(GlowPlayerTab.Home, exitTab(listOf(GlowPlayerTab.Shorts), GlowPlayerTab.Shorts))
-        assertEquals(GlowPlayerTab.Home, exitTab(emptyList(), GlowPlayerTab.Shorts))
+        assertEquals(FlowTab.Music, exitTab(listOf(FlowTab.Shorts, FlowTab.Music, FlowTab.Library), FlowTab.Shorts))
+        assertEquals(FlowTab.Home, exitTab(listOf(FlowTab.Home, FlowTab.Shorts), FlowTab.Shorts))
+        assertEquals(FlowTab.Home, exitTab(listOf(FlowTab.Shorts), FlowTab.Shorts))
+        assertEquals(FlowTab.Home, exitTab(emptyList(), FlowTab.Shorts))
     }
 
     @Test
     fun backFromSearchAsTheOpeningTabLandsOnAVisibleTab() {
         val homeHidden =
-            visibleGlowPlayerTabs(listOf(5, 0, 3, 4), NavigationVisibility(home = false, shorts = false, music = false, search = true))
-        assertEquals(GlowPlayerTab.Search, homeHidden.first())
-        assertEquals(GlowPlayerTab.Subscriptions, exitTab(homeHidden, GlowPlayerTab.Search))
+            visibleFlowTabs(listOf(5, 0, 3, 4), NavigationVisibility(home = false, shorts = false, music = false, search = true))
+        assertEquals(FlowTab.Search, homeHidden.first())
+        assertEquals(FlowTab.Subscriptions, exitTab(homeHidden, FlowTab.Search))
     }
 
     @Test
@@ -51,8 +51,8 @@ class NavigationDestinationsTest {
 
     @Test
     fun routesFromOutsideTheGraphResolveToTheirTab() {
-        assertEquals(GlowPlayerTab.Search, flowTabForRoute("search", downloadsTab = false))
-        assertEquals(GlowPlayerTab.Music, flowTabForRoute("music", downloadsTab = false))
+        assertEquals(FlowTab.Search, flowTabForRoute("search", downloadsTab = false))
+        assertEquals(FlowTab.Music, flowTabForRoute("music", downloadsTab = false))
         listOf("downloads", "history", "musicRecognize", "musicPlayer/abc", "settings").forEach { route ->
             assertNull(flowTabForRoute(route, downloadsTab = false))
         }
@@ -60,30 +60,30 @@ class NavigationDestinationsTest {
 
     @Test
     fun theDownloadsPageOpensAsTheTabOnlyWhenTheBarHasIt() {
-        assertEquals(GlowPlayerTab.Downloads, flowTabForRoute("downloads", downloadsTab = true))
+        assertEquals(FlowTab.Downloads, flowTabForRoute("downloads", downloadsTab = true))
         assertNull(flowTabForRoute("downloads", downloadsTab = false))
         assertNull(flowTabForDestination("downloads", shortsSourceArg = null))
     }
 
     @Test
     fun theLocalMediaPageOpensAsTheTabOnlyWhenTheBarHasIt() {
-        assertEquals(GlowPlayerTab.LocalMedia, flowTabForRoute("localMedia", downloadsTab = false, localMediaTab = true))
+        assertEquals(FlowTab.LocalMedia, flowTabForRoute("localMedia", downloadsTab = false, localMediaTab = true))
         assertNull(flowTabForRoute("localMedia", downloadsTab = true, localMediaTab = false))
-        assertEquals(GlowPlayerTab.LocalMedia, flowTabForDestination("localMediaTab", shortsSourceArg = null))
+        assertEquals(FlowTab.LocalMedia, flowTabForDestination("localMediaTab", shortsSourceArg = null))
         assertNull(flowTabForDestination("localMedia", shortsSourceArg = null))
     }
 
     @Test
     fun searchIsTheOnlyTabWithoutTheBar() {
-        GlowPlayerTab.entries.forEach { tab -> assertEquals(tab != GlowPlayerTab.Search, tab.showsNavigationBar()) }
-        assertFalse((null as GlowPlayerTab?).showsNavigationBar())
-        assertTrue(GlowPlayerTab.Home.showsNavigationBar())
+        FlowTab.entries.forEach { tab -> assertEquals(tab != FlowTab.Search, tab.showsNavigationBar()) }
+        assertFalse((null as FlowTab?).showsNavigationBar())
+        assertTrue(FlowTab.Home.showsNavigationBar())
     }
 
     @Test
     fun theSwitchPutsTheBarOnSearchOnly() {
-        GlowPlayerTab.entries.forEach { tab -> assertTrue(tab.showsNavigationBar(onSearch = true)) }
-        assertFalse((null as GlowPlayerTab?).showsNavigationBar(onSearch = true))
+        FlowTab.entries.forEach { tab -> assertTrue(tab.showsNavigationBar(onSearch = true)) }
+        assertFalse((null as FlowTab?).showsNavigationBar(onSearch = true))
     }
 
     @Test
@@ -128,10 +128,10 @@ class NavigationDestinationsTest {
 
     @Test
     fun aTabTappedOnSearchOpenedAsAPageLeavesSearchFirst() {
-        GlowPlayerTab.entries.filter { it != GlowPlayerTab.Search }.forEach { tapped ->
+        FlowTab.entries.filter { it != FlowTab.Search }.forEach { tapped ->
             assertEquals(
                 TabTap.LEAVE_SEARCH,
-                tabTapAction(tapped, GlowPlayerTab.Search, ownerTab = GlowPlayerTab.Home, searchIsTab = false, startTab = GlowPlayerTab.Home),
+                tabTapAction(tapped, FlowTab.Search, ownerTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
             )
         }
     }
@@ -140,11 +140,11 @@ class NavigationDestinationsTest {
     fun withASearchTabInTheBarOtherTabsSwitchAndKeepItsResults() {
         assertEquals(
             TabTap.SWITCH,
-            tabTapAction(GlowPlayerTab.Music, GlowPlayerTab.Search, ownerTab = GlowPlayerTab.Search, searchIsTab = true, startTab = GlowPlayerTab.Home),
+            tabTapAction(FlowTab.Music, FlowTab.Search, ownerTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Home),
         )
         assertEquals(
             TabTap.SCROLL_TO_TOP,
-            tabTapAction(GlowPlayerTab.Search, GlowPlayerTab.Search, ownerTab = GlowPlayerTab.Search, searchIsTab = true, startTab = GlowPlayerTab.Home),
+            tabTapAction(FlowTab.Search, FlowTab.Search, ownerTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Home),
         )
     }
 
@@ -152,15 +152,15 @@ class NavigationDestinationsTest {
     fun theStartTabLeavesTheSearchTabLikeBack() {
         assertEquals(
             TabTap.LEAVE_SEARCH,
-            tabTapAction(GlowPlayerTab.Home, GlowPlayerTab.Search, ownerTab = GlowPlayerTab.Search, searchIsTab = true, startTab = GlowPlayerTab.Home),
+            tabTapAction(FlowTab.Home, FlowTab.Search, ownerTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Home),
         )
         assertEquals(
             TabTap.LEAVE_SEARCH,
-            tabTapAction(GlowPlayerTab.Music, GlowPlayerTab.Search, ownerTab = GlowPlayerTab.Search, searchIsTab = true, startTab = GlowPlayerTab.Music),
+            tabTapAction(FlowTab.Music, FlowTab.Search, ownerTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Music),
         )
         assertEquals(
             TabTap.SCROLL_TO_TOP,
-            tabTapAction(GlowPlayerTab.Search, GlowPlayerTab.Search, ownerTab = GlowPlayerTab.Search, searchIsTab = true, startTab = GlowPlayerTab.Search),
+            tabTapAction(FlowTab.Search, FlowTab.Search, ownerTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Search),
         )
     }
 
@@ -168,11 +168,11 @@ class NavigationDestinationsTest {
     fun theTabAlreadyOnItsFirstScreenScrollsToTheTop() {
         assertEquals(
             TabTap.SCROLL_TO_TOP,
-            tabTapAction(GlowPlayerTab.Home, GlowPlayerTab.Home, ownerTab = GlowPlayerTab.Home, searchIsTab = false, startTab = GlowPlayerTab.Home),
+            tabTapAction(FlowTab.Home, FlowTab.Home, ownerTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
         )
         assertEquals(
             TabTap.SCROLL_TO_TOP,
-            tabTapAction(GlowPlayerTab.Music, GlowPlayerTab.Music, ownerTab = GlowPlayerTab.Music, searchIsTab = true, startTab = GlowPlayerTab.Home),
+            tabTapAction(FlowTab.Music, FlowTab.Music, ownerTab = FlowTab.Music, searchIsTab = true, startTab = FlowTab.Home),
         )
     }
 
@@ -180,11 +180,11 @@ class NavigationDestinationsTest {
     fun theOwningTabOnAPageInsideItGoesBackToItsFirstScreen() {
         assertEquals(
             TabTap.POP_TO_ROOT,
-            tabTapAction(GlowPlayerTab.Home, currentTab = null, ownerTab = GlowPlayerTab.Home, searchIsTab = false, startTab = GlowPlayerTab.Home),
+            tabTapAction(FlowTab.Home, currentTab = null, ownerTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
         )
         assertEquals(
             TabTap.SWITCH,
-            tabTapAction(GlowPlayerTab.Music, currentTab = null, ownerTab = GlowPlayerTab.Home, searchIsTab = false, startTab = GlowPlayerTab.Home),
+            tabTapAction(FlowTab.Music, currentTab = null, ownerTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
         )
     }
 
@@ -192,7 +192,7 @@ class NavigationDestinationsTest {
     fun anotherTabSwitches() {
         assertEquals(
             TabTap.SWITCH,
-            tabTapAction(GlowPlayerTab.Music, GlowPlayerTab.Home, ownerTab = GlowPlayerTab.Home, searchIsTab = false, startTab = GlowPlayerTab.Home),
+            tabTapAction(FlowTab.Music, FlowTab.Home, ownerTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
         )
     }
 
@@ -204,67 +204,67 @@ class NavigationDestinationsTest {
     }
 
     @Test
-    fun settingsPlayersAndFullScreenGlowPlayersNeverGetTheBar() {
+    fun settingsPlayersAndFullScreenFlowsNeverGetTheBar() {
         listOf("settings?target={target}", EQUALIZER_ROUTE, UPDATE_ROUTE, MUSIC_PLAYER_ROUTE_PATTERN, "player/{videoId}", "onboarding")
             .forEach { route -> assertFalse(route, navigationBarShown(null, route, onSearch = true, onInnerPages = true)) }
     }
 
     @Test
     fun tabRootsAndSearchKeepTheirOwnRules() {
-        assertTrue(navigationBarShown(GlowPlayerTab.Home, "home", onSearch = false, onInnerPages = false))
-        assertFalse(navigationBarShown(GlowPlayerTab.Search, "search", onSearch = false, onInnerPages = true))
-        assertTrue(navigationBarShown(GlowPlayerTab.Search, "search", onSearch = true, onInnerPages = false))
+        assertTrue(navigationBarShown(FlowTab.Home, "home", onSearch = false, onInnerPages = false))
+        assertFalse(navigationBarShown(FlowTab.Search, "search", onSearch = false, onInnerPages = true))
+        assertTrue(navigationBarShown(FlowTab.Search, "search", onSearch = true, onInnerPages = false))
     }
 
     @Test
     fun everySearchPageIsTheSearchTab() {
         assertEquals(
-            GlowPlayerTab.Search,
+            FlowTab.Search,
             flowTabForDestination(io.github.clientelitle.glowplayer.ui.screens.search.SEARCH_ROUTE_PATTERN, shortsSourceArg = null),
         )
     }
 
     @Test
     fun aTabBroughtBackWithAPageOnTopStillOwnsIt() {
-        val tabs = listOf(GlowPlayerTab.Home, GlowPlayerTab.Explore, GlowPlayerTab.Music)
-        val homeRoute = flowTabForDestination(GlowPlayerTab.Home.route, null)
-        val exploreRoute = flowTabForDestination(GlowPlayerTab.Explore.route, null)
+        val tabs = listOf(FlowTab.Home, FlowTab.Explore, FlowTab.Music)
+        val homeRoute = flowTabForDestination(FlowTab.Home.route, null)
+        val exploreRoute = flowTabForDestination(FlowTab.Explore.route, null)
         val channel = flowTabForDestination("channel?url={channelUrl}", null)
 
-        assertEquals(GlowPlayerTab.Home, ownerTab(listOf(homeRoute, channel), tabs))
-        assertEquals(GlowPlayerTab.Explore, ownerTab(listOf(homeRoute, exploreRoute, channel), tabs))
-        assertEquals(GlowPlayerTab.Explore, ownerTab(listOf(homeRoute, exploreRoute, channel, channel), tabs))
+        assertEquals(FlowTab.Home, ownerTab(listOf(homeRoute, channel), tabs))
+        assertEquals(FlowTab.Explore, ownerTab(listOf(homeRoute, exploreRoute, channel), tabs))
+        assertEquals(FlowTab.Explore, ownerTab(listOf(homeRoute, exploreRoute, channel, channel), tabs))
     }
 
     @Test
     fun aSearchPageBelongsToTheTabUnderItUnlessSearchIsATab() {
-        val stack = listOf(GlowPlayerTab.Home, GlowPlayerTab.Explore, GlowPlayerTab.Search)
+        val stack = listOf(FlowTab.Home, FlowTab.Explore, FlowTab.Search)
 
-        assertEquals(GlowPlayerTab.Explore, ownerTab(stack, listOf(GlowPlayerTab.Home, GlowPlayerTab.Explore)))
-        assertEquals(GlowPlayerTab.Search, ownerTab(stack, listOf(GlowPlayerTab.Home, GlowPlayerTab.Explore, GlowPlayerTab.Search)))
+        assertEquals(FlowTab.Explore, ownerTab(stack, listOf(FlowTab.Home, FlowTab.Explore)))
+        assertEquals(FlowTab.Search, ownerTab(stack, listOf(FlowTab.Home, FlowTab.Explore, FlowTab.Search)))
     }
 
     @Test
     fun aStackWithNoVisibleTabHasNoOwner() {
-        assertNull(ownerTab(listOf(null, GlowPlayerTab.Home), listOf(GlowPlayerTab.Music)))
+        assertNull(ownerTab(listOf(null, FlowTab.Home), listOf(FlowTab.Music)))
     }
 
     @Test
     fun onlyATabsOwnFirstScreenIsLit() {
-        val tabs = listOf(GlowPlayerTab.Home, GlowPlayerTab.Explore)
+        val tabs = listOf(FlowTab.Home, FlowTab.Explore)
 
-        assertEquals(GlowPlayerTab.Home, highlightedTab(GlowPlayerTab.Home, tabs))
+        assertEquals(FlowTab.Home, highlightedTab(FlowTab.Home, tabs))
         assertNull(highlightedTab(currentTab = null, tabs))
-        assertNull(highlightedTab(GlowPlayerTab.Search, tabs))
+        assertNull(highlightedTab(FlowTab.Search, tabs))
     }
 
     @Test
     fun tappingTheOwnerOnARestoredPageGoesToItsFirstScreen() {
-        val owner = ownerTab(listOf(GlowPlayerTab.Home, null), listOf(GlowPlayerTab.Home, GlowPlayerTab.Explore)) ?: GlowPlayerTab.Home
+        val owner = ownerTab(listOf(FlowTab.Home, null), listOf(FlowTab.Home, FlowTab.Explore)) ?: FlowTab.Home
 
         assertEquals(
             TabTap.POP_TO_ROOT,
-            tabTapAction(GlowPlayerTab.Home, currentTab = null, ownerTab = owner, searchIsTab = false, startTab = GlowPlayerTab.Home),
+            tabTapAction(FlowTab.Home, currentTab = null, ownerTab = owner, searchIsTab = false, startTab = FlowTab.Home),
         )
     }
 }

@@ -11,8 +11,8 @@ import io.github.clientelitle.glowplayer.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -97,7 +97,7 @@ class ProfileRegistry internal constructor(
             produceFile = { file },
         )
 
-    val state: GlowPlayer<ProfileRegistryState> = store.data
+    val state: Flow<ProfileRegistryState> = store.data
 
     /** The active profile. Creates Default on first run, and falls back to it when the active profile is gone. */
     suspend fun running(): RunningProfile {

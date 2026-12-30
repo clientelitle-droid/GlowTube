@@ -10,9 +10,9 @@ import io.github.clientelitle.glowplayer.innertube.models.BrowseEndpoint
 import io.github.clientelitle.glowplayer.innertube.pages.HomePage
 import io.github.clientelitle.glowplayer.innertube.pages.WebGridPage
 import io.github.clientelitle.glowplayer.innertube.pages.reel.ReelSequencePage
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -41,7 +41,7 @@ class MusicAccountHomeTest {
         object : AccountFeeds {
             override val homeLabel = R.string.app_name
             override val musicHomeLabel = R.string.app_name
-            override val accountKey: GlowPlayer<String?> = flowOf("account")
+            override val accountKey: Flow<String?> = flowOf("account")
 
             override suspend fun currentAccountKey() = "account"
 
@@ -74,7 +74,7 @@ class MusicAccountHomeTest {
         }
 
     private val home =
-        MusicAccountHome(feeds, MutableStateGlowPlayer(HomeSource.ACCOUNT)) { page ->
+        MusicAccountHome(feeds, MutableStateFlow(HomeSource.ACCOUNT)) { page ->
             page.sections.map { MusicSection(it.title, label = it.label, tracks = listOf(track(it.title))) }
         }
 
@@ -133,7 +133,7 @@ class MusicAccountHomeTest {
             home.firstPageIfChosen()
             walkToTheEnd()
             val reopened =
-                MusicAccountHome(feeds, MutableStateGlowPlayer(HomeSource.ACCOUNT)) { page ->
+                MusicAccountHome(feeds, MutableStateFlow(HomeSource.ACCOUNT)) { page ->
                     page.sections.map { MusicSection(it.title, label = it.label, tracks = listOf(track(it.title))) }
                 }
 

@@ -6,7 +6,7 @@ This is the first Glow Player-branded build prepared from the existing Android c
 
 ## Identity and installation
 - Glow Player has its own Android application ID: `io.github.clientelitle.glowplayer`.
-- It installs separately from the original GlowPlayer app. It does not overwrite GlowPlayer or automatically import GlowPlayer's private app data.
+- It installs separately from the original Flow app. It does not overwrite Flow or automatically import Flow's private app data.
 - Future Glow Player updates must keep the same Glow Player signing key.
 
 ## Included features

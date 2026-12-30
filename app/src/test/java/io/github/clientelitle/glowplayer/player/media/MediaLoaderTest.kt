@@ -23,7 +23,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -41,7 +41,7 @@ class MediaLoaderTest {
     private val audio = opus()
     private val duration = 212L
 
-    private val state = MutableStateGlowPlayer(EnhancedPlayerState())
+    private val state = MutableStateFlow(EnhancedPlayerState())
     private val context = mockk<Context>(relaxed = true)
     private val source = slot<MediaSource>()
     private val player =
@@ -194,9 +194,9 @@ class MediaLoaderTest {
 
     @Test
     fun `a downloaded file plays progressive from disk with its container type`() {
-        loader().load(localFilePath = "/storage/GlowPlayer/video.webm")
+        loader().load(localFilePath = "/storage/Flow/video.webm")
         assertThat(loaded.kind).isEqualTo("progressive")
-        assertThat(loaded.uri).isEqualTo("file:///storage/GlowPlayer/video.webm")
+        assertThat(loaded.uri).isEqualTo("file:///storage/Flow/video.webm")
         assertThat(loaded.mimeType).isEqualTo(MimeTypes.VIDEO_WEBM)
 
         loader().load(localFilePath = "content://media/external/video/7.mp4")

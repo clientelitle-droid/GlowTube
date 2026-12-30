@@ -22,8 +22,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -44,7 +44,7 @@ class PlayerSecondaryMetadataLoaderTest {
     private val repository: YouTubeRepository = mockk(relaxed = true)
     private val playerManager: EnhancedPlayerManager = mockk(relaxed = true)
     private val playerPreferences: PlayerPreferences = mockk(relaxed = true)
-    private val playerState = MutableStateGlowPlayer(EnhancedPlayerState())
+    private val playerState = MutableStateFlow(EnhancedPlayerState())
     private val loaderScope = CoroutineScope(testDispatcher)
 
     private var uiState = VideoPlayerUiState()

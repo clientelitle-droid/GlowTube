@@ -19,7 +19,7 @@ import io.github.clientelitle.glowplayer.data.profile.ProfileRegistryState
 import io.github.clientelitle.glowplayer.data.profile.displayName
 import io.github.clientelitle.glowplayer.ui.components.profiles.ProfileAvatar
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsListScope
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
 
 /** Debug builds only, until the Profiles screens arrive: add, switch to and delete profiles. Kept out of settings search. */
@@ -37,7 +37,7 @@ internal fun SettingsListScope.debugProfiles(
         state.profiles.forEach { profile ->
             val running = profile.id == runningId
             row("diagnostics.profiles.${profile.id}") { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = profile.displayName(LocalContext.current),
                     supportingText =
                         stringResource(
@@ -63,7 +63,7 @@ internal fun SettingsListScope.debugProfiles(
         }
         if (state.profiles.size < ProfileRegistry.MAX_PROFILES) {
             row("diagnostics.profiles.add") { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.diagnostics_profile_add),
                     onClick = onAdd,
                     leadingIcon = Icons.Outlined.PersonAdd,
@@ -73,7 +73,7 @@ internal fun SettingsListScope.debugProfiles(
             }
             row("diagnostics.profiles.photo") { shape ->
                 val picker = rememberPickerLauncher(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(onPhoto) }
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.diagnostics_profile_photo),
                     onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     leadingIcon = Icons.Outlined.AddAPhoto,
@@ -82,7 +82,7 @@ internal fun SettingsListScope.debugProfiles(
                 )
             }
             row("diagnostics.profiles.add_copy") { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.diagnostics_profile_add_copy),
                     supportingText = stringResource(R.string.diagnostics_profile_add_copy_summary),
                     onClick = onAddCopy,

@@ -8,10 +8,10 @@ import android.os.Build
 import io.github.clientelitle.glowplayer.sync.crypto.SyncBytes
 import kotlinx.coroutines.CompletableDeferred
 
-private const val SERVICE_TYPE = "_glowplayer._tcp"
+private const val SERVICE_TYPE = "_flow._tcp"
 
 /**
- * mDNS on Android (spec/live.md, Discovery): advertises `_glowplayer._tcp` with `v=2` and this hour's tag, and
+ * mDNS on Android (spec/live.md, Discovery): advertises `_flow._tcp` with `v=2` and this hour's tag, and
  * finds the other services. Only the tag tells members apart; the instance name is random per start.
  */
 class LanDiscovery(
@@ -71,7 +71,7 @@ class LanDiscovery(
         registration = listener
     }
 
-    /** Reports each GlowPlayer service that answers, other than this device's [own] names: its address, port and tag. */
+    /** Reports each Flow service that answers, other than this device's [own] names: its address, port and tag. */
     fun discover(
         own: Set<String>,
         onFound: (host: String, port: Int, tag: String?) -> Unit,

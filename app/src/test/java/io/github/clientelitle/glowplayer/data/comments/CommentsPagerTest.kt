@@ -11,7 +11,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -49,7 +49,7 @@ class CommentsPagerTest {
 
     private fun pager(
         scope: CoroutineScope,
-        playbackState: MutableStateGlowPlayer<CommentsPlaybackState> = MutableStateGlowPlayer(CommentsPlaybackState.READY),
+        playbackState: MutableStateFlow<CommentsPlaybackState> = MutableStateFlow(CommentsPlaybackState.READY),
         isCurrentVideo: (String) -> Boolean = { true },
         fetchTimeoutMs: Long? = null,
     ) = CommentsPager(
@@ -536,7 +536,7 @@ class CommentsPagerTest {
         runTest(testDispatcher) {
             val scope = CoroutineScope(testDispatcher)
             val playbackState =
-                MutableStateGlowPlayer(CommentsPlaybackState(isPlaybackLoading = true, currentVideoId = "vid_a"))
+                MutableStateFlow(CommentsPlaybackState(isPlaybackLoading = true, currentVideoId = "vid_a"))
             coEvery { repository.getVideoComments("vid_a", null) } returns
                 CommentsPageResult(comments = listOf(comment("c1")))
             val pager = pager(scope, playbackState = playbackState)

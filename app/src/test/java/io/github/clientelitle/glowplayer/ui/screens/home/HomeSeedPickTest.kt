@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.screens.home
@@ -9,14 +9,14 @@ package io.github.clientelitle.glowplayer.ui.screens.home
 import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.local.VideoHistoryEntry
 import io.github.clientelitle.glowplayer.data.local.ViewHistory
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedInput
 import io.github.clientelitle.glowplayer.data.recommendation.UserBrain
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -24,7 +24,7 @@ import org.junit.Test
 class HomeSeedPickTest {
     private val brain = UserBrain(totalInteractions = 300)
     private val asked = ArrayList<List<String>>()
-    private val engine: GlowPlayerNeuroEngine =
+    private val engine: FlowNeuroEngine =
         mockk(relaxed = true) {
             coEvery { seedPickBrain() } returns brain
             coEvery { selectRelatedSeedsFrom(any(), any(), any(), any()) } coAnswers {
@@ -58,7 +58,7 @@ class HomeSeedPickTest {
             mockk(),
             history,
             mockk {
-                every { getLikedVideosGlowPlayer() } returns flowOf(emptyList())
+                every { getLikedVideosFlow() } returns flowOf(emptyList())
                 coEvery { dislikedVideoIds() } returns emptySet()
             },
             mockk { coEvery { getSavedVideoPlaylistVideos() } returns emptyList() },

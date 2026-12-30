@@ -21,21 +21,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
 import io.github.clientelitle.glowplayer.ui.components.layout.floatAboveBottomChrome
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerGlobalActionsMode
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMaxContentWidth
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowGlobalActionsMode
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMaxContentWidth
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 
-internal val SettingsMaxContentWidth = GlowPlayerMaxContentWidth
+internal val SettingsMaxContentWidth = FlowMaxContentWidth
 internal val SettingsHorizontalPadding = 16.dp
 private val SettingsBottomSpacing = 32.dp
 private const val HIGHLIGHT_VISIBLE_OFFSET_PX = -160
@@ -73,7 +73,7 @@ fun SettingsPage(
 
     LaunchedEffect(highlight) {
         if (highlight == null) return@LaunchedEffect
-        snapshotGlowPlayer { listState.layoutInfo.totalItemsCount }.first { it > 0 }
+        snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > 0 }
         val index = keys.indexOf(highlight)
         if (index >= 0) listState.animateScrollToItem(index, HIGHLIGHT_VISIBLE_OFFSET_PX)
     }
@@ -83,16 +83,16 @@ fun SettingsPage(
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = title,
                 subtitle = subtitle,
                 onBack = onBack,
                 actions = actions,
-                globalActions = GlowPlayerGlobalActionsMode.None,
+                globalActions = FlowGlobalActionsMode.None,
             )
         },
         snackbarHost = {
-            snackbarHostState?.let { SnackbarHost(it, Modifier.floatAboveBottomChrome(LocalGlowPlayerBottomInsets.current)) }
+            snackbarHostState?.let { SnackbarHost(it, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current)) }
         },
     ) { padding ->
         Column(

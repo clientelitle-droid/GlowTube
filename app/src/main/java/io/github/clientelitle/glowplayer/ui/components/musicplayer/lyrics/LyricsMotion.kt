@@ -49,7 +49,7 @@ internal class LyricsMotion(
     val followsVoice: Boolean = false,
 )
 
-/** GlowPlayer's own: letters rise as the front reaches them, held notes grow and stay up, sung-apart runs climb. */
+/** Flow's own: letters rise as the front reaches them, held notes grow and stay up, sung-apart runs climb. */
 internal val CadenceMotion =
     LyricsMotion(
         letters = LetterSplit.ALL,

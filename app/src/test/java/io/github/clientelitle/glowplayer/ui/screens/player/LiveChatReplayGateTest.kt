@@ -12,8 +12,8 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -31,13 +31,13 @@ class LiveChatReplayGateTest {
     private val testDispatcher = StandardTestDispatcher()
     private val repository: LiveChatRepository = mockk(relaxed = true)
     private val controllerScope = CoroutineScope(testDispatcher)
-    private val playing = MutableStateGlowPlayer(false)
+    private val playing = MutableStateFlow(false)
     private var positionMs = 0L
     private var seed: String? = SEED
 
     private val playback =
         object : ChatReplayPlayback {
-            override fun isPlaying(videoId: String): GlowPlayer<Boolean> = playing
+            override fun isPlaying(videoId: String): Flow<Boolean> = playing
 
             override suspend fun positionMs(): Long = positionMs
         }

@@ -7,12 +7,12 @@ import android.media.MediaRecorder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlin.math.sqrt
 
 // Music recognizer is built based on Metrolist's implementation, view https://github.com/MetrolistGroup/Metrolist
@@ -29,10 +29,10 @@ object AudioRecorder {
     private const val LEVEL_INTERVAL_MS = 100L
     private const val LEVEL_SMOOTHING = 0.6f
 
-    private val _level = MutableStateGlowPlayer(0f)
+    private val _level = MutableStateFlow(0f)
 
     /** The microphone's loudness while recording, 0 to 1, smoothed and updated about ten times a second. */
-    val level: StateGlowPlayer<Float> = _level.asStateGlowPlayer()
+    val level: StateFlow<Float> = _level.asStateFlow()
 
     /**
      * The microphone's audio as it is read, for up to [durationMs], ending early when the collector
@@ -40,7 +40,7 @@ object AudioRecorder {
      * microphone.
      */
     @SuppressLint("MissingPermission")
-    fun stream(durationMs: Long = RECORDING_DURATION_MS): GlowPlayer<ByteArray> =
+    fun stream(durationMs: Long = RECORDING_DURATION_MS): Flow<ByteArray> =
         flow {
             val bufferSize = AudioRecord.getMinBufferSize(RECORDING_SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
             require(bufferSize > 0) { "Microphone is unavailable on this device" }

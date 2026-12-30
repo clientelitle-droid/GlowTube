@@ -221,7 +221,7 @@ private fun FeedbackLabel(text: String) {
         text = text,
         style = typography.labelMedium,
         maxLines = 1,
-        overflow = TextOverglowplayer.Ellipsis,
+        overflow = TextOverflow.Ellipsis,
         autoSize =
             TextAutoSize.StepBased(
                 minFontSize = typography.labelSmall.fontSize,

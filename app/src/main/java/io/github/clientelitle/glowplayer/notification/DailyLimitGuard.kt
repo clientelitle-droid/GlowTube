@@ -24,16 +24,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -58,10 +58,10 @@ class DailyLimitGuard
         private val videoPlayer: Lazy<EnhancedPlayerManager>,
         private val shortsPlayers: Lazy<ShortsPlayerPool>,
     ) {
-        private val _pageRequested = MutableStateGlowPlayer(false)
+        private val _pageRequested = MutableStateFlow(false)
 
-        /** The Time's up page should open the next time GlowPlayer is on screen. */
-        val pageRequested: StateGlowPlayer<Boolean> = _pageRequested.asStateGlowPlayer()
+        /** The Time's up page should open the next time Flow is on screen. */
+        val pageRequested: StateFlow<Boolean> = _pageRequested.asStateFlow()
 
         private var tally: DailyTally? = null
 
@@ -91,7 +91,7 @@ class DailyLimitGuard
                 save(DailyLimitPolicy.extend(limit.minutes, current()))
             }
 
-        private fun playing(countMusic: Boolean): GlowPlayer<Boolean> {
+        private fun playing(countMusic: Boolean): Flow<Boolean> {
             val video = videoPlayer.get().playerState.map { it.isPlaying }
             val music = if (countMusic) EnhancedMusicPlayerManager.playerState.map { it.isPlaying } else flowOf(false)
             return combine(video, shortsPlayers.get().anyPlaying, music) { v, s, m -> v || s || m }

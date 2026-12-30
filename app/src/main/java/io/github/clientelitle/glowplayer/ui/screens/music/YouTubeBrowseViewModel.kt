@@ -11,9 +11,9 @@ import io.github.clientelitle.glowplayer.innertube.pages.BrowseResult
 import io.github.clientelitle.glowplayer.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -26,8 +26,8 @@ class YouTubeBrowseViewModel @Inject constructor(
     private val browseId: String = savedStateHandle.get<String>("browseId") ?: ""
     private val params: String? = savedStateHandle.get<String>("params")
     
-    private val _uiState = MutableStateGlowPlayer(YouTubeBrowseUiState())
-    val uiState: StateGlowPlayer<YouTubeBrowseUiState> = _uiState.asStateGlowPlayer()
+    private val _uiState = MutableStateFlow(YouTubeBrowseUiState())
+    val uiState: StateFlow<YouTubeBrowseUiState> = _uiState.asStateFlow()
     
     init {
         if (browseId.isNotEmpty()) {

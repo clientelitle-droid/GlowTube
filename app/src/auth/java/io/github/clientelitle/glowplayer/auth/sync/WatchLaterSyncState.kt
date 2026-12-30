@@ -7,7 +7,7 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** What each account's Watch later held of GlowPlayer's own, in no-backup storage that signing out deletes. */
+/** What each account's Watch later held of Flow's own, in no-backup storage that signing out deletes. */
 @Singleton
 class WatchLaterSyncState
     @Inject

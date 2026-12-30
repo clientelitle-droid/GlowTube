@@ -45,16 +45,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerModalSheetDefaults
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetPresenter
-import io.github.clientelitle.glowplayer.ui.components.shared.LocalGlowPlayerSheetPresenter
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowModalSheetDefaults
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetPresenter
+import io.github.clientelitle.glowplayer.ui.components.shared.LocalFlowSheetPresenter
 import io.github.clientelitle.glowplayer.ui.components.shared.connectedButtonShapes
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
 import io.github.clientelitle.glowplayer.ui.components.shared.ignoreHeldOk
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 import kotlinx.coroutines.launch
 
 /** The values every quick actions sheet shares. */
@@ -96,7 +96,7 @@ class QuickActionsSheetController internal constructor(
  * the screen and expands as it is dragged or scrolled up, or opens in full with [expandFully], for a
  * sheet whose last row is what it is for. Every way out animates the sheet away.
  * [page] names the page on show, so switching pages keeps one sheet and resets its scroll; on a page
- * ([onBack] set) back returns to the menu instead of closing it. A [LocalGlowPlayerSheetPresenter] shows
+ * ([onBack] set) back returns to the menu instead of closing it. A [LocalFlowSheetPresenter] shows
  * the same content its own way instead.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,12 +108,12 @@ fun QuickActionsSheet(
     expandFully: Boolean = false,
     content: @Composable ColumnScope.(QuickActionsSheetController) -> Unit,
 ) {
-    val presenter = LocalGlowPlayerSheetPresenter.current
+    val presenter = LocalFlowSheetPresenter.current
     if (presenter != null) {
         PresentedQuickActionsSheet(presenter, onDismiss, page, onBack, content)
         return
     }
-    val sheetState = rememberGlowPlayerSheetState(skipPartiallyExpanded = expandFully)
+    val sheetState = rememberFlowSheetState(skipPartiallyExpanded = expandFully)
     val scope = rememberCoroutineScope()
     val latestOnDismiss by rememberUpdatedState(onDismiss)
     val controller =
@@ -134,8 +134,8 @@ fun QuickActionsSheet(
         onDismissRequest = dismissRequest,
         sheetState = sheetState,
         properties = properties,
-        modifier = GlowPlayerModalSheetDefaults.modifier,
-        contentWindowInsets = GlowPlayerModalSheetDefaults.contentWindowInsets,
+        modifier = FlowModalSheetDefaults.modifier,
+        contentWindowInsets = FlowModalSheetDefaults.contentWindowInsets,
     ) {
         BackHandler(enabled = onBack != null) { onBack?.invoke() }
         Column(
@@ -153,7 +153,7 @@ fun QuickActionsSheet(
 /** A presenter has no hide animation of its own to wait for, so every way out closes at once. */
 @Composable
 private fun PresentedQuickActionsSheet(
-    presenter: GlowPlayerSheetPresenter,
+    presenter: FlowSheetPresenter,
     onDismiss: () -> Unit,
     page: Any?,
     onBack: (() -> Unit)?,
@@ -203,7 +203,7 @@ fun QuickActionsHeader(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             if (!subtitle.isNullOrBlank()) {
                 Text(
@@ -211,7 +211,7 @@ fun QuickActionsHeader(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -225,7 +225,7 @@ fun QuickActionsPageHeader(
     onBack: (() -> Unit)?,
     onClose: () -> Unit,
 ) {
-    GlowPlayerSheetHeader(
+    FlowSheetHeader(
         title = title,
         onClose = onClose,
         onBack = onBack,
@@ -306,7 +306,7 @@ private fun PrimaryActionContent(
             style = typography.labelMedium,
             textAlign = TextAlign.Center,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             autoSize = TextAutoSize.StepBased(minFontSize = typography.labelSmall.fontSize, maxFontSize = typography.labelMedium.fontSize),
         )
     }
@@ -329,8 +329,8 @@ fun QuickActionsGroup(
     rows: List<QuickActionRow>,
 ) {
     if (rows.isEmpty()) return
-    if (title != null) GlowPlayerSectionHeader(text = title)
-    GlowPlayerRowGroup {
+    if (title != null) FlowSectionHeader(text = title)
+    FlowRowGroup {
         rows.forEachIndexed { index, row ->
             key(row.key) { row.content(flowRowGroupShape(index = index, count = rows.size)) }
         }

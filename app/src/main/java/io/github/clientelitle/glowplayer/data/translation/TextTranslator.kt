@@ -4,7 +4,7 @@ import androidx.collection.LruCache
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import javax.inject.Inject

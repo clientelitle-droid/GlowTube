@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -26,7 +26,7 @@ class NeuroSeedReleaseTest {
         )
 
     private fun engine() =
-        GlowPlayerNeuroEngine(
+        FlowNeuroEngine(
             mockk(relaxed = true),
             mockk(relaxed = true) { coEvery { load() } returns brain },
             NeuroContentStore(mockk(relaxed = true), persisted = false),

@@ -10,10 +10,10 @@ import io.github.clientelitle.glowplayer.ui.components.shared.CommentAccount
 import io.github.clientelitle.glowplayer.ui.components.shared.CommentComposerEvents
 import io.github.clientelitle.glowplayer.ui.components.shared.CommentComposerTarget
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -26,7 +26,7 @@ class YouTubeCommentAccount
         private val comments: YouTubeComments,
         @ApplicationScope scope: CoroutineScope,
     ) : CommentAccount {
-        override val canComment: StateGlowPlayer<Boolean> =
+        override val canComment: StateFlow<Boolean> =
             accounts.state
                 .map { it is SessionState.Active }
                 .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), accounts.state.value is SessionState.Active)

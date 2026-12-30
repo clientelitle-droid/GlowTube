@@ -2,10 +2,10 @@ package io.github.clientelitle.glowplayer.ui.screens.home
 
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.repository.YouTubeRepository
-import kotlinx.coroutines.glowplayer.conflate
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import java.util.concurrent.ConcurrentHashMap
 
 internal class HomeChannelEnricher(

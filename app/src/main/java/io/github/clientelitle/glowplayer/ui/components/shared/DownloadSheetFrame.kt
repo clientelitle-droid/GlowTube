@@ -67,13 +67,13 @@ internal fun DownloadSheetFrame(
 ) {
     if (slot == null) {
         QuickActionsSheet(onDismiss = onDismiss, expandFully = true) { sheet ->
-            GlowPlayerSheetHeader(title = title, onClose = sheet::close, showDragHandle = false, dividerAlpha = null)
+            FlowSheetHeader(title = title, onClose = sheet::close, showDragHandle = false, dividerAlpha = null)
             content(sheet)
             footer(sheet)
         }
         return
     }
-    val sheetState = rememberGlowPlayerBottomSheetState()
+    val sheetState = rememberFlowBottomSheetState()
     val latestOnDismiss by rememberUpdatedState(onDismiss)
     // The sheet reports its own dismissal once its exit animation ends, so a hand-off replaces it.
     var handOff by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -87,7 +87,7 @@ internal fun DownloadSheetFrame(
                 onDismiss = { latestOnDismiss() },
             )
         }
-    GlowPlayerBottomSheet(
+    FlowBottomSheet(
         onDismiss = { handOff?.invoke() ?: latestOnDismiss() },
         modifier = if (slot.asSidePanel) Modifier.fillMaxSize() else Modifier,
         state = sheetState,
@@ -99,7 +99,7 @@ internal fun DownloadSheetFrame(
         containerColor = MaterialTheme.colorScheme.surface,
         onProgressChange = slot.onProgressChange,
         header = { dragModifier ->
-            GlowPlayerSheetHeader(
+            FlowSheetHeader(
                 inSidePane = slot.asSidePanel,
                 title = title,
                 onClose = controller::close,
@@ -142,7 +142,7 @@ internal fun DownloadSheetButton(
     ) {
         Icon(imageVector = Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-        Text(text = label, maxLines = 1, overflow = TextOverglowplayer.Ellipsis)
+        Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

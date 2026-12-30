@@ -114,7 +114,7 @@ fun StatRankRow(
         }
     }
     val supporting: (@Composable () -> Unit)? =
-        detail?.takeIf { it.isNotBlank() }?.let { text -> { Text(text, maxLines = 1, overflow = TextOverglowplayer.Ellipsis) } }
+        detail?.takeIf { it.isNotBlank() }?.let { text -> { Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
     val trailing: @Composable () -> Unit = { Text(value, style = MaterialTheme.typography.labelLarge) }
     val colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
     if (onClick != null) {
@@ -127,7 +127,7 @@ fun StatRankRow(
             supportingContent = supporting,
             trailingContent = trailing,
         ) {
-            Text(title, maxLines = 2, overflow = TextOverglowplayer.Ellipsis)
+            Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     } else {
         SegmentedListItem(
@@ -138,7 +138,7 @@ fun StatRankRow(
             supportingContent = supporting,
             trailingContent = trailing,
         ) {
-            Text(title, maxLines = 2, overflow = TextOverglowplayer.Ellipsis)
+            Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

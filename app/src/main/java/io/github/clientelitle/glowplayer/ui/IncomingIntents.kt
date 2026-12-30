@@ -35,7 +35,7 @@ internal class IncomingIntents(
     private var heldJob: Job? = null
 
     /**
-     * Opens [intent] once GlowPlayer is unlocked, so nothing opens or starts playing behind the lock (#1858).
+     * Opens [intent] once Flow is unlocked, so nothing opens or starts playing behind the lock (#1858).
      * It also waits while the lock setting is still being read at start.
      */
     fun handleWhenUnlocked(
@@ -155,7 +155,7 @@ internal class IncomingIntents(
     }
 
     private companion object {
-        /** The share-menu entry Download with GlowPlayer: an activity-alias of MainActivity in the manifest. */
+        /** The share-menu entry Download with Flow: an activity-alias of MainActivity in the manifest. */
         const val DOWNLOAD_SHARE_ALIAS = ".DownloadShareAlias"
         const val STATE_INTENT_HELD = "io.github.clientelitle.glowplayer.state.INTENT_HELD"
     }

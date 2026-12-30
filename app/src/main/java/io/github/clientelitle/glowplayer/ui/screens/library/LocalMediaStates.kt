@@ -24,7 +24,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
 
 private const val ACTION_WIDTH_FRACTION = 0.6f
 
@@ -36,7 +36,7 @@ internal fun LocalMediaPermissionState(
     onGrant: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    GlowPlayerEmptyState(
+    FlowEmptyState(
         title = stringResource(R.string.local_media_permission_title),
         subtitle = stringResource(if (canAsk) R.string.local_media_permission_body else R.string.local_permission_denied_body),
         icon = Icons.Outlined.VideoLibrary,

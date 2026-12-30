@@ -8,8 +8,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 class SubscriptionFeedPresenterTest {
     private val scope = CoroutineScope(SupervisorJob())
-    private val uiState = MutableStateGlowPlayer(SubscriptionsUiState())
+    private val uiState = MutableStateFlow(SubscriptionsUiState())
 
     @After
     fun tearDown() = scope.cancel()

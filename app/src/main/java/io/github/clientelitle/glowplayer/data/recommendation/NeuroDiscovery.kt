@@ -1,15 +1,15 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
- * GlowPlayer is free software: you can redistribute it and/or modify
+ * Flow is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, version 3 of the License.
  *
- * This recommendation algorithm (GlowPlayerNeuroEngine) is the intellectual property
- * of the GlowPlayer project. Any use of this code in other projects must
- * explicitly credit "GlowPlayer Android Client" and link back to the original repository.
+ * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
+ * of the Flow project. Any use of this code in other projects must
+ * explicitly credit "Flow Android Client" and link back to the original repository.
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -552,7 +552,7 @@ internal class NeuroDiscovery(
         channels: Set<String> = emptySet(),
         unwatchedPicks: Set<String> = emptySet(),
         explore: Boolean = true,
-        personaProvider: (UserBrain) -> GlowPlayerPersona,
+        personaProvider: (UserBrain) -> FlowPersona,
     ): List<DiscoveryQuery> {
         val persona = personaProvider(brain)
         val blocked = brain.blockedTopics
@@ -576,7 +576,7 @@ internal class NeuroDiscovery(
         // and depth walks each cluster's members like a tree on load-more.
         val maxClusters =
             when (persona) {
-                GlowPlayerPersona.SPECIALIST -> 3
+                FlowPersona.SPECIALIST -> 3
                 else -> NeuroScoring.MAX_CLUSTERS_PER_REFRESH
             }
         val selection =
@@ -980,7 +980,7 @@ internal class NeuroDiscovery(
         queries: MutableList<DiscoveryQuery>,
         selection: TopicSelection,
         brain: UserBrain,
-        persona: GlowPlayerPersona,
+        persona: FlowPersona,
         isMatureBrain: Boolean,
     ) {
         val primary = selection.primary.firstOrNull { isDiscoveryEligible(it, isMatureBrain) } ?: return
@@ -999,13 +999,13 @@ internal class NeuroDiscovery(
                 }
 
                 v.duration > 0.75 ||
-                    persona == GlowPlayerPersona.DEEP_DIVER ||
-                    persona == GlowPlayerPersona.SCHOLAR -> {
+                    persona == FlowPersona.DEEP_DIVER ||
+                    persona == FlowPersona.SCHOLAR -> {
                     longFormWords.random()
                 }
 
                 v.duration < 0.30 ||
-                    persona == GlowPlayerPersona.SKIMMER -> {
+                    persona == FlowPersona.SKIMMER -> {
                     shortFormWords.random()
                 }
 

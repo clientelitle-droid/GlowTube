@@ -188,7 +188,7 @@ fun MediaDownloadSheet(
         }
 
         if (qualities.isNotEmpty()) {
-            GlowPlayerSectionHeader(text = stringResource(R.string.video))
+            FlowSectionHeader(text = stringResource(R.string.video))
             val stutters = stringResource(R.string.download_may_stutter)
             DownloadTileGrid(items = qualities, columns = VIDEO_COLUMNS) { item, modifier ->
                 val tileOption = DownloadSheetChoices.option(item, option, preferredCodec) { smoothItags.playsSmoothly(item.format(it)) }
@@ -210,8 +210,8 @@ fun MediaDownloadSheet(
                 )
             }
             if (audioOnly == null && quality != null && quality.options.size > 1 && option != null) {
-                GlowPlayerConnectedToggleGroup(
-                    options = quality.options.map { GlowPlayerToggleOption(it, formatOptionLabel(it, hdrLabel)) },
+                FlowConnectedToggleGroup(
+                    options = quality.options.map { FlowToggleOption(it, formatOptionLabel(it, hdrLabel)) },
                     selected = option,
                     onSelected = { chosenOption = it },
                     colors = toggleColors,
@@ -234,7 +234,7 @@ fun MediaDownloadSheet(
         }
 
         if (audioStreams.isNotEmpty()) {
-            GlowPlayerSectionHeader(text = stringResource(R.string.ui_audio_only))
+            FlowSectionHeader(text = stringResource(R.string.ui_audio_only))
             val shownAudio = if (allLanguages) audioStreams else (primaryAudio + listOfNotNull(chosenAudio)).distinct()
             DownloadTileGrid(items = shownAudio, columns = AUDIO_COLUMNS) { stream, modifier ->
                 DownloadChoiceTile(
@@ -410,7 +410,7 @@ private fun DownloadSheetHeader(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = onChangeFolder) { Text(stringResource(R.string.download_sheet_change_folder)) }

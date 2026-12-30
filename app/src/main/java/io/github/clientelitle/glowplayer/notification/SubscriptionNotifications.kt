@@ -13,7 +13,7 @@ import io.github.clientelitle.glowplayer.data.local.entity.NotificationEntity
 import io.github.clientelitle.glowplayer.notification.NotificationHelper.CHANNEL_SUBSCRIPTIONS
 import io.github.clientelitle.glowplayer.notification.NotificationHelper.NOTIFICATION_NEW_VIDEO
 import io.github.clientelitle.glowplayer.notification.NotificationHelper.NOTIFICATION_NEW_VIDEO_SUMMARY
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import java.time.ZoneId
 
 /** The new-upload notifications from a subscription check: one per video, grouped under a summary. */

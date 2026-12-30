@@ -19,9 +19,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Reads the account's likes, follows, Watch later and Saved Shorts again each time GlowPlayer comes to the front, at most every [EVERY_MS], so what
+ * Reads the account's likes, follows, Watch later and Saved Shorts again each time Flow comes to the front, at most every [EVERY_MS], so what
  * changed in YouTube's apps shows without the viewer asking. Every return to the front sends the writes the network
- * turned away, and one after [PROGRESS_EVERY_MS] reads where videos were left, so the next one opened goes on from there. Nothing starts while GlowPlayer is in the background.
+ * turned away, and one after [PROGRESS_EVERY_MS] reads where videos were left, so the next one opened goes on from there. Nothing starts while Flow is in the background.
  */
 @Singleton
 class YouTubeAccountSync
@@ -78,7 +78,7 @@ class YouTubeAccountSync
             scope.launch(PerformanceDispatcher.networkIO) {
                 follows.bellsTapped.collect { tap ->
                     if (!bells.onTap(tap)) {
-                        // A channel just followed in GlowPlayer has to reach the account before its bell can be read there.
+                        // A channel just followed in Flow has to reach the account before its bell can be read there.
                         delay(NEW_FOLLOW_WAIT_MS)
                         subscriptions.run()
                     }

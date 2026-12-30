@@ -28,7 +28,7 @@ import io.github.clientelitle.glowplayer.data.local.ThumbnailQuality
 import io.github.clientelitle.glowplayer.data.profile.ActiveProfile
 import io.github.clientelitle.glowplayer.data.update.AppRelease
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.net.URL

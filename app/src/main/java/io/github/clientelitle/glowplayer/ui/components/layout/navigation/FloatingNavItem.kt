@@ -114,7 +114,7 @@ internal fun FloatingNavItem(
                         },
                     maxLines = 1,
                     softWrap = false,
-                    overflow = if (names == FloatingNavNames.BELOW) TextOverglowplayer.Ellipsis else TextOverglowplayer.Clip,
+                    overflow = if (names == FloatingNavNames.BELOW) TextOverflow.Ellipsis else TextOverflow.Clip,
                 )
             }
         },

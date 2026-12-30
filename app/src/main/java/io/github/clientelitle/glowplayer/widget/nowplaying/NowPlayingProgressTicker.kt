@@ -16,9 +16,9 @@ import io.github.clientelitle.glowplayer.widget.core.state.NowPlayingSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -30,7 +30,7 @@ import kotlin.coroutines.resume
  * top level). So this re-renders, at the bar's visible resolution and no faster.
  *
  * It runs only while playing with a Now Playing widget placed, suspends while the screen is off, and
- * skips ticks while GlowPlayer itself is in front, when the home screen cannot be seen and a live widget
+ * skips ticks while Flow itself is in front, when the home screen cannot be seen and a live widget
  * session would tax the app's frames. Every player event restarts it from a fresh snapshot.
  */
 internal class NowPlayingProgressTicker(
@@ -92,10 +92,10 @@ internal class NowPlayingProgressTicker(
     }
 
     companion object {
-        private val clockState = MutableStateGlowPlayer(SystemClock.elapsedRealtime())
+        private val clockState = MutableStateFlow(SystemClock.elapsedRealtime())
 
         /** The time the bar was last placed at; the widget reads it so each tick recomposes. */
-        val clock: StateGlowPlayer<Long> = clockState.asStateGlowPlayer()
+        val clock: StateFlow<Long> = clockState.asStateFlow()
 
         /**
          * One tick per hundredth of the track, between two and ten seconds: about 2 px of bar per tick

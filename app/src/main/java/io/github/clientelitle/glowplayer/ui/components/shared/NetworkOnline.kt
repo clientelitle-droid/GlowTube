@@ -6,25 +6,25 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.drop
-import kotlinx.coroutines.glowplayer.filter
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.merge
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 
 /**
- * Whether GlowPlayer can reach the internet, from the app's one connectivity callback; a network Android
- * holds GlowPlayer off (Data Saver, a standby bucket, a firewall) counts as offline. Defaults to online,
+ * Whether Flow can reach the internet, from the app's one connectivity callback; a network Android
+ * holds Flow off (Data Saver, a standby bucket, a firewall) counts as offline. Defaults to online,
  * so a surface outside the app scaffold (a preview, a test) never sees a reconnect.
  */
 val LocalNetworkOnline = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(true) }
@@ -35,7 +35,7 @@ fun BackOnlineEffect(onBackOnline: () -> Unit) {
     val online = LocalNetworkOnline.current
     val action by rememberUpdatedState(onBackOnline)
     LaunchedEffect(online) {
-        snapshotGlowPlayer { online.value }.backOnlineEdges().collect { action() }
+        snapshotFlow { online.value }.backOnlineEdges().collect { action() }
     }
 }
 
@@ -69,8 +69,8 @@ fun RetryWhenReachable(
     val retry by rememberUpdatedState(onRetry)
     LaunchedEffect(online, lifecycle, afterMs) {
         merge(
-            snapshotGlowPlayer { online.value }.backOnlineEdges(),
-            lifecycle.currentStateGlowPlayer.map { it.isAtLeast(Lifecycle.State.STARTED) }.backOnlineEdges(),
+            snapshotFlow { online.value }.backOnlineEdges(),
+            lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }.backOnlineEdges(),
             flow {
                 if (afterMs != null) {
                     delay(afterMs)
@@ -83,7 +83,7 @@ fun RetryWhenReachable(
 }
 
 /** One emission per offline to online change; the current value on collection is not a change. */
-internal fun GlowPlayer<Boolean>.backOnlineEdges(): GlowPlayer<Unit> =
+internal fun Flow<Boolean>.backOnlineEdges(): Flow<Unit> =
     distinctUntilChanged()
         .drop(1)
         .filter { it }

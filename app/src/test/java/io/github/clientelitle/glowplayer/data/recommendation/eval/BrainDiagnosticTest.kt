@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation.eval
@@ -19,8 +19,8 @@ import java.io.File
  * Runs [BrainDiagnostic] against a real exported brain when one is present.
  *
  * Usage: export the engine profile on the device (Settings → Export Data →
- * engine profile, or GlowPlayer Personality → export), copy the JSON to
- * `diagnostics/brain.json` at the repo root (or pass -Dglowplayer.brainPath=...),
+ * engine profile, or Flow Personality → export), copy the JSON to
+ * `diagnostics/brain.json` at the repo root (or pass -Dflow.brainPath=...),
  * then run this test. Reports land in app/build/reports/neuro-benchmark/
  * as brain-diagnostic.txt and brain-diagnostic.json.
  *
@@ -28,7 +28,7 @@ import java.io.File
  */
 class BrainDiagnosticTest {
     private fun locateBrainFile(): File? {
-        System.getProperty("glowplayer.brainPath")?.let { override ->
+        System.getProperty("flow.brainPath")?.let { override ->
             val f = File(override)
             if (f.isFile) return f
         }

@@ -36,16 +36,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.drop
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
@@ -97,11 +97,11 @@ class LanSync
         @ApplicationScope private val scope: CoroutineScope,
     ) {
         private val open = ConcurrentHashMap.newKeySet<String>()
-        private val seen = MutableStateGlowPlayer<Map<String, Long>>(emptyMap())
+        private val seen = MutableStateFlow<Map<String, Long>>(emptyMap())
         private val dialed = ConcurrentHashMap<String, Long>()
 
         /** Asks the running session to dial every remembered member now, past the once-a-minute limit. */
-        private val reachNow = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
+        private val reachNow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
         /** When the user last tapped Sync now. */
         @Volatile private var askedAt = 0L
@@ -113,7 +113,7 @@ class LanSync
         private var group: String? = null
 
         /** Devices of this group met on this network while this process runs, and when. */
-        val nearby: StateGlowPlayer<Map<String, Long>> = seen.asStateGlowPlayer()
+        val nearby: StateFlow<Map<String, Long>> = seen.asStateFlow()
 
         /**
          * Serves the group this device is in, starting over when it joins another one, the epoch moves
@@ -284,7 +284,7 @@ class LanSync
                         if (greeter.takes(connection)) launch { accept(connection, greeter) }
                     }
                 val discovery = LanDiscovery(context)
-                val name = "GlowPlayer-" + SyncBytes.toHex(SyncCrypto.randomBytes(2))
+                val name = "Flow-" + SyncBytes.toHex(SyncCrypto.randomBytes(2))
                 names += name
                 try {
                     val port = server.listenOnLastPort(context)

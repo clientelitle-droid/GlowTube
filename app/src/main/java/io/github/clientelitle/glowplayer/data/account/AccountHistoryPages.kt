@@ -14,7 +14,7 @@ import java.time.ZoneId
 private val NewestFirst = compareByDescending<WatchHistoryEntity> { it.timestamp }.thenBy { it.videoId }
 
 /**
- * The account's watches GlowPlayer does not have, newest first. [readTo] is the end of the oldest day read so far: a page
+ * The account's watches Flow does not have, newest first. [readTo] is the end of the oldest day read so far: a page
  * that reaches below it needs the account's next one. Null once the account has no more.
  */
 internal data class AccountHistoryRows(
@@ -24,7 +24,7 @@ internal data class AccountHistoryRows(
     val ids: Set<String> = rows.mapTo(HashSet()) { it.videoId }
 }
 
-/** Places [read] among GlowPlayer's watches as [withAccountHistory] does; [shared] are GlowPlayer's own entries of its videos. */
+/** Places [read] among Flow's watches as [withAccountHistory] does; [shared] are Flow's own entries of its videos. */
 internal fun accountHistoryRows(
     shared: List<VideoHistoryEntry>,
     read: AccountListRead,
@@ -43,20 +43,20 @@ internal fun accountHistoryRows(
 }
 
 /**
- * This reader's pages with the account's rows that match [query] in their places. A row that has reached GlowPlayer's history
- * since, as [inGlowPlayer] says, is left out. [onNeedMore] fires when a page goes past what was read of the account.
+ * This reader's pages with the account's rows that match [query] in their places. A row that has reached Flow's history
+ * since, as [inFlow] says, is left out. [onNeedMore] fires when a page goes past what was read of the account.
  */
 internal fun HistoryPageReader.withAccount(
     account: AccountHistoryRows,
     query: HistoryListQuery,
-    inGlowPlayer: suspend (List<String>) -> Set<String>,
+    inFlow: suspend (List<String>) -> Set<String>,
     onNeedMore: () -> Unit,
 ): HistoryPageReader {
     val matching = account.rows.filter(query::matches)
     return HistoryPageReader { cursor, inclusive, older, limit ->
         val own = read(cursor, inclusive, older, limit)
         val candidates = matching.from(cursor, inclusive, older, limit)
-        val taken = if (candidates.isEmpty()) emptySet() else inGlowPlayer(candidates.map { it.videoId })
+        val taken = if (candidates.isEmpty()) emptySet() else inFlow(candidates.map { it.videoId })
         val page =
             (own + candidates.filterNot { it.videoId in taken })
                 .sortedWith(if (older) NewestFirst else NewestFirst.reversed())

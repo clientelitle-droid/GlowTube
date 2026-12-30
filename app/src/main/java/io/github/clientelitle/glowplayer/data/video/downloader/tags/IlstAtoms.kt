@@ -5,7 +5,7 @@ import java.nio.ByteBuffer
 
 /** Builds the iTunes-style `ilst` atom list (the only MP4 tag form Android's MediaStore reads). */
 internal object IlstAtoms {
-    const val ENCODER_NAME = "GlowPlayer"
+    const val ENCODER_NAME = "Flow"
     const val MAX_COVER_BYTES = 1_000_000
 
     private const val DATA_TYPE_IMPLICIT = 0
@@ -26,11 +26,11 @@ internal object IlstAtoms {
         tags.trackNumber?.takeIf { it > 0 }?.let { atoms.write(trackNumberAtom(it, tags.trackTotal ?: 0)) }
         atoms.writeText(copyrightType("day"), tags.releaseDate)
         atoms.writeText(copyrightType("cmt"), tags.sourceUrl)
-        atoms.writeText(type("desc"), tags.description?.let { GlowPlayerTagFields.truncate(it, GlowPlayerTagFields.DESCRIPTION_MAX_CHARS) })
+        atoms.writeText(type("desc"), tags.description?.let { FlowTagFields.truncate(it, FlowTagFields.DESCRIPTION_MAX_CHARS) })
         atoms.writeText(copyrightType("lyr"), tags.lyrics)
         atoms.writeText(copyrightType("too"), ENCODER_NAME)
         cover?.let(::coverAtom)?.let(atoms::write)
-        GlowPlayerTagFields.encode(tags).forEach { (name, value) -> atoms.write(freeformAtom(name, value)) }
+        FlowTagFields.encode(tags).forEach { (name, value) -> atoms.write(freeformAtom(name, value)) }
         return box(type("ilst"), atoms.toByteArray())
     }
 
@@ -106,7 +106,7 @@ internal object IlstAtoms {
     ): ByteArray =
         box(
             type("----"),
-            fullBox(type("mean"), GlowPlayerTagFields.NAMESPACE.toByteArray(Charsets.UTF_8)) +
+            fullBox(type("mean"), FlowTagFields.NAMESPACE.toByteArray(Charsets.UTF_8)) +
                 fullBox(type("name"), name.toByteArray(Charsets.UTF_8)) +
                 dataAtom(DATA_TYPE_UTF8, value.toByteArray(Charsets.UTF_8)),
         )

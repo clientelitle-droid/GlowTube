@@ -4,11 +4,11 @@ import androidx.room.InvalidationTracker
 import io.github.clientelitle.glowplayer.data.local.AppDatabase
 import io.github.clientelitle.glowplayer.di.ProfileDb
 import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.onSubscription
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.onSubscription
+import kotlinx.coroutines.flow.update
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -23,9 +23,9 @@ class TableChanges
     constructor(
         @ProfileDb private val db: AppDatabase,
     ) {
-        private val changed = MutableStateGlowPlayer(COLLECTION_TABLES.keys)
+        private val changed = MutableStateFlow(COLLECTION_TABLES.keys)
         private val watching = AtomicBoolean(false)
-        private val invalidated = MutableSharedGlowPlayer<Set<String>>(extraBufferCapacity = 16, onBufferOverflow = BufferOverglowplayer.DROP_OLDEST)
+        private val invalidated = MutableSharedFlow<Set<String>>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
         private val observer =
             object : InvalidationTracker.Observer(
                 COLLECTION_TABLES.values
@@ -41,7 +41,7 @@ class TableChanges
             }
 
         /** The tracked collections whose tables change, as they change. */
-        val changes: GlowPlayer<Set<String>> = invalidated.onSubscription { watch() }
+        val changes: Flow<Set<String>> = invalidated.onSubscription { watch() }
 
         private fun watch() {
             if (watching.compareAndSet(false, true)) db.invalidationTracker.addObserver(observer)

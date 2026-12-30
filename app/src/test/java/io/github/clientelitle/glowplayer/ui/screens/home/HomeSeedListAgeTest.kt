@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.screens.home
@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheFilters
 import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheRepository
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.ContentVector
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedInput
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedSource
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroCategoryStore
@@ -48,7 +48,7 @@ class HomeSeedListAgeTest {
     private val storage: NeuroStorage = mockk(relaxed = true) { coEvery { load() } returns brain }
 
     private fun engine() =
-        GlowPlayerNeuroEngine(
+        FlowNeuroEngine(
             mockk(relaxed = true),
             storage,
             store,

@@ -1,11 +1,11 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
- * This recommendation algorithm (GlowPlayerNeuroEngine) is the intellectual property
- * of the GlowPlayer project. Any use of this code in other projects must
- * explicitly credit "GlowPlayer Android Client" and link back to the original repository.
+ * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
+ * of the Flow project. Any use of this code in other projects must
+ * explicitly credit "Flow Android Client" and link back to the original repository.
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -18,7 +18,7 @@ import androidx.datastore.core.Serializer
 import io.github.clientelitle.glowplayer.data.profile.ProfileFiles
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -40,7 +40,7 @@ internal class NeuroContentStore(
     private val persisted: Boolean = true,
 ) {
     companion object {
-        private const val TAG = "GlowPlayerNeuroEngine"
+        private const val TAG = "FlowNeuroEngine"
         private const val MAX_ENTRIES = 1500
         private const val MAX_PLAYS = NeuroLiveInterests.MAX_PLAYS
 
@@ -185,7 +185,7 @@ internal class NeuroContentStore(
     private val contentDataStore: DataStore<ContentIndex> by lazy {
         DataStoreFactory.create(
             serializer = ContentSerializer,
-            produceFile = { ProfileFiles.dataStore(appContext, StoreScope.PROFILE_PRIVATE, "glowplayer_neuro_content_v1.json") },
+            produceFile = { ProfileFiles.dataStore(appContext, StoreScope.PROFILE_PRIVATE, "flow_neuro_content_v1.json") },
         )
     }
 

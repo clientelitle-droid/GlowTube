@@ -9,7 +9,7 @@ import io.github.clientelitle.glowplayer.data.shorts.ShortsFeedRepository
 import io.github.clientelitle.glowplayer.data.shorts.spreadChannels
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionFeedRepository
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionWatchedVideos
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 
 /**
  * The algorithmic reel feed, optionally opened on one short.

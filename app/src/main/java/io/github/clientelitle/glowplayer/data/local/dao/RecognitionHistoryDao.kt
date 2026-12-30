@@ -5,7 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import io.github.clientelitle.glowplayer.data.local.entity.RecognitionHistoryEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RecognitionHistoryDao {
@@ -13,7 +13,7 @@ interface RecognitionHistoryDao {
     suspend fun insert(entry: RecognitionHistoryEntity): Long
 
     @Query("SELECT * FROM recognition_history ORDER BY recognizedAt DESC")
-    fun getAll(): GlowPlayer<List<RecognitionHistoryEntity>>
+    fun getAll(): Flow<List<RecognitionHistoryEntity>>
 
     @Query("SELECT * FROM recognition_history WHERE id = :id")
     suspend fun getById(id: Long): RecognitionHistoryEntity?
@@ -22,7 +22,7 @@ interface RecognitionHistoryDao {
         "SELECT * FROM recognition_history WHERE title LIKE '%' || :query || '%' " +
             "OR artist LIKE '%' || :query || '%' ORDER BY recognizedAt DESC",
     )
-    fun search(query: String): GlowPlayer<List<RecognitionHistoryEntity>>
+    fun search(query: String): Flow<List<RecognitionHistoryEntity>>
 
     @Query("UPDATE recognition_history SET liked = :liked WHERE id = :id")
     suspend fun setLiked(

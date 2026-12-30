@@ -30,7 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -46,7 +46,7 @@ import io.github.clientelitle.glowplayer.ui.theme.PlayerScrim
 import io.github.clientelitle.glowplayer.ui.theme.PlayerScrimContent
 import io.github.clientelitle.glowplayer.ui.theme.PlayerScrimPanel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import java.util.Locale
 
 /**
@@ -107,7 +107,7 @@ internal fun BoxScope.VideoStageOverlays(session: VideoPlayerStageSession) {
         var elapsed by remember(video.id) { mutableStateOf(false) }
         val visible = !elapsed && !screenState.showControls
         LaunchedEffect(video.id) {
-            snapshotGlowPlayer { !screenState.showControls }.first { it }
+            snapshotFlow { !screenState.showControls }.first { it }
             delay(label.durationMs)
             elapsed = true
         }

@@ -66,7 +66,7 @@ class PlaylistKeeperTest {
     }
 
     @Test
-    fun `an own playlist becomes GlowPlayer's own, and is remembered once it holds its videos`() =
+    fun `an own playlist becomes Flow's own, and is remembered once it holds its videos`() =
         runTest {
             coEvery { pages.complete("PL1") } returns page("a", "b")
 
@@ -115,7 +115,7 @@ class PlaylistKeeperTest {
         }
 
     @Test
-    fun `Watch later and Saved Shorts join GlowPlayer's own lists`() =
+    fun `Watch later and Saved Shorts join Flow's own lists`() =
         runTest {
             assertThat(keep()).isTrue()
 

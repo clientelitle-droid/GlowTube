@@ -35,19 +35,19 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.launchIn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onEach
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -82,15 +82,15 @@ class QuickActionsViewModel
         private val savedShorts: SavedShorts,
         private val accountLibrary: Optional<AccountLibrary> = Optional.empty(),
     ) : ViewModel() {
-        val watchLaterIds: StateGlowPlayer<Set<String>> =
+        val watchLaterIds: StateFlow<Set<String>> =
             playlistRepository
-                .getWatchLaterIdsGlowPlayer()
+                .getWatchLaterIdsFlow()
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), emptySet())
 
-        private val _subscribedChannelIds = MutableStateGlowPlayer<Set<String>>(emptySet())
-        val subscribedChannelIds: StateGlowPlayer<Set<String>> = _subscribedChannelIds.asStateGlowPlayer()
+        private val _subscribedChannelIds = MutableStateFlow<Set<String>>(emptySet())
+        val subscribedChannelIds: StateFlow<Set<String>> = _subscribedChannelIds.asStateFlow()
 
-        val downloadedVideoIds: StateGlowPlayer<Set<String>> =
+        val downloadedVideoIds: StateFlow<Set<String>> =
             videoDownloadManager.allDownloads
                 .map { list ->
                     list
@@ -100,11 +100,11 @@ class QuickActionsViewModel
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), emptySet())
 
         /** Whether the video menu offers "Report AI channel"; the viewer opts in from Settings. */
-        val aiReportEnabled: StateGlowPlayer<Boolean> =
+        val aiReportEnabled: StateFlow<Boolean> =
             aiReporter.enabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), false)
 
-        private val _messages = MutableSharedGlowPlayer<QuickActionMessage>(extraBufferCapacity = 4)
-        val messages: SharedGlowPlayer<QuickActionMessage> = _messages.asSharedGlowPlayer()
+        private val _messages = MutableSharedFlow<QuickActionMessage>(extraBufferCapacity = 4)
+        val messages: SharedFlow<QuickActionMessage> = _messages.asSharedFlow()
 
         init {
             autoDownload.queued
@@ -112,10 +112,10 @@ class QuickActionsViewModel
                 .launchIn(viewModelScope)
         }
 
-        private val _pendingDownload = MutableStateGlowPlayer<VideoDownloadOptions?>(null)
+        private val _pendingDownload = MutableStateFlow<VideoDownloadOptions?>(null)
 
         /** The video whose download dialog is open, with its formats already loaded. */
-        val pendingDownload: StateGlowPlayer<VideoDownloadOptions?> = _pendingDownload.asStateGlowPlayer()
+        val pendingDownload: StateFlow<VideoDownloadOptions?> = _pendingDownload.asStateFlow()
 
         private var downloadJob: Job? = null
 
@@ -204,7 +204,7 @@ class QuickActionsViewModel
             }
         }
 
-        /** What only the account had leaves no Undo: GlowPlayer holds nothing to put back. */
+        /** What only the account had leaves no Undo: Flow holds nothing to put back. */
         private fun undoOf(removed: List<PlaylistVideoCrossRef>): QuickActionUndo? =
             removed.takeIf { it.isNotEmpty() }?.let(QuickActionUndo::PlaylistRemoval)
 
@@ -308,7 +308,7 @@ class QuickActionsViewModel
             _messages.tryEmit(QuickActionMessage(text, opensQueue = hasQueue))
         }
 
-        /** A video shared to Download with GlowPlayer: its title and channel first, which name the file. */
+        /** A video shared to Download with Flow: its title and channel first, which name the file. */
         fun requestLinkedDownload(video: Video) {
             viewModelScope.launch { requestDownload(loadLinkedVideo(video) ?: video) }
         }

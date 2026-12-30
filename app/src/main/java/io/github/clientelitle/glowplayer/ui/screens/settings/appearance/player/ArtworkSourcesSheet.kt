@@ -36,14 +36,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.music.artwork.RankedArtworkSource
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerReorderButtons
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitch
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowReorderButtons
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitch
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.components.shared.ReorderHandle
 import io.github.clientelitle.glowplayer.ui.components.shared.artworkSourceDescription
 import io.github.clientelitle.glowplayer.ui.components.shared.artworkSourceLabel
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 import sh.calvin.reorderable.ReorderableColumn
 
 private val RowPadding = 24.dp
@@ -81,10 +81,10 @@ internal fun ArtworkSourcesSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberGlowPlayerSheetState(),
+        sheetState = rememberFlowSheetState(),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = stringResource(R.string.player_appearance_animated_artwork_sources_title),
             subtitle = stringResource(R.string.player_appearance_animated_artwork_sources_subtitle),
             onClose = onDismiss,
@@ -135,7 +135,7 @@ internal fun ArtworkSourcesSheet(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (LocalDpadNavigation.current) {
-                                GlowPlayerReorderButtons(
+                                FlowReorderButtons(
                                     onMoveUp = if (index > 0) ({ move(index, index - 1) }) else null,
                                     onMoveDown = if (index < ranked.lastIndex) ({ move(index, index + 1) }) else null,
                                 )
@@ -159,7 +159,7 @@ internal fun ArtworkSourcesSheet(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            GlowPlayerSwitch(
+                            FlowSwitch(
                                 checked = item.enabled,
                                 onCheckedChange = { on ->
                                     update(

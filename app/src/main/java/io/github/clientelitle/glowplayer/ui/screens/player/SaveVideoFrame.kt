@@ -13,9 +13,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-private const val FRAME_FOLDER = "GlowPlayer"
+private const val FRAME_FOLDER = "Flow"
 
-/** Saves the frame on screen, at the video's resolution, to Pictures/GlowPlayer and says how it went. */
+/** Saves the frame on screen, at the video's resolution, to Pictures/Flow and says how it went. */
 internal fun CoroutineScope.saveVideoFrame(
     context: Context,
     source: VideoFrameSource,

@@ -19,8 +19,8 @@ import io.github.clientelitle.glowplayer.ui.screens.player.state.VideoPlayerUiSt
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkClass
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 
 internal fun fakeVideo(
     id: String = "video-1",
@@ -142,29 +142,29 @@ internal fun fakeAudioFormats(): List<PlayerResponse.StreamingData.Format> =
  * composables can subscribe without touching the Hilt graph the production ViewModel needs.
  */
 internal fun relaxedVideoPlayerViewModel(
-    uiState: MutableStateGlowPlayer<VideoPlayerUiState> = MutableStateGlowPlayer(fakeUiState()),
-    comments: MutableStateGlowPlayer<List<Comment>> = MutableStateGlowPlayer(emptyList()),
+    uiState: MutableStateFlow<VideoPlayerUiState> = MutableStateFlow(fakeUiState()),
+    comments: MutableStateFlow<List<Comment>> = MutableStateFlow(emptyList()),
 ): VideoPlayerViewModel {
     val viewModel = mockk<VideoPlayerViewModel>(relaxed = true)
     every { viewModel.uiState } returns uiState
     every { viewModel.commentsState } returns comments
-    every { viewModel.isLoadingComments } returns MutableStateGlowPlayer(false)
-    every { viewModel.hasMoreComments } returns MutableStateGlowPlayer(false)
-    every { viewModel.isLoadingMoreComments } returns MutableStateGlowPlayer(false)
-    every { viewModel.commentSortOptions } returns MutableStateGlowPlayer(emptyList())
-    every { viewModel.commentTotalText } returns MutableStateGlowPlayer(null)
-    every { viewModel.commentsDisabled } returns MutableStateGlowPlayer(false)
-    every { viewModel.oldestCommentsCapped } returns MutableStateGlowPlayer(false)
-    every { viewModel.descriptionState } returns MutableStateGlowPlayer(null)
-    every { viewModel.downloadedVideoIds } returns MutableStateGlowPlayer(emptySet())
-    every { viewModel.videoNote } returns MutableStateGlowPlayer(null)
-    every { viewModel.videoNotesEnabled } returns MutableStateGlowPlayer(false)
-    every { viewModel.aiReportEnabled } returns MutableStateGlowPlayer(false)
-    every { viewModel.videoTitleMaxLines } returns MutableStateGlowPlayer(1)
-    every { viewModel.hashtagsAboveTitle } returns MutableStateGlowPlayer(true)
-    every { viewModel.watchActions } returns MutableStateGlowPlayer(WatchActionOrder.DEFAULT)
-    every { viewModel.combineShareActions } returns MutableStateGlowPlayer(false)
-    every { viewModel.iconOnlyActions } returns MutableStateGlowPlayer(false)
+    every { viewModel.isLoadingComments } returns MutableStateFlow(false)
+    every { viewModel.hasMoreComments } returns MutableStateFlow(false)
+    every { viewModel.isLoadingMoreComments } returns MutableStateFlow(false)
+    every { viewModel.commentSortOptions } returns MutableStateFlow(emptyList())
+    every { viewModel.commentTotalText } returns MutableStateFlow(null)
+    every { viewModel.commentsDisabled } returns MutableStateFlow(false)
+    every { viewModel.oldestCommentsCapped } returns MutableStateFlow(false)
+    every { viewModel.descriptionState } returns MutableStateFlow(null)
+    every { viewModel.downloadedVideoIds } returns MutableStateFlow(emptySet())
+    every { viewModel.videoNote } returns MutableStateFlow(null)
+    every { viewModel.videoNotesEnabled } returns MutableStateFlow(false)
+    every { viewModel.aiReportEnabled } returns MutableStateFlow(false)
+    every { viewModel.videoTitleMaxLines } returns MutableStateFlow(1)
+    every { viewModel.hashtagsAboveTitle } returns MutableStateFlow(true)
+    every { viewModel.watchActions } returns MutableStateFlow(WatchActionOrder.DEFAULT)
+    every { viewModel.combineShareActions } returns MutableStateFlow(false)
+    every { viewModel.iconOnlyActions } returns MutableStateFlow(false)
     every { viewModel.isVideoSavedToAnyPlaylist(any()) } returns flowOf(false)
     return viewModel
 }
@@ -178,7 +178,7 @@ internal class StubViewModelStoreOwner :
     HasDefaultViewModelProviderFactory {
     private val quickActions =
         mockk<QuickActionsViewModel>(relaxed = true).also {
-            every { it.subscribedChannelIds } returns MutableStateGlowPlayer(emptySet())
+            every { it.subscribedChannelIds } returns MutableStateFlow(emptySet())
         }
 
     override val viewModelStore: ViewModelStore = ViewModelStore()

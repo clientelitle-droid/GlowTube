@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.ui.screens.recap
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +23,7 @@ import io.github.clientelitle.glowplayer.data.stats.RankedKind
 import io.github.clientelitle.glowplayer.data.stats.VideoRecap
 import io.github.clientelitle.glowplayer.data.stats.ViewFormat
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
 import io.github.clientelitle.glowplayer.ui.components.shared.flowArtistShape
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
 import io.github.clientelitle.glowplayer.ui.components.stats.StatBigNumber
@@ -63,7 +63,7 @@ private fun RankedRows(
     value: @Composable (RankedItem) -> String,
 ) {
     val navigator = LocalMediaNavigator.current
-    Column(verticalArrangement = Arrangement.spacedBy(GlowPlayerSegmentedGap)) {
+    Column(verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap)) {
         items.forEachIndexed { index, item ->
             val link = item.link()
             StatRankRow(
@@ -103,7 +103,7 @@ internal fun TopicsCard(video: VideoRecap) {
                 )
             },
     ) {
-        GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(ChipSpacing), verticalArrangement = Arrangement.spacedBy(ChipSpacing)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ChipSpacing), verticalArrangement = Arrangement.spacedBy(ChipSpacing)) {
             video.topTopics.forEach { topic -> TopicLabel(topic.name.readable()) }
         }
     }
@@ -190,7 +190,7 @@ internal fun PassedOnCard(
     val skippedTracks = music?.skippedTracks.orEmpty()
     if (dislikes.isEmpty() && notInterested == 0 && blocked == 0 && skippedVideos.isEmpty() && skippedTracks.isEmpty()) return
     StatCard(title = stringResource(R.string.recap_passed_title), subtitle = stringResource(R.string.recap_passed_subtitle)) {
-        GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(SectionSpacing * 2)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(SectionSpacing * 2)) {
             if (video != null) StatBigNumber(dislikes.size.toString(), stringResource(R.string.recap_dislikes))
             if (video != null) StatBigNumber(notInterested.toString(), stringResource(R.string.recap_not_interested))
             StatBigNumber(blocked.toString(), stringResource(R.string.recap_blocked))
@@ -210,7 +210,7 @@ internal fun PassedOnCard(
 internal fun LibraryCard(video: VideoRecap) {
     val actions = video.actions
     StatCard(title = stringResource(R.string.recap_library_title)) {
-        GlowPlayerRow(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(SectionSpacing * 2),
             verticalArrangement = Arrangement.spacedBy(SectionSpacing),
         ) {

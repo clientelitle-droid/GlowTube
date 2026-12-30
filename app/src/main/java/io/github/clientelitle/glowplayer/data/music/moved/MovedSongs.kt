@@ -1,7 +1,7 @@
 package io.github.clientelitle.glowplayer.data.music.moved
 
 import android.util.Log
-import io.github.clientelitle.glowplayer.GlowPlayerApplication
+import io.github.clientelitle.glowplayer.FlowApplication
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.models.SongItem
 import io.github.clientelitle.glowplayer.innertube.models.response.PlayerResponse
@@ -19,7 +19,7 @@ internal object MovedSongs {
     private const val TAG = "MovedSongs"
 
     private val asked: MutableSet<String> = ConcurrentHashMap.newKeySet()
-    private val aliases by lazy { MovedSongAliases(GlowPlayerApplication.appContext) }
+    private val aliases by lazy { MovedSongAliases(FlowApplication.appContext) }
 
     /** The new id saved for [oldId] within the last [MovedSongAlias.MAX_AGE_MS]. */
     suspend fun knownTarget(

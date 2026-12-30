@@ -40,16 +40,16 @@ import io.github.clientelitle.glowplayer.widget.core.component.WidgetRowThumb
 import io.github.clientelitle.glowplayer.widget.core.image.WidgetImageSpec
 import io.github.clientelitle.glowplayer.widget.core.image.preloadWidgetImages
 import io.github.clientelitle.glowplayer.widget.core.image.rememberWidgetImages
-import io.github.clientelitle.glowplayer.widget.core.theme.GlowPlayerGlanceTheme
+import io.github.clientelitle.glowplayer.widget.core.theme.FlowGlanceTheme
 import io.github.clientelitle.glowplayer.widget.core.theme.WidgetDimens
 import io.github.clientelitle.glowplayer.widget.core.theme.WidgetText
 import io.github.clientelitle.glowplayer.widget.core.theme.bakedCornerRadiusPx
 import io.github.clientelitle.glowplayer.widget.core.theme.dpToPx
-import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsGlowPlayer
+import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsFlow
 import io.github.clientelitle.glowplayer.widget.core.theme.widgetSurface
 import io.github.clientelitle.glowplayer.widget.core.widgetEntryPoint
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /** Downloaded videos and songs, newest first, with how many are still downloading. */
@@ -64,9 +64,9 @@ class DownloadsWidget : GlanceAppWidget() {
         widgetCategory: Int,
     ) {
         val downloads = withContext(Dispatchers.IO) { widgetEntryPoint(context).downloadsSource().load() }
-        val colors = widgetColorsGlowPlayer(context).first()
+        val colors = widgetColorsFlow(context).first()
         provideContent {
-            GlowPlayerGlanceTheme(colors) { DownloadsContent(downloads.items.map { it.toItem(context, emptyMap()) }, downloads.inProgress) }
+            FlowGlanceTheme(colors) { DownloadsContent(downloads.items.map { it.toItem(context, emptyMap()) }, downloads.inProgress) }
         }
     }
 
@@ -90,13 +90,13 @@ class DownloadsWidget : GlanceAppWidget() {
                 )
             }
         val preloaded = preloadWidgetImages(context, specs)
-        val colorsGlowPlayer = widgetColorsGlowPlayer(context)
-        val initialColors = colorsGlowPlayer.first()
+        val colorsFlow = widgetColorsFlow(context)
+        val initialColors = colorsFlow.first()
 
         provideContent {
-            val colors by colorsGlowPlayer.collectAsState(initialColors)
+            val colors by colorsFlow.collectAsState(initialColors)
             val images by rememberWidgetImages(context, specs, preloaded)
-            GlowPlayerGlanceTheme(colors) {
+            FlowGlanceTheme(colors) {
                 DownloadsContent(downloads.items.map { it.toItem(context, images) }, downloads.inProgress)
             }
         }

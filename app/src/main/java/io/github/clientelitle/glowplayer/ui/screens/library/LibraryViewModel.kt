@@ -27,17 +27,17 @@ import io.github.clientelitle.glowplayer.ui.components.library.LibraryMediaItem
 import io.github.clientelitle.glowplayer.ui.components.library.LibrarySection
 import io.github.clientelitle.glowplayer.ui.components.library.toLibraryMediaItem
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -86,26 +86,26 @@ class LibraryViewModel
     ) : ViewModel() {
         private val account = accountLibrary.orElse(null)
 
-        private fun accountPlaylists(music: Boolean): GlowPlayer<List<PlaylistInfo>> =
+        private fun accountPlaylists(music: Boolean): Flow<List<PlaylistInfo>> =
             account?.playlists(music)?.map { list -> list.map { it.playlist } } ?: flowOf(emptyList())
 
-        private fun accountList(list: AccountList): GlowPlayer<AccountListRead> = account?.read(list) ?: flowOf(AccountListRead())
+        private fun accountList(list: AccountList): Flow<AccountListRead> = account?.read(list) ?: flowOf(AccountListRead())
 
         private val sharing = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000L)
 
         /** Null while notes are turned off in Content settings, which hides the Notes row. */
-        internal val notesCount: StateGlowPlayer<Int?> =
+        internal val notesCount: StateFlow<Int?> =
             combine(playerPreferences.notesEnabled, notesRepository.observeCount()) { enabled, count -> count.takeIf { enabled } }
                 .distinctUntilChanged()
                 .stateIn(viewModelScope, sharing, null)
 
-        internal val savedCommentsCount: StateGlowPlayer<Int> =
+        internal val savedCommentsCount: StateFlow<Int> =
             savedCommentsRepository.observeCount().stateIn(viewModelScope, sharing, 0)
 
-        private val _recapReady = MutableStateGlowPlayer<RecapPeriod?>(null)
+        private val _recapReady = MutableStateFlow<RecapPeriod?>(null)
 
         /** A month or year that just closed with a recap waiting; checked once each time Library is created. */
-        val recapReady: StateGlowPlayer<RecapPeriod?> = _recapReady.asStateGlowPlayer()
+        val recapReady: StateFlow<RecapPeriod?> = _recapReady.asStateFlow()
 
         init {
             viewModelScope.launch { _recapReady.value = runCatching { recapReadiness.readyPeriod() }.getOrNull() }
@@ -118,8 +118,8 @@ class LibraryViewModel
             viewModelScope.launch { recapReadiness.markShown(period) }
         }
 
-        private fun <T> GlowPlayer<T>.shared(): StateGlowPlayer<T?> {
-            val upstream: GlowPlayer<T?> = this
+        private fun <T> Flow<T>.shared(): StateFlow<T?> {
+            val upstream: Flow<T?> = this
             return upstream
                 .distinctUntilChanged()
                 .flowOn(Dispatchers.Default)
@@ -135,13 +135,13 @@ class LibraryViewModel
                 .shared()
         private val playlistOrder = playerPreferences.playlistListOrder
         private val allVideoPlaylists =
-            combine(playlistRepository.getAllPlaylistsGlowPlayer(), playlistOrder, accountPlaylists(music = false)) { playlists, order, own ->
+            combine(playlistRepository.getAllPlaylistsFlow(), playlistOrder, accountPlaylists(music = false)) { playlists, order, own ->
                 playlists.sortedFor(order).withAccountItems(own, PlaylistInfo::id)
             }.shared()
-        private val accountSongs: GlowPlayer<PlaylistInfo?> =
+        private val accountSongs: Flow<PlaylistInfo?> =
             account?.let { it.librarySongsCard(context.getString(it.librarySongsTitle)) } ?: flowOf(null)
         private val allMusicPlaylists =
-            combine(playlistRepository.getMusicPlaylistsGlowPlayer(), playlistOrder, accountPlaylists(music = true), accountSongs) {
+            combine(playlistRepository.getMusicPlaylistsFlow(), playlistOrder, accountPlaylists(music = true), accountSongs) {
                 playlists,
                 order,
                 own,
@@ -150,10 +150,10 @@ class LibraryViewModel
                 listOfNotNull(songs) + playlists.sortedFor(order).withAccountItems(own, PlaylistInfo::id)
             }.shared()
         private val allWatchLater =
-            combine(playlistRepository.getVideoOnlyWatchLaterGlowPlayer(), accountList(AccountList.WATCH_LATER), ::mergedVideos).shared()
+            combine(playlistRepository.getVideoOnlyWatchLaterFlow(), accountList(AccountList.WATCH_LATER), ::mergedVideos).shared()
         private val accountHistory = accountList(AccountList.HISTORY)
         private val allSavedShorts =
-            combine(playlistRepository.getVideoOnlySavedShortsGlowPlayer(), accountList(AccountList.SAVED_SHORTS), ::mergedVideos).shared()
+            combine(playlistRepository.getVideoOnlySavedShortsFlow(), accountList(AccountList.SAVED_SHORTS), ::mergedVideos).shared()
 
         private val allDownloads =
             combine(
@@ -171,7 +171,7 @@ class LibraryViewModel
                 ).map { it.toLibraryMediaItem() }
             }.shared()
 
-        /** The account's history entries GlowPlayer has none of, for the count. */
+        /** The account's history entries Flow has none of, for the count. */
         private val accountOnlyHistory =
             accountHistory.map { onAccount ->
                 val videos = onAccount.videos
@@ -211,7 +211,7 @@ class LibraryViewModel
                 .stateIn(viewModelScope, sharing, false)
 
         /** Null until the stored choice is read, so a hidden section never shows for a frame. */
-        internal val hiddenSections: StateGlowPlayer<Set<LibrarySection>?> =
+        internal val hiddenSections: StateFlow<Set<LibrarySection>?> =
             playerPreferences.hiddenLibrarySections
                 .map(LibrarySection::fromStored)
                 .stateIn(viewModelScope, sharing, null)
@@ -225,7 +225,7 @@ class LibraryViewModel
          * Counts come off the same shared sources the shelves read, so the compact layout costs one
          * extra `COUNT(*)` on watch history and nothing else.
          */
-        internal val counts: StateGlowPlayer<LibraryCounts?> =
+        internal val counts: StateFlow<LibraryCounts?> =
             combine(
                 combine(viewHistory.getLibraryHistoryCount(), accountOnlyHistory, Int::plus),
                 combine(allVideoPlaylists, allMusicPlaylists) { video, music ->
@@ -259,7 +259,7 @@ class LibraryViewModel
                 .stateIn(viewModelScope, sharing, null)
 
         /** Queued, running and paused downloads; null until Room first answers. */
-        internal val activeDownloadCount: StateGlowPlayer<Int?> =
+        internal val activeDownloadCount: StateFlow<Int?> =
             videoDownloadManager.activeDownloads
                 .map { it.size }
                 .distinctUntilChanged()

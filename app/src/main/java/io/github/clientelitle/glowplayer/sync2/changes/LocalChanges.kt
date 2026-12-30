@@ -8,14 +8,14 @@ import io.github.clientelitle.glowplayer.player.GlobalPlayerState
 import io.github.clientelitle.glowplayer.sync.mapping.LikesMapper
 import io.github.clientelitle.glowplayer.sync.mapping.SubscribedChannelsMapper
 import io.github.clientelitle.glowplayer.sync.protocol.SyncCollection
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.drop
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.merge
-import kotlinx.coroutines.glowplayer.transform
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.transform
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -46,7 +46,7 @@ class LocalChanges
         private val subscriptions: SubscriptionRepository,
     ) {
         /** Each collection as it changes, until cancelled; this includes what a sync applies. */
-        fun stored(): GlowPlayer<String> =
+        fun stored(): Flow<String> =
             merge(
                 tables.changes.transform { collections -> (collections - SyncCollection.WATCH_HISTORY).forEach { emit(it) } },
                 likes
@@ -60,7 +60,7 @@ class LocalChanges
             )
 
         /** Each time a player pauses, stops or moves on to another video or song, until cancelled. */
-        fun historySettles(): GlowPlayer<Unit> =
+        fun historySettles(): Flow<Unit> =
             merge(
                 combine(GlobalPlayerState.currentVideo, GlobalPlayerState.playerState) { video, state ->
                     PlayerItem(video?.id, state.playWhenReady && !state.hasEnded)
@@ -71,7 +71,7 @@ class LocalChanges
                 }.settles(),
             )
 
-        private fun GlowPlayer<PlayerItem>.settles(): GlowPlayer<Unit> =
+        private fun Flow<PlayerItem>.settles(): Flow<Unit> =
             flow {
                 var before: PlayerItem? = null
                 distinctUntilChanged().collect { after ->
@@ -80,5 +80,5 @@ class LocalChanges
                 }
             }
 
-        private fun <T> GlowPlayer<T>.changes(collection: String): GlowPlayer<String> = distinctUntilChanged().drop(1).map { collection }
+        private fun <T> Flow<T>.changes(collection: String): Flow<String> = distinctUntilChanged().drop(1).map { collection }
     }

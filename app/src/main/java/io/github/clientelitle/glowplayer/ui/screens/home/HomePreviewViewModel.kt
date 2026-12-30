@@ -18,20 +18,20 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onEach
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -55,11 +55,11 @@ internal class HomePreviewViewModel
         private val player: FeedPreviewPlayer,
     ) : ViewModel(),
         FeedPreviewPlayerListener {
-        private val foreground = MutableStateGlowPlayer(false)
-        private val _candidate = MutableStateGlowPlayer<String?>(null)
-        private val _state = MutableStateGlowPlayer(HomePreviewState())
-        private val _surfacePlayer = MutableStateGlowPlayer<Player?>(null)
-        private val surfaceOwner = MutableStateGlowPlayer<String?>(null)
+        private val foreground = MutableStateFlow(false)
+        private val _candidate = MutableStateFlow<String?>(null)
+        private val _state = MutableStateFlow(HomePreviewState())
+        private val _surfacePlayer = MutableStateFlow<Player?>(null)
+        private val surfaceOwner = MutableStateFlow<String?>(null)
         private var job: Job? = null
         private var muted = true
         private var captionsChoice: Boolean? = null
@@ -70,17 +70,17 @@ internal class HomePreviewViewModel
             }
 
         /** The card the feed's layout picked; it plays once the dwell is over. */
-        val candidate: StateGlowPlayer<String?> = _candidate.asStateGlowPlayer()
+        val candidate: StateFlow<String?> = _candidate.asStateFlow()
 
-        val state: StateGlowPlayer<HomePreviewState> = _state.asStateGlowPlayer()
+        val state: StateFlow<HomePreviewState> = _state.asStateFlow()
 
         /** The id every card's overlay checks; only the card it names draws anything. */
-        val activeVideoId: StateGlowPlayer<String?> = _candidate.asStateGlowPlayer()
+        val activeVideoId: StateFlow<String?> = _candidate.asStateFlow()
 
         /** The player the active card's surface shows, null when there is none. */
-        val surfacePlayer: StateGlowPlayer<Player?> = _surfacePlayer.asStateGlowPlayer()
+        val surfacePlayer: StateFlow<Player?> = _surfacePlayer.asStateFlow()
 
-        val seekIndicatorStyle: StateGlowPlayer<SeekIndicatorStyle> =
+        val seekIndicatorStyle: StateFlow<SeekIndicatorStyle> =
             preferences.seekIndicatorStyle.stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(GATE_SUBSCRIPTION_TIMEOUT_MS),
@@ -92,7 +92,7 @@ internal class HomePreviewViewModel
         }
 
         @OptIn(ExperimentalCoroutinesApi::class)
-        val gate: StateGlowPlayer<HomePreviewGateState> =
+        val gate: StateFlow<HomePreviewGateState> =
             preferences.feedAutoplay
                 .distinctUntilChanged()
                 .flatMapLatest { autoplay ->
@@ -107,7 +107,7 @@ internal class HomePreviewViewModel
                 .onEach { if (!it.open) releasePlayer() }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(GATE_SUBSCRIPTION_TIMEOUT_MS), HomePreviewGateState())
 
-        private fun signals(autoplay: FeedAutoplay): GlowPlayer<Pair<HomePreviewSignals, PreviewNetwork>> {
+        private fun signals(autoplay: FeedAutoplay): Flow<Pair<HomePreviewSignals, PreviewNetwork>> {
             val device =
                 combine(
                     conditions.network(),

@@ -67,7 +67,7 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.LYRICS_ALIGN_LEFT
 import io.github.clientelitle.glowplayer.data.local.LYRICS_ALIGN_RIGHT
 import io.github.clientelitle.glowplayer.ui.components.PlayingWaveform
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.lyricsSourceName
 import kotlinx.coroutines.delay
 
@@ -136,18 +136,18 @@ internal fun LyricsTrackPill(
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = pillArtist,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             if (isLoading) {
-                GlowPlayerSpinner(
+                FlowSpinner(
                     modifier = Modifier.size(24.dp),
                     color = MaterialTheme.colorScheme.primary,
                 )

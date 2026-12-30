@@ -24,7 +24,7 @@ class LauncherAliasManifestTest {
             .let { nodes -> (0 until nodes.length).map { nodes.item(it) as Element } }
             .filter { it.isLauncherEntry() }
 
-    // Other aliases, such as the share menu's Download with GlowPlayer, are not app icons.
+    // Other aliases, such as the share menu's Download with Flow, are not app icons.
     private fun Element.isLauncherEntry(): Boolean {
         val categories = getElementsByTagName("category")
         return (0 until categories.length).any { (categories.item(it) as Element).android("name") == LAUNCHER }

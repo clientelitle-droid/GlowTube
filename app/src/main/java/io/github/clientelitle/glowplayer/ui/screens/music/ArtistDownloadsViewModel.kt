@@ -8,12 +8,12 @@ import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.data.video.BackgroundDownloadQueuer
 import io.github.clientelitle.glowplayer.ui.screens.music.collection.CollectionMessage
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.receiveAsGlowPlayer
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -28,10 +28,10 @@ internal class ArtistDownloadsViewModel
         private val queuer: BackgroundDownloadQueuer,
     ) : ViewModel() {
         private val _messages = Channel<CollectionMessage>(Channel.BUFFERED)
-        val messages: GlowPlayer<CollectionMessage> = _messages.receiveAsGlowPlayer()
+        val messages: Flow<CollectionMessage> = _messages.receiveAsFlow()
 
         /** How far each artist's top songs download has got, keyed by channel id, while it runs. */
-        val progress: StateGlowPlayer<Map<String, Float>> =
+        val progress: StateFlow<Map<String, Float>> =
             queuer.batches
                 .map { batches ->
                     batches.values

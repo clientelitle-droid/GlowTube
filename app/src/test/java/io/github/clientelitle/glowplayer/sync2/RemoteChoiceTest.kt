@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.sync2
 import io.github.clientelitle.glowplayer.sync2.live.QUIET_CHECK_MS
 import io.github.clientelitle.glowplayer.sync2.live.RemoteChoice
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -21,7 +21,7 @@ class RemoteChoiceTest {
     fun a_choice_lasts_until_it_is_cleared() =
         runTest(UnconfinedTestDispatcher()) {
             val choice = RemoteChoice()
-            val watching = launch { choice.watch(MutableStateGlowPlayer(Unit)) { true } }
+            val watching = launch { choice.watch(MutableStateFlow(Unit)) { true } }
             assertNull("nothing is chosen until the user picks a device", choice.did.value)
 
             choice.choose(tv)
@@ -37,7 +37,7 @@ class RemoteChoiceTest {
     fun a_choice_ends_when_the_device_goes_offline() =
         runTest(UnconfinedTestDispatcher()) {
             val choice = RemoteChoice()
-            val online = MutableStateGlowPlayer(setOf(tv))
+            val online = MutableStateFlow(setOf(tv))
             val watching = launch { choice.watch(online) { it in online.value } }
             choice.choose(tv)
             assertEquals(tv, choice.did.value)
@@ -52,7 +52,7 @@ class RemoteChoiceTest {
         runTest(UnconfinedTestDispatcher()) {
             val choice = RemoteChoice()
             var reachable = true
-            val watching = launch { choice.watch(MutableStateGlowPlayer(Unit)) { reachable } }
+            val watching = launch { choice.watch(MutableStateFlow(Unit)) { reachable } }
             choice.choose(tv)
             reachable = false
             assertEquals("nothing has said so yet", tv, choice.did.value)

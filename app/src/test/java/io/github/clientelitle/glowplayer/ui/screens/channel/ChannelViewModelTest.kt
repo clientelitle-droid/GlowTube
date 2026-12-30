@@ -19,8 +19,8 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -36,7 +36,7 @@ class ChannelViewModelTest {
     private val subscriptionRepository: SubscriptionRepository = mockk(relaxed = true)
     private val notesRepository: NotesRepository = mockk(relaxed = true)
     private val playerPreferences: PlayerPreferences = mockk(relaxed = true)
-    private val aiList: AiListRepository = mockk(relaxed = true) { every { matcher } returns MutableStateGlowPlayer(AiListMatcher.NONE) }
+    private val aiList: AiListRepository = mockk(relaxed = true) { every { matcher } returns MutableStateFlow(AiListMatcher.NONE) }
 
     private lateinit var viewModel: ChannelViewModel
 

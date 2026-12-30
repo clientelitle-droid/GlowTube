@@ -23,7 +23,7 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -126,7 +126,7 @@ class PlayerEffectGatesTest {
         val owner = TestLifecycleOwner()
         owner.registry.currentState = Lifecycle.State.CREATED
         val reads = AtomicInteger()
-        val settled = MutableStateGlowPlayer(fakeUiState().copy(isUpcoming = false))
+        val settled = MutableStateFlow(fakeUiState().copy(isUpcoming = false))
         val viewModel = mockk<VideoPlayerViewModel>(relaxed = true)
         // The poll body's first act is to read the state, so counting that read is what says
         // whether the loop resumed, without pinning loadVideoInfo's parameter list.

@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.ui.screens.settings.wellbeing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +25,7 @@ private val LegendSpacing = 16.dp
 /**
  * The colour of device [index] in the week chart: 0 is this device, then the other devices in order.
  * A chosen day takes each role's full colour, the other days its container. Alone, this device keeps the
- * chart's original pair. Not tertiary: GlowPlayer's palettes make it the same as secondary.
+ * chart's original pair. Not tertiary: Flow's palettes make it the same as secondary.
  */
 @Composable
 internal fun watchTimeSeriesColor(
@@ -68,7 +68,7 @@ internal fun WatchTimeLegend(
     modifier: Modifier = Modifier,
 ) {
     val times = listOf(day.millis) + otherDevices.indices.map { day.otherMillis.getOrElse(it) { 0L } }
-    GlowPlayerRow(
+    FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(LegendSpacing),
         verticalArrangement = Arrangement.spacedBy(SwatchGap),

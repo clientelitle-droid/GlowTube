@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.ui.screens.settings.topics
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -57,7 +57,7 @@ internal fun RemovableTopicChips(
     @StringRes removeDescription: Int,
     onRemove: (String) -> Unit,
 ) {
-    GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(ChipSpacing)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(ChipSpacing)) {
         topics.forEach { topic ->
             InputChip(
                 selected = false,
@@ -80,7 +80,7 @@ internal fun TopicSuggestionChips(
     topics: List<String>,
     onClick: (String) -> Unit,
 ) {
-    GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(ChipSpacing)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(ChipSpacing)) {
         topics.forEach { topic ->
             SuggestionChip(
                 onClick = { onClick(topic) },

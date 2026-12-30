@@ -12,7 +12,7 @@ import io.github.clientelitle.glowplayer.sync2.device.DeviceKeys
 import io.github.clientelitle.glowplayer.sync2.live.LiveDevices
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton

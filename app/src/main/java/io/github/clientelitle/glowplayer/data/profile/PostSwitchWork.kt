@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.data.profile
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.clientelitle.glowplayer.widget.core.GlowPlayerWidgets
+import io.github.clientelitle.glowplayer.widget.core.FlowWidgets
 import io.github.clientelitle.glowplayer.widget.core.refresh.WidgetContentSync
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -21,6 +21,6 @@ class PostSwitchWork
         suspend fun runIfSwitched() {
             if (!ActiveProfile.registry(context).finishPostSwitch()) return
             widgetContentSync.redrawAfterSwitch()
-            GlowPlayerWidgets.updateAll(context, except = widgetContentSync.widgets)
+            FlowWidgets.updateAll(context, except = widgetContentSync.widgets)
         }
     }

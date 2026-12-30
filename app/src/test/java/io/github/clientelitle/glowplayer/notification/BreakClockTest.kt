@@ -15,7 +15,7 @@ class BreakClockTest {
     }
 
     @Test
-    fun `nothing counts while GlowPlayer is away`() {
+    fun `nothing counts while Flow is away`() {
         val clock = started()
         clock.onHidden(10 * min)
         assertThat(clock.remainingMs(thirty, 12 * min)).isEqualTo(20 * min)

@@ -27,7 +27,7 @@ import io.github.clientelitle.glowplayer.data.video.storage.DownloadFiles
 import io.github.clientelitle.glowplayer.data.video.storage.DownloadPlacement
 import io.github.clientelitle.glowplayer.data.video.storage.PlacedFile
 import io.github.clientelitle.glowplayer.player.stream.ResolvedCaption
-import io.github.clientelitle.glowplayer.utils.GlowPlayerCrashHandler
+import io.github.clientelitle.glowplayer.utils.FlowCrashHandler
 import io.github.clientelitle.glowplayer.utils.NetworkState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +36,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -85,7 +85,7 @@ class DownloadRunner
             waits.stoppedForNetwork = false
             notifier.show(videoId, stored.tags.title, DownloadPhase.Transferring(0L, 0L))
             val trace = DownloadTrace(videoId)
-            GlowPlayerCrashHandler.recordPhase("download", "start $videoId")
+            FlowCrashHandler.recordPhase("download", "start $videoId")
             var outcome = "stopped"
             var threads = 0
             try {
@@ -127,7 +127,7 @@ class DownloadRunner
             } finally {
                 withContext(NonCancellable) {
                     Log.i(TRACE_TAG, trace.line(outcome, settingsOf(threads)))
-                    GlowPlayerCrashHandler.recordPhase("download", "end $videoId $outcome")
+                    FlowCrashHandler.recordPhase("download", "end $videoId $outcome")
                 }
             }
         }
@@ -184,7 +184,7 @@ class DownloadRunner
             val output = staging.output(extension)
             val runJob = currentCoroutineContext().job
             val remuxStarted = trace.now()
-            GlowPlayerCrashHandler.recordPhase("download", "remux ${request.videoId}")
+            FlowCrashHandler.recordPhase("download", "remux ${request.videoId}")
             val remuxed =
                 withContext(Dispatchers.IO) {
                     remuxer.remux(

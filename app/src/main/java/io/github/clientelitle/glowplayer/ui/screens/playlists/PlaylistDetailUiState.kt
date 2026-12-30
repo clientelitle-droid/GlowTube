@@ -25,7 +25,7 @@ data class PlaylistDetailUiState(
     val customCover: String? = null,
     val isLocalPlaylist: Boolean = false,
     val isSaved: Boolean = false,
-    /** A YouTube playlist the signed-in account made, which GlowPlayer changes on YouTube. */
+    /** A YouTube playlist the signed-in account made, which Flow changes on YouTube. */
     val isAccountOwn: Boolean = false,
     /** Who can see that playlist on YouTube; null until YouTube says. */
     val accountPrivacy: PlaylistPrivacy? = null,

@@ -25,9 +25,9 @@ import io.github.clientelitle.glowplayer.data.backup.BackupOperation
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsDestination
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTarget
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.deepGlowPlayerStatus
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.deepFlowStatus
 import io.github.clientelitle.glowplayer.ui.utils.rememberDocumentPickerAvailable
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
 import kotlinx.coroutines.launch
@@ -37,7 +37,7 @@ private val LoadingHeight = 240.dp
 
 private enum class ResetKind { VIDEO, MUSIC }
 
-/** How GlowPlayer sees the viewer, with the levers that change it. */
+/** How Flow sees the viewer, with the levers that change it. */
 @Composable
 internal fun TasteScreen(
     onBack: (() -> Unit)?,
@@ -47,7 +47,7 @@ internal fun TasteScreen(
     viewModel: TasteViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val deepGlowPlayer by viewModel.deepGlowPlayer.collectAsStateWithLifecycle()
+    val deepFlow by viewModel.deepFlow.collectAsStateWithLifecycle()
     val narrow by viewModel.narrowTaste.collectAsStateWithLifecycle()
     val operation by viewModel.operation.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -93,7 +93,7 @@ internal fun TasteScreen(
             ?.takeIf { it.isNotEmpty() }
             ?.let { stringResource(R.string.taste_starter_searches_detail, it.joinToString(", ")) }
     val pausedLabel = stringResource(R.string.taste_learning_paused)
-    val pausedStatus = deepGlowPlayerStatus(deepGlowPlayer)
+    val pausedStatus = deepFlowStatus(deepFlow)
 
     val canPickFile = rememberDocumentPickerAvailable()
     val actions =
@@ -111,10 +111,10 @@ internal fun TasteScreen(
                 onOpenFavouriteArtists = { onNavigate(SettingsTarget(SettingsDestination.FAVOURITE_ARTISTS)) },
                 onOpenDiscoverChannels = { onNavigate(SettingsTarget(SettingsDestination.DISCOVER_CHANNELS)) },
                 onOpenRecap = onOpenRecap,
-                onExportVideo = { exportVideo.launch("glowplayer_video_profile_${LocalDate.now()}.json") }.takeIf { canPickFile },
+                onExportVideo = { exportVideo.launch("flow_video_profile_${LocalDate.now()}.json") }.takeIf { canPickFile },
                 onImportVideo = { importVideo.launch(arrayOf(JSON)) }.takeIf { canPickFile },
                 onResetVideo = { confirmReset = ResetKind.VIDEO },
-                onExportMusic = { exportMusic.launch("glowplayer_music_profile_${LocalDate.now()}.json") }.takeIf { canPickFile },
+                onExportMusic = { exportMusic.launch("flow_music_profile_${LocalDate.now()}.json") }.takeIf { canPickFile },
                 onImportMusic = { importMusic.launch(arrayOf(JSON)) }.takeIf { canPickFile },
                 onResetMusic = { confirmReset = ResetKind.MUSIC },
             )
@@ -127,7 +127,7 @@ internal fun TasteScreen(
         snackbarHostState = snackbarHostState,
     ) {
         if (state.loading) {
-            item("taste.loading") { GlowPlayerLoadingIndicator(Modifier.fillMaxWidth().height(LoadingHeight)) }
+            item("taste.loading") { FlowLoadingIndicator(Modifier.fillMaxWidth().height(LoadingHeight)) }
         } else {
             pausedStatus?.let { learningPaused(pausedLabel, it) }
             tasteContent(state, hiddenLabel, noQueriesLabel, startersLabel, narrow, actions)
@@ -138,7 +138,7 @@ internal fun TasteScreen(
         val video = kind == ResetKind.VIDEO
         val title = if (video) R.string.reset_profile_dialog_title else R.string.taste_reset_music_title
         val body = if (video) R.string.taste_reset_video_body else R.string.taste_reset_music_body
-        GlowPlayerAlertDialog(
+        FlowAlertDialog(
             onDismissRequest = { confirmReset = null },
             title = { Text(stringResource(title)) },
             text = { Text(stringResource(body)) },

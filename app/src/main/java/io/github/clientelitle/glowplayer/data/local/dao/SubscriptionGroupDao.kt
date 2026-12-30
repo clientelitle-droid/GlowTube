@@ -7,12 +7,12 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import io.github.clientelitle.glowplayer.data.local.entity.SubscriptionGroupEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SubscriptionGroupDao {
     @Query("SELECT * FROM subscription_groups ORDER BY sortOrder ASC")
-    fun getAllGroups(): GlowPlayer<List<SubscriptionGroupEntity>>
+    fun getAllGroups(): Flow<List<SubscriptionGroupEntity>>
 
     @Query("SELECT * FROM subscription_groups ORDER BY sortOrder ASC")
     suspend fun getAllGroupsOnce(): List<SubscriptionGroupEntity>

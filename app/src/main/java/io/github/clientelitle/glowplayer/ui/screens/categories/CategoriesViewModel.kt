@@ -30,19 +30,19 @@ import io.github.clientelitle.glowplayer.utils.LoadErrorKind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.filterNotNull
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -82,18 +82,18 @@ class CategoriesViewModel
         @ApplicationContext private val context: Context,
         private val membersOnly: MembersOnlyFilter,
     ) : ViewModel() {
-        private val _uiState = MutableStateGlowPlayer(CategoriesUiState(isLoading = true))
-        val uiState: StateGlowPlayer<CategoriesUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(CategoriesUiState(isLoading = true))
+        val uiState: StateFlow<CategoriesUiState> = _uiState.asStateFlow()
 
         /** Null until the preference is read, so nothing with Shorts is drawn before it is known. */
-        private val shortsEnabled: StateGlowPlayer<Boolean?> =
+        private val shortsEnabled: StateFlow<Boolean?> =
             preferences.shortsContentEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_GRACE_MS), null)
 
         /**
          * The shelves to draw: [CategoriesUiState.shelves] without Shorts while they are switched off (#1507), and
          * without members-only videos while those are hidden (#2575).
          */
-        val visibleShelves: StateGlowPlayer<List<FeedShelf>> =
+        val visibleShelves: StateFlow<List<FeedShelf>> =
             combine(
                 _uiState.map { it.shelves }.distinctUntilChanged(),
                 shortsEnabled.filterNotNull(),
@@ -103,7 +103,7 @@ class CategoriesViewModel
                 if (hideMembersOnly) withShorts.withoutMembersOnly() else withShorts
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_GRACE_MS), emptyList())
 
-        val trendingRegion: StateGlowPlayer<String> =
+        val trendingRegion: StateFlow<String> =
             preferences.trendingRegion.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_GRACE_MS), "US")
 
         private data class GridKey(
@@ -138,10 +138,10 @@ class CategoriesViewModel
                 override fun removeEldestEntry(eldest: Map.Entry<CacheKey, CachedSection>): Boolean = size > CATEGORY_TABS.size
             }
 
-        private val gridKey = MutableStateGlowPlayer<GridKey?>(null)
+        private val gridKey = MutableStateFlow<GridKey?>(null)
 
         /** The paged grid behind a shelf's "see all" and behind the Gaming tab. */
-        val gridItems: GlowPlayer<PagingData<FeedItem>> =
+        val gridItems: Flow<PagingData<FeedItem>> =
             gridKey
                 .filterNotNull()
                 .combine(membersOnly.hides, ::Pair)

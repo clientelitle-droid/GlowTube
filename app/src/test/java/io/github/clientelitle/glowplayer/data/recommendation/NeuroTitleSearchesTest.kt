@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -50,9 +50,9 @@ class NeuroTitleSearchesTest {
         store: NeuroContentStore,
         searching: Boolean,
         brain: UserBrain = UserBrain(schemaVersion = NeuroMaintenance.TARGET_SCHEMA_VERSION, languageProfile = "en"),
-    ): GlowPlayerNeuroEngine {
+    ): FlowNeuroEngine {
         val storage: NeuroStorage = mockk(relaxed = true) { coEvery { load() } returns brain }
-        return GlowPlayerNeuroEngine(mockk(relaxed = true), storage, store, learningPaused = { false }, titleSearching = { searching })
+        return FlowNeuroEngine(mockk(relaxed = true), storage, store, learningPaused = { false }, titleSearching = { searching })
     }
 
     private fun stored(vararg titles: String): List<NeuroContentStore.StoredTitle> {
@@ -66,7 +66,7 @@ class NeuroTitleSearchesTest {
     ): List<DiscoveryQuery> {
         val brain = NeuroBenchmark.brainFor(NeuroBenchmark.multiInterestUniverse())
         return NeuroDiscovery(NeuroTopicCatalog.TOPIC_CATEGORIES, tokenizer)
-            .generateQueries(brain, NeuroEval.FIXED_NOW, depth, phrases = cursor) { GlowPlayerPersona.EXPLORER }
+            .generateQueries(brain, NeuroEval.FIXED_NOW, depth, phrases = cursor) { FlowPersona.EXPLORER }
     }
 
     @Test

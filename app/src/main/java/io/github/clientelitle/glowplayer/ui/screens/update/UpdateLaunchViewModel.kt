@@ -19,10 +19,10 @@ import io.github.clientelitle.glowplayer.data.update.UpdateRepository
 import io.github.clientelitle.glowplayer.data.update.UpdateSchedule
 import io.github.clientelitle.glowplayer.ui.startup.LaunchPrompts
 import io.github.clientelitle.glowplayer.updater.AppUpdateInstaller
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -49,8 +49,8 @@ class UpdateLaunchViewModel
         private val preferences: PlayerPreferences,
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
-        private val _openUpdate = MutableStateGlowPlayer(false)
-        val openUpdate: StateGlowPlayer<Boolean> = _openUpdate.asStateGlowPlayer()
+        private val _openUpdate = MutableStateFlow(false)
+        val openUpdate: StateFlow<Boolean> = _openUpdate.asStateFlow()
 
         fun check(openedForContent: Boolean) {
             if (savedState.get<Boolean>(KEY_CHECKED) == true) return

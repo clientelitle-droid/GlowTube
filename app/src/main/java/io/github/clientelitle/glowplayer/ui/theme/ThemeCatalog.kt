@@ -18,8 +18,8 @@ data class ThemeCatalogEntry(
  */
 object ThemeCatalog {
     /**
-     * Every built-in palette in the picker, in display order: GlowPlayer Desktop's catalogue with Material You
-     * after GlowPlayer Default, then the palettes only Android has so far. System Default and custom themes
+     * Every built-in palette in the picker, in display order: Flow Desktop's catalogue with Material You
+     * after Flow Default, then the palettes only Android has so far. System Default and custom themes
      * are not palettes and are offered separately.
      */
     val palettes: List<ThemeCatalogEntry> =

@@ -9,7 +9,7 @@ import io.github.clientelitle.glowplayer.data.local.SubscriptionRepository
 import io.github.clientelitle.glowplayer.data.local.entity.NotificationEntity
 import io.github.clientelitle.glowplayer.data.model.Video
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 

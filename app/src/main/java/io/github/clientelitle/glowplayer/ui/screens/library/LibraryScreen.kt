@@ -34,12 +34,12 @@ import io.github.clientelitle.glowplayer.data.stats.RecapPeriod
 import io.github.clientelitle.glowplayer.data.video.DownloadedVideo
 import io.github.clientelitle.glowplayer.ui.OnTabReselected
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.library.LibraryNavigationRow
 import io.github.clientelitle.glowplayer.ui.components.library.LibrarySection
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMaxContentWidth
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMaxContentWidth
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import io.github.clientelitle.glowplayer.ui.components.stats.RecapEntryCard
 import java.time.format.TextStyle
@@ -83,7 +83,7 @@ fun LibraryScreen(
     val hiddenSections by viewModel.hiddenSections.collectAsStateWithLifecycle()
     val locale = LocalConfiguration.current.locales[0]
     val listState = rememberLazyListState()
-    OnTabReselected(GlowPlayerTab.Library.route) { listState.animateScrollToItem(0) }
+    OnTabReselected(FlowTab.Library.route) { listState.animateScrollToItem(0) }
     val openSection: (LibrarySection) -> Unit = { section ->
         when (section) {
             LibrarySection.HISTORY -> onNavigateToHistory()
@@ -104,7 +104,7 @@ fun LibraryScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
-        topBar = { GlowPlayerTopBar(title = stringResource(R.string.library)) },
+        topBar = { FlowTopBar(title = stringResource(R.string.library)) },
     ) { padding ->
         LazyColumn(
             state = listState,
@@ -143,7 +143,7 @@ fun LibraryScreen(
             val settingsSections = visibleSettingsSections(hidden, notesEnabled = notesCount != null)
             if (shelfPreviewsEnabled && isLibraryEmpty) {
                 item(key = "library-empty", contentType = "empty") {
-                    GlowPlayerEmptyState(
+                    FlowEmptyState(
                         title = stringResource(R.string.library_empty_title),
                         subtitle = stringResource(R.string.library_empty_body),
                         icon = Icons.Outlined.VideoLibrary,
@@ -174,7 +174,7 @@ fun LibraryScreen(
             val emptyLibraryDownloads = shelfPreviewsEnabled && isLibraryEmpty && LibrarySection.DOWNLOADS in contentSections
             if (emptyLibraryDownloads || settingsSections.isNotEmpty()) {
                 item(key = "settings-data", contentType = "navigation-section") {
-                    Column(modifier = Modifier.widthIn(max = GlowPlayerMaxContentWidth).padding(horizontal = 16.dp)) {
+                    Column(modifier = Modifier.widthIn(max = FlowMaxContentWidth).padding(horizontal = 16.dp)) {
                         LibrarySectionHeader(stringResource(R.string.library_settings_data_header))
                         if (emptyLibraryDownloads) {
                             LibraryNavigationRow(
@@ -230,7 +230,7 @@ internal fun LazyListScope.libraryShelves(
                 item(key = section.name, contentType = "media-shelf") {
                     LibraryMediaShelfRoute(
                         section = section,
-                        itemsGlowPlayer = if (section == LibrarySection.HISTORY) viewModel.history else viewModel.likedMusic,
+                        itemsFlow = if (section == LibrarySection.HISTORY) viewModel.history else viewModel.likedMusic,
                         onTitleClick = onTitleClick,
                         onVideoClick = if (section == LibrarySection.HISTORY) onHistoryVideoClick else onVideoClick,
                         onMusicClick = onMusicClick,
@@ -244,8 +244,8 @@ internal fun LazyListScope.libraryShelves(
                 item(key = section.name, contentType = "playlist-shelf") {
                     LibraryPlaylistsShelf(
                         section = section,
-                        videoPlaylistsGlowPlayer = viewModel.playlists.takeIf { section != LibrarySection.MUSIC_PLAYLISTS },
-                        musicPlaylistsGlowPlayer = viewModel.musicPlaylists.takeIf { section != LibrarySection.VIDEO_PLAYLISTS },
+                        videoPlaylistsFlow = viewModel.playlists.takeIf { section != LibrarySection.MUSIC_PLAYLISTS },
+                        musicPlaylistsFlow = viewModel.musicPlaylists.takeIf { section != LibrarySection.VIDEO_PLAYLISTS },
                         onTitleClick = onTitleClick,
                         onVideoPlaylistClick = onPlaylistClick,
                         onMusicPlaylistClick = onMusicPlaylistClick,
@@ -257,7 +257,7 @@ internal fun LazyListScope.libraryShelves(
                 item(key = section.name, contentType = "video-shelf") {
                     LibraryVideoShelf(
                         section = section,
-                        videosGlowPlayer = if (section == LibrarySection.WATCH_LATER) viewModel.watchLater else viewModel.likedVideos,
+                        videosFlow = if (section == LibrarySection.WATCH_LATER) viewModel.watchLater else viewModel.likedVideos,
                         onTitleClick = onTitleClick,
                         onVideoClick = onVideoClick,
                     )
@@ -269,7 +269,7 @@ internal fun LazyListScope.libraryShelves(
                     val activeDownloads by viewModel.activeDownloadCount.collectAsStateWithLifecycle()
                     LibraryMediaShelfRoute(
                         section = section,
-                        itemsGlowPlayer = viewModel.downloads,
+                        itemsFlow = viewModel.downloads,
                         onTitleClick = onTitleClick,
                         onVideoClick = onVideoClick,
                         onMusicClick = onMusicClick,
@@ -287,7 +287,7 @@ internal fun LazyListScope.libraryShelves(
                 item(key = section.name, contentType = "shorts-shelf") {
                     LibraryShortsShelfRoute(
                         section = section,
-                        shortsGlowPlayer = viewModel.savedShorts,
+                        shortsFlow = viewModel.savedShorts,
                         onTitleClick = onTitleClick,
                         onShortClick = onSavedShortClick,
                     )

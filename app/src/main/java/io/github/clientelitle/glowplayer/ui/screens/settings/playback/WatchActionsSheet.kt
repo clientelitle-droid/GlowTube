@@ -51,13 +51,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerReorderButtons
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowReorderButtons
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitch
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.components.shared.ReorderHandle
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.info.WatchAction
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.info.WatchActionOrder
 import sh.calvin.reorderable.ReorderableColumn
@@ -99,10 +99,10 @@ internal fun WatchActionsSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberGlowPlayerSheetState(),
+        sheetState = rememberFlowSheetState(),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = stringResource(R.string.settings_watch_actions_title),
             subtitle = stringResource(R.string.settings_watch_actions_summary),
             onClose = onDismiss,
@@ -113,14 +113,14 @@ internal fun WatchActionsSheet(
                 }
             },
         )
-        GlowPlayerSwitchRow(
+        FlowSwitchRow(
             title = stringResource(R.string.settings_combine_share_title),
             supportingText = stringResource(R.string.settings_combine_share_summary),
             checked = combineShare,
             onCheckedChange = viewModel::setCombineShare,
             leadingIcon = Icons.Outlined.Share,
         )
-        GlowPlayerSwitchRow(
+        FlowSwitchRow(
             title = stringResource(R.string.settings_icon_only_actions_title),
             supportingText = stringResource(R.string.settings_icon_only_actions_summary),
             checked = iconOnly,
@@ -172,7 +172,7 @@ internal fun WatchActionsSheet(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (LocalDpadNavigation.current) {
-                                GlowPlayerReorderButtons(
+                                FlowReorderButtons(
                                     onMoveUp = if (index > 0) ({ move(index, index - 1) }) else null,
                                     onMoveDown = if (index < actions.lastIndex) ({ move(index, index + 1) }) else null,
                                 )
@@ -196,7 +196,7 @@ internal fun WatchActionsSheet(
                                 style = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier.weight(1f).padding(vertical = RowVerticalPadding),
                             )
-                            GlowPlayerSwitch(
+                            FlowSwitch(
                                 checked = item.visible,
                                 onCheckedChange = { viewModel.setWatchActionVisible(item.action, it) },
                             )

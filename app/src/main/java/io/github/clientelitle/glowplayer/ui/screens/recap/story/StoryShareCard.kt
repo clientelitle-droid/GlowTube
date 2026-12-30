@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.stats.RecapSummary
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMorphingPortrait
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMorphingPortrait
 import io.github.clientelitle.glowplayer.ui.components.stats.spentTimeLabel
 import io.github.clientelitle.glowplayer.ui.screens.recap.labels
 import io.github.clientelitle.glowplayer.ui.screens.recap.readable
@@ -51,7 +51,7 @@ private const val STATIC_BACKDROP = 0.35f
 
 /**
  * The card the story ends on and the image that gets shared: the period's two faces, its time in a
- * headline figure, four tiles, the trait that stood out and the GlowPlayer mark. It inverts its page's
+ * headline figure, four tiles, the trait that stood out and the Flow mark. It inverts its page's
  * tint (accent ground, container ink) so it reads as an object on the page and as a poster alone.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -82,9 +82,9 @@ internal fun StoryShareCard(
             )
             Text(periodLabel, style = MaterialTheme.typography.headlineMedium, color = ink, fontWeight = FontWeight.Black)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                channel?.let { GlowPlayerMorphingPortrait(it.imageUrl, it.name, PortraitSize, tint.raised, tint.onContainer) }
+                channel?.let { FlowMorphingPortrait(it.imageUrl, it.name, PortraitSize, tint.raised, tint.onContainer) }
                 artist?.let {
-                    GlowPlayerMorphingPortrait(
+                    FlowMorphingPortrait(
                         imageUrl = it.imageUrl,
                         fallback = it.name,
                         diameter = PortraitSize,
@@ -151,7 +151,7 @@ private fun Tile(
     Surface(modifier = modifier, shape = MaterialTheme.shapes.large, color = tint.raised, contentColor = tint.onContainer) {
         Column(Modifier.padding(TilePadding)) {
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverglowplayer.Ellipsis)
+            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -171,7 +171,7 @@ private fun NamedLine(
             color = ink,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

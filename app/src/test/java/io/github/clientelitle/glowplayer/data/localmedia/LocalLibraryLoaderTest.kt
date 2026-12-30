@@ -6,9 +6,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -26,7 +26,7 @@ class LocalLibraryLoaderTest {
         var completeGate: CompletableDeferred<Unit>? = null
         val calls = mutableListOf<String>()
         var reindexFails = false
-        val changeSignal = MutableSharedGlowPlayer<Unit>()
+        val changeSignal = MutableSharedFlow<Unit>()
 
         override suspend fun read(): LocalLibrary {
             reads++
@@ -41,7 +41,7 @@ class LocalLibraryLoaderTest {
 
         override fun generation(): Long = 1L
 
-        override fun changes(): GlowPlayer<Unit> = changeSignal
+        override fun changes(): Flow<Unit> = changeSignal
 
         override suspend fun reindex() {
             calls += "reindex"

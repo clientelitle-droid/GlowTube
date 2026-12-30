@@ -10,10 +10,10 @@ import io.github.clientelitle.glowplayer.data.video.downloader.collection.Collec
 import io.github.clientelitle.glowplayer.data.video.downloader.collection.DownloadedCollections
 import io.github.clientelitle.glowplayer.data.video.downloader.collection.OfflineCollection
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -28,14 +28,14 @@ internal class MusicCollectionDownloads(
     private val send: suspend (CollectionMessage) -> Unit,
 ) {
     /** How far a download of this page has got, or null while none runs. */
-    val progress: StateGlowPlayer<Float?> =
+    val progress: StateFlow<Float?> =
         queuer.batches
             .map { batches ->
                 batches[collectionId]?.takeUnless { it.isFinished }?.let { if (it.total == 0) 1f else it.processed.toFloat() / it.total }
             }.stateIn(scope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), null)
 
     /** This page as a downloaded collection, or null when it was never downloaded as one. */
-    val downloaded: StateGlowPlayer<DownloadCollectionSummary?> =
+    val downloaded: StateFlow<DownloadCollectionSummary?> =
         collections.observe(collectionId).stateIn(scope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), null)
 
     init {

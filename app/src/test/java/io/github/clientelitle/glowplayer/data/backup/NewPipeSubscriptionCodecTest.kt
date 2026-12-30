@@ -29,7 +29,7 @@ class NewPipeSubscriptionCodecTest {
         NewPipeSubscriptionCodec.encode(subscriptions.toList(), appVersion = "1.2.3", appVersionInt = 123)
 
     @Test
-    fun `NewPipe's strict model reads GlowPlayer's export`() {
+    fun `NewPipe's strict model reads Flow's export`() {
         val export =
             encode(
                 ChannelSubscription(ucId, "Rick | Astley \"official\"", "https://t"),

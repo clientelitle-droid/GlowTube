@@ -1,7 +1,7 @@
 package io.github.clientelitle.glowplayer.ui.screens.home
 
 import io.github.clientelitle.glowplayer.data.model.Video
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.map
 
 internal enum class FeedSource {
     SUBS,

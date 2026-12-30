@@ -8,7 +8,7 @@ import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheRepository
 import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaIds
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.data.repository.YouTubeRepository
 import io.github.clientelitle.glowplayer.data.stats.VideoStatsRecorder
@@ -408,7 +408,7 @@ internal class WatchSessionTracker(
         lastReportedVideoId = video.id
 
         // Engine-scope dispatch: survives ViewModel teardown.
-        GlowPlayerNeuroEngine.onVideoInteractionAsync(
+        FlowNeuroEngine.onVideoInteractionAsync(
             context,
             video,
             signal.type,

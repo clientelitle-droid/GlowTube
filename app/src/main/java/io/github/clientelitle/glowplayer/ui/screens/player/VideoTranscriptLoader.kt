@@ -6,9 +6,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** What the transcript surface shows: the lines, and whether a fetch is still running. */
@@ -28,8 +28,8 @@ internal class VideoTranscriptLoader(
     private val scope: CoroutineScope,
     private val networkDispatcher: CoroutineDispatcher,
 ) {
-    private val _state = MutableStateGlowPlayer(TranscriptState())
-    val state: StateGlowPlayer<TranscriptState> = _state.asStateGlowPlayer()
+    private val _state = MutableStateFlow(TranscriptState())
+    val state: StateFlow<TranscriptState> = _state.asStateFlow()
 
     private var job: Job? = null
     private var loadedTrackUrl: String? = null

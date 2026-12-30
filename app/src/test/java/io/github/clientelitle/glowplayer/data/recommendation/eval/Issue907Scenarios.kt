@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  * Test-source-set only — never shipped in the APK.
  */
 
@@ -9,7 +9,7 @@ package io.github.clientelitle.glowplayer.data.recommendation.eval
 
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.ContentVector
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedInput
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedSelector
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedSource
@@ -85,7 +85,7 @@ internal object Issue907Scenarios {
 
     private fun family(family: Family) = NeuroLearningBenchmark.pool().filter { NeuroLearningBenchmark.familyOf(it.id) == family }
 
-    private suspend fun GlowPlayerNeuroEngine.watchAll(videos: List<Video>) = with(NeuroLearningBenchmark) { videos.forEach { watch(it) } }
+    private suspend fun FlowNeuroEngine.watchAll(videos: List<Video>) = with(NeuroLearningBenchmark) { videos.forEach { watch(it) } }
 
     private fun rankOnce(
         brain: UserBrain,
@@ -647,7 +647,7 @@ internal object Issue907Scenarios {
                     coEvery { save(any()) } answers { saves++ }
                 }
             val contentStore: NeuroContentStore = mockk(relaxed = true)
-            val engine = GlowPlayerNeuroEngine(mockk(relaxed = true), storage, contentStore, learningPaused = { false })
+            val engine = FlowNeuroEngine(mockk(relaxed = true), storage, contentStore, learningPaused = { false })
             engine.initialize()
             val held = engine.getBrainSnapshot()
             engine.shutdown()

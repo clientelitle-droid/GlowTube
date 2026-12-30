@@ -1,13 +1,13 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
 
 /**
- * Key spec 3: how text becomes the keys the engine learns, ranks and syncs by. GlowPlayer Desktop
+ * Key spec 3: how text becomes the keys the engine learns, ranks and syncs by. Flow Desktop
  * implements the same stages, and both pass app/src/test/resources/neuro/key_spec_golden.json.
  *
  * 1. Fold ([NeuroText.fold]): NFKC, small capitals, lowercase. ’ ‘ ʼ ` ´ read as ', Turkish İ as i,

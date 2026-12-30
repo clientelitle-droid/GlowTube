@@ -6,7 +6,7 @@ import io.github.clientelitle.glowplayer.data.account.WatchKind
 import io.github.clientelitle.glowplayer.data.model.ShortVideo
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.model.toVideo
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.data.shorts.ShortWatchClassifier
 import io.github.clientelitle.glowplayer.data.shorts.ShortsWatchHistory
@@ -61,9 +61,9 @@ internal class ShortsWatchSignals(
             )
             signal ?: return@launch
             runCatching {
-                GlowPlayerNeuroEngine.onVideoInteraction(video.copy(isShort = true), signal.interaction, percentWatched = signal.percent)
-                GlowPlayerNeuroEngine.recordSeenShorts(listOf(video.id))
-            }.onFailure { e -> Log.w(TAG, "Failed to record abandoned short in GlowPlayerNeuro", e) }
+                FlowNeuroEngine.onVideoInteraction(video.copy(isShort = true), signal.interaction, percentWatched = signal.percent)
+                FlowNeuroEngine.recordSeenShorts(listOf(video.id))
+            }.onFailure { e -> Log.w(TAG, "Failed to record abandoned short in FlowNeuro", e) }
         }
     }
 
@@ -80,9 +80,9 @@ internal class ShortsWatchSignals(
             watchHistory.save(short, signal.position, signal.safeDuration)
 
             runCatching {
-                GlowPlayerNeuroEngine.onVideoInteraction(video.copy(isShort = true), signal.interaction, percentWatched = signal.percent)
-                GlowPlayerNeuroEngine.recordSeenShorts(listOf(video.id))
-            }.onFailure { e -> Log.w(TAG, "Failed to record watched short in GlowPlayerNeuro", e) }
+                FlowNeuroEngine.onVideoInteraction(video.copy(isShort = true), signal.interaction, percentWatched = signal.percent)
+                FlowNeuroEngine.recordSeenShorts(listOf(video.id))
+            }.onFailure { e -> Log.w(TAG, "Failed to record watched short in FlowNeuro", e) }
         }
     }
 

@@ -26,7 +26,7 @@ import io.github.clientelitle.glowplayer.utils.RichTextLinkActions
 import io.github.clientelitle.glowplayer.utils.clickAction
 
 /**
- * The songs the video credits. A card opens only when it names a destination GlowPlayer has; most song
+ * The songs the video credits. A card opens only when it names a destination Flow has; most song
  * cards carry none, only a credits dialog, so most stay plain.
  */
 @Composable
@@ -87,14 +87,14 @@ private fun SongRow(song: VideoDescriptionSong) {
                 text = song.title,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             listOfNotNull(song.artist.takeIf { it.isNotBlank() }, song.album).forEach { line ->
                 Text(
                     text = line,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

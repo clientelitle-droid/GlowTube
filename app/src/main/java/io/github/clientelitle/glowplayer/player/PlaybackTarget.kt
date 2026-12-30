@@ -1,6 +1,6 @@
 package io.github.clientelitle.glowplayer.player
 
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Marks the app's own controller of the music session, so the session tells its requests from others'. */
 const val APP_CONTROLLER_HINT = "io.github.clientelitle.glowplayer.APP_CONTROLLER"
@@ -51,7 +51,7 @@ object PlaybackTarget {
     @Volatile var remote: RemotePlayer? = null
 
     /** Set while the music player shows the driven device's music instead of its own. */
-    val followed = MutableStateGlowPlayer<Followed?>(null)
+    val followed = MutableStateFlow<Followed?>(null)
 
     @Volatile private var applyingHere = 0
 

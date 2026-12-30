@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.innertube
 
 import android.net.ConnectivityManager
 import android.util.Log
-import io.github.clientelitle.glowplayer.GlowPlayerApplication
+import io.github.clientelitle.glowplayer.FlowApplication
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.innertube.models.Context
 import io.github.clientelitle.glowplayer.innertube.models.MediaInfo
@@ -13,7 +13,7 @@ import io.github.clientelitle.glowplayer.innertube.models.body.*
 import io.github.clientelitle.glowplayer.innertube.models.normalizeYouTubeHostLanguage
 import io.github.clientelitle.glowplayer.innertube.models.response.NextResponse
 import io.github.clientelitle.glowplayer.innertube.models.response.PlayerResponse
-import io.github.clientelitle.glowplayer.network.GlowPlayerRequestLog
+import io.github.clientelitle.glowplayer.network.FlowRequestLog
 import io.github.clientelitle.glowplayer.network.SharedConnectionPool
 import io.ktor.client.*
 import io.ktor.client.call.body
@@ -30,7 +30,7 @@ import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
@@ -188,7 +188,7 @@ class InnerTube {
             // PERFORMANCE OPTIMIZED: Enhanced network configuration
             engine {
                 config {
-                    GlowPlayerRequestLog.install(this)
+                    FlowRequestLog.install(this)
                     connectionPool(SharedConnectionPool.pool)
 
                     // Faster timeout configurations - fail fast, retry smart
@@ -249,7 +249,7 @@ class InnerTube {
 
     private fun hasActiveNetwork(): Boolean =
         runCatching {
-            GlowPlayerApplication.appContext.getSystemService(ConnectivityManager::class.java)?.activeNetwork != null
+            FlowApplication.appContext.getSystemService(ConnectivityManager::class.java)?.activeNetwork != null
         }.getOrDefault(true)
 
     private fun HttpRequestBuilder.ytClient(
@@ -863,7 +863,7 @@ class InnerTube {
      * accepts the Timed filter without a login; Android answers it with HTTP 400 and the web has no
      * Timed order at all. The web section's token works here as it is. The comments and their times
      * are all in the entity mutations; asking for those alone takes about 0.7 s and 18 KB, against
-     * 15 s and 600 KB for the server-drawn rows GlowPlayer doesn't read.
+     * 15 s and 600 KB for the server-drawn rows Flow doesn't read.
      */
     suspend fun timedComments(continuation: String) =
         withRetry {
@@ -1057,7 +1057,7 @@ class InnerTube {
                 }
             val votes =
                 async {
-                    if (!PlayerPreferences(GlowPlayerApplication.appContext).rytdEnabled.first()) return@async null
+                    if (!PlayerPreferences(FlowApplication.appContext).rytdEnabled.first()) return@async null
                     orNull { returnYouTubeDislike(videoId).body<ReturnYouTubeDislikeResponse>() }
                 }
             val response = watchPage.await()

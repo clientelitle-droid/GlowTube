@@ -26,7 +26,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.utils.GlowPlayerDiagnostics
+import io.github.clientelitle.glowplayer.utils.FlowDiagnostics
 import io.github.clientelitle.glowplayer.utils.copyPlainText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -107,12 +107,12 @@ internal fun SubscriptionFeedErrorCard(
                             val report =
                                 withContext(Dispatchers.IO) {
                                     buildSubscriptionFailureReport(
-                                        deviceInfo = GlowPlayerDiagnostics.buildDeviceInfo(context),
+                                        deviceInfo = FlowDiagnostics.buildDeviceInfo(context),
                                         failedChannelNames = failedChannelNames,
                                         failedChannelIds = failedChannelIds,
                                         failedChannelReasons = failedChannelReasons,
                                         sessionLogs =
-                                            GlowPlayerDiagnostics.readSessionLogs(SUBSCRIPTION_FAILURE_LOG_LINES),
+                                            FlowDiagnostics.readSessionLogs(SUBSCRIPTION_FAILURE_LOG_LINES),
                                     )
                                 }
                             clipboard.copyPlainText(

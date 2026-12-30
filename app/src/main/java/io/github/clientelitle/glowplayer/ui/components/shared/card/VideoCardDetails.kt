@@ -85,7 +85,7 @@ internal fun MembersOnlyLabel(video: Video) {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.extendedColors.success,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -108,7 +108,7 @@ internal fun CardReasonLabel(reason: String) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
-        overflow = TextOverglowplayer.Ellipsis,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 

@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Upsert
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Live counters (spec/live.md, Live messages): this device's own, which never repeats, and the
@@ -36,7 +36,7 @@ interface LiveDao {
     suspend fun consent(did: String): Boolean?
 
     @Query("SELECT * FROM consent")
-    fun observeConsent(): GlowPlayer<List<ConsentRow>>
+    fun observeConsent(): Flow<List<ConsentRow>>
 
     @Upsert
     suspend fun setConsent(row: ConsentRow)

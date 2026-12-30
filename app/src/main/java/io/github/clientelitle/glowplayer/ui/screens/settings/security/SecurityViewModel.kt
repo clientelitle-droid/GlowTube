@@ -5,7 +5,7 @@ import io.github.clientelitle.glowplayer.applock.AppLock
 import io.github.clientelitle.glowplayer.applock.AppLockSettings
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
+import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
 @HiltViewModel
@@ -15,7 +15,7 @@ class SecurityViewModel
         val appLock: AppLock,
         private val preferences: PlayerPreferences,
     ) : SettingsViewModel() {
-        val settings: StateGlowPlayer<AppLockSettings?> = appLock.settings
+        val settings: StateFlow<AppLockSettings?> = appLock.settings
 
         fun isDeviceSecure(): Boolean = appLock.isDeviceSecure()
 

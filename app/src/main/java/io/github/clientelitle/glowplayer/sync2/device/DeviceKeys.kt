@@ -10,7 +10,7 @@ import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import io.github.clientelitle.glowplayer.sync.crypto.SyncBytes
 import io.github.clientelitle.glowplayer.sync.crypto.SyncCrypto
 import io.github.clientelitle.glowplayer.sync2.crypto.MemberSecrets
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable

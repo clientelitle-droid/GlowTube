@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -110,7 +110,7 @@ class NeuroWatchGradesTest {
     @Test
     fun `a self-started video is replayed without the open nobody made`() =
         runBlocking<Unit> {
-            val engine: GlowPlayerNeuroEngine = mockk(relaxed = true)
+            val engine: FlowNeuroEngine = mockk(relaxed = true)
             val rows = NeuroWatchGrades.applied(listOf(row("v", 0.1f)), viewed(0.1f, viewerChose = false))
 
             NeuroTitleRebuild.replay(engine, rows)

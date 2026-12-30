@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.shared
@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.Dp
  * Vertical gap between the rows of a segmented track list.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-val GlowPlayerSegmentedGap: Dp = ListItemDefaults.SegmentedGap
+val FlowSegmentedGap: Dp = ListItemDefaults.SegmentedGap
 
 /**
  * Shape of row [index] in a segmented list of [count] rows: the outer rows carry the group's

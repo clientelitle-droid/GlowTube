@@ -10,10 +10,10 @@ import io.github.clientelitle.glowplayer.innertube.pages.renderer.CommunityPost
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class PostCommentsState(
@@ -37,8 +37,8 @@ class PostCommentsLoader(
     private val fetchContinuation: suspend (continuation: String) -> Result<CommunityCommentsPage> =
         YouTube::communityPostCommentsContinuation,
 ) {
-    private val _state = MutableStateGlowPlayer(PostCommentsState())
-    val state: StateGlowPlayer<PostCommentsState> = _state.asStateGlowPlayer()
+    private val _state = MutableStateFlow(PostCommentsState())
+    val state: StateFlow<PostCommentsState> = _state.asStateFlow()
 
     fun open(post: CommunityPost) {
         _state.value = PostCommentsState(activePost = post, isLoading = true)

@@ -6,8 +6,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** Shared with the equalizer store: one file may only ever have one DataStore instance. */
 internal val Context.audioSettingsDataStore: DataStore<Preferences> by safePreferencesDataStore(
@@ -36,7 +36,7 @@ class AudioSettingsPersistence private constructor(
         val speed: Float = 1.0f,
     )
 
-    val settingsGlowPlayer: GlowPlayer<AudioSettings> =
+    val settingsFlow: Flow<AudioSettings> =
         context.audioSettingsDataStore.data
             .map { preferences ->
                 AudioSettings(

@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -41,7 +41,7 @@ class NeuroStemmerTest {
             file.parentFile.mkdirs()
             file.writeText(
                 "# Words key spec 2 never stems: the engine's own word lists are written in them (NeuroStemmer).\n" +
-                    "# Written by NeuroStemmerTest with NEURO_WRITE_UNSTEMMED=1. GlowPlayer Desktop reads the same file.\n" +
+                    "# Written by NeuroStemmerTest with NEURO_WRITE_UNSTEMMED=1. Flow Desktop reads the same file.\n" +
                     curated.joinToString("\n", postfix = "\n"),
             )
         }

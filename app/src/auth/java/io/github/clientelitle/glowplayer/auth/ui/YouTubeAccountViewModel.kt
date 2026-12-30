@@ -18,16 +18,16 @@ import io.github.clientelitle.glowplayer.auth.sync.ImportResult
 import io.github.clientelitle.glowplayer.auth.sync.SubscriptionImport
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.receiveAsGlowPlayer
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.transformLatest
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -42,20 +42,20 @@ class YouTubeAccountViewModel
         private val signOut: AccountSignOut,
         library: YouTubeLibrary,
     ) : ViewModel() {
-        val state: StateGlowPlayer<SessionState> = accounts.state
+        val state: StateFlow<SessionState> = accounts.state
 
-        val mirrorActions: StateGlowPlayer<Boolean> =
+        val mirrorActions: StateFlow<Boolean> =
             settings.mirrorActions.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
-        val reportHistory: StateGlowPlayer<Boolean> =
+        val reportHistory: StateFlow<Boolean> =
             settings.reportHistory.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
-        val historyPaused: StateGlowPlayer<Boolean?> =
+        val historyPaused: StateFlow<Boolean?> =
             library.historyPaused.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
         /** Read when the page opens, for the account shown; null while loading and when YouTube does not say. */
         @OptIn(ExperimentalCoroutinesApi::class)
-        val plan: StateGlowPlayer<AccountPlan?> =
+        val plan: StateFlow<AccountPlan?> =
             accounts.state
                 .map { (it as? SessionState.Active)?.session?.accountKey }
                 .distinctUntilChanged()
@@ -68,11 +68,11 @@ class YouTubeAccountViewModel
             viewModelScope.launch { settings.setReportHistory(enabled) }
         }
 
-        private val _importing = MutableStateGlowPlayer(false)
-        val importing: StateGlowPlayer<Boolean> = _importing.asStateGlowPlayer()
+        private val _importing = MutableStateFlow(false)
+        val importing: StateFlow<Boolean> = _importing.asStateFlow()
 
         private val importResults = Channel<ImportResult>(Channel.BUFFERED)
-        val importFinished: GlowPlayer<ImportResult> = importResults.receiveAsGlowPlayer()
+        val importFinished: Flow<ImportResult> = importResults.receiveAsFlow()
 
         fun setMirrorActions(enabled: Boolean) {
             viewModelScope.launch { settings.setMirrorActions(enabled) }
@@ -87,16 +87,16 @@ class YouTubeAccountViewModel
             }
         }
 
-        private val _channels = MutableStateGlowPlayer<List<ChannelChoice>?>(null)
+        private val _channels = MutableStateFlow<List<ChannelChoice>?>(null)
 
         /** The account's channels once asked for; null until then and after a switch. */
-        val channels: StateGlowPlayer<List<ChannelChoice>?> = _channels.asStateGlowPlayer()
+        val channels: StateFlow<List<ChannelChoice>?> = _channels.asStateFlow()
 
-        private val _loadingChannels = MutableStateGlowPlayer(false)
-        val loadingChannels: StateGlowPlayer<Boolean> = _loadingChannels.asStateGlowPlayer()
+        private val _loadingChannels = MutableStateFlow(false)
+        val loadingChannels: StateFlow<Boolean> = _loadingChannels.asStateFlow()
 
         private val channelErrors = Channel<Int>(Channel.BUFFERED)
-        val channelMessages: GlowPlayer<Int> = channelErrors.receiveAsGlowPlayer()
+        val channelMessages: Flow<Int> = channelErrors.receiveAsFlow()
 
         fun loadChannels() {
             if (_loadingChannels.value) return
@@ -123,14 +123,14 @@ class YouTubeAccountViewModel
             viewModelScope.launch { accounts.switchChannel(channel) }
         }
 
-        val keepPlaylists: StateGlowPlayer<Boolean> =
+        val keepPlaylists: StateFlow<Boolean> =
             settings.keepPlaylists.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
         fun setKeepPlaylists(enabled: Boolean) {
             viewModelScope.launch { settings.setKeepPlaylists(enabled) }
         }
 
-        val signOutState: StateGlowPlayer<SignOutState> = signOut.state
+        val signOutState: StateFlow<SignOutState> = signOut.state
 
         fun signOut() = signOut.start()
 

@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.ui.screens.recap
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -65,7 +65,7 @@ internal fun OverviewCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(FigureSpacing), verticalArrangement = Arrangement.spacedBy(InsightSpacing)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(FigureSpacing), verticalArrangement = Arrangement.spacedBy(InsightSpacing)) {
             if (source != RecapSource.MUSIC) StatBigNumber(summary.video.views.toString(), stringResource(R.string.recap_views))
             if (source != RecapSource.VIDEO) StatBigNumber(summary.music.plays.toString(), stringResource(R.string.recap_plays))
             StatBigNumber(activity.activeDays.toString(), stringResource(R.string.recap_active_days))

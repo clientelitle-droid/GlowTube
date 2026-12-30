@@ -18,8 +18,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetPresenter
-import io.github.clientelitle.glowplayer.ui.components.shared.LocalGlowPlayerSheetPresenter
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetPresenter
+import io.github.clientelitle.glowplayer.ui.components.shared.LocalFlowSheetPresenter
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +36,7 @@ class QuickActionsSheetKeyTest {
     private var clicks = 0
 
     /** The sheet in the test's own window, where keys and focus work as they do in a dialog's. */
-    private object InPlace : GlowPlayerSheetPresenter {
+    private object InPlace : FlowSheetPresenter {
         @Composable
         override fun Present(
             onDismiss: () -> Unit,
@@ -47,7 +47,7 @@ class QuickActionsSheetKeyTest {
 
     private fun show() {
         rule.setContent {
-            CompositionLocalProvider(LocalGlowPlayerSheetPresenter provides InPlace) {
+            CompositionLocalProvider(LocalFlowSheetPresenter provides InPlace) {
                 QuickActionsSheet(onDismiss = {}) {
                     val inputMode = LocalInputModeManager.current
                     SideEffect { inputMode.requestInputMode(InputMode.Keyboard) }

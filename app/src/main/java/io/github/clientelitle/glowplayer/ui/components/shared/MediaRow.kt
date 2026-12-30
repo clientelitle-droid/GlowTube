@@ -104,7 +104,7 @@ fun MediaRow(
                     fontWeight = FontWeight.Medium,
                     color = titleColor,
                     maxLines = titleMaxLines,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
@@ -117,7 +117,7 @@ fun MediaRow(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -129,7 +129,7 @@ fun MediaRow(
                     style = MaterialTheme.typography.labelSmall,
                     color = supportingColor,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 

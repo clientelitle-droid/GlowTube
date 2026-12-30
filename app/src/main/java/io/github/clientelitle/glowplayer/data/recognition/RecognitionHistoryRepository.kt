@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.data.recognition
 
 import io.github.clientelitle.glowplayer.data.local.dao.RecognitionHistoryDao
 import io.github.clientelitle.glowplayer.data.local.entity.RecognitionHistoryEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -14,9 +14,9 @@ class RecognitionHistoryRepository
     constructor(
         private val dao: RecognitionHistoryDao,
     ) {
-        val history: GlowPlayer<List<RecognitionHistoryEntity>> = dao.getAll()
+        val history: Flow<List<RecognitionHistoryEntity>> = dao.getAll()
 
-        fun search(query: String): GlowPlayer<List<RecognitionHistoryEntity>> = if (query.isBlank()) dao.getAll() else dao.search(query.trim())
+        fun search(query: String): Flow<List<RecognitionHistoryEntity>> = if (query.isBlank()) dao.getAll() else dao.search(query.trim())
 
         suspend fun save(result: RecognitionResult): Long =
             dao.insert(

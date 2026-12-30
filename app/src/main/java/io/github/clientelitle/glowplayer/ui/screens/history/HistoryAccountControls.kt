@@ -6,8 +6,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBarMenuItem
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBarMenuItem
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
 
 /** What the History screen can do to the signed-in account's own YouTube history. */
 enum class AccountHistoryAction(
@@ -24,10 +24,10 @@ enum class AccountHistoryAction(
 internal fun accountHistoryMenuItems(
     paused: Boolean?,
     onPick: (AccountHistoryAction) -> Unit,
-): List<GlowPlayerTopBarMenuItem> {
+): List<FlowTopBarMenuItem> {
     paused ?: return emptyList()
     return listOf(if (paused) AccountHistoryAction.RESUME else AccountHistoryAction.PAUSE, AccountHistoryAction.CLEAR)
-        .map { action -> GlowPlayerTopBarMenuItem(label = stringResource(action.label), onClick = { onPick(action) }) }
+        .map { action -> FlowTopBarMenuItem(label = stringResource(action.label), onClick = { onPick(action) }) }
 }
 
 /** Asks before pausing or clearing the account's history. */
@@ -38,7 +38,7 @@ internal fun AccountHistoryDialog(
     onDismiss: () -> Unit,
 ) {
     val clear = action == AccountHistoryAction.CLEAR
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (clear) R.string.auth_history_clear_title else R.string.auth_history_pause_title)) },
         text = { Text(stringResource(if (clear) R.string.auth_history_clear_body else R.string.auth_history_pause_body)) },

@@ -1,15 +1,15 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
- * GlowPlayer is free software: you can redistribute it and/or modify
+ * Flow is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, version 3 of the License.
  *
- * This recommendation algorithm (GlowPlayerNeuroEngine) is the intellectual property
- * of the GlowPlayer project. Any use of this code in other projects must
- * explicitly credit "GlowPlayer Android Client" and link back to the original repository.
+ * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
+ * of the Flow project. Any use of this code in other projects must
+ * explicitly credit "Flow Android Client" and link back to the original repository.
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -885,7 +885,7 @@ internal class NeuroTokenizer(
         }
     }
 
-    /** The lemma map and the stop words every title gets, for the tables GlowPlayer Desktop reads ([NeuroKeySpec]). */
+    /** The lemma map and the stop words every title gets, for the tables Flow Desktop reads ([NeuroKeySpec]). */
     internal val lemmas: Map<String, String> get() = lemmaMap
     internal val baseStopWords: Set<String> get() = stopWords
 

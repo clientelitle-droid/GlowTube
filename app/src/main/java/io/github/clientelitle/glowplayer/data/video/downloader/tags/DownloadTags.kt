@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class DownloadKind { VIDEO, MUSIC, SHORT }
 
-/** Everything GlowPlayer embeds into a downloaded file so it can be identified and re-imported later. */
+/** Everything Flow embeds into a downloaded file so it can be identified and re-imported later. */
 @Serializable
 data class DownloadTags(
     val schema: Int = SCHEMA_VERSION,

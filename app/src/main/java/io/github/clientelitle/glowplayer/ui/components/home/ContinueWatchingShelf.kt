@@ -249,7 +249,7 @@ private fun ShelfVideoCardContent(
                 Text(
                     text = title,
                     maxLines = 2,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                     style =
                         MaterialTheme.typography.bodySmall.copy(
                             lineHeight = MaterialTheme.typography.bodySmall.fontSize * 1.12f,
@@ -263,7 +263,7 @@ private fun ShelfVideoCardContent(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

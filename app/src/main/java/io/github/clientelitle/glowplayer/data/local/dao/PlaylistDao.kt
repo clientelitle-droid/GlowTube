@@ -5,7 +5,7 @@ import io.github.clientelitle.glowplayer.data.local.entity.PlaylistEntity
 import io.github.clientelitle.glowplayer.data.local.entity.PlaylistVideoCrossRef
 import io.github.clientelitle.glowplayer.data.local.entity.StoredPlaylist
 import io.github.clientelitle.glowplayer.data.local.entity.VideoEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 data class PlaylistWithCount(
     @Embedded val playlist: PlaylistEntity,
@@ -58,46 +58,46 @@ interface PlaylistDao {
     @Query(
         "SELECT playlists.*, COUNT(playlist_video_cross_ref.videoId) as video_count FROM playlists LEFT JOIN playlist_video_cross_ref ON playlists.id = playlist_video_cross_ref.playlistId GROUP BY playlists.id ORDER BY createdAt DESC",
     )
-    fun getAllPlaylistsWithCount(): GlowPlayer<List<PlaylistWithCount>>
+    fun getAllPlaylistsWithCount(): Flow<List<PlaylistWithCount>>
 
     @Query(
         "SELECT playlists.*, COUNT(playlist_video_cross_ref.videoId) as video_count FROM playlists LEFT JOIN playlist_video_cross_ref ON playlists.id = playlist_video_cross_ref.playlistId WHERE isMusic = 1 GROUP BY playlists.id ORDER BY createdAt DESC",
     )
-    fun getMusicPlaylistsWithCount(): GlowPlayer<List<PlaylistWithCount>>
+    fun getMusicPlaylistsWithCount(): Flow<List<PlaylistWithCount>>
 
     @Query(
         "SELECT playlists.*, COUNT(playlist_video_cross_ref.videoId) as video_count FROM playlists LEFT JOIN playlist_video_cross_ref ON playlists.id = playlist_video_cross_ref.playlistId WHERE isMusic = 0 AND playlists.id NOT IN ('watch_later', 'saved_shorts') GROUP BY playlists.id ORDER BY createdAt DESC",
     )
-    fun getVideoPlaylistsWithCount(): GlowPlayer<List<PlaylistWithCount>>
+    fun getVideoPlaylistsWithCount(): Flow<List<PlaylistWithCount>>
 
     @Query(
         "SELECT playlists.*, COUNT(playlist_video_cross_ref.videoId) as video_count FROM playlists LEFT JOIN playlist_video_cross_ref ON playlists.id = playlist_video_cross_ref.playlistId WHERE isMusic = 0 AND isUserCreated = 1 AND playlists.id NOT IN ('watch_later', 'saved_shorts') GROUP BY playlists.id ORDER BY createdAt DESC",
     )
-    fun getUserCreatedVideoPlaylistsWithCount(): GlowPlayer<List<PlaylistWithCount>>
+    fun getUserCreatedVideoPlaylistsWithCount(): Flow<List<PlaylistWithCount>>
 
     @Query(
         "SELECT playlists.*, COUNT(playlist_video_cross_ref.videoId) as video_count FROM playlists LEFT JOIN playlist_video_cross_ref ON playlists.id = playlist_video_cross_ref.playlistId WHERE isMusic = 0 AND isUserCreated = 0 AND playlists.id NOT IN ('watch_later', 'saved_shorts') GROUP BY playlists.id ORDER BY createdAt DESC",
     )
-    fun getSavedVideoPlaylistsWithCount(): GlowPlayer<List<PlaylistWithCount>>
+    fun getSavedVideoPlaylistsWithCount(): Flow<List<PlaylistWithCount>>
 
     @Query(
         "SELECT playlists.*, COUNT(playlist_video_cross_ref.videoId) as video_count FROM playlists LEFT JOIN playlist_video_cross_ref ON playlists.id = playlist_video_cross_ref.playlistId WHERE isMusic = 1 AND isUserCreated = 1 GROUP BY playlists.id ORDER BY createdAt DESC",
     )
-    fun getUserCreatedMusicPlaylistsWithCount(): GlowPlayer<List<PlaylistWithCount>>
+    fun getUserCreatedMusicPlaylistsWithCount(): Flow<List<PlaylistWithCount>>
 
     @Query(
         "SELECT playlists.*, COUNT(playlist_video_cross_ref.videoId) as video_count FROM playlists LEFT JOIN playlist_video_cross_ref ON playlists.id = playlist_video_cross_ref.playlistId WHERE isMusic = 1 AND isUserCreated = 0 GROUP BY playlists.id ORDER BY createdAt DESC",
     )
-    fun getSavedMusicPlaylistsWithCount(): GlowPlayer<List<PlaylistWithCount>>
+    fun getSavedMusicPlaylistsWithCount(): Flow<List<PlaylistWithCount>>
 
     @Query("SELECT * FROM playlists ORDER BY createdAt DESC")
-    fun getAllPlaylists(): GlowPlayer<List<PlaylistEntity>>
+    fun getAllPlaylists(): Flow<List<PlaylistEntity>>
 
     @Query("SELECT * FROM playlists WHERE isMusic = 1 ORDER BY createdAt DESC")
-    fun getMusicPlaylists(): GlowPlayer<List<PlaylistEntity>>
+    fun getMusicPlaylists(): Flow<List<PlaylistEntity>>
 
     @Query("SELECT * FROM playlists WHERE isMusic = 0 ORDER BY createdAt DESC")
-    fun getVideoPlaylists(): GlowPlayer<List<PlaylistEntity>>
+    fun getVideoPlaylists(): Flow<List<PlaylistEntity>>
 
     @Query("SELECT * FROM playlists WHERE id = :id")
     suspend fun getPlaylist(id: String): PlaylistEntity?
@@ -109,7 +109,7 @@ interface PlaylistDao {
     )
 
     @Query("SELECT * FROM playlists WHERE id = :id")
-    fun observePlaylist(id: String): GlowPlayer<PlaylistEntity?>
+    fun observePlaylist(id: String): Flow<PlaylistEntity?>
 
     @Query("DELETE FROM playlists WHERE id = :id")
     suspend fun deletePlaylist(id: String)
@@ -264,11 +264,11 @@ interface PlaylistDao {
     @Query(
         "SELECT videos.* FROM videos INNER JOIN playlist_video_cross_ref ON videos.id = playlist_video_cross_ref.videoId WHERE playlist_video_cross_ref.playlistId = :playlistId ORDER BY playlist_video_cross_ref.position ASC",
     )
-    fun getVideosForPlaylist(playlistId: String): GlowPlayer<List<VideoEntity>>
+    fun getVideosForPlaylist(playlistId: String): Flow<List<VideoEntity>>
 
     /** The videos of [playlistIds], each playlist in its own order; only the membership table, so a metadata update does not wake it. */
     @Query("SELECT * FROM playlist_video_cross_ref WHERE playlistId IN (:playlistIds) ORDER BY playlistId, position ASC")
-    fun observeVideoRefsOf(playlistIds: List<String>): GlowPlayer<List<PlaylistVideoCrossRef>>
+    fun observeVideoRefsOf(playlistIds: List<String>): Flow<List<PlaylistVideoCrossRef>>
 
     @Query("SELECT playlistId FROM playlist_video_cross_ref WHERE videoId = :videoId")
     suspend fun getPlaylistIdsForVideo(videoId: String): List<String>
@@ -277,10 +277,10 @@ interface PlaylistDao {
     @Query(
         "SELECT videos.*, playlist_video_cross_ref.addedAt AS addedAt FROM videos INNER JOIN playlist_video_cross_ref ON videos.id = playlist_video_cross_ref.videoId WHERE playlist_video_cross_ref.playlistId = :playlistId ORDER BY playlist_video_cross_ref.position ASC",
     )
-    fun getVideosWithMetaForPlaylist(playlistId: String): GlowPlayer<List<PlaylistVideoWithMeta>>
+    fun getVideosWithMetaForPlaylist(playlistId: String): Flow<List<PlaylistVideoWithMeta>>
 
     @Query("SELECT COUNT(*) FROM playlist_video_cross_ref WHERE playlistId = :playlistId")
-    fun getPlaylistVideoCount(playlistId: String): GlowPlayer<Int>
+    fun getPlaylistVideoCount(playlistId: String): Flow<Int>
 
     @Query("SELECT COUNT(*) FROM playlist_video_cross_ref WHERE playlistId = :playlistId AND videoId = :videoId")
     suspend fun isVideoInPlaylist(
@@ -317,7 +317,7 @@ interface PlaylistDao {
         WHERE r.videoId = :videoId AND p.isMusic = 0
     """,
     )
-    fun getVideoPlaylistMembershipCount(videoId: String): GlowPlayer<Int>
+    fun getVideoPlaylistMembershipCount(videoId: String): Flow<Int>
 
     @Query("SELECT COUNT(*) FROM playlists WHERE id = :id AND isUserCreated = 0")
     suspend fun isSavedExternalPlaylist(id: String): Int

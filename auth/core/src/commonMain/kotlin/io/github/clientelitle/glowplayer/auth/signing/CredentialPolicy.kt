@@ -37,7 +37,7 @@ object CredentialPolicy {
     // TV serves an age-restricted video to a signed-in account with direct URLs, no PO token and no SABR session.
     private val AgeGateClients = setOf("TVHTML5")
 
-    // FEmusic_home is not here: GlowPlayer's own music home reads it anonymously, and the YouTube Music home asks for the
+    // FEmusic_home is not here: Flow's own music home reads it anonymously, and the YouTube Music home asks for the
     // account's copy explicitly (CallPurpose.PERSONAL), continuations included.
     private val PersonalBrowseIds =
         setOf(

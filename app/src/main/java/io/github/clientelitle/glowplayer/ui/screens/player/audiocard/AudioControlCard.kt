@@ -32,11 +32,11 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaIds
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.player.EnhancedPlayerManager
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerBottomSheet
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaThumbnail
 import io.github.clientelitle.glowplayer.ui.components.shared.defaultSheetExpandedHeight
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerBottomSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowBottomSheetState
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.VideoBarSwipeActions
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.rememberPolledPlayback
 import io.github.clientelitle.glowplayer.ui.screens.player.VideoPlayerViewModel
@@ -77,7 +77,7 @@ internal fun AudioControlCard(
         screenState.currentPosition = playback.positionMs
         screenState.duration = playback.durationMs
     }
-    val sheetState = rememberGlowPlayerBottomSheetState()
+    val sheetState = rememberFlowBottomSheetState()
     var panel by rememberSaveable { mutableStateOf<AudioCardPanel?>(null) }
     val panels =
         AudioCardPanel.entries.filter {
@@ -94,7 +94,7 @@ internal fun AudioControlCard(
     val panelHeight = defaultSheetExpandedHeight() * PANEL_HEIGHT_FRACTION
     val leaveFor: (String) -> Unit = { ref -> sheetState.dismiss { onNavigateToChannel(ref) } }
 
-    GlowPlayerBottomSheet(onDismiss = onDismiss, state = sheetState) {
+    FlowBottomSheet(onDismiss = onDismiss, state = sheetState) {
         Column(
             modifier =
                 Modifier
@@ -116,7 +116,7 @@ internal fun AudioControlCard(
                 horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
             ) {
                 panels.forEach { option ->
-                    GlowPlayerFilterChip(
+                    FlowFilterChip(
                         label = stringResource(option.label),
                         selected = panel == option,
                         onClick = { panel = if (panel == option) null else option },
@@ -165,14 +165,14 @@ private fun AudioCardHeader(
                 text = video.title,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = video.channelName,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         IconButton(onClick = onOpenPlayer) {

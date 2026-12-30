@@ -88,10 +88,10 @@ fun CollectionCoverSheet(
         }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberGlowPlayerSheetState(),
+        sheetState = rememberFlowSheetState(),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = if (pickingEntry) labels.fromEntries else stringResource(R.string.playlist_cover),
             onClose = null,
             onBack = if (pickingEntry) ({ pickingEntry = false }) else null,
@@ -103,8 +103,8 @@ fun CollectionCoverSheet(
                 onDismiss()
             }
         } else {
-            GlowPlayerRowGroup(modifier = Modifier.padding(bottom = SheetBottomPadding)) {
-                GlowPlayerNavRow(
+            FlowRowGroup(modifier = Modifier.padding(bottom = SheetBottomPadding)) {
+                FlowNavRow(
                     title = stringResource(R.string.playlist_cover_automatic),
                     supportingText = labels.automaticSupporting,
                     onClick = {
@@ -122,7 +122,7 @@ fun CollectionCoverSheet(
                             { Icon(Icons.Rounded.Check, contentDescription = null) }
                         },
                 )
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = labels.fromEntries,
                     supportingText = stringResource(R.string.playlist_cover_from_playlist),
                     onClick = { pickingEntry = true },
@@ -130,7 +130,7 @@ fun CollectionCoverSheet(
                     shape = flowRowGroupShape(1, MAIN_ROWS),
                     leadingIcon = labels.entriesIcon,
                 )
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.playlist_cover_image),
                     supportingText = stringResource(R.string.playlist_cover_image_supporting),
                     onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },

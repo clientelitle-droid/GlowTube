@@ -40,7 +40,7 @@ fun rememberCommentSaves(
     val savedOnDevice = stringResource(R.string.comment_saved_on_device)
     val currentTarget by rememberUpdatedState(target)
     val flow = remember(viewModel, targetId) { viewModel.savedFor(targetId) }
-    val saved by glowplayer.collectAsStateWithLifecycle(initialValue = null)
+    val saved by flow.collectAsStateWithLifecycle(initialValue = null)
     return remember(saved, viewModel, quickActions, savedOnDevice) {
         CommentSaves(saved) { comment ->
             viewModel.toggle(comment, currentTarget()) { quickActions.announce(savedOnDevice) }

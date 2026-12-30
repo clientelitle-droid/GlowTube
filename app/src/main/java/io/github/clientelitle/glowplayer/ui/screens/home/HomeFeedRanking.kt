@@ -1,9 +1,9 @@
 package io.github.clientelitle.glowplayer.ui.screens.home
 
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerPersona
+import io.github.clientelitle.glowplayer.data.recommendation.FlowPersona
 import io.github.clientelitle.glowplayer.data.recommendation.UserBrain
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.map
 
 // Format signals often tied to low-effort feed filler. NOT a blocklist: they only demote
 // exploration candidates, and only when the user shows no matching interest.
@@ -36,15 +36,15 @@ internal data class FeedTasteProfile(
 
 internal fun feedTasteProfile(
     brain: UserBrain,
-    persona: GlowPlayerPersona,
+    persona: FlowPersona,
 ): FeedTasteProfile {
     val comfort =
         when (persona) {
-            GlowPlayerPersona.DEEP_DIVER, GlowPlayerPersona.SCHOLAR,
-            GlowPlayerPersona.BINGER, GlowPlayerPersona.AUDIOPHILE,
+            FlowPersona.DEEP_DIVER, FlowPersona.SCHOLAR,
+            FlowPersona.BINGER, FlowPersona.AUDIOPHILE,
             -> 0
 
-            GlowPlayerPersona.SKIMMER -> DURATION_COMFORT_SKIMMER_SEC
+            FlowPersona.SKIMMER -> DURATION_COMFORT_SKIMMER_SEC
 
             else -> DURATION_COMFORT_DEFAULT_SEC
         }

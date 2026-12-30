@@ -30,8 +30,8 @@ import io.github.clientelitle.glowplayer.ui.components.musicplayer.lyrics.Player
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.lyrics.SyncedLines
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.lyrics.playerLyricLineEntries
 import io.github.clientelitle.glowplayer.ui.screens.music.MusicPlayerViewModel
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlin.math.roundToInt
 
 /** The gap between the lyric line and the title under it, as on the lock screen. */
@@ -152,14 +152,14 @@ internal fun NowPlayingLyricLine(
 /** The current song's synced lines from the player, filtered again only when the lyrics or the offset change. */
 @Composable
 internal fun rememberLyricLineLines(viewModel: MusicPlayerViewModel): State<SyncedLines?> {
-    val linesGlowPlayer =
+    val linesFlow =
         remember(viewModel) {
             viewModel.uiState
                 .map { it.syncedLyrics to it.lyricsSyncOffsetMs }
                 .distinctUntilChanged()
                 .map { (synced, offsetMs) -> lyricLineLines(synced, offsetMs) }
         }
-    return linesGlowPlayer.collectAsStateWithLifecycle(initialValue = null)
+    return linesFlow.collectAsStateWithLifecycle(initialValue = null)
 }
 
 /** The player's once-a-second position as the lyric line's [PlayerLyricLine] key, changing only when the second does. */

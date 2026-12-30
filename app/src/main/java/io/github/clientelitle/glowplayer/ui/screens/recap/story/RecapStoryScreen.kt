@@ -63,9 +63,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.stats.RecapPeriod
 import io.github.clientelitle.glowplayer.data.stats.RecapSummary
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
 import io.github.clientelitle.glowplayer.ui.components.shared.FittedShareCard
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.components.shared.drawSegmentedProgress
 import io.github.clientelitle.glowplayer.ui.components.stats.spentTimeLabel
@@ -102,7 +102,7 @@ internal fun RecapStoryScreen(
     val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
 
     if (summary == null) {
-        Box(Modifier.fillMaxSize()) { GlowPlayerLoadingIndicator() }
+        Box(Modifier.fillMaxSize()) { FlowLoadingIndicator() }
     } else {
         StoryPager(summary, periodLabel(period, locale), locale, onClose)
     }
@@ -132,7 +132,7 @@ private fun StoryPager(
         label = "storyChrome",
     )
     // The music mini player floats over the story; the pages and controls stay above it.
-    val chromeAboveSystem = LocalGlowPlayerBottomInsets.current.chromeAboveSystem
+    val chromeAboveSystem = LocalFlowBottomInsets.current.chromeAboveSystem
     val step: (
         Int,
     ) -> Unit = { delta -> scope.launch { pager.animateScrollToPage((pager.currentPage + delta).coerceIn(0, pages.lastIndex)) } }

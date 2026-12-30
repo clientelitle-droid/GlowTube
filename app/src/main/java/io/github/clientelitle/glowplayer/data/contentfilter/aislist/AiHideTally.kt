@@ -10,13 +10,13 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onStart
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -125,19 +125,19 @@ class AiHideTally internal constructor(
     private val channels = ConcurrentHashMap<String, AiHiddenEntry>()
     private val artists = ConcurrentHashMap<String, AiHiddenEntry>()
     private val since = AtomicLong(0)
-    private val version = MutableStateGlowPlayer(0L)
+    private val version = MutableStateFlow(0L)
     private val fileLock = Mutex()
     private val loadStarted = AtomicBoolean(false)
     private val saveScheduled = AtomicBoolean(false)
     private var loaded = false
 
-    val counts: GlowPlayer<AiHideCounts> =
+    val counts: Flow<AiHideCounts> =
         version
             .onStart { startLoad() }
             .map { AiHideCounts(channels.size, artists.size, since.get().takeIf { it > 0 }) }
             .distinctUntilChanged()
 
-    val entries: GlowPlayer<AiHiddenEntries> =
+    val entries: Flow<AiHiddenEntries> =
         version
             .onStart { startLoad() }
             .map { AiHiddenEntries(channels.values.newestFirst(), artists.values.newestFirst()) }

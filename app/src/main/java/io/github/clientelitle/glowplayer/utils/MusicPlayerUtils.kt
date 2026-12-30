@@ -1,7 +1,7 @@
 package io.github.clientelitle.glowplayer.utils
 
 import android.util.Log
-import io.github.clientelitle.glowplayer.GlowPlayerApplication
+import io.github.clientelitle.glowplayer.FlowApplication
 import io.github.clientelitle.glowplayer.data.local.MusicAudioQuality
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.music.moved.MovedSongs
@@ -22,7 +22,7 @@ import io.github.clientelitle.glowplayer.player.stream.selectAudioVariants
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
@@ -73,13 +73,13 @@ object MusicPlayerUtils {
     )
 
     private suspend fun loadAudioSelectionPreferences(): AudioSelectionPreferences {
-        val playerPreferences = PlayerPreferences(GlowPlayerApplication.appContext)
+        val playerPreferences = PlayerPreferences(FlowApplication.appContext)
         return AudioSelectionPreferences(
             preferredAudioLanguage = playerPreferences.preferredAudioLanguage.first(),
             musicAudioQuality =
                 playerPreferences.musicAudioQuality
                     .first()
-                    .resolve(onWifi = NetworkState.isOnWifi(GlowPlayerApplication.appContext)),
+                    .resolve(onWifi = NetworkState.isOnWifi(FlowApplication.appContext)),
         )
     }
 

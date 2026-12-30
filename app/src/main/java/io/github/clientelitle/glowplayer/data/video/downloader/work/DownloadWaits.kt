@@ -1,7 +1,7 @@
 package io.github.clientelitle.glowplayer.data.video.downloader.work
 
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -41,7 +41,7 @@ class DownloadWaits internal constructor(
     @Volatile var stoppedForNetwork = false
 
     /** Bumped when held downloads are let go early, so a running queue looks again. */
-    val released = MutableStateGlowPlayer(0)
+    val released = MutableStateFlow(0)
 
     /** Holds [videoId] until its next retry, or returns null once it has been waiting too long. */
     fun hold(

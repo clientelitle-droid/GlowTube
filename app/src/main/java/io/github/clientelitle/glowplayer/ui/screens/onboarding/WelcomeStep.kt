@@ -38,8 +38,8 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLogo
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPopIn
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLogo
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPopIn
 
 internal val HeroStageSize = 300.dp
 private val SatelliteIconSize = 24.dp
@@ -72,7 +72,7 @@ internal fun WelcomeStep(
         stage = {
             hero(HeroLarge)
             Satellites.forEachIndexed { index, satellite ->
-                GlowPlayerPopIn(index + 1, Modifier.offset(satellite.offset.x, satellite.offset.y)) {
+                FlowPopIn(index + 1, Modifier.offset(satellite.offset.x, satellite.offset.y)) {
                     Surface(
                         shape = satellite.shape.toShape(),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -87,7 +87,7 @@ internal fun WelcomeStep(
         },
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(BrandSpacing), verticalAlignment = Alignment.CenterVertically) {
-            GlowPlayerLogo(Modifier.width(BrandLogoWidth))
+            FlowLogo(Modifier.width(BrandLogoWidth))
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleMedium,

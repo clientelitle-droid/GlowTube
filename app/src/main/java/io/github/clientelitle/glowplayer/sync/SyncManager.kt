@@ -36,10 +36,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
@@ -50,7 +50,7 @@ import javax.inject.Singleton
 private const val MANUAL_SHARE_TTL_SECONDS = 600L
 
 /**
- * Owns one GLOWPLAYER-SYNC/1 session end-to-end and exposes it as a single [StateGlowPlayer].
+ * Owns one FLOW-SYNC/1 session end-to-end and exposes it as a single [StateFlow].
  *
  * Role (SENDER/RECEIVER) and transport (host=show-QR / client=scan-QR) are **independent**: any of
  * the four combinations is valid. This is what lets a camera-less peer (e.g. desktop) *receive* by
@@ -72,8 +72,8 @@ class SyncManager
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-        private val _state = MutableStateGlowPlayer<SyncState>(SyncState.Idle)
-        val state: StateGlowPlayer<SyncState> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow<SyncState>(SyncState.Idle)
+        val state: StateFlow<SyncState> = _state.asStateFlow()
 
         private var job: Job? = null
         private var server: WsServer? = null
@@ -386,7 +386,7 @@ class SyncManager
                     SyncCollection.PLAYLISTS to Capability(1, produce = true, consume = true),
                     SyncCollection.LIKES to Capability(1, produce = true, consume = true),
                     SyncCollection.SETTINGS to Capability(1, produce = true, consume = true),
-                    SyncCollection.GLOWPLAYER_NEURO_BRAIN to
+                    SyncCollection.FLOW_NEURO_BRAIN to
                         Capability(13, produce = true, consume = true, keySpec = NeuroKeySpec.VERSION, keyLanguage = keyLanguage),
                     SyncCollection.SUBSCRIBED_CHANNELS to Capability(1, produce = true, consume = true),
                     SyncCollection.SUBSCRIPTIONS to Capability(1, produce = true, consume = true),

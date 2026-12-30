@@ -10,7 +10,7 @@ import io.github.clientelitle.glowplayer.data.local.SharedLinkAction
 import io.github.clientelitle.glowplayer.data.local.WatchedThreshold
 import io.github.clientelitle.glowplayer.data.local.dao.SubscriptionGroupDao
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.combine
 import java.util.Optional
 import javax.inject.Inject
 
@@ -25,8 +25,8 @@ class ContentSettingsViewModel
     ) : SettingsViewModel() {
         /** The signed-in account's feeds, when this build offers them; the source rows show only then. */
         val accountFeeds: AccountFeeds? = accountFeeds.orElse(null)
-        val homeSource = preferences.homeSource.asState(HomeSource.GLOWPLAYER)
-        val musicHomeSource = preferences.musicHomeSource.asState(HomeSource.GLOWPLAYER)
+        val homeSource = preferences.homeSource.asState(HomeSource.FLOW)
+        val musicHomeSource = preferences.musicHomeSource.asState(HomeSource.FLOW)
 
         fun setHomeSource(value: HomeSource) = write { preferences.setHomeSource(value) }
 

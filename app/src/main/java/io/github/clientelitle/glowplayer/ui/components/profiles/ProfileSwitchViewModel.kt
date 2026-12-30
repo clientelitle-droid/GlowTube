@@ -17,14 +17,14 @@ import io.github.clientelitle.glowplayer.data.profile.SwitchRefusal
 import io.github.clientelitle.glowplayer.data.profile.SwitchResult
 import io.github.clientelitle.glowplayer.ui.components.layout.topbar.TopBarAccountSettings
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.util.Optional
@@ -45,10 +45,10 @@ class ProfileSwitchViewModel
         /** The extra row a build with sign-in puts in the sheet; null in every other build. */
         val sheetEntry: ProfileSheetEntry? = sheetEntry.orElse(null)
 
-        val state: StateGlowPlayer<ProfileRegistryState?> = profiles.state.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        val state: StateFlow<ProfileRegistryState?> = profiles.state.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
         /** Whether the top bars show the avatar, whether its menu holds Settings, and whether they show the bell; null until read. */
-        val topBarAccount: StateGlowPlayer<TopBarAccountSettings?> =
+        val topBarAccount: StateFlow<TopBarAccountSettings?> =
             combine(
                 preferences.showProfileInTopBar,
                 preferences.settingsInProfileMenu,
@@ -62,8 +62,8 @@ class ProfileSwitchViewModel
         val afterSwitch: Boolean = ActiveProfile.get(context).afterSwitch
 
         /** Why the last switch didn't happen; null while there is nothing to say. */
-        private val _refused = MutableStateGlowPlayer<SwitchRefused?>(null)
-        val refused: StateGlowPlayer<SwitchRefused?> = _refused.asStateGlowPlayer()
+        private val _refused = MutableStateFlow<SwitchRefused?>(null)
+        val refused: StateFlow<SwitchRefused?> = _refused.asStateFlow()
 
         private var switching = false
 
@@ -88,10 +88,10 @@ class ProfileSwitchViewModel
             }
         }
 
-        private val _savedIn = MutableStateGlowPlayer<Set<String>>(emptySet())
+        private val _savedIn = MutableStateFlow<Set<String>>(emptySet())
 
         /** The profiles whose Watch Later gets the video last passed to [loadSavedIn] once they open. */
-        val savedIn: StateGlowPlayer<Set<String>> = _savedIn.asStateGlowPlayer()
+        val savedIn: StateFlow<Set<String>> = _savedIn.asStateFlow()
 
         fun loadSavedIn(videoId: String) {
             _savedIn.value = emptySet()

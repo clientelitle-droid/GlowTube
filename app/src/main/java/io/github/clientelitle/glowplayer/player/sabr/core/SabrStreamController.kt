@@ -20,9 +20,9 @@ import io.github.clientelitle.glowplayer.player.sabr.ump.UmpPartType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -150,8 +150,8 @@ class SabrStreamController(
             )
     }
 
-    private val _events = MutableSharedGlowPlayer<SabrEvent>(extraBufferCapacity = 64)
-    val events: SharedGlowPlayer<SabrEvent> = _events.asSharedGlowPlayer()
+    private val _events = MutableSharedFlow<SabrEvent>(extraBufferCapacity = 64)
+    val events: SharedFlow<SabrEvent> = _events.asSharedFlow()
 
     private val frameDecoder = UmpFrameDecoder()
 

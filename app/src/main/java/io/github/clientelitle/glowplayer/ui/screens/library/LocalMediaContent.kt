@@ -45,9 +45,9 @@ import io.github.clientelitle.glowplayer.ui.OnTabReselected
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
 import io.github.clientelitle.glowplayer.ui.components.library.LibrarySelection
 import io.github.clientelitle.glowplayer.ui.components.library.libraryGridLayoutFor
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPullToRefreshBox
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPullToRefreshBox
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaThumbnailDefaults
 import io.github.clientelitle.glowplayer.ui.components.shared.animateMediaGridItem
@@ -90,7 +90,7 @@ internal fun LocalMediaContent(
     val openState = remember(openId) { LazyGridState() }
     val gridState = if (openId == null) listState else openState
     if (scrollToTopRoute != null) OnTabReselected(scrollToTopRoute) { gridState.animateScrollToItem(0) }
-    GlowPlayerPullToRefreshBox(
+    FlowPullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         state = rememberPullToRefreshState(),
@@ -124,7 +124,7 @@ internal fun LocalMediaContent(
                                     if (index <
                                         state.folders.lastIndex
                                     ) {
-                                        GlowPlayerSegmentedGap
+                                        FlowSegmentedGap
                                     } else {
                                         0.dp
                                     },
@@ -144,7 +144,7 @@ internal fun LocalMediaContent(
                         fullWidth("summary") { PlayAllRow(state.items, isVideos, rowInset(columns, showFolders), actions) }
                     } else if (state.totalCount == 0) {
                         fullWidth("empty") {
-                            GlowPlayerEmptyState(
+                            FlowEmptyState(
                                 title =
                                     stringResource(
                                         R.string.local_media_empty_title,
@@ -157,7 +157,7 @@ internal fun LocalMediaContent(
                         }
                     } else {
                         fullWidth("no_results") {
-                            GlowPlayerEmptyState(
+                            FlowEmptyState(
                                 title =
                                     stringResource(
                                         R.string.local_media_empty_title,

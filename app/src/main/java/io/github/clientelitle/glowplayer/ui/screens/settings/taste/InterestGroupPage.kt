@@ -15,8 +15,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 
 /**
  * One group of interests with everything in it. Remove forgets a topic, or the whole group, until
@@ -74,7 +74,7 @@ internal fun InterestGroupPage(
         }
         group(key = "interest.actions", footer = R.string.taste_group_footer) {
             row("interest.remove_group") { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.taste_group_remove),
                     onClick = { confirmRemove = true },
                     shape = shape,
@@ -88,7 +88,7 @@ internal fun InterestGroupPage(
 
     if (confirmRemove && group != null) {
         val count = group.members.size
-        GlowPlayerAlertDialog(
+        FlowAlertDialog(
             onDismissRequest = { confirmRemove = false },
             title = { Text(stringResource(R.string.taste_group_remove_title)) },
             text = { Text(pluralStringResource(R.plurals.taste_group_remove_body, count, count)) },

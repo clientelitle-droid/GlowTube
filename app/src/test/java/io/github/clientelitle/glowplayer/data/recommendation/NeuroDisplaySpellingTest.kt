@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -19,7 +19,7 @@ class NeuroDisplaySpellingTest {
 
     private fun spellings(title: String) = NeuroDisplayForms.spellingsIn(title, tokenizer.tokenize(title), tokenizer)
 
-    private suspend fun GlowPlayerNeuroEngine.watch(
+    private suspend fun FlowNeuroEngine.watch(
         id: String,
         title: String,
     ) {

@@ -4,11 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.filter
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 
 /**
  * Simple in-process event bus that notifies screens when the user taps on
@@ -20,8 +20,8 @@ import kotlinx.coroutines.glowplayer.filter
  *   - Listen: TabScrollEventBus.scrollToTopEvents.filter { it == "home" }.collect { … }
  */
 object TabScrollEventBus {
-    private val _scrollToTopEvents = MutableSharedGlowPlayer<String>(extraBufferCapacity = 1)
-    val scrollToTopEvents: SharedGlowPlayer<String> = _scrollToTopEvents.asSharedGlowPlayer()
+    private val _scrollToTopEvents = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val scrollToTopEvents: SharedFlow<String> = _scrollToTopEvents.asSharedFlow()
 
     /**
      * Signal the screen identified by [route] to scroll back to the top.
@@ -30,10 +30,10 @@ object TabScrollEventBus {
         _scrollToTopEvents.tryEmit(route)
     }
 
-    private val _scrolledToTopEvents = MutableSharedGlowPlayer<String>(extraBufferCapacity = 1)
+    private val _scrolledToTopEvents = MutableSharedFlow<String>(extraBufferCapacity = 1)
 
     /** Sent by a screen once it has finished a scroll asked for by [emitScrollToTop]. */
-    val scrolledToTopEvents: SharedGlowPlayer<String> = _scrolledToTopEvents.asSharedGlowPlayer()
+    val scrolledToTopEvents: SharedFlow<String> = _scrolledToTopEvents.asSharedFlow()
 
     fun emitScrolledToTop(route: String) {
         _scrolledToTopEvents.tryEmit(route)

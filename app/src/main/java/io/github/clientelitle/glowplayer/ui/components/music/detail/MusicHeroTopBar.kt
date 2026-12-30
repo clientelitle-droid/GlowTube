@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.music.detail
@@ -33,7 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBarDefaults
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBarDefaults
 import io.github.clientelitle.glowplayer.ui.components.shared.dpadDownTo
 import io.github.clientelitle.glowplayer.ui.theme.ArtworkScrimAffordance
 import io.github.clientelitle.glowplayer.ui.theme.ArtworkScrimContent
@@ -71,9 +71,9 @@ fun MusicHeroTopBar(
             AnimatedVisibility(visible = showTitle, enter = fadeIn(), exit = fadeOut()) {
                 Text(
                     text = title,
-                    style = GlowPlayerTopBarDefaults.titleStyle,
+                    style = FlowTopBarDefaults.titleStyle,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         },

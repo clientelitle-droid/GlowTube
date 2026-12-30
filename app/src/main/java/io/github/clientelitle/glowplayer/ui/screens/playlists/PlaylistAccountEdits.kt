@@ -7,21 +7,21 @@ import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaIds
 import io.github.clientelitle.glowplayer.data.model.Video
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
  * A YouTube playlist the signed-in account made, changed on YouTube from its page: each change shows at once and is
  * undone, with a message, if YouTube refuses it. Without an account no playlist is the account's, and each call
- * returns false for the page to change GlowPlayer's own.
+ * returns false for the page to change Flow's own.
  */
 internal class PlaylistAccountEdits(
     private val account: AccountPlaylists?,
     private val playlistId: String,
     private val scope: CoroutineScope,
-    private val uiState: MutableStateGlowPlayer<PlaylistDetailUiState>,
+    private val uiState: MutableStateFlow<PlaylistDetailUiState>,
     private val showList: (transform: (List<Video>) -> List<Video>) -> Unit,
     private val tell: suspend (PlaylistUiMessage) -> Unit,
 ) {

@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import io.github.clientelitle.glowplayer.sync.transport.WsServer
 import io.github.clientelitle.glowplayer.sync2.device.linkedDeviceDataStore
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import java.net.ServerSocket
 
 private val LAN_PORT = intPreferencesKey("lan_port")

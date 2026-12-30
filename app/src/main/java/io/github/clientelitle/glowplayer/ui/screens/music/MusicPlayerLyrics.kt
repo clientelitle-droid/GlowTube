@@ -24,13 +24,13 @@ import io.github.clientelitle.glowplayer.utils.NetworkState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,7 +44,7 @@ private const val MILLIS_PER_SECOND = 1000L
 internal class MusicPlayerLyrics(
     private val context: Context,
     private val scope: CoroutineScope,
-    private val uiState: MutableStateGlowPlayer<MusicPlayerUiState>,
+    private val uiState: MutableStateFlow<MusicPlayerUiState>,
     private val lyricsHelper: LyricsHelper,
     private val playerPreferences: PlayerPreferences,
     private val localLyrics: LocalLyricsReader,
@@ -314,7 +314,7 @@ internal class MusicPlayerLyrics(
     /**
      * Called when the player screen opens for a track that is ALREADY playing in
      * EnhancedMusicPlayerManager (same videoId). In that case, the currentTrack
-     * StateGlowPlayer doesn't re-emit, so fetch is never triggered automatically.
+     * StateFlow doesn't re-emit, so fetch is never triggered automatically.
      *
      * - If lyrics are already loaded for this track, does nothing (cache hit).
      * - Otherwise fetches lyrics as normal.

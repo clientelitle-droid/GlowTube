@@ -38,8 +38,8 @@ import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelOrganizeActions
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButton
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButtonSize
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButtonSize
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaArtworkTint
 import io.github.clientelitle.glowplayer.ui.components.shared.card.MediaVideoCard
 import io.github.clientelitle.glowplayer.ui.components.shared.feedStripCardWidth
@@ -159,7 +159,7 @@ private fun ChannelIdentity(
                 style = MaterialTheme.typography.titleMedium,
                 color = tint.onContainer,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
             if (channel.isVerified) {
@@ -177,7 +177,7 @@ private fun ChannelIdentity(
                 style = MaterialTheme.typography.bodySmall,
                 color = tint.onContainer,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -200,7 +200,7 @@ private fun ChannelActions(
         horizontalArrangement = Arrangement.spacedBy(ActionSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlowPlayerSubscribeButton(
+        FlowSubscribeButton(
             isSubscribed = isSubscribed,
             onSubscribeClick = onSubscribeToggle,
             onUnsubscribeClick = onSubscribeToggle,
@@ -208,7 +208,7 @@ private fun ChannelActions(
             onNotificationChange = onNotificationChange,
             onAddNote = organize.onAddNote,
             onManageGroups = organize.onManageGroups,
-            size = GlowPlayerSubscribeButtonSize.Wide,
+            size = FlowSubscribeButtonSize.Wide,
             tint = tint,
             modifier = if (isSubscribed) Modifier else Modifier.weight(1f),
         )
@@ -221,7 +221,7 @@ private fun ChannelActions(
             Text(
                 text = stringResource(R.string.search_channel_go_to),
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -251,7 +251,7 @@ private fun LatestStrip(
                     style = MaterialTheme.typography.titleSmall,
                     color = tint.onContainer,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Icon(

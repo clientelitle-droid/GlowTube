@@ -17,9 +17,9 @@ import io.github.clientelitle.glowplayer.data.recognition.shazam.ShazamClient
 import io.github.clientelitle.glowplayer.data.recognition.signature.VibraSignature
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import java.nio.ByteOrder
 import javax.inject.Inject
@@ -40,11 +40,11 @@ class MusicRecognitionRepository
         @ApplicationContext private val context: Context,
         private val shazamClient: ShazamClient,
     ) {
-        private val _status = MutableStateGlowPlayer<RecognitionStatus>(RecognitionStatus.Ready)
-        val status: StateGlowPlayer<RecognitionStatus> = _status.asStateGlowPlayer()
+        private val _status = MutableStateFlow<RecognitionStatus>(RecognitionStatus.Ready)
+        val status: StateFlow<RecognitionStatus> = _status.asStateFlow()
 
         /** The microphone's loudness while listening, 0 to 1. */
-        val micLevel: StateGlowPlayer<Float> = AudioRecorder.level
+        val micLevel: StateFlow<Float> = AudioRecorder.level
 
         fun hasRecordPermission(): Boolean =
             ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==

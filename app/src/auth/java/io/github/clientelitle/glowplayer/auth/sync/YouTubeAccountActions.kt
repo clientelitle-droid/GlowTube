@@ -15,7 +15,7 @@ import io.github.clientelitle.glowplayer.innertube.models.YouTubeClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
@@ -49,7 +49,7 @@ class YouTubeAccountActions
         private val pending = ConcurrentHashMap<String, Job>()
         private val rated = ConcurrentHashMap<String, Long>()
 
-        /** Whether the viewer rated [videoId] in GlowPlayer so lately that a watch page read before it may still be around. */
+        /** Whether the viewer rated [videoId] in Flow so lately that a watch page read before it may still be around. */
         internal fun ratedLately(videoId: String): Boolean =
             rated[videoId]?.let { System.currentTimeMillis() - it < RATED_LATELY_MS } == true
 
@@ -161,7 +161,7 @@ class YouTubeAccountActions
         private companion object {
             const val SETTLE_MS = 1_500L
 
-            /** GlowPlayer keeps a watch page for half an hour. */
+            /** Flow keeps a watch page for half an hour. */
             const val RATED_LATELY_MS = 40 * 60_000L
 
             fun rateEndpoint(rating: VideoRating): String =

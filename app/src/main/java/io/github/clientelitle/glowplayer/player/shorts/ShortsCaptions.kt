@@ -10,9 +10,9 @@ import io.github.clientelitle.glowplayer.player.state.SubtitleOption
 import io.github.clientelitle.glowplayer.player.stream.ResolvedCaption
 import io.github.clientelitle.glowplayer.player.subtitle.SubtitleAutoPolicy
 import io.github.clientelitle.glowplayer.player.subtitle.SubtitleTracks
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /** The captions of the reel on screen: its tracks and the one showing, or null while they are off. */
 data class ShortsCaptionState(
@@ -55,8 +55,8 @@ internal class ShortsCaptions {
     private var player: Player? = null
     private var videoId: String? = null
 
-    private val _state = MutableStateGlowPlayer(ShortsCaptionState())
-    val state: StateGlowPlayer<ShortsCaptionState> = _state.asStateGlowPlayer()
+    private val _state = MutableStateFlow(ShortsCaptionState())
+    val state: StateFlow<ShortsCaptionState> = _state.asStateFlow()
 
     /** [player] now holds the reel on screen, or null while no slot holds it yet. */
     fun show(

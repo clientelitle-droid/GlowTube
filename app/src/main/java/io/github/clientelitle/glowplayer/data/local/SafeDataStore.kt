@@ -14,9 +14,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.catch
-import kotlinx.coroutines.glowplayer.retryWhen
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.retryWhen
 import java.io.IOException
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
@@ -71,7 +71,7 @@ internal class ReadSafeDataStore(
 ) : DataStore<Preferences> {
     // A failed read must not crash the collector. Retrying first keeps observers subscribed to
     // later writes; only a read that keeps failing falls back to defaults and ends the stream.
-    override val data: GlowPlayer<Preferences> =
+    override val data: Flow<Preferences> =
         delegate.data
             .retryWhen { cause, attempt ->
                 val retry = cause is IOException && attempt < READ_RETRY_ATTEMPTS

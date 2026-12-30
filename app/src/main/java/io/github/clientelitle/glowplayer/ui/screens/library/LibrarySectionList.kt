@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.library.LibraryNavigationRow
 import io.github.clientelitle.glowplayer.ui.components.library.LibrarySection
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMaxContentWidth
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMaxContentWidth
 
 @Composable
 internal fun LibrarySectionList(
@@ -20,7 +20,7 @@ internal fun LibrarySectionList(
     counts: LibraryCounts?,
     onOpenSection: (LibrarySection) -> Unit,
 ) {
-    Column(modifier = Modifier.widthIn(max = GlowPlayerMaxContentWidth).padding(horizontal = 16.dp)) {
+    Column(modifier = Modifier.widthIn(max = FlowMaxContentWidth).padding(horizontal = 16.dp)) {
         LibrarySectionHeader(stringResource(R.string.library_section_header))
         sections.forEach { section ->
             LibrarySectionRow(section, counts) { onOpenSection(section) }

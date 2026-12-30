@@ -5,7 +5,7 @@ import io.github.clientelitle.glowplayer.innertube.models.response.PlayerRespons
 import io.github.clientelitle.glowplayer.player.stream.InnerTubeVideoStreamExtractor.VideoExtractionResult
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

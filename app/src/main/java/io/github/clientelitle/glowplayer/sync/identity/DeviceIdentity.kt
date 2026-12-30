@@ -9,7 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.BuildConfig
 import io.github.clientelitle.glowplayer.data.local.safePreferencesDataStore
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -71,7 +71,7 @@ class DeviceIdentity
 
         private fun defaultDeviceName(): String {
             val model = Build.MODEL?.trim().orEmpty()
-            return if (model.isEmpty()) "GlowPlayer (Android)" else "GlowPlayer ($model)"
+            return if (model.isEmpty()) "Flow (Android)" else "Flow ($model)"
         }
 
         companion object {

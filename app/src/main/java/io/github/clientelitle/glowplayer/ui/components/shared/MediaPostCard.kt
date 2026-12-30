@@ -109,7 +109,7 @@ fun MediaPostCard(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (post.publishedTimeText.isNotBlank()) {
                     Text(
@@ -133,7 +133,7 @@ fun MediaPostCard(
                                 textExpanded -> Int.MAX_VALUE
                                 else -> FULL_TEXT_LINES
                             },
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                         onTextLayout = { textOverflows = it.hasVisualOverflow },
                     )
                 }

@@ -12,7 +12,7 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.model.toVideo
 import io.github.clientelitle.glowplayer.utils.sharedFileUri
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
@@ -102,11 +102,11 @@ class PlaylistTransfer
 
         private suspend fun libraryFiles(exportedAt: Long): List<PlaylistArchiveFile> {
             val own =
-                playlists.getUserCreatedVideoPlaylistsGlowPlayer().first().map { it to false } +
-                    playlists.getUserCreatedMusicPlaylistsGlowPlayer().first().map { it to true }
+                playlists.getUserCreatedVideoPlaylistsFlow().first().map { it to false } +
+                    playlists.getUserCreatedMusicPlaylistsFlow().first().map { it to true }
             val ownFiles =
                 own.map { (info, isMusic) ->
-                    val videos = playlists.getPlaylistVideosWithAddedAtGlowPlayer(info.id).first()
+                    val videos = playlists.getPlaylistVideosWithAddedAtFlow(info.id).first()
                     PlaylistArchiveFile(info.name, PlaylistFileCodec.encode(info.name, info.description, videos, exportedAt, isMusic))
                 }
             val lists =
@@ -122,15 +122,15 @@ class PlaylistTransfer
         private suspend fun listVideos(kind: PlaylistFileKind): List<Video> =
             when (kind) {
                 PlaylistFileKind.WATCH_LATER, PlaylistFileKind.SAVED_SHORTS -> {
-                    playlists.getPlaylistVideosWithAddedAtGlowPlayer(kind.listId).first()
+                    playlists.getPlaylistVideosWithAddedAtFlow(kind.listId).first()
                 }
 
                 PlaylistFileKind.LIKED -> {
-                    likes.getLikedVideosGlowPlayer().first().map(::likedVideo)
+                    likes.getLikedVideosFlow().first().map(::likedVideo)
                 }
 
                 PlaylistFileKind.LIKED_MUSIC -> {
-                    likes.getLikedMusicGlowPlayer().first().map(::likedVideo)
+                    likes.getLikedMusicFlow().first().map(::likedVideo)
                 }
             }
 

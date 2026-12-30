@@ -4,8 +4,8 @@ import io.github.clientelitle.glowplayer.data.local.VideoHistoryEntry
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedInput
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedSource
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 internal const val HISTORY_SEED_MAX = 40
 

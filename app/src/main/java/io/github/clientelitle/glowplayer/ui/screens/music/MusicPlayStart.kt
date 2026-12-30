@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.player.MusicResumePolicy
 import io.github.clientelitle.glowplayer.player.MusicSkipPolicy
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.File
 

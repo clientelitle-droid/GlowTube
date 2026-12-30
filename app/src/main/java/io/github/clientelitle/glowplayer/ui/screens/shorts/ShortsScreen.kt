@@ -41,9 +41,9 @@ import io.github.clientelitle.glowplayer.data.shorts.queue.ShortsQueueSource
 import io.github.clientelitle.glowplayer.player.GlobalPlayerState
 import io.github.clientelitle.glowplayer.player.shorts.ShortsPlayerPool
 import io.github.clientelitle.glowplayer.ui.components.shared.CommentSortFilter
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerDescriptionBottomSheet
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowDescriptionBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaSheetSlot
 import io.github.clientelitle.glowplayer.ui.components.shared.defaultSheetExpandedHeight
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberVideoShareAction
@@ -59,7 +59,7 @@ import io.github.clientelitle.glowplayer.ui.components.shorts.rememberShortsReel
 import io.github.clientelitle.glowplayer.ui.components.shorts.rememberShortsSheetInsetState
 import io.github.clientelitle.glowplayer.ui.theme.PlayerScrim
 import io.github.clientelitle.glowplayer.ui.utils.rememberIsOnWifi
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -155,11 +155,11 @@ fun ShortsScreen(
 
         when {
             uiState.isLoading && uiState.shorts.isEmpty() -> {
-                GlowPlayerLoadingIndicator()
+                FlowLoadingIndicator()
             }
 
             uiState.error != null && uiState.shorts.isEmpty() -> {
-                GlowPlayerErrorState(
+                FlowErrorState(
                     error = uiState.error ?: stringResource(R.string.error_short_load),
                     onRetry = { viewModel.retry(source) },
                     modifier = Modifier.align(Alignment.Center),
@@ -271,7 +271,7 @@ fun ShortsScreen(
             DisposableEffect(Unit) { onDispose { sheetInsets.release() } }
             val safeIndex = uiState.currentIndex.coerceIn(0, uiState.shorts.size - 1)
             val short = uiState.shorts[safeIndex]
-            GlowPlayerDescriptionBottomSheet(
+            FlowDescriptionBottomSheet(
                 video = short.toVideo(),
                 descriptionPage = descriptionPages[short.id],
                 expandedHeight = sheetExpandedHeight,

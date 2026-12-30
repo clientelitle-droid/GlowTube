@@ -39,7 +39,7 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPreviewS
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaMiniBarDefaults
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.PlayerAppearanceIndex
 
@@ -54,15 +54,15 @@ internal class MusicMiniSettings {
     var coverShape by mutableStateOf(MiniCoverShape.MORPHING)
     var coverShapes by mutableStateOf(emptyList<CoverShape>())
     var pausedShape by mutableStateOf<CoverShape?>(CoverShape.CIRCLE)
-    var coverShapeOptions by mutableStateOf(emptyList<GlowPlayerToggleOption<MiniCoverShape>>())
-    var coverMotionOptions by mutableStateOf(emptyList<GlowPlayerToggleOption<MiniCoverMotion>>())
+    var coverShapeOptions by mutableStateOf(emptyList<FlowToggleOption<MiniCoverShape>>())
+    var coverMotionOptions by mutableStateOf(emptyList<FlowToggleOption<MiniCoverMotion>>())
     var coverShapesLabel by mutableStateOf("")
     var pausedShapeLabel by mutableStateOf("")
     var barProgressLabel by mutableStateOf("")
     var buttonsLabel by mutableStateOf("")
     var backgroundLabel by mutableStateOf("")
-    var coverTapOptions by mutableStateOf(emptyList<GlowPlayerToggleOption<MiniCoverTap>>())
-    var longPressOptions by mutableStateOf(emptyList<GlowPlayerToggleOption<MiniLongPress>>())
+    var coverTapOptions by mutableStateOf(emptyList<FlowToggleOption<MiniCoverTap>>())
+    var longPressOptions by mutableStateOf(emptyList<FlowToggleOption<MiniLongPress>>())
     var sheet by mutableStateOf<MusicMiniSheet?>(null)
 }
 
@@ -77,14 +77,14 @@ internal fun rememberMusicMiniSettings(viewModel: PlayerAppearanceViewModel): Mu
     settings.pausedShape = pausedShape
     settings.coverShapeOptions =
         listOf(
-            GlowPlayerToggleOption(MiniCoverShape.MORPHING, stringResource(R.string.player_appearance_mini_cover_morphing)),
-            GlowPlayerToggleOption(MiniCoverShape.CIRCLE, stringResource(R.string.player_appearance_mini_cover_circle)),
+            FlowToggleOption(MiniCoverShape.MORPHING, stringResource(R.string.player_appearance_mini_cover_morphing)),
+            FlowToggleOption(MiniCoverShape.CIRCLE, stringResource(R.string.player_appearance_mini_cover_circle)),
         )
     settings.coverMotionOptions =
         listOf(
-            GlowPlayerToggleOption(MiniCoverMotion.ON_PLAY, stringResource(R.string.player_appearance_mini_cover_motion_on_play)),
-            GlowPlayerToggleOption(MiniCoverMotion.ALWAYS, stringResource(R.string.player_appearance_mini_cover_motion_always)),
-            GlowPlayerToggleOption(MiniCoverMotion.STILL, stringResource(R.string.player_appearance_mini_cover_motion_still)),
+            FlowToggleOption(MiniCoverMotion.ON_PLAY, stringResource(R.string.player_appearance_mini_cover_motion_on_play)),
+            FlowToggleOption(MiniCoverMotion.ALWAYS, stringResource(R.string.player_appearance_mini_cover_motion_always)),
+            FlowToggleOption(MiniCoverMotion.STILL, stringResource(R.string.player_appearance_mini_cover_motion_still)),
         )
     settings.coverShapesLabel = pluralStringResource(R.plurals.player_appearance_cover_shapes_count, coverShapes.size, coverShapes.size)
     settings.pausedShapeLabel = stringResource(pausedShape?.let { coverShapeLabel(it) } ?: R.string.player_appearance_cover_paused_keep)
@@ -97,15 +97,15 @@ internal fun rememberMusicMiniSettings(viewModel: PlayerAppearanceViewModel): Mu
     settings.buttonsLabel = buttonNames.joinToString(", ").ifEmpty { stringResource(R.string.player_appearance_mini_buttons_none) }
     settings.coverTapOptions =
         listOf(
-            GlowPlayerToggleOption(MiniCoverTap.OPEN, stringResource(R.string.player_appearance_mini_cover_tap_open)),
-            GlowPlayerToggleOption(MiniCoverTap.PLAY_PAUSE, stringResource(R.string.player_appearance_mini_cover_tap_play)),
+            FlowToggleOption(MiniCoverTap.OPEN, stringResource(R.string.player_appearance_mini_cover_tap_open)),
+            FlowToggleOption(MiniCoverTap.PLAY_PAUSE, stringResource(R.string.player_appearance_mini_cover_tap_play)),
         )
     settings.longPressOptions =
         listOf(
-            GlowPlayerToggleOption(MiniLongPress.NOTHING, stringResource(R.string.player_appearance_mini_long_press_nothing)),
-            GlowPlayerToggleOption(MiniLongPress.OPTIONS, stringResource(R.string.player_appearance_mini_long_press_options)),
-            GlowPlayerToggleOption(MiniLongPress.LIKE, stringResource(R.string.player_appearance_mini_long_press_like)),
-            GlowPlayerToggleOption(MiniLongPress.QUEUE, stringResource(R.string.player_appearance_mini_long_press_queue)),
+            FlowToggleOption(MiniLongPress.NOTHING, stringResource(R.string.player_appearance_mini_long_press_nothing)),
+            FlowToggleOption(MiniLongPress.OPTIONS, stringResource(R.string.player_appearance_mini_long_press_options)),
+            FlowToggleOption(MiniLongPress.LIKE, stringResource(R.string.player_appearance_mini_long_press_like)),
+            FlowToggleOption(MiniLongPress.QUEUE, stringResource(R.string.player_appearance_mini_long_press_queue)),
         )
     return settings
 }

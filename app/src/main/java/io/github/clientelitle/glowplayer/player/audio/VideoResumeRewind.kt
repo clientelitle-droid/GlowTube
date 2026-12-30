@@ -5,7 +5,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import io.github.clientelitle.glowplayer.player.ResumeRewindPolicy
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 /**
@@ -76,8 +76,8 @@ internal class VideoResumeRewind(
         /** Listens on [player] for as long as it lives, following the two settings while [scope] is open. */
         fun attach(
             player: Player,
-            rewindSeconds: GlowPlayer<Int>,
-            minPauseSeconds: GlowPlayer<Int>,
+            rewindSeconds: Flow<Int>,
+            minPauseSeconds: Flow<Int>,
             scope: CoroutineScope,
         ): VideoResumeRewind =
             VideoResumeRewind(player).also { rewind ->

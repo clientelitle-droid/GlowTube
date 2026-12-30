@@ -29,7 +29,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 
-/** Material's text fields are at least 56 dp tall, so the pill is a plain field on a themed surface, as in GlowPlayerSearchField. */
+/** Material's text fields are at least 56 dp tall, so the pill is a plain field on a themed surface, as in FlowSearchField. */
 @Composable
 internal fun MessagePill(
     text: TextFieldValue,

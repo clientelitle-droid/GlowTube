@@ -38,25 +38,25 @@ import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import io.github.clientelitle.glowplayer.utils.ThumbnailUrlResolver
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.drop
-import kotlinx.coroutines.glowplayer.emptyGlowPlayer
-import kotlinx.coroutines.glowplayer.filter
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.mapLatest
-import kotlinx.coroutines.glowplayer.merge
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -110,45 +110,45 @@ class HistoryViewModel
         private val attemptedEnrichment: MutableSet<String> = ConcurrentHashMap.newKeySet()
         private val sharing = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000L)
 
-        /** What the account watched elsewhere, placed among GlowPlayer's own watches; empty without an account. */
-        private val accountRows: StateGlowPlayer<AccountHistoryRows> =
-            (account?.read(AccountList.HISTORY) ?: emptyGlowPlayer())
+        /** What the account watched elsewhere, placed among Flow's own watches; empty without an account. */
+        private val accountRows: StateFlow<AccountHistoryRows> =
+            (account?.read(AccountList.HISTORY) ?: emptyFlow())
                 .mapLatest { read ->
                     accountHistoryRows(viewHistory.getEntries(read.videos.map { it.id }), read, System.currentTimeMillis())
                 }.flowOn(PerformanceDispatcher.diskIO)
                 .stateIn(viewModelScope, sharing, AccountHistoryRows())
 
-        private val _uiState = MutableStateGlowPlayer(HistoryUiState())
-        val uiState: StateGlowPlayer<HistoryUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(HistoryUiState())
+        val uiState: StateFlow<HistoryUiState> = _uiState.asStateFlow()
 
-        private val _searchQuery = MutableStateGlowPlayer("")
-        val searchQuery: StateGlowPlayer<String> = _searchQuery.asStateGlowPlayer()
+        private val _searchQuery = MutableStateFlow("")
+        val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
         private val _contentFilter =
-            MutableStateGlowPlayer(historyFilterFromRoute(savedStateHandle.get<String>(HISTORY_FILTER_ARG)))
-        val contentFilter: StateGlowPlayer<HistoryContentFilter> = _contentFilter.asStateGlowPlayer()
+            MutableStateFlow(historyFilterFromRoute(savedStateHandle.get<String>(HISTORY_FILTER_ARG)))
+        val contentFilter: StateFlow<HistoryContentFilter> = _contentFilter.asStateFlow()
 
-        private val _sortOrder = MutableStateGlowPlayer(HistorySort.Newest)
-        val sortOrder: StateGlowPlayer<HistorySort> = _sortOrder.asStateGlowPlayer()
+        private val _sortOrder = MutableStateFlow(HistorySort.Newest)
+        val sortOrder: StateFlow<HistorySort> = _sortOrder.asStateFlow()
 
-        private val _yearFilter = MutableStateGlowPlayer<Int?>(null)
-        val yearFilter: StateGlowPlayer<Int?> = _yearFilter.asStateGlowPlayer()
+        private val _yearFilter = MutableStateFlow<Int?>(null)
+        val yearFilter: StateFlow<Int?> = _yearFilter.asStateFlow()
 
-        val availableYears: StateGlowPlayer<List<Int>> =
+        val availableYears: StateFlow<List<Int>> =
             watchHistoryDao
                 .observeHistoryYears()
                 .combine(accountRows) { years, onAccount -> (years + onAccount.years()).distinct().sortedDescending() }
                 .stateIn(viewModelScope, sharing, emptyList())
 
         /** Whether any history row exists at all, to tell an empty history from a search with no match. */
-        val hasHistory: StateGlowPlayer<Boolean> =
+        val hasHistory: StateFlow<Boolean> =
             watchHistoryDao
                 .getCount()
                 .map { it > 0 }
                 .distinctUntilChanged()
                 .stateIn(viewModelScope, sharing, false)
 
-        val hasShorts: StateGlowPlayer<Boolean> = watchHistoryDao.observeHasShorts().stateIn(viewModelScope, sharing, false)
+        val hasShorts: StateFlow<Boolean> = watchHistoryDao.observeHasShorts().stateIn(viewModelScope, sharing, false)
 
         private val watchedRule =
             combine(playerPreferences.hideWatchedVideosFromHome, playerPreferences.watchedThreshold, ::Pair)
@@ -164,7 +164,7 @@ class HistoryViewModel
                 historyListQuery(filter, shortsEnabled, year, query, sort, hideWatched = watched.first, watchedThreshold = watched.second)
             }.distinctUntilChanged()
 
-        val history: GlowPlayer<PagingData<HistoryRow>> =
+        val history: Flow<PagingData<HistoryRow>> =
             listQuery
                 .flatMapLatest { query ->
                     Pager(PagingConfig(pageSize = HISTORY_LIST_PAGE_SIZE, enablePlaceholders = false)) {
@@ -192,7 +192,7 @@ class HistoryViewModel
             val source =
                 HistoryPagingSource(
                     oldestFirst = query.oldestFirst,
-                    reader = if (account == null) reader else reader.withAccount(onAccount, query, ::inGlowPlayer, ::loadMoreOfAccount),
+                    reader = if (account == null) reader else reader.withAccount(onAccount, query, ::inFlow, ::loadMoreOfAccount),
                     cursorOf = { HistoryCursor(it.entry.timestamp, it.entry.videoId) },
                     present = ::presentPage,
                 )
@@ -224,7 +224,7 @@ class HistoryViewModel
             return enriched.map { HistoryRow(entry = it, shortVideo = shortVideos[it.videoId]) }
         }
 
-        private suspend fun inGlowPlayer(videoIds: List<String>): Set<String> = viewHistory.getEntries(videoIds).mapTo(HashSet()) { it.videoId }
+        private suspend fun inFlow(videoIds: List<String>): Set<String> = viewHistory.getEntries(videoIds).mapTo(HashSet()) { it.videoId }
 
         private fun loadMoreOfAccount() {
             account?.loadMore(AccountList.HISTORY)
@@ -374,7 +374,7 @@ class HistoryViewModel
         }
 
         /** Whether the account's YouTube history is paused; null without an account. */
-        val accountHistoryPaused: StateGlowPlayer<Boolean?> =
+        val accountHistoryPaused: StateFlow<Boolean?> =
             (account?.historyPaused ?: flowOf(null)).stateIn(viewModelScope, sharing, null)
 
         fun changeAccountHistory(
@@ -399,7 +399,7 @@ class HistoryViewModel
             }
         }
 
-        /** Takes [videoId] out of GlowPlayer's history and, signed in, out of the account's; Undo brings back only GlowPlayer's. */
+        /** Takes [videoId] out of Flow's history and, signed in, out of the account's; Undo brings back only Flow's. */
         fun removeFromHistory(
             videoId: String,
             isMusic: Boolean = false,

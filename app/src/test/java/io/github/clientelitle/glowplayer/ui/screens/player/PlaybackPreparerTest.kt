@@ -21,8 +21,8 @@ import io.mockk.verify
 import io.mockk.verifyOrder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -59,7 +59,7 @@ class PlaybackPreparerTest {
         every { playerPreferences.playbackSpeed } returns flowOf(1f)
         every { playerPreferences.musicAtNormalSpeed } returns flowOf(false)
         every { playerPreferences.speedPerChannel } returns flowOf(false)
-        every { playerManager.playerState } returns MutableStateGlowPlayer(fakePlayerState(playbackSpeed = 1.5f))
+        every { playerManager.playerState } returns MutableStateFlow(fakePlayerState(playbackSpeed = 1.5f))
         every { playerPreferences.autoplayEnabled } returns flowOf(true)
         every { playerPreferences.videoCodecPriority } returns flowOf("auto")
         every { playerPreferences.defaultQualityWifi } returns flowOf(VideoQuality.Q_1080P)

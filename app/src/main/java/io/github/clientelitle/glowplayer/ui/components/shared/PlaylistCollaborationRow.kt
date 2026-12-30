@@ -32,10 +32,10 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.account.AccountPlaylists
 import io.github.clientelitle.glowplayer.data.account.PlaylistPrivacy
 import io.github.clientelitle.glowplayer.utils.shareLink
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -95,7 +95,7 @@ private fun PlaylistCollaborationRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            GlowPlayerSwitch(checked = collaborative, onCheckedChange = null, enabled = enabled)
+            FlowSwitch(checked = collaborative, onCheckedChange = null, enabled = enabled)
         }
         if (collaborative) {
             FilledTonalButton(
@@ -130,8 +130,8 @@ class PlaylistCollaborationViewModel
         accountPlaylists: Optional<AccountPlaylists>,
     ) : ViewModel() {
         private val account = accountPlaylists.orElse(null)
-        private val _state = MutableStateGlowPlayer(PlaylistCollaborationState())
-        val state: StateGlowPlayer<PlaylistCollaborationState> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow(PlaylistCollaborationState())
+        val state: StateFlow<PlaylistCollaborationState> = _state.asStateFlow()
 
         fun load(playlistId: String) {
             val account = account ?: return

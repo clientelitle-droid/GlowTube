@@ -1,12 +1,12 @@
 package io.github.clientelitle.glowplayer.ui.components.search
 
 import io.github.clientelitle.glowplayer.data.local.SearchHistoryItem
-import kotlinx.coroutines.GlowPlayerPreview
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.debounce
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /** How long typing pauses before suggestions are asked for. Cancellation, not this wait, keeps rows current. */
 const val SUGGESTION_DEBOUNCE_MS = 280L
@@ -19,8 +19,8 @@ const val SUGGESTION_TIMEOUT_MS = 2_000L
  * before, so a slow answer can never hold back the rows for what is in the box now. Typing a
  * space after a word is not a change, so it leaves that word's request running.
  */
-@OptIn(GlowPlayerPreview::class)
-suspend fun GlowPlayer<String>.collectLatestSuggestions(
+@OptIn(FlowPreview::class)
+suspend fun Flow<String>.collectLatestSuggestions(
     debounceMs: Long = SUGGESTION_DEBOUNCE_MS,
     refresh: suspend (String) -> Unit,
 ) = map(String::trim).distinctUntilChanged().debounce(debounceMs).collectLatest(refresh)

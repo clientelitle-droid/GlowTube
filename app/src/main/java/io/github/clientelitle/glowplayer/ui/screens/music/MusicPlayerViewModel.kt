@@ -39,14 +39,14 @@ import io.github.clientelitle.glowplayer.ui.components.music.sheet.resolveTrackA
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.queue.QueueSwipes
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
@@ -73,20 +73,20 @@ class MusicPlayerViewModel
         videoLyricsTiming: MusicVideoLyricsTiming,
         accountActions: Optional<AccountActions>,
     ) : ViewModel() {
-        private val _uiState = MutableStateGlowPlayer(MusicPlayerUiState())
-        val uiState: StateGlowPlayer<MusicPlayerUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(MusicPlayerUiState())
+        val uiState: StateFlow<MusicPlayerUiState> = _uiState.asStateFlow()
 
         /**
          * Playback position is kept out of [MusicPlayerUiState] on purpose. It changes several times a
          * second, and folding it into the screen state made every position tick emit a fresh copy of a
          * 25-field object — invalidating the whole player screen to move a seek bar.
          */
-        private val _currentPositionMs = MutableStateGlowPlayer(0L)
-        val currentPositionMs: StateGlowPlayer<Long> = _currentPositionMs.asStateGlowPlayer()
+        private val _currentPositionMs = MutableStateFlow(0L)
+        val currentPositionMs: StateFlow<Long> = _currentPositionMs.asStateFlow()
 
         private val playerPreferences = PlayerPreferences(context)
 
-        internal val queueSwipes: StateGlowPlayer<QueueSwipes> =
+        internal val queueSwipes: StateFlow<QueueSwipes> =
             combine(playerPreferences.queueSwipeLeftAction, playerPreferences.queueSwipeRightAction, ::QueueSwipes)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), QueueSwipes())
 

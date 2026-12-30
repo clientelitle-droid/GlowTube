@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.sync2.data.WEBDAV_STORE
 import io.github.clientelitle.glowplayer.sync2.service.LinkedError
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.screens.sync.SyncActionRow
 import io.github.clientelitle.glowplayer.ui.screens.sync.SyncInfoItem
 import io.github.clientelitle.glowplayer.ui.screens.sync.SyncRowGroup
@@ -57,7 +57,7 @@ internal fun LinkedGroupRows(
             }
             if (canChangeLogin) {
                 add { shape ->
-                    GlowPlayerNavRow(
+                    FlowNavRow(
                         title = stringResource(R.string.linked_login_change_title),
                         onClick = { changingLogin = true },
                         leadingIcon = Icons.Outlined.Password,
@@ -67,7 +67,7 @@ internal fun LinkedGroupRows(
                 }
             }
             add { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.linked_recovery_words),
                     onClick = onReplaceWords,
                     supportingText = stringResource(R.string.linked_replace_words_hint),
@@ -77,7 +77,7 @@ internal fun LinkedGroupRows(
                 )
             }
             add { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.linked_leave),
                     onClick = onLeave,
                     leadingIcon = Icons.AutoMirrored.Outlined.Logout,

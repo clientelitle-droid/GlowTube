@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.sync2
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.sync2.service.liveWanted
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -13,9 +13,9 @@ import org.junit.Test
  * it really does.
  */
 class LiveWantedTest {
-    private val foreground = MutableStateGlowPlayer(false)
-    private val playing = MutableStateGlowPlayer(false)
-    private val linked = MutableStateGlowPlayer(false)
+    private val foreground = MutableStateFlow(false)
+    private val playing = MutableStateFlow(false)
+    private val linked = MutableStateFlow(false)
 
     private fun wanted() = liveWanted(foreground, playing, linked)
 

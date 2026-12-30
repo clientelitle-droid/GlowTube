@@ -1,8 +1,8 @@
 package io.github.clientelitle.glowplayer.data.local
 
 /**
- * When GlowPlayer last played the video being opened. Opening a video stamps its history row with the time of the open,
- * so the row alone cannot tell an open from a watch; this keeps the row's time from before the open until GlowPlayer saves
+ * When Flow last played the video being opened. Opening a video stamps its history row with the time of the open,
+ * so the row alone cannot tell an open from a watch; this keeps the row's time from before the open until Flow saves
  * progress of its own for the video.
  */
 internal class OpenedStamps {
@@ -21,12 +21,12 @@ internal class OpenedStamps {
         if (last?.videoId != videoId) last = Opened(videoId, recordAtMs())
     }
 
-    /** GlowPlayer saved progress of [videoId], so its row now tells a watch of GlowPlayer's own. */
+    /** Flow saved progress of [videoId], so its row now tells a watch of Flow's own. */
     fun played(videoId: String) {
         if (last?.videoId == videoId) last = null
     }
 
-    /** When GlowPlayer last played [videoId]: its row's time [recordAtMs], or the time before an open stamped it. */
+    /** When Flow last played [videoId]: its row's time [recordAtMs], or the time before an open stamped it. */
     fun playedAtMs(
         videoId: String,
         recordAtMs: Long?,

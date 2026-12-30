@@ -8,10 +8,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal data class SuggestionsState(
@@ -30,8 +30,8 @@ internal class MusicCollectionSuggestions(
         YouTubeMusicService.getRelatedMusic(id, PER_SEED, audioOnly = true)
     },
 ) {
-    private val _state = MutableStateGlowPlayer(SuggestionsState())
-    val state: StateGlowPlayer<SuggestionsState> = _state.asStateGlowPlayer()
+    private val _state = MutableStateFlow(SuggestionsState())
+    val state: StateFlow<SuggestionsState> = _state.asStateFlow()
 
     private var round = 0
     private var job: Job? = null

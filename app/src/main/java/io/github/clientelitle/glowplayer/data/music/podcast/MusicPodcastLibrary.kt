@@ -6,12 +6,12 @@ import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.data.model.toMusicTrack
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.player.PlaybackResumePolicy
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.conflate
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /** An episode stopped part way, and how much of it is left. */
@@ -27,10 +27,10 @@ class MusicPodcastLibrary
         private val viewHistory: ViewHistory,
         private val preferences: PlayerPreferences,
     ) {
-        val shows: GlowPlayer<Set<String>> get() = preferences.musicPodcasts.map { it.shows }.distinctUntilChanged()
+        val shows: Flow<Set<String>> get() = preferences.musicPodcasts.map { it.shows }.distinctUntilChanged()
 
         /** Unfinished episodes, the last one played first. */
-        val continueListening: GlowPlayer<List<ContinueEpisode>>
+        val continueListening: Flow<List<ContinueEpisode>>
             get() =
                 combine(preferences.musicPodcasts, viewHistory.invalidations()) { podcasts, _ -> podcasts.episodes }
                     .conflate()

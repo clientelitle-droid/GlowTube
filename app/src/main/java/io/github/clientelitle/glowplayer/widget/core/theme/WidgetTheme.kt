@@ -12,12 +12,12 @@ import io.github.clientelitle.glowplayer.data.local.LocalDataManager
 import io.github.clientelitle.glowplayer.ui.theme.CustomTheme
 import io.github.clientelitle.glowplayer.ui.theme.ThemeMode
 import io.github.clientelitle.glowplayer.ui.theme.ThemeVariant
-import io.github.clientelitle.glowplayer.ui.theme.resolveGlowPlayerColorScheme
-import io.github.clientelitle.glowplayer.ui.theme.resolveGlowPlayerThemeSlot
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import io.github.clientelitle.glowplayer.ui.theme.resolveFlowColorScheme
+import io.github.clientelitle.glowplayer.ui.theme.resolveFlowThemeSlot
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /** Everything that determines the app's active palette — used to detect theme changes. */
 data class WidgetThemeSignature(
@@ -50,7 +50,7 @@ data class WidgetThemeSignature(
         }
 
     private fun slot(isSystemDark: Boolean) =
-        resolveGlowPlayerThemeSlot(isSystemDark, themeMode, themeVariant, systemLightThemeMode, systemDarkThemeMode, systemDarkThemeVariant)
+        resolveFlowThemeSlot(isSystemDark, themeMode, themeVariant, systemLightThemeMode, systemDarkThemeMode, systemDarkThemeVariant)
 
     internal val usesDynamicColor: Boolean
         get() =
@@ -72,7 +72,7 @@ data class WidgetThemeSignature(
 private fun dynamicAccentsOf(context: Context): String =
     "${dynamicLightColorScheme(context).primary.toArgb()},${dynamicDarkColorScheme(context).primary.toArgb()}"
 
-fun widgetThemeSignatureGlowPlayer(context: Context): GlowPlayer<WidgetThemeSignature> {
+fun widgetThemeSignatureFlow(context: Context): Flow<WidgetThemeSignature> {
     val dataManager = LocalDataManager(context.applicationContext)
     return combine(
         combine(
@@ -94,15 +94,15 @@ fun widgetThemeSignatureGlowPlayer(context: Context): GlowPlayer<WidgetThemeSign
 
 /**
  * The app's active color scheme as Glance color providers, resolved through the same
- * [resolveGlowPlayerColorScheme] the in-app theme uses — widgets always match the app.
+ * [resolveFlowColorScheme] the in-app theme uses — widgets always match the app.
  */
-fun widgetColorsGlowPlayer(context: Context): GlowPlayer<ColorProviders> {
+fun widgetColorsFlow(context: Context): Flow<ColorProviders> {
     val appContext = context.applicationContext
-    return widgetThemeSignatureGlowPlayer(appContext).map { signature ->
+    return widgetThemeSignatureFlow(appContext).map { signature ->
         if (signature.followsSystemPalette) return@map DynamicThemeColorProviders
         androidx.glance.material3.ColorProviders(
             light =
-                resolveGlowPlayerColorScheme(
+                resolveFlowColorScheme(
                     context = appContext,
                     isSystemDark = false,
                     themeMode = signature.themeMode,
@@ -113,7 +113,7 @@ fun widgetColorsGlowPlayer(context: Context): GlowPlayer<ColorProviders> {
                     systemDarkThemeVariant = signature.systemDarkThemeVariant,
                 ),
             dark =
-                resolveGlowPlayerColorScheme(
+                resolveFlowColorScheme(
                     context = appContext,
                     isSystemDark = true,
                     themeMode = signature.themeMode,

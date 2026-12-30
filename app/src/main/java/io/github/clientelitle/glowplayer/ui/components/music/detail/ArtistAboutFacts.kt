@@ -1,14 +1,14 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.music.detail
 
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,7 +32,7 @@ internal fun ArtistGenres(
     genres: List<String>,
     onGenreClick: ((String) -> Unit)?,
 ) {
-    GlowPlayerRow(
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier =
             Modifier
@@ -54,7 +54,7 @@ internal fun ArtistGenres(
 @Composable
 internal fun ArtistLinks(links: List<ArtistLink>) {
     val uriHandler = LocalUriHandler.current
-    GlowPlayerRow(
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier =
             Modifier

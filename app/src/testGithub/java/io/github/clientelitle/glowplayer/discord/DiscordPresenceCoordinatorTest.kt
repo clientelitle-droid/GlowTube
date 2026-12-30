@@ -6,7 +6,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -15,15 +15,15 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class DiscordPresenceCoordinatorTest {
     private val mapper = DiscordPresenceMapper(
-        appName = "GlowPlayer",
-        playingFallback = "Playing in GlowPlayer",
+        appName = "Flow",
+        playingFallback = "Playing in Flow",
         creatorLabel = { creator -> "by $creator" },
     )
 
     @Test
     fun `disabled setting clears presence`() = runTest {
-        val enabled = MutableStateGlowPlayer(false)
-        val playback = MutableStateGlowPlayer<PlaybackSnapshot?>(null)
+        val enabled = MutableStateFlow(false)
+        val playback = MutableStateFlow<PlaybackSnapshot?>(null)
         val transport = RecordingTransport()
         val coordinator = DiscordPresenceCoordinator(
             enabled = enabled,
@@ -45,13 +45,13 @@ class DiscordPresenceCoordinatorTest {
 
     @Test
     fun `enabled playback publishes mapped presence`() = runTest {
-        val enabled = MutableStateGlowPlayer(true)
-        val playback = MutableStateGlowPlayer<PlaybackSnapshot?>(
+        val enabled = MutableStateFlow(true)
+        val playback = MutableStateFlow<PlaybackSnapshot?>(
             PlaybackSnapshot(
                 kind = PlaybackKind.VIDEO,
                 mediaId = "video-1",
                 title = "A useful video",
-                subtitle = "GlowPlayer Creator",
+                subtitle = "Flow Creator",
                 artworkUrl = "https://example.com/art.jpg",
                 durationMs = 120_000L,
                 positionMs = 30_000L,
@@ -74,7 +74,7 @@ class DiscordPresenceCoordinatorTest {
 
         assertThat(transport.updates).hasSize(1)
         assertThat(transport.updates.single().details).isEqualTo("A useful video")
-        assertThat(transport.updates.single().state).isEqualTo("by GlowPlayer Creator")
+        assertThat(transport.updates.single().state).isEqualTo("by Flow Creator")
         job.cancelAndJoin()
     }
 
@@ -85,15 +85,15 @@ class DiscordPresenceCoordinatorTest {
             kind = PlaybackKind.MUSIC,
             mediaId = "song-1",
             title = "A useful song",
-            subtitle = "GlowPlayer Artist",
+            subtitle = "Flow Artist",
             artworkUrl = "",
             durationMs = 180_000L,
             positionMs = 20_000L,
             isPlaying = true,
             isLive = false,
         )
-        val enabled = MutableStateGlowPlayer(true)
-        val playback = MutableStateGlowPlayer<PlaybackSnapshot?>(snapshot)
+        val enabled = MutableStateFlow(true)
+        val playback = MutableStateFlow<PlaybackSnapshot?>(snapshot)
         val transport = RecordingTransport()
         val coordinator = DiscordPresenceCoordinator(
             enabled = enabled,
@@ -127,8 +127,8 @@ class DiscordPresenceCoordinatorTest {
             isPlaying = true,
             isLive = false,
         )
-        val enabled = MutableStateGlowPlayer(true)
-        val playback = MutableStateGlowPlayer<PlaybackSnapshot?>(snapshot)
+        val enabled = MutableStateFlow(true)
+        val playback = MutableStateFlow<PlaybackSnapshot?>(snapshot)
         val transport = RecordingTransport().apply { failNextUpdate = true }
         val coordinator = DiscordPresenceCoordinator(
             enabled = enabled,
@@ -151,8 +151,8 @@ class DiscordPresenceCoordinatorTest {
 
     @Test
     fun `playback lifecycle stop clears previously published presence`() = runTest {
-        val enabled = MutableStateGlowPlayer(true)
-        val playback = MutableStateGlowPlayer<PlaybackSnapshot?>(
+        val enabled = MutableStateFlow(true)
+        val playback = MutableStateFlow<PlaybackSnapshot?>(
             PlaybackSnapshot(
                 kind = PlaybackKind.VIDEO,
                 mediaId = "video-1",
@@ -188,8 +188,8 @@ class DiscordPresenceCoordinatorTest {
 
     @Test
     fun `transient playback gap keeps gateway connected for next media`() = runTest {
-        val enabled = MutableStateGlowPlayer(true)
-        val playback = MutableStateGlowPlayer<PlaybackSnapshot?>(snapshot("video-1"))
+        val enabled = MutableStateFlow(true)
+        val playback = MutableStateFlow<PlaybackSnapshot?>(snapshot("video-1"))
         val transport = RecordingTransport()
         val coordinator = coordinator(enabled, playback, transport)
 
@@ -210,8 +210,8 @@ class DiscordPresenceCoordinatorTest {
 
     @Test
     fun `rapid media change does not cancel in flight transport update`() = runTest {
-        val enabled = MutableStateGlowPlayer(true)
-        val playback = MutableStateGlowPlayer<PlaybackSnapshot?>(snapshot("video-1"))
+        val enabled = MutableStateFlow(true)
+        val playback = MutableStateFlow<PlaybackSnapshot?>(snapshot("video-1"))
         val updateGate = CompletableDeferred<Unit>()
         val transport = RecordingTransport().apply {
             blockNextUpdate = updateGate
@@ -233,8 +233,8 @@ class DiscordPresenceCoordinatorTest {
     }
 
     private fun coordinator(
-        enabled: MutableStateGlowPlayer<Boolean>,
-        playback: MutableStateGlowPlayer<PlaybackSnapshot?>,
+        enabled: MutableStateFlow<Boolean>,
+        playback: MutableStateFlow<PlaybackSnapshot?>,
         transport: DiscordPresenceTransport,
     ) = DiscordPresenceCoordinator(
         enabled = enabled,
@@ -259,9 +259,9 @@ class DiscordPresenceCoordinatorTest {
 
     private class RecordingTransport : DiscordPresenceTransport {
         override val isAvailable: Boolean = true
-        override val connectionState = MutableStateGlowPlayer(DiscordConnectionState.CONNECTED)
-        override val linkedAccountName = MutableStateGlowPlayer<String?>(null)
-        override val lastError = MutableStateGlowPlayer<String?>(null)
+        override val connectionState = MutableStateFlow(DiscordConnectionState.CONNECTED)
+        override val linkedAccountName = MutableStateFlow<String?>(null)
+        override val lastError = MutableStateFlow<String?>(null)
         val updates = mutableListOf<DiscordPresencePayload>()
         var updateAttempts = 0
         var failNextUpdate = false

@@ -7,7 +7,7 @@ import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionFeedRepo
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionWatchedVideos
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

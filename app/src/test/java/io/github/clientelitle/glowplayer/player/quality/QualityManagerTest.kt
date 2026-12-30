@@ -18,7 +18,7 @@ import io.github.clientelitle.glowplayer.player.stream.testItag
 import io.github.clientelitle.glowplayer.player.stream.testUrl
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
 
 /**
@@ -39,7 +39,7 @@ class QualityManagerTest {
         val last get() = calls.last()
     }
 
-    private val state = MutableStateGlowPlayer(EnhancedPlayerState())
+    private val state = MutableStateFlow(EnhancedPlayerState())
     private val switches = Switches()
 
     private fun manager(
@@ -49,7 +49,7 @@ class QualityManagerTest {
         bandwidthMeter = estimateBps?.let { bps -> mockk<DefaultBandwidthMeter> { every { bitrateEstimate } returns bps } },
         trackSelector = null,
         videoSizeCap = VideoSizeCap.UHD,
-        stateGlowPlayer = state,
+        stateFlow = state,
         onQualitySwitch = { stream, position -> switches.calls += stream to position },
     ).also { it.setAvailableStreams(streams) }
 

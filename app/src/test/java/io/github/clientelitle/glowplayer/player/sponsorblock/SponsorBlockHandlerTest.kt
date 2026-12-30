@@ -4,7 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.local.SponsorBlockAction
 import io.github.clientelitle.glowplayer.data.model.SponsorBlockSegment
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.toList
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest

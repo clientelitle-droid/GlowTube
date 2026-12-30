@@ -7,7 +7,7 @@ import io.github.clientelitle.glowplayer.data.local.LikedVideosRepository
 import io.github.clientelitle.glowplayer.data.local.PlaylistRepository
 import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedInput
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedSelector
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedSource
@@ -26,7 +26,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withTimeoutOrNull
@@ -94,7 +94,7 @@ class HomeFeedSources
         private val viewHistory: ViewHistory,
         private val likedVideosRepository: LikedVideosRepository,
         private val playlistRepository: PlaylistRepository,
-        private val neuroEngine: GlowPlayerNeuroEngine,
+        private val neuroEngine: FlowNeuroEngine,
         @ApplicationScope private val lateScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     ) {
         private data class CachedRelated(
@@ -164,7 +164,7 @@ class HomeFeedSources
 
         private suspend fun likedSeedInputs(): List<GraphSeedInput> =
             runCatching {
-                likedVideosRepository.getLikedVideosGlowPlayer().first().map {
+                likedVideosRepository.getLikedVideosFlow().first().map {
                     GraphSeedInput(
                         id = it.videoId,
                         title = it.title,

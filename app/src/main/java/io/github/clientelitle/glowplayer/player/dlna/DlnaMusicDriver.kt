@@ -37,13 +37,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.dropWhile
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -67,13 +67,13 @@ class DlnaMusicDriver
         private val downloads: DownloadDao,
         private val localPlayback: LocalPlayback,
     ) : RemotePlayer {
-        private val target = MutableStateGlowPlayer<DlnaDevice?>(null)
+        private val target = MutableStateFlow<DlnaDevice?>(null)
 
         /** The renderer the music plays on, while it does. */
-        val device: StateGlowPlayer<DlnaDevice?> = target.asStateGlowPlayer()
+        val device: StateFlow<DlnaDevice?> = target.asStateFlow()
 
         /** Whether the music player's device picker is open. */
-        val pickerOpen = MutableStateGlowPlayer(false)
+        val pickerOpen = MutableStateFlow(false)
 
         private var tracks: List<MusicTrack> = emptyList()
         private var current = -1
@@ -83,7 +83,7 @@ class DlnaMusicDriver
         private var ended = false
         private var misses = 0
         private var watching: Job? = null
-        private val checks = MutableStateGlowPlayer(0)
+        private val checks = MutableStateFlow(0)
 
         @Volatile private var loading: Job? = null
 

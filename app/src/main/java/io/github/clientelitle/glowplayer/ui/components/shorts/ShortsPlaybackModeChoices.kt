@@ -15,9 +15,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
 import kotlin.math.roundToInt
 
@@ -28,11 +28,11 @@ private val AutoScrollSliderPadding = 20.dp
 
 /** Loop, advance, or advance on a timer: the choices Settings and the Shorts menu both offer. */
 @Composable
-internal fun shortsPlaybackModeChoices(): List<GlowPlayerChoice<String>> =
+internal fun shortsPlaybackModeChoices(): List<FlowChoice<String>> =
     listOf(
-        GlowPlayerChoice(SHORTS_PLAYBACK_LOOP, stringResource(R.string.player_settings_shorts_playback_mode_loop)),
-        GlowPlayerChoice(SHORTS_PLAYBACK_AUTO_NEXT, stringResource(R.string.player_settings_shorts_playback_mode_auto_next)),
-        GlowPlayerChoice(SHORTS_PLAYBACK_AUTO_INTERVAL, stringResource(R.string.player_settings_shorts_playback_mode_auto_interval)),
+        FlowChoice(SHORTS_PLAYBACK_LOOP, stringResource(R.string.player_settings_shorts_playback_mode_loop)),
+        FlowChoice(SHORTS_PLAYBACK_AUTO_NEXT, stringResource(R.string.player_settings_shorts_playback_mode_auto_next)),
+        FlowChoice(SHORTS_PLAYBACK_AUTO_INTERVAL, stringResource(R.string.player_settings_shorts_playback_mode_auto_interval)),
     )
 
 @Composable
@@ -91,9 +91,9 @@ internal fun ShortsPlaybackModePage(
     onSeconds: (Int) -> Unit,
 ) {
     val choices = shortsPlaybackModeChoices()
-    GlowPlayerRowGroup {
+    FlowRowGroup {
         choices.forEachIndexed { index, choice ->
-            GlowPlayerSelectionRow(
+            FlowSelectionRow(
                 title = choice.label,
                 selected = choice.value == mode,
                 onClick = { onMode(choice.value) },

@@ -27,10 +27,10 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.info
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.LocalMediaIndex
 
 /** What Local media reads and leaves out: videos or music, folders, single files, voice notes and short audio. */
@@ -109,7 +109,7 @@ internal fun LocalMediaSettingsScreen(
                 entries.hiddenFiles.forEachIndexed { index, item ->
                     val key = if (index == 0) LocalMediaIndex.hiddenFiles.key else "local_media.file.${item.mediaId}"
                     row(key) { shape ->
-                        GlowPlayerNavRow(
+                        FlowNavRow(
                             title = item.title,
                             supportingText = item.folderName.ifBlank { null },
                             onClick = { viewModel.showFile(item) },
@@ -128,9 +128,9 @@ internal fun LocalMediaSettingsScreen(
     }
 
     if (pickingMinimum) {
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.local_setting_min_audio),
-            options = LocalMediaSettings.MIN_AUDIO_CHOICES.map { GlowPlayerChoice(it, minimumLabel(it)) },
+            options = LocalMediaSettings.MIN_AUDIO_CHOICES.map { FlowChoice(it, minimumLabel(it)) },
             selected = settings.minAudioSeconds,
             onSelect = viewModel::setMinAudioSeconds,
             onDismiss = { pickingMinimum = false },
@@ -147,7 +147,7 @@ private fun LocalFolderRow(
 ) {
     val name = folder.name ?: stringResource(R.string.local_setting_folder_unknown)
     if (!folder.onDevice) {
-        GlowPlayerNavRow(
+        FlowNavRow(
             title = name,
             supportingText = stringResource(R.string.local_setting_folder_missing),
             onClick = { onShownChange(true) },
@@ -158,7 +158,7 @@ private fun LocalFolderRow(
             },
         )
     } else {
-        GlowPlayerSwitchRow(
+        FlowSwitchRow(
             title = name,
             supportingText = folder.fileCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.local_setting_folder_files, it, it) },
             checked = folder.shown,

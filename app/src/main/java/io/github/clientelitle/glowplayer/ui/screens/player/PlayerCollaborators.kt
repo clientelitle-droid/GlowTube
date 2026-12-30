@@ -33,10 +33,10 @@ import io.github.clientelitle.glowplayer.ui.screens.player.state.richVideoFor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /**
@@ -63,7 +63,7 @@ internal class PlayerCollaborators(
     playerManager: EnhancedPlayerManager,
     upcomingPremiereProbe: UpcomingPremiereProbe,
     private val videoStats: VideoStatsRecorder,
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     scope: CoroutineScope,
     networkDispatcher: CoroutineDispatcher,
     ioDispatcher: CoroutineDispatcher,
@@ -176,7 +176,7 @@ internal class PlayerCollaborators(
                     repository = liveChatRepository,
                     playback =
                         object : ChatReplayPlayback {
-                            override fun isPlaying(videoId: String): GlowPlayer<Boolean> =
+                            override fun isPlaying(videoId: String): Flow<Boolean> =
                                 playerManager.playerState
                                     .map { it.isPlaying && it.currentVideoId == videoId }
                                     .distinctUntilChanged()

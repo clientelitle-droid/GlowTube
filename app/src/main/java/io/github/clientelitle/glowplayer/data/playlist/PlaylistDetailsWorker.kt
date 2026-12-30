@@ -47,7 +47,7 @@ class PlaylistDetailsWorker(
     }
 
     companion object {
-        private const val UNIQUE_NAME = "glowplayer_playlist_details"
+        private const val UNIQUE_NAME = "flow_playlist_details"
         private const val KEY_PLAYLIST_ID = "playlist_id"
         private const val KEY_AFTER_POSITION = "after_position"
         private const val BATCH = 500

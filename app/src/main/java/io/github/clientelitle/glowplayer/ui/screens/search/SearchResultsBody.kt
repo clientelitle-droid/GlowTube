@@ -41,8 +41,8 @@ import io.github.clientelitle.glowplayer.ui.components.search.SearchResultAction
 import io.github.clientelitle.glowplayer.ui.components.search.SearchResults
 import io.github.clientelitle.glowplayer.ui.components.search.SearchShortsGrid
 import io.github.clientelitle.glowplayer.ui.components.shared.FeedGridSkeleton
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
 import io.github.clientelitle.glowplayer.ui.components.shared.RetryWhenBackOnline
 import io.github.clientelitle.glowplayer.ui.components.shared.SubscriptionBellViewModel
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsViewModel
@@ -169,14 +169,14 @@ internal fun ColumnScope.SearchResultsBody(
             }
 
             refreshState is LoadState.Error && pagingItems.itemCount == 0 -> {
-                GlowPlayerErrorState(
+                FlowErrorState(
                     error = stringResource(LoadErrorKind.of(refreshState.error).messageRes(R.string.search_failed)),
                     onRetry = pagingItems::retry,
                 )
             }
 
             pagingItems.itemCount == 0 -> {
-                GlowPlayerEmptyState(
+                FlowEmptyState(
                     title = stringResource(filters.emptyResultsRes()),
                     icon = Icons.Rounded.Search,
                 )

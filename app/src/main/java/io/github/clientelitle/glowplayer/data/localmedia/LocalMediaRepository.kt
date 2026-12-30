@@ -11,10 +11,10 @@ import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.callbackGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.first
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -44,9 +44,9 @@ class LocalMediaRepository
             )
 
         /** True from a pull to refresh until the device has been read again. */
-        val refreshing: StateGlowPlayer<Boolean> = loader.refreshing
+        val refreshing: StateFlow<Boolean> = loader.refreshing
 
-        val library: GlowPlayer<LocalLibrary> = loader.library
+        val library: Flow<LocalLibrary> = loader.library
 
         /** Reads the device again, after a permission is granted or on pull to refresh. */
         fun refresh() = loader.refresh()
@@ -80,8 +80,8 @@ private class MediaStoreSource(
     override fun generation(): Long? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) MediaStore.getGeneration(context, MediaStore.VOLUME_EXTERNAL) else null
 
-    override fun changes(): GlowPlayer<Unit> =
-        callbackGlowPlayer {
+    override fun changes(): Flow<Unit> =
+        callbackFlow {
             val observer =
                 object : ContentObserver(Handler(Looper.getMainLooper())) {
                     override fun onChange(selfChange: Boolean) {

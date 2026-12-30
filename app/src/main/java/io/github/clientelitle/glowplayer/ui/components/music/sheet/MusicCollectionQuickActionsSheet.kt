@@ -20,7 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.clientelitle.glowplayer.ui.components.shared.ArtworkThumbnail
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsDefaults
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsGroup
@@ -94,7 +94,7 @@ fun MusicCollectionQuickActionsSheet(
             rows =
                 listOf(
                     QuickActionRow("library") { shape ->
-                        GlowPlayerNavRow(
+                        FlowNavRow(
                             title = if (isSaved) savedLabel else stringResource(R.string.add_to_library),
                             leadingIcon = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
                             onClick = { viewModel.toggleSaved(item, announce) },
@@ -108,7 +108,7 @@ fun MusicCollectionQuickActionsSheet(
                         sheet.close()
                     },
                     QuickActionRow("open") { shape ->
-                        GlowPlayerNavRow(
+                        FlowNavRow(
                             title = stringResource(R.string.open),
                             leadingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
                             onClick = {

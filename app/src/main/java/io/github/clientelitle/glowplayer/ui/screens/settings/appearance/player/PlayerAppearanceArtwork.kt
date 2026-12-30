@@ -15,34 +15,34 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsGroupSco
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shared.artworkSourceLabel
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.PlayerAppearanceIndex
 
 /** The choices the animated artwork rows offer, resolved once per screen. */
 @Immutable
 internal class ArtworkOptions(
-    val quality: List<GlowPlayerToggleOption<ArtworkLoopQuality>>,
-    val videoQuality: List<GlowPlayerToggleOption<MusicVideoArtworkQuality>>,
-    val videoLength: List<GlowPlayerToggleOption<MusicVideoArtworkLength>>,
+    val quality: List<FlowToggleOption<ArtworkLoopQuality>>,
+    val videoQuality: List<FlowToggleOption<MusicVideoArtworkQuality>>,
+    val videoLength: List<FlowToggleOption<MusicVideoArtworkLength>>,
     val fullVideoCost: String,
 )
 
 @Composable
 internal fun rememberArtworkOptions(): ArtworkOptions =
     ArtworkOptions(
-        quality = ArtworkLoopQuality.entries.map { GlowPlayerToggleOption(it, stringResource(artworkQualityLabel(it))) },
+        quality = ArtworkLoopQuality.entries.map { FlowToggleOption(it, stringResource(artworkQualityLabel(it))) },
         videoQuality =
             MusicVideoArtworkQuality.entries.map {
-                GlowPlayerToggleOption(it, stringResource(R.string.quality_badge_height_template, it.maxHeight))
+                FlowToggleOption(it, stringResource(R.string.quality_badge_height_template, it.maxHeight))
             },
         videoLength =
             listOf(
-                GlowPlayerToggleOption(
+                FlowToggleOption(
                     MusicVideoArtworkLength.SHORT_CLIPS,
                     stringResource(R.string.player_appearance_music_video_artwork_short_clips),
                 ),
-                GlowPlayerToggleOption(
+                FlowToggleOption(
                     MusicVideoArtworkLength.FULL_VIDEO,
                     stringResource(R.string.player_appearance_music_video_artwork_full_video),
                 ),

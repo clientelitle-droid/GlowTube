@@ -17,14 +17,14 @@ import io.github.clientelitle.glowplayer.data.subscriptions.withRelativeUploadDa
 import io.github.clientelitle.glowplayer.innertube.pages.renderer.FeedItemOwner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 private const val BACKLOG_PAGE_SIZE = 20
 
@@ -46,16 +46,16 @@ internal class SubscriptionGroupBacklog(
     scope: CoroutineScope,
     private val uploads: ChannelUploadsClient,
     private val feed: SubscriptionFeedPresenter,
-    private val uiState: StateGlowPlayer<SubscriptionsUiState>,
+    private val uiState: StateFlow<SubscriptionsUiState>,
 ) {
-    private val request = MutableStateGlowPlayer<BacklogRequest?>(null)
+    private val request = MutableStateFlow<BacklogRequest?>(null)
 
     private val filterInputs =
         uiState
             .map { listOf(it.showSubscriptionVideos, it.showSubscriptionLive, it.showSubscriptionUpcoming) }
             .distinctUntilChanged()
 
-    val videos: GlowPlayer<PagingData<Video>> =
+    val videos: Flow<PagingData<Video>> =
         request
             .flatMapLatest { request ->
                 if (request == null) {

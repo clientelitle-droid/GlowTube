@@ -5,7 +5,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
@@ -18,7 +18,7 @@ import org.junit.Test
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayerBuildScopeTest {
-    private val preference = MutableStateGlowPlayer(false)
+    private val preference = MutableStateFlow(false)
 
     private fun CoroutineScope.collectForever(): Job = launch { preference.collect { } }
 

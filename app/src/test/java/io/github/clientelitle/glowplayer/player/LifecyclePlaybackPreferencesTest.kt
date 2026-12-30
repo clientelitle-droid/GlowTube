@@ -4,7 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -14,7 +14,7 @@ class LifecyclePlaybackPreferencesTest {
     @Test
     fun `settings hold their defaults before the preferences load`() =
         runTest {
-            val preferences = LifecyclePlaybackPreferences(MutableStateGlowPlayer(LifecyclePlaybackSettings()))
+            val preferences = LifecyclePlaybackPreferences(MutableStateFlow(LifecyclePlaybackSettings()))
 
             assertThat(preferences.settings).isEqualTo(LifecyclePlaybackSettings())
         }
@@ -38,7 +38,7 @@ class LifecyclePlaybackPreferencesTest {
     @Test
     fun `loaded settings outlive the observing scope`() =
         runTest {
-            val source = MutableStateGlowPlayer(LifecyclePlaybackSettings())
+            val source = MutableStateFlow(LifecyclePlaybackSettings())
             val preferences = LifecyclePlaybackPreferences(source)
             val activityScope = CoroutineScope(UnconfinedTestDispatcher(testScheduler))
             preferences.observeIn(activityScope)
@@ -54,7 +54,7 @@ class LifecyclePlaybackPreferencesTest {
     @Test
     fun `a new observing scope keeps tracking updates`() =
         runTest {
-            val source = MutableStateGlowPlayer(LifecyclePlaybackSettings())
+            val source = MutableStateFlow(LifecyclePlaybackSettings())
             val preferences = LifecyclePlaybackPreferences(source)
             val firstScope = CoroutineScope(UnconfinedTestDispatcher(testScheduler))
             preferences.observeIn(firstScope)

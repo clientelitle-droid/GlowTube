@@ -6,9 +6,9 @@ import io.github.clientelitle.glowplayer.data.local.VideoHistoryEntry
 import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.widget.core.refresh.WidgetContentKey
 import io.github.clientelitle.glowplayer.widget.core.refresh.WidgetContentSource
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -25,7 +25,7 @@ class RecentlyPlayedSource
             continuable(viewHistory.getRecentVideoHistory(SCANNED_ITEMS, includeShorts = false))
 
         // Progress is saved every few seconds while a video plays; only a visible step on the bar counts.
-        override fun changes(): GlowPlayer<Unit> =
+        override fun changes(): Flow<Unit> =
             viewHistory
                 .observeRecentVideoHistory(SCANNED_ITEMS, includeShorts = false)
                 .map { signatureOf(continuable(it)) }

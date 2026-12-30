@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.data.local
 import io.github.clientelitle.glowplayer.data.account.AccountWatchLater
 import io.github.clientelitle.glowplayer.data.local.entity.PlaylistVideoCrossRef
 import io.github.clientelitle.glowplayer.data.model.Video
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 

@@ -15,16 +15,16 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.repository.YouTubeRepository
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionFeedRepository
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collect
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -43,27 +43,27 @@ class NotificationViewModel
         private val account = accountInbox.orElse(null)
 
         /** The account's notifications waiting on undo: out of sight, but not yet hidden on YouTube. */
-        private val hiding = MutableStateGlowPlayer<Set<Int>>(emptySet())
+        private val hiding = MutableStateFlow<Set<Int>>(emptySet())
 
         /** The account's own notifications, null while none is signed in. */
-        val accountInbox: StateGlowPlayer<AccountInboxRead?> =
+        val accountInbox: StateFlow<AccountInboxRead?> =
             combine(account?.inbox ?: flowOf(null), hiding) { read, hidden ->
                 read?.copy(items = read.items.filterNot { it.id in hidden })
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-        val notifications: StateGlowPlayer<List<NotificationEntity>> =
+        val notifications: StateFlow<List<NotificationEntity>> =
             repository.allNotifications
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-        val unreadCount: StateGlowPlayer<Int> =
-            // Not the sum: YouTube tells about most of GlowPlayer's new uploads as well.
+        val unreadCount: StateFlow<Int> =
+            // Not the sum: YouTube tells about most of Flow's new uploads as well.
             combine(repository.unreadCount, account?.unseen ?: flowOf(0), ::maxOf)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
-        private val _newIds = MutableStateGlowPlayer<Set<Int>>(emptySet())
+        private val _newIds = MutableStateFlow<Set<Int>>(emptySet())
 
         /** What was unread when the inbox opened; it stays marked new for the rest of the visit. */
-        val newIds: StateGlowPlayer<Set<Int>> = _newIds.asStateGlowPlayer()
+        val newIds: StateFlow<Set<Int>> = _newIds.asStateFlow()
 
         private var inboxOpened = false
         private var lastRemoved: List<NotificationEntity> = emptyList()
@@ -163,7 +163,7 @@ class NotificationViewModel
                 ?: notification.takeIf { it.isFromAccount }?.let { videos.get().enrichFromWatchMetadata(it.toVideo()) }
                 ?: notification.toVideo()
 
-        /** Clears GlowPlayer's own notifications; YouTube has no way to clear the account's at once. */
+        /** Clears Flow's own notifications; YouTube has no way to clear the account's at once. */
         fun clearAll() {
             settleRemoval()
             lastRemoved = emptyList()

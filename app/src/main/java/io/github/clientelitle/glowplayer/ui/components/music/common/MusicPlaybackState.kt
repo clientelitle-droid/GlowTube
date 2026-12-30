@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.music.common
@@ -26,8 +26,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.player.EnhancedMusicPlayerManager
 import io.github.clientelitle.glowplayer.ui.components.PlayingWaveform
 import io.github.clientelitle.glowplayer.ui.theme.ArtworkScrimNowPlaying
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * Video id of the track the music player currently holds, or null when nothing is loaded.
@@ -57,20 +57,20 @@ fun ProvideMusicPlaybackState(
     surfacesVisible: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val playingIdGlowPlayer =
+    val playingIdFlow =
         remember {
             EnhancedMusicPlayerManager.currentTrack
                 .map { it?.videoId }
                 .distinctUntilChanged()
         }
-    val isPlayingGlowPlayer =
+    val isPlayingFlow =
         remember {
             EnhancedMusicPlayerManager.playerState
                 .map { it.isPlaying }
                 .distinctUntilChanged()
         }
-    val playingVideoId by playingIdGlowPlayer.collectAsStateWithLifecycle(initialValue = null)
-    val isPlaying by isPlayingGlowPlayer.collectAsStateWithLifecycle(initialValue = false)
+    val playingVideoId by playingIdFlow.collectAsStateWithLifecycle(initialValue = null)
+    val isPlaying by isPlayingFlow.collectAsStateWithLifecycle(initialValue = false)
 
     CompositionLocalProvider(
         LocalPlayingVideoId provides playingVideoId,

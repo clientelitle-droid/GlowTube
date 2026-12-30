@@ -8,7 +8,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
 
-/** The account's or a channel's picture, round, through GlowPlayer's own avatar loader and its fallbacks. */
+/** The account's or a channel's picture, round, through Flow's own avatar loader and its fallbacks. */
 @Composable
 internal fun AccountAvatar(
     url: String?,

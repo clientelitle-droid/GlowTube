@@ -33,7 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerPersona
+import io.github.clientelitle.glowplayer.data.recommendation.FlowPersona
 import io.github.clientelitle.glowplayer.ui.components.settings.dpadFocusStop
 import io.github.clientelitle.glowplayer.ui.components.shared.flowArtistShape
 import kotlin.math.PI
@@ -56,7 +56,7 @@ private const val START_ANGLE = -PI / 2
 /** The persona's glyph in the artist cookie shape, on a tonal container. */
 @Composable
 internal fun PersonaEmblem(
-    persona: GlowPlayerPersona,
+    persona: FlowPersona,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -73,7 +73,7 @@ internal fun PersonaEmblem(
 
 @Composable
 internal fun PersonaHeroCard(
-    persona: GlowPlayerPersona,
+    persona: FlowPersona,
     maturity: Float,
 ) {
     Surface(
@@ -249,13 +249,13 @@ internal fun TasteMeterRow(
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(MeterSpacing), modifier = Modifier.padding(top = MeterSpacing)) {
                 value?.let { LinearProgressIndicator(progress = { it.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth()) }
-                detail?.let { Text(it, maxLines = 1, overflow = TextOverglowplayer.Ellipsis) }
+                detail?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         },
         leadingContent = leading,
         trailingContent = trailing,
     ) {
-        Text(title, maxLines = 1, overflow = TextOverglowplayer.Ellipsis)
+        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

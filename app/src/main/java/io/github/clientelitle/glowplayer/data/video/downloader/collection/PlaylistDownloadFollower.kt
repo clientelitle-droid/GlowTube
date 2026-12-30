@@ -16,15 +16,15 @@ import io.github.clientelitle.glowplayer.data.video.BackgroundDownloadQueuer
 import io.github.clientelitle.glowplayer.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.GlowPlayerPreview
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.debounce
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.emptyGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,7 +34,7 @@ import javax.inject.Singleton
  * out what they left out, as "Download N new videos" does. Playlists are written from many places (save sheets, sync,
  * imports, refreshes), so this watches their rows rather than each writer.
  */
-@OptIn(ExperimentalCoroutinesApi::class, GlowPlayerPreview::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @Singleton
 class PlaylistDownloadFollower
     @Inject
@@ -54,12 +54,12 @@ class PlaylistDownloadFollower
             scope.launch {
                 preferences.autoDownloadPlaylistAdditions
                     // Distinct before the debounce: a batch that starts and ends inside it still has to be forgotten.
-                    .flatMapLatest { on -> if (on) snapshots().distinctUntilChanged().debounce(SETTLE_MS) else emptyGlowPlayer() }
+                    .flatMapLatest { on -> if (on) snapshots().distinctUntilChanged().debounce(SETTLE_MS) else emptyFlow() }
                     .collect(::queueAdditions)
             }
         }
 
-        private fun snapshots(): GlowPlayer<Snapshot> =
+        private fun snapshots(): Flow<Snapshot> =
             collectionDao
                 .get()
                 .observeCollections()
@@ -67,7 +67,7 @@ class PlaylistDownloadFollower
                 .distinctUntilChanged()
                 .flatMapLatest { followed ->
                     if (followed.isEmpty()) {
-                        emptyGlowPlayer()
+                        emptyFlow()
                     } else {
                         val ids = followed.mapTo(HashSet()) { it.playlistId }
                         combine(listings(ids), running(ids)) { listed, running -> Snapshot(followed, listed, running) }
@@ -79,7 +79,7 @@ class PlaylistDownloadFollower
                 .shown(collections.filter { it.kind in FOLLOWED_KINDS }, ActiveProfile.get(context)) { it }
                 .map { Followed(storedId = it.id, playlistId = CollectionOwners.playlistId(it.id)) }
 
-        private fun listings(ids: Set<String>): GlowPlayer<Map<String, List<String>>> =
+        private fun listings(ids: Set<String>): Flow<Map<String, List<String>>> =
             playlistDao
                 .get()
                 .observeVideoRefsOf(ids.toList())
@@ -87,7 +87,7 @@ class PlaylistDownloadFollower
                 .distinctUntilChanged()
 
         /** The followed playlists with a download batch still running, which change only when one starts or ends. */
-        private fun running(ids: Set<String>): GlowPlayer<Set<String>> =
+        private fun running(ids: Set<String>): Flow<Set<String>> =
             queuer
                 .get()
                 .batches

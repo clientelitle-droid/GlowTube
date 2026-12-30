@@ -1,10 +1,10 @@
 package io.github.clientelitle.glowplayer.discord
 
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.channelGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 internal enum class DiscordRuntimeAction {
     UNLINK,
@@ -24,9 +24,9 @@ internal fun discordRuntimeAction(
     else -> DiscordRuntimeAction.DISCONNECT
 }
 
-internal fun GlowPlayer<Boolean>.delayDiscordPlaybackInactive(
+internal fun Flow<Boolean>.delayDiscordPlaybackInactive(
     disconnectDelayMs: Long,
-): GlowPlayer<Boolean> = channelGlowPlayer {
+): Flow<Boolean> = channelFlow {
     distinctUntilChanged().collectLatest { active ->
         if (!active) delay(disconnectDelayMs)
         send(active)

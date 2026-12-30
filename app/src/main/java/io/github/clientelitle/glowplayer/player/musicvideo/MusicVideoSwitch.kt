@@ -11,13 +11,13 @@ import io.github.clientelitle.glowplayer.player.EnhancedMusicPlayerManager
 import io.github.clientelitle.glowplayer.utils.MusicPlayerUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -26,7 +26,7 @@ import javax.inject.Singleton
 /** The music queue as the Song/Video switch sees it. */
 internal interface MusicVideoQueue {
     /** The playing entry's index and the queue it indexes. */
-    val entries: GlowPlayer<Pair<Int, List<MusicTrack>>>
+    val entries: Flow<Pair<Int, List<MusicTrack>>>
 
     fun showsVideo(videoId: String): Boolean
 
@@ -91,13 +91,13 @@ class MusicVideoSwitch internal constructor(
         val next: MusicTrack?,
     )
 
-    private val wanted = MutableStateGlowPlayer(false)
-    val videoMode: StateGlowPlayer<Boolean> = wanted.asStateGlowPlayer()
+    private val wanted = MutableStateFlow(false)
+    val videoMode: StateFlow<Boolean> = wanted.asStateFlow()
 
-    private val looking = MutableStateGlowPlayer(false)
+    private val looking = MutableStateFlow(false)
 
     /** Whether the playing entry's video is being looked up. */
-    val isLoading: StateGlowPlayer<Boolean> = looking.asStateGlowPlayer()
+    val isLoading: StateFlow<Boolean> = looking.asStateFlow()
 
     private val songs = ConcurrentHashMap<String, MusicTrack>()
 
@@ -126,7 +126,7 @@ class MusicVideoSwitch internal constructor(
     /** Keeps the queue in step with the switch for as long as [scope] lives. */
     fun attach(
         scope: CoroutineScope,
-        enabled: GlowPlayer<Boolean>,
+        enabled: Flow<Boolean>,
     ) {
         scope.launch {
             combine(enabled, wanted, queue.entries) { on, video, (index, entries) ->

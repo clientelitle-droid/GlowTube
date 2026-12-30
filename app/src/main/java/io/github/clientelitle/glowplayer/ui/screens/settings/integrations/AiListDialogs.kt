@@ -17,7 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
 
 private val FieldSpacing = 8.dp
 
@@ -38,7 +38,7 @@ internal fun AiListSourceDialog(
     val save = { newUrl: String, newKey: String ->
         onSave(newUrl, newKey) { saved -> if (saved) onDismiss() else invalid = true }
     }
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ai_list_source_title)) },
         text = {
@@ -89,7 +89,7 @@ internal fun AiReportNameDialog(
     onDismiss: () -> Unit,
 ) {
     var name by rememberSaveable { mutableStateOf(initial) }
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ai_report_name_title)) },
         text = {

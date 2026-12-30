@@ -5,25 +5,25 @@ import io.github.clientelitle.glowplayer.data.account.HomeSource
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.data.recommendation.MusicSection
 import io.github.clientelitle.glowplayer.innertube.pages.HomePage
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.drop
-import kotlinx.coroutines.glowplayer.emptyGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Music home from the signed-in account's own home instead of GlowPlayer's, when the build offers it and the viewer chose
- * it. It is parsed into the same sections, never written to GlowPlayer's music home cache, and its pages come from the
+ * Music home from the signed-in account's own home instead of Flow's, when the build offers it and the viewer chose
+ * it. It is parsed into the same sections, never written to Flow's music home cache, and its pages come from the
  * account too. Once the home runs out it carries on through its chips in YouTube Music's order, each chip's first
- * shelf labelled with the chip. When it cannot load, GlowPlayer's own home shows.
+ * shelf labelled with the chip. When it cannot load, Flow's own home shows.
  */
 internal class MusicAccountHome(
     private val feeds: AccountFeeds?,
-    private val source: GlowPlayer<HomeSource>,
+    private val source: Flow<HomeSource>,
     private val parse: (HomePage) -> List<MusicSection>,
 ) {
     /** The sections on screen came from the account, so their next page must too. */
@@ -33,7 +33,7 @@ internal class MusicAccountHome(
 
     val isOffered: Boolean get() = feeds != null
 
-    /** The chips the account's home offered with its first page, which filter the account's home, not GlowPlayer's. */
+    /** The chips the account's home offered with its first page, which filter the account's home, not Flow's. */
     @Volatile
     var chips: List<HomePage.Chip> = emptyList()
         private set
@@ -59,7 +59,7 @@ internal class MusicAccountHome(
 
     suspend fun isChosen(): Boolean = feeds != null && source.first() == HomeSource.ACCOUNT && feeds.currentAccountKey() != null
 
-    /** The account's first page, alone so a slow later page never costs it; null when GlowPlayer's own home should show. */
+    /** The account's first page, alone so a slow later page never costs it; null when Flow's own home should show. */
     suspend fun firstPageIfChosen(): List<MusicSection>? =
         walk.withLock {
             val home = if (isChosen()) feeds?.musicHome(continuation = null)?.getOrNull() else null
@@ -119,8 +119,8 @@ internal class MusicAccountHome(
     }
 
     /** Each change of the viewer's choice or of the account, after the first. */
-    fun changes(): GlowPlayer<Unit> {
-        val feeds = feeds ?: return emptyGlowPlayer()
+    fun changes(): Flow<Unit> {
+        val feeds = feeds ?: return emptyFlow()
         return combine(source, feeds.accountKey, ::Pair).distinctUntilChanged().drop(1).map { }
     }
 

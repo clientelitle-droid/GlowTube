@@ -9,9 +9,9 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.local.safePreferencesDataStore
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -85,7 +85,7 @@ class LocalMediaPreferences
             val FAVOURITES_ONLY = booleanPreferencesKey("favourites_only")
         }
 
-        val savedFilters: GlowPlayer<SavedLocalFilters> =
+        val savedFilters: Flow<SavedLocalFilters> =
             context.localMediaStore.data
                 .map { prefs ->
                     SavedLocalFilters(
@@ -108,7 +108,7 @@ class LocalMediaPreferences
                 it[Keys.FAVOURITES_ONLY] = filters.favouritesOnly
             }
 
-        val settings: GlowPlayer<LocalMediaSettings> =
+        val settings: Flow<LocalMediaSettings> =
             context.localMediaStore.data
                 .map { prefs ->
                     LocalMediaSettings(
@@ -159,7 +159,7 @@ class LocalMediaPreferences
         suspend fun setShowMusic(show: Boolean) = context.localMediaStore.edit { it[Keys.SHOW_MUSIC] = show }
 
         /** Whether one file is a favourite, for the player's like button (#2866). */
-        fun isFavourite(mediaId: String): GlowPlayer<Boolean> =
+        fun isFavourite(mediaId: String): Flow<Boolean> =
             context.localMediaStore.data
                 .map { mediaId in it[Keys.FAVOURITES].orEmpty() }
                 .distinctUntilChanged()

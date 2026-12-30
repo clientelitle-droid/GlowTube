@@ -6,23 +6,23 @@ import androidx.lifecycle.viewModelScope
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.pages.MoodAndGenres
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class MoodsAndGenresViewModel @Inject constructor() : ViewModel() {
     
-    private val _moodAndGenres = MutableStateGlowPlayer<List<MoodAndGenres>?>(null)
-    val moodAndGenres: StateGlowPlayer<List<MoodAndGenres>?> = _moodAndGenres.asStateGlowPlayer()
+    private val _moodAndGenres = MutableStateFlow<List<MoodAndGenres>?>(null)
+    val moodAndGenres: StateFlow<List<MoodAndGenres>?> = _moodAndGenres.asStateFlow()
     
-    private val _isLoading = MutableStateGlowPlayer(true)
-    val isLoading: StateGlowPlayer<Boolean> = _isLoading.asStateGlowPlayer()
+    private val _isLoading = MutableStateFlow(true)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
     
-    private val _error = MutableStateGlowPlayer<String?>(null)
-    val error: StateGlowPlayer<String?> = _error.asStateGlowPlayer()
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
     
     init {
         loadMoodAndGenres()

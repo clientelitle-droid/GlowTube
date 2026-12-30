@@ -5,13 +5,13 @@ import androidx.media3.common.Player
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.callbackGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.filter
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.transformLatest
-import kotlinx.coroutines.glowplayer.withIndex
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.flow.withIndex
 
 private val RETRY_WAITS_MS = longArrayOf(1_000L, 2_000L, 4_000L, 8_000L)
 
@@ -22,7 +22,7 @@ private val RETRY_WAITS_MS = longArrayOf(1_000L, 2_000L, 4_000L, 8_000L)
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal suspend fun retryReelLookup(
-    online: GlowPlayer<Boolean>,
+    online: Flow<Boolean>,
     isRefused: () -> Boolean,
     prepare: suspend () -> Boolean,
 ): Boolean =
@@ -46,8 +46,8 @@ internal suspend fun retryReelLookup(
  * plays, or that failed for another reason, is left alone. Runs until cancelled.
  */
 internal suspend fun reloadLostReel(
-    lost: GlowPlayer<Boolean>,
-    online: GlowPlayer<Boolean>,
+    lost: Flow<Boolean>,
+    online: Flow<Boolean>,
     reload: () -> Unit,
 ) {
     lost.first { it }
@@ -59,8 +59,8 @@ internal suspend fun reloadLostReel(
 }
 
 /** Whether the player stopped because the connection failed: now, and at every change. Collect on the player's thread. */
-internal fun Player.connectionLost(): GlowPlayer<Boolean> =
-    callbackGlowPlayer {
+internal fun Player.connectionLost(): Flow<Boolean> =
+    callbackFlow {
         val listener =
             object : Player.Listener {
                 override fun onPlayerErrorChanged(error: PlaybackException?) {

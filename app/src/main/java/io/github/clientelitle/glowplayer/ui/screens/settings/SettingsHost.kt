@@ -28,7 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import io.github.clientelitle.glowplayer.ui.components.layout.rememberGlowPlayerPaneScaffoldDirective
+import io.github.clientelitle.glowplayer.ui.components.layout.rememberFlowPaneScaffoldDirective
 import io.github.clientelitle.glowplayer.ui.components.settings.LocalNewSettings
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsDestination
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTarget
@@ -55,7 +55,7 @@ fun SettingsHost(
     onOpenUpdate: () -> Unit,
     options: SettingsHostOptions = SettingsHostOptions(),
 ) {
-    val navigator = rememberListDetailPaneScaffoldNavigator<String>(scaffoldDirective = rememberGlowPlayerPaneScaffoldDirective())
+    val navigator = rememberListDetailPaneScaffoldNavigator<String>(scaffoldDirective = rememberFlowPaneScaffoldDirective())
     val scope = rememberCoroutineScope()
     var stack by rememberSaveable { mutableStateOf(emptyList<String>()) }
     // A page leaves composition while a sub-page covers it; this keeps its scroll for the way back.

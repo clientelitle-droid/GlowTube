@@ -17,7 +17,7 @@ class OpenedStampsTest {
         }
 
     @Test
-    fun `a video GlowPlayer never had stays unplayed while it opens`() =
+    fun `a video Flow never had stays unplayed while it opens`() =
         runTest {
             val stamps = OpenedStamps()
 
@@ -27,7 +27,7 @@ class OpenedStampsTest {
         }
 
     @Test
-    fun `progress saved by GlowPlayer, or another video opened, makes the row tell again`() =
+    fun `progress saved by Flow, or another video opened, makes the row tell again`() =
         runTest {
             val stamps = OpenedStamps()
             stamps.opening("v") { 100L }

@@ -39,17 +39,17 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.VideoHistoryEntry
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.data.shorts.queue.ShortsQueueSource
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
 import io.github.clientelitle.glowplayer.ui.components.layout.floatAboveBottomChrome
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBarMenuItem
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBarOverflow
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBarMenuItem
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBarOverflow
 import io.github.clientelitle.glowplayer.ui.components.library.HistoryFilterRow
 import io.github.clientelitle.glowplayer.ui.components.library.HistoryList
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
 import kotlinx.coroutines.launch
 
 private val SearchFieldPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
@@ -112,16 +112,16 @@ fun HistoryScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = stringResource(R.string.library_history_label),
                 onBack = onBackClick,
                 actions = {
-                    GlowPlayerTopBarOverflow(
+                    FlowTopBarOverflow(
                         items =
                             buildList {
                                 if (uiState.shortsEnabled) {
                                     add(
-                                        GlowPlayerTopBarMenuItem(
+                                        FlowTopBarMenuItem(
                                             label = stringResource(R.string.history_delete_shorts),
                                             enabled = hasShorts,
                                             onClick = { showClearShortsDialog = true },
@@ -129,7 +129,7 @@ fun HistoryScreen(
                                     )
                                 }
                                 add(
-                                    GlowPlayerTopBarMenuItem(
+                                    FlowTopBarMenuItem(
                                         label = stringResource(R.string.clear_all),
                                         enabled = hasHistory,
                                         onClick = { showClearDialog = true },
@@ -142,7 +142,7 @@ fun HistoryScreen(
             )
         },
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalGlowPlayerBottomInsets.current))
+            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { paddingValues ->
@@ -153,7 +153,7 @@ fun HistoryScreen(
                     .background(MaterialTheme.colorScheme.background)
                     .padding(paddingValues),
         ) {
-            GlowPlayerSearchField(
+            FlowSearchField(
                 query = searchQuery,
                 onQueryChange = viewModel::setSearchQuery,
                 placeholder = stringResource(R.string.search_watch_history),
@@ -204,7 +204,7 @@ fun HistoryScreen(
                 }
 
                 refresh is LoadState.Error -> {
-                    GlowPlayerErrorState(
+                    FlowErrorState(
                         error = stringResource(R.string.error_occurred),
                         onRetry = history::retry,
                     )
@@ -213,7 +213,7 @@ fun HistoryScreen(
                 else -> {
                     val nothingUnfinished =
                         hasHistory && contentFilter == HistoryContentFilter.Unfinished && searchQuery.isBlank() && yearFilter == null
-                    GlowPlayerEmptyState(
+                    FlowEmptyState(
                         modifier = Modifier.fillMaxSize(),
                         title =
                             when {
@@ -239,7 +239,7 @@ fun HistoryScreen(
     }
 
     if (showClearDialog) {
-        GlowPlayerAlertDialog(
+        FlowAlertDialog(
             onDismissRequest = { showClearDialog = false },
             title = { Text(stringResource(R.string.clear_watch_history_alert_title)) },
             text = { Text(stringResource(R.string.clear_watch_history_alert_body)) },
@@ -262,7 +262,7 @@ fun HistoryScreen(
     }
 
     if (showClearShortsDialog) {
-        GlowPlayerAlertDialog(
+        FlowAlertDialog(
             onDismissRequest = { showClearShortsDialog = false },
             title = { Text(stringResource(R.string.history_delete_shorts_title)) },
             text = { Text(stringResource(R.string.history_delete_shorts_body)) },

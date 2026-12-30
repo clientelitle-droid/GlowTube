@@ -14,9 +14,9 @@ import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.models.YouTubeClient
 import io.github.clientelitle.glowplayer.innertube.pages.renderer.FeedItem
 import io.github.clientelitle.glowplayer.innertube.pages.toWebGridPage
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
@@ -50,8 +50,8 @@ class AccountHistory
             val controls: HistoryControls,
         )
 
-        private val lastNoted = MutableStateGlowPlayer<Noted?>(null)
-        internal val controls: StateGlowPlayer<Noted?> = lastNoted.asStateGlowPlayer()
+        private val lastNoted = MutableStateFlow<Noted?>(null)
+        internal val controls: StateFlow<Noted?> = lastNoted.asStateFlow()
 
         /** Whether [account]'s history is paused, null while its page has not been read. */
         internal fun pausedFor(account: String?): Boolean? =

@@ -9,9 +9,9 @@ import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.models.SongItem
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -20,8 +20,8 @@ import javax.inject.Inject
 class ArtistPopularSongsViewModel
     @Inject
     constructor() : ViewModel() {
-        private val _songs = MutableStateGlowPlayer<List<SongItem>>(emptyList())
-        val songs: StateGlowPlayer<List<SongItem>> = _songs.asStateGlowPlayer()
+        private val _songs = MutableStateFlow<List<SongItem>>(emptyList())
+        val songs: StateFlow<List<SongItem>> = _songs.asStateFlow()
         private var requested: String? = null
 
         fun load(artist: ArtistDetails) {

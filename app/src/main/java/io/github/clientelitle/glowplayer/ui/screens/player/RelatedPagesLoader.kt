@@ -13,9 +13,9 @@ import io.github.clientelitle.glowplayer.ui.screens.player.state.appendRelatedPa
 import io.github.clientelitle.glowplayer.ui.screens.player.state.awaitsRelatedPage
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
  */
 internal class RelatedPagesLoader(
     private val pages: WatchRelatedPages,
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     private val playerManager: EnhancedPlayerManager,
     private val playerPreferences: PlayerPreferences,
     private val scope: CoroutineScope,

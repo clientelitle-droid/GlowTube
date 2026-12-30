@@ -3,8 +3,8 @@ package io.github.clientelitle.glowplayer.sync2
 import io.github.clientelitle.glowplayer.sync2.changes.PushSchedule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -21,7 +21,7 @@ class PushScheduleTest {
     ) {
         val at = mutableListOf<Long>()
         val sent = mutableListOf<Set<String>>()
-        val connected = MutableStateGlowPlayer(true)
+        val connected = MutableStateFlow(true)
         var running = 0
         var mostAtOnce = 0
         var hold: CompletableDeferred<Unit>? = null

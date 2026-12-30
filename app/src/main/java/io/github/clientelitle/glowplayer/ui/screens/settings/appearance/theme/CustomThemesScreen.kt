@@ -44,7 +44,7 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTarget
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.notice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.CustomThemeIndex
 import io.github.clientelitle.glowplayer.ui.theme.CustomTheme
 import io.github.clientelitle.glowplayer.ui.theme.ThemeCatalog
@@ -77,7 +77,7 @@ private sealed interface CustomThemeAction {
 
 /**
  * The user's own themes, up to [CustomTheme.MAX_COUNT]: make one from any palette, edit, copy or
- * delete it, and move themes to and from GlowPlayer Desktop as JSON files in desktop's own format.
+ * delete it, and move themes to and from Flow Desktop as JSON files in desktop's own format.
  */
 @Composable
 internal fun CustomThemesScreen(
@@ -145,7 +145,7 @@ internal fun CustomThemesScreen(
         if (themes != null && list.isEmpty()) {
             item("custom_themes.empty") {
                 Box(Modifier.fillMaxWidth().height(EmptyStateHeight)) {
-                    GlowPlayerEmptyState(
+                    FlowEmptyState(
                         title = stringResource(R.string.settings_custom_theme_empty),
                         subtitle = stringResource(R.string.settings_custom_theme_empty_body),
                         icon = Icons.Outlined.Palette,

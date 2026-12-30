@@ -18,8 +18,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Whether each YouTube playlist GlowPlayer made on the account is a music or a video playlist, which YouTube does not say:
- * GlowPlayer's Library and Save sheets keep it under the kind it was made as, even before YouTube's lists show it. Also the
+ * Whether each YouTube playlist Flow made on the account is a music or a video playlist, which YouTube does not say:
+ * Flow's Library and Save sheets keep it under the kind it was made as, even before YouTube's lists show it. Also the
  * side each of the account's playlists last showed on while it held something, so an emptied one stays there. Kept in
  * no-backup storage that signing out deletes.
  */
@@ -43,7 +43,7 @@ class AccountPlaylistKinds
             shown: Map<String, Boolean>,
         ) = sides.write(account) { it.orEmpty() + shown }
 
-        /** The kind of each playlist GlowPlayer made on [account]: true for music. */
+        /** The kind of each playlist Flow made on [account]: true for music. */
         suspend fun madeAs(account: String): Map<String, Boolean> = lock.withLock { HashMap(loadedFor(account)) }
 
         suspend fun remember(
@@ -55,7 +55,7 @@ class AccountPlaylistKinds
             write(account, map)
         }
 
-        /** Whether GlowPlayer made [playlistId] on [account]. */
+        /** Whether Flow made [playlistId] on [account]. */
         suspend fun knows(
             account: String,
             playlistId: String,

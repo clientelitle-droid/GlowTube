@@ -17,8 +17,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.flow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
@@ -95,7 +95,7 @@ class RssSubscriptionService
             storedReelVerdicts: Map<String, Boolean> = emptyMap(),
             readAllTabs: Boolean = false,
             notBeforeMillis: Long = System.currentTimeMillis() - (SUBSCRIPTION_FEED_LOOKBACK_DAYS * 86400000L),
-        ): GlowPlayer<SubscriptionFeedChunk> =
+        ): Flow<SubscriptionFeedChunk> =
             flow {
                 val uniqueChannelIds = channelIds.distinct()
                 Log.i(TAG, "======== FEED FETCH START: ${uniqueChannelIds.size} channels, allTabs=$readAllTabs ========")

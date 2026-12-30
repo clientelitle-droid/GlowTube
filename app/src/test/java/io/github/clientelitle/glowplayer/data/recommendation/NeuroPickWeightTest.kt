@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -21,7 +21,7 @@ class NeuroPickWeightTest {
 
     private fun key(pick: String) = tokenizer.keysOf(pick).single()
 
-    private suspend fun GlowPlayerNeuroEngine.weight(pick: String) = getBrainSnapshot().globalVector.topics.getValue(key(pick))
+    private suspend fun FlowNeuroEngine.weight(pick: String) = getBrainSnapshot().globalVector.topics.getValue(key(pick))
 
     @Test
     fun `picks chosen at first run weigh the same whatever order they were tapped in`() =
@@ -30,7 +30,7 @@ class NeuroPickWeightTest {
 
             engine.completeOnboarding(picks)
 
-            assertThat(picks.map { engine.weight(it) }.distinct()).containsExactly(GlowPlayerNeuroEngine.PICK_WEIGHT)
+            assertThat(picks.map { engine.weight(it) }.distinct()).containsExactly(FlowNeuroEngine.PICK_WEIGHT)
             engine.shutdown()
         }
 
@@ -53,7 +53,7 @@ class NeuroPickWeightTest {
 
             engine.restoreContentPreferences(setOf("Chess"), emptySet(), emptySet())
 
-            assertThat(engine.weight("Chess")).isEqualTo(GlowPlayerNeuroEngine.PICK_WEIGHT)
+            assertThat(engine.weight("Chess")).isEqualTo(FlowNeuroEngine.PICK_WEIGHT)
             engine.shutdown()
         }
 
@@ -62,9 +62,9 @@ class NeuroPickWeightTest {
         runBlocking<Unit> {
             val engine = SyntheticViewer(SyntheticViewer.brain(setOf("Astronomy", "Pottery", "Server"))).rebuilt()
 
-            assertThat(engine.weight("Astronomy")).isEqualTo(GlowPlayerNeuroEngine.UNWATCHED_PICK_WEIGHT)
-            assertThat(engine.weight("Pottery")).isEqualTo(GlowPlayerNeuroEngine.UNWATCHED_PICK_WEIGHT)
-            assertThat(engine.weight("Server")).isAtLeast(GlowPlayerNeuroEngine.PICK_WEIGHT)
+            assertThat(engine.weight("Astronomy")).isEqualTo(FlowNeuroEngine.UNWATCHED_PICK_WEIGHT)
+            assertThat(engine.weight("Pottery")).isEqualTo(FlowNeuroEngine.UNWATCHED_PICK_WEIGHT)
+            assertThat(engine.weight("Server")).isAtLeast(FlowNeuroEngine.PICK_WEIGHT)
             engine.shutdown()
         }
 
@@ -76,8 +76,8 @@ class NeuroPickWeightTest {
             engine.addPreferredTopic("Astronomy")
             engine.addPreferredTopic("Server")
 
-            assertThat(engine.weight("Astronomy")).isEqualTo(GlowPlayerNeuroEngine.UNWATCHED_PICK_WEIGHT)
-            assertThat(engine.weight("Server")).isAtLeast(GlowPlayerNeuroEngine.PICK_WEIGHT)
+            assertThat(engine.weight("Astronomy")).isEqualTo(FlowNeuroEngine.UNWATCHED_PICK_WEIGHT)
+            assertThat(engine.weight("Server")).isAtLeast(FlowNeuroEngine.PICK_WEIGHT)
             engine.shutdown()
         }
 
@@ -88,7 +88,7 @@ class NeuroPickWeightTest {
 
             engine.addPreferredTopic("Astronomy")
 
-            assertThat(engine.weight("Astronomy")).isEqualTo(GlowPlayerNeuroEngine.PICK_WEIGHT)
+            assertThat(engine.weight("Astronomy")).isEqualTo(FlowNeuroEngine.PICK_WEIGHT)
             engine.shutdown()
         }
 
@@ -104,7 +104,7 @@ class NeuroPickWeightTest {
 
             val engine = next.rebuilt()
 
-            assertThat(engine.weight("Astronomy")).isEqualTo(GlowPlayerNeuroEngine.UNWATCHED_PICK_WEIGHT)
+            assertThat(engine.weight("Astronomy")).isEqualTo(FlowNeuroEngine.UNWATCHED_PICK_WEIGHT)
             assertThat(engine.weight("Pottery")).isEqualTo(0.15)
             assertThat(engine.weight("Server")).isEqualTo(server)
             engine.shutdown()
@@ -112,7 +112,7 @@ class NeuroPickWeightTest {
 
     @Test
     fun `a pick never watched still counts as a strong interest`() {
-        assertThat(GlowPlayerNeuroEngine.UNWATCHED_PICK_WEIGHT).isAtLeast(NeuroStrongInterest.INTEREST)
-        assertThat(GlowPlayerNeuroEngine.UNWATCHED_PICK_WEIGHT).isLessThan(GlowPlayerNeuroEngine.PICK_WEIGHT)
+        assertThat(FlowNeuroEngine.UNWATCHED_PICK_WEIGHT).isAtLeast(NeuroStrongInterest.INTEREST)
+        assertThat(FlowNeuroEngine.UNWATCHED_PICK_WEIGHT).isLessThan(FlowNeuroEngine.PICK_WEIGHT)
     }
 }

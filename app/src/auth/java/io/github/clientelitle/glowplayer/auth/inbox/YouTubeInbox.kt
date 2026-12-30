@@ -12,15 +12,15 @@ import io.github.clientelitle.glowplayer.di.ApplicationScope
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.models.YouTubeClient
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onStart
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -54,12 +54,12 @@ class YouTubeInbox
             val unseenLeft: Int,
         )
 
-        private val lastUnseen = MutableStateGlowPlayer<Unseen?>(null)
-        private val lastRead = MutableStateGlowPlayer<Read?>(null)
+        private val lastUnseen = MutableStateFlow<Unseen?>(null)
+        private val lastRead = MutableStateFlow<Read?>(null)
         private val loading = Mutex()
 
         /** Asked for when the badge comes on screen, at most every [UNSEEN_KEEP_MS], as often as youtube.com asks. */
-        override val unseen: GlowPlayer<Int> =
+        override val unseen: Flow<Int> =
             feeds.accountKey
                 .flatMapLatest { account ->
                     if (account == null) {
@@ -71,7 +71,7 @@ class YouTubeInbox
                     }
                 }.distinctUntilChanged()
 
-        override val inbox: GlowPlayer<AccountInboxRead?> =
+        override val inbox: Flow<AccountInboxRead?> =
             combine(feeds.accountKey, lastRead) { account, read ->
                 if (account == null) null else read?.takeIf { it.account == account }?.shown ?: AccountInboxRead()
             }.distinctUntilChanged()

@@ -9,9 +9,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.clientelitle.glowplayer.data.audio.eq.EqualizerRepository
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,10 +31,10 @@ class AudioSessionRegistry
     ) {
         private val open = LinkedHashMap<Int, Int>()
         private val playing = LinkedHashSet<Int>()
-        private val _activeSessionId = MutableStateGlowPlayer(AudioEffect.ERROR_BAD_VALUE)
+        private val _activeSessionId = MutableStateFlow(AudioEffect.ERROR_BAD_VALUE)
 
         /** The session announced most recently and still open, or [AudioEffect.ERROR_BAD_VALUE]. */
-        val activeSessionId: StateGlowPlayer<Int> = _activeSessionId.asStateGlowPlayer()
+        val activeSessionId: StateFlow<Int> = _activeSessionId.asStateFlow()
 
         /** The content type [sessionId] was opened with, or null when it is not open. */
         @Synchronized

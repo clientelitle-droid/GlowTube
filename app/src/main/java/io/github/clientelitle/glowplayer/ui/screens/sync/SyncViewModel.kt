@@ -10,10 +10,10 @@ import io.github.clientelitle.glowplayer.data.profile.SyncProfile
 import io.github.clientelitle.glowplayer.sync.SyncManager
 import io.github.clientelitle.glowplayer.sync.SyncState
 import io.github.clientelitle.glowplayer.sync.protocol.SyncRole
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /** Thin ViewModel over the singleton [SyncManager] (which survives config changes). */
@@ -25,11 +25,11 @@ class SyncViewModel
         private val manager: SyncManager,
         profiles: ProfileRepository,
     ) : ViewModel() {
-        val state: StateGlowPlayer<SyncState> = manager.state
+        val state: StateFlow<SyncState> = manager.state
 
         val syncsHere: Boolean = SyncProfile.syncsHere(context)
 
-        val syncProfileName: StateGlowPlayer<String> =
+        val syncProfileName: StateFlow<String> =
             profiles.state
                 .map { SyncProfile.name(it, context) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")

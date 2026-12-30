@@ -4,17 +4,17 @@ import io.github.clientelitle.glowplayer.data.engagement.VideoEngagementUseCase
 import io.github.clientelitle.glowplayer.data.local.SavedShorts
 import io.github.clientelitle.glowplayer.data.model.ShortVideo
 import io.github.clientelitle.glowplayer.data.model.toVideo
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.data.shorts.log.ShortsReelEvent
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** The like, subscribe and save state of the reels on screen, and the toggles that change it. */
@@ -24,7 +24,7 @@ internal class ShortsEngagementState(
     private val savedShorts: SavedShorts,
     private val onAction: (ShortVideo, ShortsReelEvent) -> Unit = { _, _ -> },
 ) {
-    private val savedShortIds = MutableStateGlowPlayer<Set<String>>(emptySet())
+    private val savedShortIds = MutableStateFlow<Set<String>>(emptySet())
 
     fun collectSavedShorts() {
         scope.launch(PerformanceDispatcher.diskIO) {
@@ -39,7 +39,7 @@ internal class ShortsEngagementState(
      * hand-rolled `launch { collect { } }` left one permanent Room observer per short scrolled
      * past — a few hundred of them after a long session, every one waking on every write.
      */
-    fun isLiked(videoId: String): StateGlowPlayer<Boolean> =
+    fun isLiked(videoId: String): StateFlow<Boolean> =
         engagement
             .likeState(videoId)
             .map { it == "LIKED" }
@@ -49,7 +49,7 @@ internal class ShortsEngagementState(
                 initialValue = false,
             )
 
-    fun isSubscribed(channelId: String): StateGlowPlayer<Boolean> =
+    fun isSubscribed(channelId: String): StateFlow<Boolean> =
         engagement
             .subscriptionState(channelId)
             .stateIn(
@@ -58,7 +58,7 @@ internal class ShortsEngagementState(
                 initialValue = false,
             )
 
-    fun isSaved(videoId: String): StateGlowPlayer<Boolean> =
+    fun isSaved(videoId: String): StateFlow<Boolean> =
         savedShortIds
             .map { it.contains(videoId) }
             .stateIn(
@@ -95,7 +95,7 @@ internal class ShortsEngagementState(
             onAction(short, if (saved) ShortsReelEvent.SAVED else ShortsReelEvent.UNSAVED)
             if (saved) {
                 runCatching {
-                    GlowPlayerNeuroEngine.onVideoInteraction(video.copy(isShort = true), InteractionType.SAVED)
+                    FlowNeuroEngine.onVideoInteraction(video.copy(isShort = true), InteractionType.SAVED)
                 }
             }
         }

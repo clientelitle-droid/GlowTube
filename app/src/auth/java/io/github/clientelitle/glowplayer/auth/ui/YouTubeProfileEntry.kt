@@ -16,7 +16,7 @@ import io.github.clientelitle.glowplayer.auth.account.YouTubeAccounts
 import io.github.clientelitle.glowplayer.auth.login.GoogleLoginActivity
 import io.github.clientelitle.glowplayer.auth.session.SessionState
 import io.github.clientelitle.glowplayer.ui.components.profiles.ProfileSheetEntry
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import javax.inject.Inject
 
 /** The profile sheet's YouTube row: sign in when signed out, the account page otherwise. */
@@ -34,7 +34,7 @@ class YouTubeProfileEntry
             val context = LocalContext.current
             val state by accounts.state.collectAsStateWithLifecycle()
             val signedIn = state as? SessionState.Active
-            GlowPlayerNavRow(
+            FlowNavRow(
                 title = signedIn?.session?.display?.name ?: stringResource(R.string.auth_sign_in_title),
                 supportingText =
                     when (state) {

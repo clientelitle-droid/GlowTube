@@ -12,13 +12,13 @@ import io.github.clientelitle.glowplayer.data.update.UpdateRepository
 import io.github.clientelitle.glowplayer.data.update.parseReleaseNotes
 import io.github.clientelitle.glowplayer.updater.AppUpdateInstaller
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -41,10 +41,10 @@ class UpdateViewModel
         private val installer: AppUpdateInstaller,
         private val preferences: PlayerPreferences,
     ) : ViewModel() {
-        private val canInstall = MutableStateGlowPlayer(installer.canInstall())
-        private val loading = MutableStateGlowPlayer(updates.latest.value == null)
+        private val canInstall = MutableStateFlow(installer.canInstall())
+        private val loading = MutableStateFlow(updates.latest.value == null)
 
-        val state: StateGlowPlayer<UpdateUiState> =
+        val state: StateFlow<UpdateUiState> =
             combine(
                 updates.latest.flatMapLatest { release ->
                     if (release == null) {

@@ -15,7 +15,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -30,8 +30,8 @@ class SaveVideoViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val repository: PlaylistRepository =
         mockk(relaxed = true) {
-            every { getUserCreatedVideoPlaylistsGlowPlayer() } returns flowOf(emptyList())
-            every { getWatchLaterVideosGlowPlayer() } returns flowOf(emptyList())
+            every { getUserCreatedVideoPlaylistsFlow() } returns flowOf(emptyList())
+            every { getWatchLaterVideosFlow() } returns flowOf(emptyList())
         }
     private val preferences: PlayerPreferences =
         mockk(relaxed = true) {
@@ -109,7 +109,7 @@ class SaveVideoViewModelTest {
         }
 
     @Test
-    fun `an account's playlist gets the videos on YouTube and not in GlowPlayer`() =
+    fun `an account's playlist gets the videos on YouTube and not in Flow`() =
         runTest(testDispatcher) {
             signedIn().addAll(queue, "PLroad")
             testDispatcher.scheduler.advanceUntilIdle()
@@ -119,7 +119,7 @@ class SaveVideoViewModelTest {
         }
 
     @Test
-    fun `Watch Later is filled in GlowPlayer and on the account`() =
+    fun `Watch Later is filled in Flow and on the account`() =
         runTest(testDispatcher) {
             signedIn().addAll(queue, PlaylistRepository.WATCH_LATER_ID)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -129,7 +129,7 @@ class SaveVideoViewModelTest {
         }
 
     @Test
-    fun `a new playlist is made on the account, or in GlowPlayer when YouTube refuses`() =
+    fun `a new playlist is made on the account, or in Flow when YouTube refuses`() =
         runTest(testDispatcher) {
             val viewModel = signedIn()
 

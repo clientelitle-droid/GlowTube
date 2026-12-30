@@ -32,9 +32,9 @@ import io.github.clientelitle.glowplayer.player.RepeatMode
 import io.github.clientelitle.glowplayer.player.state.EnhancedPlayerState
 import io.github.clientelitle.glowplayer.player.videoRepeatMode
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerDescriptionBottomSheet
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNoteEditorDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowDescriptionBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNoteEditorDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaDownloadPrompt
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaSheetSlot
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaSleepTimerSheet
@@ -45,9 +45,9 @@ import io.github.clientelitle.glowplayer.ui.components.shared.oldestCommentsNote
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionUndo
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.sharedQuickActionsViewModel
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberDateDisplaySettings
-import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.GlowPlayerChaptersBottomSheet
-import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.GlowPlayerPlaylistQueueBottomSheet
-import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.GlowPlayerTranscriptBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.FlowChaptersBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.FlowPlaylistQueueBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.FlowTranscriptBottomSheet
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.LiveChatComposer
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.LiveChatList
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.PlayerCommentsPanel
@@ -86,7 +86,7 @@ internal fun PlayerChaptersSheetHost(
     val chaptersPositionMs by remember {
         derivedStateOf { (screenState.currentPosition / 1_000L) * 1_000L }
     }
-    GlowPlayerChaptersBottomSheet(
+    FlowChaptersBottomSheet(
         chapters = chapters,
         currentPosition = chaptersPositionMs,
         durationMs = screenState.duration,
@@ -121,7 +121,7 @@ internal fun PlayerQueueSheetHost(
     val savable = remember(queueVideos) { savableQueue(queueVideos) }
     var saving by remember { mutableStateOf<List<Video>?>(null) }
 
-    GlowPlayerPlaylistQueueBottomSheet(
+    FlowPlaylistQueueBottomSheet(
         queueVideos = queueVideos,
         currentQueueIndex = currentQueueIndex,
         playlistTitle = playerState.queueTitle,
@@ -182,7 +182,7 @@ internal fun PlayerDescriptionSheetHost(
     LaunchedEffect(video.id) {
         viewModel.loadDescription(video.id)
     }
-    GlowPlayerDescriptionBottomSheet(
+    FlowDescriptionBottomSheet(
         video = video,
         onHashtagClick = { tag -> navigator.openSearch("#$tag") },
         descriptionPage = descriptionPage,
@@ -208,7 +208,7 @@ internal fun PlayerDescriptionSheetHost(
 
     if (showNoteEditor && videoNotesEnabled) {
         val insertPositionMs = remember { EnhancedPlayerManager.getInstance().getCurrentPosition().takeUnless { video.isLive } }
-        GlowPlayerNoteEditorDialog(
+        FlowNoteEditorDialog(
             initialText = videoNote.orEmpty(),
             title = stringResource(R.string.note_video_title),
             onSave = { text -> viewModel.saveVideoNote(video.id, text) },
@@ -247,7 +247,7 @@ internal fun PlayerTranscriptSheetHost(
                 TranscriptChapter(startMs = chapter.startTimeSeconds.toLong() * 1000L, title = chapter.title)
             }
         }
-    GlowPlayerTranscriptBottomSheet(
+    FlowTranscriptBottomSheet(
         cues = transcript.cues,
         isLoading = transcript.isLoading,
         currentPositionMs = { screenState.currentPosition },
@@ -375,7 +375,7 @@ internal fun PlayerLiveChatColumn(
     videoId: String? = null,
 ) {
     Column(modifier.fillMaxHeight()) {
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = stringResource(if (isReplay) R.string.chat_replay else R.string.live_chat),
             onClose = onClose,
             contentPadding = PlayerPanelHeaderPadding,

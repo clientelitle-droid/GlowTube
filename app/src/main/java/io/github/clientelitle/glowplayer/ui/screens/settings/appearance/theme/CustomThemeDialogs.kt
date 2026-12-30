@@ -17,10 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.theme.CustomTheme
 import io.github.clientelitle.glowplayer.ui.theme.ThemeCatalog
 import io.github.clientelitle.glowplayer.ui.theme.ThemeCatalogEntry
@@ -46,7 +46,7 @@ internal fun ThemeNameDialog(
     var pickingBase by rememberSaveable { mutableStateOf(false) }
     val trimmed = name.trim()
 
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -59,7 +59,7 @@ internal fun ThemeNameDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (palettes != null) {
-                    GlowPlayerNavRow(
+                    FlowNavRow(
                         title = stringResource(R.string.settings_custom_theme_start_from),
                         supportingText = stringResource(ThemeCatalog.nameRes(base)),
                         leadingIcon = Icons.Outlined.Palette,
@@ -76,9 +76,9 @@ internal fun ThemeNameDialog(
     )
 
     if (pickingBase && palettes != null) {
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.settings_custom_theme_start_from),
-            options = palettes.map { GlowPlayerChoice(it.mode, stringResource(it.nameRes), stringResource(it.descriptionRes)) },
+            options = palettes.map { FlowChoice(it.mode, stringResource(it.nameRes), stringResource(it.descriptionRes)) },
             selected = base,
             onSelect = { base = it },
             onDismiss = { pickingBase = false },
@@ -92,7 +92,7 @@ internal fun DeleteThemeDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_custom_theme_delete_title, name)) },
         text = { Text(stringResource(R.string.settings_custom_theme_delete_body)) },

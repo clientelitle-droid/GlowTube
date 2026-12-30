@@ -32,10 +32,10 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.NotificationsIndex
 
-/** The background feed check, which kinds of alert GlowPlayer may post, and the system channel settings. */
+/** The background feed check, which kinds of alert Flow may post, and the system channel settings. */
 @Composable
 internal fun NotificationSettingsScreen(
     onBack: (() -> Unit)?,
@@ -81,7 +81,7 @@ internal fun NotificationSettingsScreen(
             )
             if (enabled && !backgroundAllowed) {
                 row("notifications.restricted") { shape ->
-                    GlowPlayerNavRow(
+                    FlowNavRow(
                         title = restrictedTitle,
                         supportingText = restrictedBody,
                         leadingIcon = Icons.Outlined.BatteryAlert,

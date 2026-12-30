@@ -34,9 +34,9 @@ import io.mockk.runs
 import io.mockk.unmockkAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -60,7 +60,7 @@ class MusicCollectionViewModelTest {
             every { it.observe(any()) } returns flowOf(null)
             coEvery { it.offline(any()) } returns null
         }
-    private val continuing = MutableStateGlowPlayer<List<ContinueEpisode>>(emptyList())
+    private val continuing = MutableStateFlow<List<ContinueEpisode>>(emptyList())
     private val podcasts =
         mockk<MusicPodcastLibrary>(relaxed = true).also {
             every { it.continueListening } returns continuing
@@ -69,7 +69,7 @@ class MusicCollectionViewModelTest {
     private val downloads =
         mockk<BackgroundDownloadQueuer>(
             relaxed = true,
-        ).also { every { it.batches } returns MutableStateGlowPlayer(emptyMap()) }
+        ).also { every { it.batches } returns MutableStateFlow(emptyMap()) }
 
     /**
      * The ViewModel loads on the app's own pools, so its work can outlive the test. Clearing it
@@ -164,7 +164,7 @@ class MusicCollectionViewModelTest {
         val id = "sync_4f2a"
         coEvery { playlists.getPlaylistEntity(id) } returns entity(id, own = true)
         every { playlists.observePlaylistEntity(id) } returns flowOf(entity(id, own = true))
-        every { playlists.getPlaylistVideosWithAddedAtGlowPlayer(id) } returns flowOf(listOf(video("a"), video("b")))
+        every { playlists.getPlaylistVideosWithAddedAtFlow(id) } returns flowOf(listOf(video("a"), video("b")))
 
         val state = viewModel(id).settled()
 
@@ -179,7 +179,7 @@ class MusicCollectionViewModelTest {
         val id = "PLshow"
         val episodes = listOf("a", "b").map { track(it).copy(isPodcastEpisode = true) }
         coEvery { playlists.getPlaylistEntity(id) } returns entity(id, own = false)
-        every { playlists.getPlaylistVideosWithAddedAtGlowPlayer(id) } returns flowOf(listOf(video("a")))
+        every { playlists.getPlaylistVideosWithAddedAtFlow(id) } returns flowOf(listOf(video("a")))
         coEvery { YouTubeMusicService.fetchPlaylistDetails(id) } returns remote(id, episodes)
         continuing.value =
             listOf(ContinueEpisode(track("x").copy(podcastId = "PLother"), 5), ContinueEpisode(track("b").copy(podcastId = id), 9))
@@ -204,10 +204,10 @@ class MusicCollectionViewModelTest {
     @Test
     fun `your playlist follows edits and removals`() {
         val id = "3f9c"
-        val videos = MutableStateGlowPlayer(listOf(video("a"), video("b")))
+        val videos = MutableStateFlow(listOf(video("a"), video("b")))
         coEvery { playlists.getPlaylistEntity(id) } returns entity(id, own = true)
         every { playlists.observePlaylistEntity(id) } returns flowOf(entity(id, own = true))
-        every { playlists.getPlaylistVideosWithAddedAtGlowPlayer(id) } returns videos
+        every { playlists.getPlaylistVideosWithAddedAtFlow(id) } returns videos
         val viewModel = viewModel(id)
         viewModel.settled()
 
@@ -226,7 +226,7 @@ class MusicCollectionViewModelTest {
     fun `a saved album opens from the saved copy and refreshes it once complete`() {
         val id = "MPREb_album"
         coEvery { playlists.getPlaylistEntity(id) } returns entity(id, own = false)
-        every { playlists.getPlaylistVideosWithAddedAtGlowPlayer(id) } returns flowOf(listOf(video("a")))
+        every { playlists.getPlaylistVideosWithAddedAtFlow(id) } returns flowOf(listOf(video("a")))
         coEvery { YouTubeMusicService.fetchPlaylistDetails(id) } returns remote(id, listOf(track("a"), track("b")))
 
         val viewModel = viewModel(id)
@@ -241,7 +241,7 @@ class MusicCollectionViewModelTest {
     fun `a long saved playlist whose first page changed is refreshed from every page`() {
         val id = "PLsaved"
         coEvery { playlists.getPlaylistEntity(id) } returns entity(id, own = false)
-        every { playlists.getPlaylistVideosWithAddedAtGlowPlayer(id) } returns flowOf(listOf(video("a")))
+        every { playlists.getPlaylistVideosWithAddedAtFlow(id) } returns flowOf(listOf(video("a")))
         coEvery { YouTubeMusicService.fetchPlaylistDetails(id) } returns remote(id, listOf(track("z")), continuation = "next")
         coEvery { YouTubeMusicService.fetchPlaylistContinuation(id, "next") } returns (listOf(track("b")) to null)
 
@@ -255,7 +255,7 @@ class MusicCollectionViewModelTest {
     fun `a long saved playlist whose first page is unchanged loads no further pages`() {
         val id = "PLsaved"
         coEvery { playlists.getPlaylistEntity(id) } returns entity(id, own = false)
-        every { playlists.getPlaylistVideosWithAddedAtGlowPlayer(id) } returns flowOf(listOf(video("a"), video("b")))
+        every { playlists.getPlaylistVideosWithAddedAtFlow(id) } returns flowOf(listOf(video("a"), video("b")))
         coEvery { YouTubeMusicService.fetchPlaylistDetails(id) } returns remote(id, listOf(track("a")), continuation = "next")
 
         val viewModel = viewModel(id)
@@ -270,7 +270,7 @@ class MusicCollectionViewModelTest {
     fun `a saved playlist stored without its songs gets them on the next open`() {
         val id = "PLsaved"
         coEvery { playlists.getPlaylistEntity(id) } returns entity(id, own = false)
-        every { playlists.getPlaylistVideosWithAddedAtGlowPlayer(id) } returns flowOf(emptyList())
+        every { playlists.getPlaylistVideosWithAddedAtFlow(id) } returns flowOf(emptyList())
         coEvery { YouTubeMusicService.fetchPlaylistDetails(id) } returns remote(id, listOf(track("a"), track("b")))
 
         viewModel(id)
@@ -282,7 +282,7 @@ class MusicCollectionViewModelTest {
     fun `scrolling a saved playlist to its end refreshes the saved copy`() {
         val id = "PLsaved"
         coEvery { playlists.getPlaylistEntity(id) } returns entity(id, own = false)
-        every { playlists.getPlaylistVideosWithAddedAtGlowPlayer(id) } returns flowOf(listOf(video("a")))
+        every { playlists.getPlaylistVideosWithAddedAtFlow(id) } returns flowOf(listOf(video("a")))
         coEvery { playlists.getPlaylistVideoIds(id) } returns listOf("a")
         coEvery { syncState.syncedAt(id) } returns System.currentTimeMillis()
         coEvery { YouTubeMusicService.fetchPlaylistDetails(id) } returns remote(id, listOf(track("a")), continuation = "next")
@@ -349,7 +349,7 @@ class MusicCollectionViewModelTest {
                 LikedVideoInfo("b", "B", "t", "Artist", likedAt = 2L, isMusic = true),
                 LikedVideoInfo("a", "A", "t", "Artist", likedAt = 1L, isMusic = true),
             )
-        every { likes.getLikedMusicGlowPlayer() } returns flowOf(liked)
+        every { likes.getLikedMusicFlow() } returns flowOf(liked)
         every { musicLibrary.favorites } returns flowOf(emptyList())
         coEvery { likedMedia.unlike(setOf("a")) } returns liked.takeLast(1)
         val viewModel = viewModel(PlaylistRepository.LIKED_MUSIC_ID)
@@ -369,7 +369,7 @@ class MusicCollectionViewModelTest {
         val entry = PlaylistVideoCrossRef(playlistId = id, videoId = "a", position = 4L, addedAt = 9L)
         coEvery { playlists.getPlaylistEntity(id) } returns entity(id, own = true)
         every { playlists.observePlaylistEntity(id) } returns flowOf(entity(id, own = true))
-        every { playlists.getPlaylistVideosWithAddedAtGlowPlayer(id) } returns flowOf(listOf(video("a")))
+        every { playlists.getPlaylistVideosWithAddedAtFlow(id) } returns flowOf(listOf(video("a")))
         coEvery { playlists.takeVideosFromPlaylist(id, setOf("a")) } returns listOf(entry)
         val viewModel = viewModel(id)
         viewModel.settled()
@@ -383,10 +383,10 @@ class MusicCollectionViewModelTest {
     @Test
     fun `deleting your playlist closes the page instead of showing an error`() {
         val id = "3f9c"
-        val entity = MutableStateGlowPlayer<PlaylistEntity?>(entity(id, own = true))
+        val entity = MutableStateFlow<PlaylistEntity?>(entity(id, own = true))
         coEvery { playlists.getPlaylistEntity(id) } returns entity(id, own = true)
         every { playlists.observePlaylistEntity(id) } returns entity
-        every { playlists.getPlaylistVideosWithAddedAtGlowPlayer(id) } returns flowOf(listOf(video("a")))
+        every { playlists.getPlaylistVideosWithAddedAtFlow(id) } returns flowOf(listOf(video("a")))
         val viewModel = viewModel(id)
         viewModel.settled()
 
@@ -446,7 +446,7 @@ class MusicCollectionViewModelTest {
         val id = "3f9c"
         coEvery { playlists.getPlaylistEntity(id) } returns entity(id, own = true)
         every { playlists.observePlaylistEntity(id) } returns flowOf(entity(id, own = true))
-        every { playlists.getPlaylistVideosWithAddedAtGlowPlayer(id) } returns flowOf(listOf(video("a"), video("b")))
+        every { playlists.getPlaylistVideosWithAddedAtFlow(id) } returns flowOf(listOf(video("a"), video("b")))
         coEvery { playlists.createPlaylist(any(), any(), any(), any(), any()) } just runs
         coEvery { playlists.addVideosToPlaylist(any(), any()) } returns 2
         coEvery { playlists.getPlaylistInfo(any()) } answers {

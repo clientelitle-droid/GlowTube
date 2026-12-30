@@ -11,7 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -28,9 +28,9 @@ import io.github.clientelitle.glowplayer.ui.screens.player.state.PlayerScreenSta
 import io.github.clientelitle.glowplayer.ui.screens.player.state.PlayerSheet
 import io.github.clientelitle.glowplayer.ui.screens.player.state.VideoPlayerUiState
 import io.github.clientelitle.glowplayer.ui.screens.player.state.expandsOnLoad
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 
 /** How far a collapse has to move the video before the full controls hand over. */
 private const val CONTROLS_HANDOFF_FRACTION = 0.01f
@@ -108,13 +108,13 @@ internal fun AutoplayCommentsHoldEffect(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(viewModel, lifecycle) {
         combine(
-            lifecycle.currentStateGlowPlayer,
-            snapshotGlowPlayer { screenState.activeSheet.let { it is PlayerSheet.Comments || it == PlayerSheet.MoreVideos } },
+            lifecycle.currentStateFlow,
+            snapshotFlow { screenState.activeSheet.let { it is PlayerSheet.Comments || it == PlayerSheet.MoreVideos } },
         ) { state, browsing -> browsing && state.isAtLeast(Lifecycle.State.RESUMED) }
             .collect(viewModel::setAutoplayHold)
     }
     LaunchedEffect(viewModel, lifecycle) {
-        combine(lifecycle.currentStateGlowPlayer, snapshotGlowPlayer { screenState.writingComment }) { state, writing ->
+        combine(lifecycle.currentStateFlow, snapshotFlow { screenState.writingComment }) { state, writing ->
             writing && state.isAtLeast(Lifecycle.State.RESUMED)
         }.distinctUntilChanged().collect(viewModel::setWritingHold)
     }
@@ -142,8 +142,8 @@ internal fun LiveChatVisibilityEffect(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(viewModel, layoutMode, lifecycle) {
         combine(
-            lifecycle.currentStateGlowPlayer,
-            snapshotGlowPlayer {
+            lifecycle.currentStateFlow,
+            snapshotFlow {
                 screenState.activeSheet is PlayerSheet.LiveChat ||
                     (
                         layoutMode == PlayerLayoutMode.WIDE &&
@@ -213,7 +213,7 @@ internal fun OpenInFullscreenEffect(
         if (requestedVideoId == null || requestedVideoId != videoId) return@LaunchedEffect
         var wasExpanded = false
         val expanded =
-            snapshotGlowPlayer {
+            snapshotFlow {
                 val isExpanded = playerSheetState.currentValue == PlayerSheetValue.Expanded
                 val opened = playerSheetState.isSettled && playerSheetState.openOrigin == null
                 isExpanded to (isExpanded && opened && currentIsVideoShapeKnown())
@@ -314,7 +314,7 @@ internal fun rememberExpandedSurfacesMounted(
 ): State<Boolean> {
     val expandedSurfacesMounted = remember { mutableStateOf(!isMinimized) }
     LaunchedEffect(playerSheetState) {
-        snapshotGlowPlayer {
+        snapshotFlow {
             when {
                 !playerSheetState.isSettled -> null
                 playerSheetState.fraction > EXPANDED_SURFACES_UNMOUNT_FRACTION -> false

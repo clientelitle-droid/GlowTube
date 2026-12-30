@@ -8,15 +8,15 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.data.community.PostCommentsLoader
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionPost
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionPostsPagingSource
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionPostsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.filterNotNull
-import kotlinx.coroutines.glowplayer.flatMapLatest
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import javax.inject.Inject
 
 /** Which subscriptions the Posts view reads: a group's channels, or every one when [channelIds] is null. */
@@ -31,13 +31,13 @@ class SubscriptionPostsViewModel
     @Inject
     constructor(
         private val repository: SubscriptionPostsRepository,
-        private val neuroEngine: GlowPlayerNeuroEngine,
+        private val neuroEngine: FlowNeuroEngine,
     ) : ViewModel() {
-        private val scope = MutableStateGlowPlayer<PostsScope?>(null)
+        private val scope = MutableStateFlow<PostsScope?>(null)
 
         val postComments = PostCommentsLoader(viewModelScope)
 
-        val posts: GlowPlayer<PagingData<SubscriptionPost>> =
+        val posts: Flow<PagingData<SubscriptionPost>> =
             scope
                 .filterNotNull()
                 .flatMapLatest { postsScope ->

@@ -6,9 +6,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.local.safePreferencesDataStore
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -37,7 +37,7 @@ class FavouriteArtistsStore
         private val key = stringPreferencesKey("artists")
         private val json = Json { ignoreUnknownKeys = true }
 
-        val artists: GlowPlayer<List<FavouriteArtist>> = context.favouriteArtistsDataStore.data.map { decode(it[key]) }
+        val artists: Flow<List<FavouriteArtist>> = context.favouriteArtistsDataStore.data.map { decode(it[key]) }
 
         suspend fun setFavourite(
             artist: FavouriteArtist,

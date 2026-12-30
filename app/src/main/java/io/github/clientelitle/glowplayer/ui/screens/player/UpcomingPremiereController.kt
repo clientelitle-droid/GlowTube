@@ -15,13 +15,13 @@ import io.github.clientelitle.glowplayer.ui.screens.player.state.UpcomingPremier
 import io.github.clientelitle.glowplayer.ui.screens.player.state.VideoPlayerUiState
 import io.github.clientelitle.glowplayer.ui.screens.player.state.applyCachedUpcoming
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.launchIn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onEach
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
  */
 internal class UpcomingPremiereController(
     private val context: Context,
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     private val playerPreferences: PlayerPreferences,
     private val probe: UpcomingPremiereProbe,
     private val scope: CoroutineScope,

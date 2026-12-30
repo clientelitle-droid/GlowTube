@@ -24,7 +24,7 @@ internal object KizzyGatewayProtocol {
                         buildJsonObject {
                             put("os", "Android")
                             put("browser", "Discord Android")
-                            put("device", "GlowPlayer")
+                            put("device", "Flow")
                         },
                     )
                 },

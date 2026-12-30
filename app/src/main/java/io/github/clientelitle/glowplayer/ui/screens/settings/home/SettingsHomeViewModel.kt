@@ -11,19 +11,19 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.BuildConfig
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerPersona
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowPersona
 import io.github.clientelitle.glowplayer.data.update.AppRelease
 import io.github.clientelitle.glowplayer.data.update.UpdateRepository
-import io.github.clientelitle.glowplayer.player.DeepGlowPlayerManager
-import io.github.clientelitle.glowplayer.ui.components.shared.DeepGlowPlayerState
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import io.github.clientelitle.glowplayer.player.DeepFlowManager
+import io.github.clientelitle.glowplayer.ui.components.shared.DeepFlowState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -60,24 +60,24 @@ class SettingsHomeViewModel
             savedState[KEY_QUERY] = value
         }
 
-        val deepGlowPlayer: StateGlowPlayer<DeepGlowPlayerState> =
+        val deepFlow: StateFlow<DeepFlowState> =
             combine(
-                playerPreferences.deepGlowPlayerActive,
-                playerPreferences.deepGlowPlayerActivatedAt,
-                playerPreferences.deepGlowPlayerExpireHours,
-                playerPreferences.deepGlowPlayerSaveToHistory,
-                playerPreferences.deepGlowPlayerScrobble,
+                playerPreferences.deepFlowActive,
+                playerPreferences.deepFlowActivatedAt,
+                playerPreferences.deepFlowExpireHours,
+                playerPreferences.deepFlowSaveToHistory,
+                playerPreferences.deepFlowScrobble,
             ) { active, activatedAt, expireHours, saveToHistory, scrobble ->
-                DeepGlowPlayerState(active, activatedAt, expireHours, saveToHistory, scrobble)
-            }.combine(playerPreferences.deepGlowPlayerOnSearch) { state, onSearch ->
+                DeepFlowState(active, activatedAt, expireHours, saveToHistory, scrobble)
+            }.combine(playerPreferences.deepFlowOnSearch) { state, onSearch ->
                 state.copy(showOnSearch = onSearch)
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DeepGlowPlayerState())
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DeepFlowState())
 
-        private val _persona = MutableStateGlowPlayer<GlowPlayerPersona?>(null)
-        val persona: StateGlowPlayer<GlowPlayerPersona?> = _persona.asStateGlowPlayer()
+        private val _persona = MutableStateFlow<FlowPersona?>(null)
+        val persona: StateFlow<FlowPersona?> = _persona.asStateFlow()
 
-        private val _updateCheck = MutableStateGlowPlayer<UpdateCheckState>(UpdateCheckState.Idle)
-        val updateCheck: StateGlowPlayer<UpdateCheckState> = _updateCheck.asStateGlowPlayer()
+        private val _updateCheck = MutableStateFlow<UpdateCheckState>(UpdateCheckState.Idle)
+        val updateCheck: StateFlow<UpdateCheckState> = _updateCheck.asStateFlow()
 
         init {
             refreshPersona()
@@ -86,28 +86,28 @@ class SettingsHomeViewModel
         /** Re-reads the persona; the engine exposes no stream, so the list refreshes it when shown. */
         fun refreshPersona() {
             viewModelScope.launch {
-                _persona.value = runCatching { GlowPlayerNeuroEngine.getPersona(GlowPlayerNeuroEngine.getBrainSnapshot()) }.getOrNull()
+                _persona.value = runCatching { FlowNeuroEngine.getPersona(FlowNeuroEngine.getBrainSnapshot()) }.getOrNull()
             }
         }
 
-        fun setDeepGlowPlayerEnabled(enabled: Boolean) {
-            viewModelScope.launch { DeepGlowPlayerManager.setEnabled(context, enabled) }
+        fun setDeepFlowEnabled(enabled: Boolean) {
+            viewModelScope.launch { DeepFlowManager.setEnabled(context, enabled) }
         }
 
-        fun setDeepGlowPlayerExpireHours(hours: Int) {
-            viewModelScope.launch { playerPreferences.setDeepGlowPlayerExpireHours(hours) }
+        fun setDeepFlowExpireHours(hours: Int) {
+            viewModelScope.launch { playerPreferences.setDeepFlowExpireHours(hours) }
         }
 
-        fun setDeepGlowPlayerSaveToHistory(enabled: Boolean) {
-            viewModelScope.launch { playerPreferences.setDeepGlowPlayerSaveToHistory(enabled) }
+        fun setDeepFlowSaveToHistory(enabled: Boolean) {
+            viewModelScope.launch { playerPreferences.setDeepFlowSaveToHistory(enabled) }
         }
 
-        fun setDeepGlowPlayerScrobble(enabled: Boolean) {
-            viewModelScope.launch { playerPreferences.setDeepGlowPlayerScrobble(enabled) }
+        fun setDeepFlowScrobble(enabled: Boolean) {
+            viewModelScope.launch { playerPreferences.setDeepFlowScrobble(enabled) }
         }
 
-        fun setDeepGlowPlayerOnSearch(enabled: Boolean) {
-            viewModelScope.launch { playerPreferences.setDeepGlowPlayerOnSearch(enabled) }
+        fun setDeepFlowOnSearch(enabled: Boolean) {
+            viewModelScope.launch { playerPreferences.setDeepFlowOnSearch(enabled) }
         }
 
         fun checkForUpdates() {

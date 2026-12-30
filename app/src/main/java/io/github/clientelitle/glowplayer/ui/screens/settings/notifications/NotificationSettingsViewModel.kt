@@ -8,9 +8,9 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.notification.BackgroundWorkPolicy
 import io.github.clientelitle.glowplayer.notification.SubscriptionCheckWorker
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
 @HiltViewModel
@@ -31,8 +31,8 @@ class NotificationSettingsViewModel
         val inboxSource = preferences.inboxSource.asState(InboxSource.ALL)
         val intervalMinutes = preferences.subscriptionCheckIntervalMinutes.asState(DEFAULT_INTERVAL_MINUTES)
 
-        private val _backgroundAllowed = MutableStateGlowPlayer(BackgroundWorkPolicy.isBackgroundWorkUnrestricted(context))
-        val backgroundAllowed: StateGlowPlayer<Boolean> = _backgroundAllowed.asStateGlowPlayer()
+        private val _backgroundAllowed = MutableStateFlow(BackgroundWorkPolicy.isBackgroundWorkUnrestricted(context))
+        val backgroundAllowed: StateFlow<Boolean> = _backgroundAllowed.asStateFlow()
 
         /** Re-reads the battery exemption; a newly granted one runs the check the restriction held back. */
         fun refreshBackgroundWork() {

@@ -6,14 +6,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.notes.Note
 import io.github.clientelitle.glowplayer.data.notes.NotesRepository
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onEach
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -34,14 +34,14 @@ internal class NotesViewModel
         private val playerPreferences: PlayerPreferences,
         private val backfill: NoteBackfill,
     ) : ViewModel() {
-        private val query = MutableStateGlowPlayer("")
-        private val filter = MutableStateGlowPlayer(NotesFilter.All)
+        private val query = MutableStateFlow("")
+        private val filter = MutableStateFlow(NotesFilter.All)
         private val sort = playerPreferences.notesSort.map(NotesSort::fromName).distinctUntilChanged()
 
         private val notes =
             notesRepository.observeAll().onEach { list -> viewModelScope.launch { backfill.fill(list) } }
 
-        val uiState: StateGlowPlayer<NotesUiState> =
+        val uiState: StateFlow<NotesUiState> =
             combine(notes, query, filter, sort) { all, query, filter, sort ->
                 NotesUiState(all = all, visible = all.visibleNotes(query, filter, sort), query = query, filter = filter, sort = sort)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS), NotesUiState())

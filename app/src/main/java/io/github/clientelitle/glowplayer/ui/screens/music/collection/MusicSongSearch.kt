@@ -7,9 +7,9 @@ import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 private const val TYPING_PAUSE_MS = 350L
@@ -29,8 +29,8 @@ data class SongSearchState(
 class MusicSongSearch(
     private val scope: CoroutineScope,
 ) {
-    private val _state = MutableStateGlowPlayer(SongSearchState())
-    val state: StateGlowPlayer<SongSearchState> = _state.asStateGlowPlayer()
+    private val _state = MutableStateFlow(SongSearchState())
+    val state: StateFlow<SongSearchState> = _state.asStateFlow()
     private var job: Job? = null
 
     fun search(query: String) {

@@ -27,10 +27,10 @@ import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.notice
 import io.github.clientelitle.glowplayer.ui.components.settings.option
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.QualityIndex
 
 private val TabsBottomPadding = 8.dp
@@ -71,9 +71,9 @@ internal fun QualitySettingsScreen(
 
     val tabs =
         listOf(
-            GlowPlayerToggleOption(SettingsTabs.QUALITY_VIDEO, stringResource(R.string.settings_quality_tab_video), Icons.Outlined.SmartDisplay),
-            GlowPlayerToggleOption(SettingsTabs.QUALITY_SHORTS, stringResource(R.string.settings_quality_tab_shorts), Icons.Outlined.Slideshow),
-            GlowPlayerToggleOption(SettingsTabs.QUALITY_MUSIC, stringResource(R.string.settings_quality_tab_music), Icons.Outlined.MusicNote),
+            FlowToggleOption(SettingsTabs.QUALITY_VIDEO, stringResource(R.string.settings_quality_tab_video), Icons.Outlined.SmartDisplay),
+            FlowToggleOption(SettingsTabs.QUALITY_SHORTS, stringResource(R.string.settings_quality_tab_shorts), Icons.Outlined.Slideshow),
+            FlowToggleOption(SettingsTabs.QUALITY_MUSIC, stringResource(R.string.settings_quality_tab_music), Icons.Outlined.MusicNote),
         )
     val videoWifiLabel = stringResource(videoQualityLabel(videoWifi))
     val videoMobileLabel = stringResource(videoQualityLabel(videoMobile))
@@ -92,7 +92,7 @@ internal fun QualitySettingsScreen(
         onBack = onBack,
         highlight = highlight,
         header = {
-            GlowPlayerConnectedToggleGroup(
+            FlowConnectedToggleGroup(
                 options = tabs,
                 selected = selectedTab,
                 onSelected = { selectedTab = it },
@@ -237,9 +237,9 @@ private fun QualityPickerDialog(
         options: List<VideoQuality>,
         selected: VideoQuality,
         onSelect: (VideoQuality) -> Unit,
-    ) = GlowPlayerChoiceDialog(
+    ) = FlowChoiceDialog(
         title = stringResource(title),
-        options = options.map { GlowPlayerChoice(it, stringResource(videoQualityLabel(it))) },
+        options = options.map { FlowChoice(it, stringResource(videoQualityLabel(it))) },
         selected = selected,
         onSelect = onSelect,
         onDismiss = onDismiss,
@@ -250,11 +250,11 @@ private fun QualityPickerDialog(
         title: Int,
         selected: ThumbnailQuality,
         onSelect: (ThumbnailQuality) -> Unit,
-    ) = GlowPlayerChoiceDialog(
+    ) = FlowChoiceDialog(
         title = stringResource(title),
         options =
             ThumbnailQualities.map {
-                GlowPlayerChoice(it, stringResource(thumbnailQualityLabel(it)), stringResource(thumbnailQualityDescription(it)))
+                FlowChoice(it, stringResource(thumbnailQualityLabel(it)), stringResource(thumbnailQualityDescription(it)))
             },
         selected = selected,
         onSelect = onSelect,
@@ -287,12 +287,12 @@ private fun QualityPickerDialog(
         }
 
         QualityPicker.AUDIO -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_quality_video_audio),
                 description = stringResource(R.string.settings_quality_video_audio_body),
                 options =
                     MusicQualities.map { quality ->
-                        GlowPlayerChoice(
+                        FlowChoice(
                             quality,
                             stringResource(musicQualityLabel(quality)),
                             if (quality == MusicAudioQuality.AUTO) stringResource(R.string.settings_music_quality_auto_summary) else null,
@@ -306,12 +306,12 @@ private fun QualityPickerDialog(
 
         QualityPicker.CODEC -> {
             val autoDescription = stringResource(R.string.player_settings_video_codec_auto_desc)
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_video_codec_dialog_title),
                 description = stringResource(R.string.player_settings_video_codec_dialog_body),
                 options =
                     codecChoices(state.hardwareAv1, state.codec).map {
-                        GlowPlayerChoice(it, codecLabel(it), autoDescription.takeIf { _ -> it == VideoCodec.AUTO })
+                        FlowChoice(it, codecLabel(it), autoDescription.takeIf { _ -> it == VideoCodec.AUTO })
                     },
                 selected = state.codec,
                 onSelect = viewModel::setCodec,
@@ -321,12 +321,12 @@ private fun QualityPickerDialog(
 
         QualityPicker.FALLBACK_CODEC -> {
             val autoDescription = stringResource(R.string.player_settings_video_codec_fallback_auto_desc)
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_settings_video_codec_fallback),
                 description = stringResource(R.string.player_settings_video_codec_fallback_dialog_body),
                 options =
                     fallbackCodecs(state.codec, codecChoices(state.hardwareAv1, state.fallbackCodec)).map {
-                        GlowPlayerChoice(
+                        FlowChoice(
                             it,
                             codecLabel(it),
                             autoDescription.takeIf { _ ->

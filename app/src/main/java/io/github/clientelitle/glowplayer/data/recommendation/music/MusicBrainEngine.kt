@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation.music
@@ -69,14 +69,14 @@ class MusicBrainEngine
         private var ledger = MusicStatsLedger()
         private var isInitialized = false
 
-        private val _hiddenArtists = kotlinx.coroutines.glowplayer.MutableStateGlowPlayer<Set<String>>(emptySet())
+        private val _hiddenArtists = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
 
         /**
          * Blocked + dislike-cooldown artists in every matchable key form, kept
          * current across feedback, unblock, import and sync. Shelf composers
          * combine this so feedback removes an artist from every section at once.
          */
-        val hiddenArtists: kotlinx.coroutines.glowplayer.StateGlowPlayer<Set<String>> = _hiddenArtists
+        val hiddenArtists: kotlinx.coroutines.flow.StateFlow<Set<String>> = _hiddenArtists
 
         /** Must run with the mutex held (or during single-threaded init). */
         private fun refreshHiddenArtistsLocked() {
@@ -120,7 +120,7 @@ class MusicBrainEngine
         ) {
             if (track.videoId.isBlank()) return
             val pct = playedFraction.coerceIn(0.0, 1.0)
-            if (playerPreferences.isDeepGlowPlayerCurrentlyActive()) return
+            if (playerPreferences.isDeepFlowCurrentlyActive()) return
             if (LocalMediaIds.isLocal(track.videoId)) {
                 recordLocalListen(track, pct, playedMs)
                 return
@@ -241,7 +241,7 @@ class MusicBrainEngine
         /** An explicit like counts as a full play regardless of progress and floors the score at 0.8. */
         suspend fun onExplicitLike(track: MusicTrack) {
             if (track.videoId.isBlank() || LocalMediaIds.isLocal(track.videoId)) return
-            if (playerPreferences.isDeepGlowPlayerCurrentlyActive()) return
+            if (playerPreferences.isDeepFlowCurrentlyActive()) return
             ensureInitialized()
 
             val signal = track.toMusicSignal(0.0).copy(isExplicitLike = true)

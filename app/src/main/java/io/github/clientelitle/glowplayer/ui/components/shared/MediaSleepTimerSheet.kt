@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.player.SleepTimerManager
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerBottomSheet
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerBottomSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowBottomSheetState
 import io.github.clientelitle.glowplayer.ui.utils.flowWindowDpSize
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -182,7 +182,7 @@ fun MediaSleepTimerSheet(
     }
 
     if (asBottomSheet) {
-        GlowPlayerSleepTimerBottomSheet(
+        FlowSleepTimerBottomSheet(
             onDismiss = onDismiss,
             expandedHeight = expandedHeight,
             collapsedHeight = collapsedHeight,
@@ -235,7 +235,7 @@ private fun ColumnScope.SleepTimerColumn(
 }
 
 @Composable
-private fun GlowPlayerSleepTimerBottomSheet(
+private fun FlowSleepTimerBottomSheet(
     onDismiss: () -> Unit,
     expandedHeight: Dp?,
     collapsedHeight: Dp,
@@ -245,8 +245,8 @@ private fun GlowPlayerSleepTimerBottomSheet(
     body: @Composable (Modifier) -> Unit,
     actions: @Composable (Modifier) -> Unit,
 ) {
-    val sheetState = rememberGlowPlayerBottomSheetState()
-    GlowPlayerBottomSheet(
+    val sheetState = rememberFlowBottomSheetState()
+    FlowBottomSheet(
         onDismiss = onDismiss,
         modifier = modifier,
         state = sheetState,
@@ -259,7 +259,7 @@ private fun GlowPlayerSleepTimerBottomSheet(
         containerColor = MaterialTheme.colorScheme.surface,
         onProgressChange = onSheetProgressChange,
         header = { dragModifier ->
-            GlowPlayerSheetHeader(
+            FlowSheetHeader(
                 inSidePane = !enableVerticalDismiss,
                 title = stringResource(R.string.sleep_timer),
                 onClose = { sheetState.dismiss() },

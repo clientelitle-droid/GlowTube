@@ -6,7 +6,7 @@ import io.github.clientelitle.glowplayer.auth.account.accountKey
 import io.github.clientelitle.glowplayer.auth.signing.CallPurpose
 import io.github.clientelitle.glowplayer.data.local.ChannelSubscription
 import io.github.clientelitle.glowplayer.data.local.SubscriptionRepository
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.add
@@ -16,9 +16,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Brings GlowPlayer's follows in step with the account's, both ways, as [planSubscriptionSync] lays out: follows made in
- * YouTube's apps are added, ones dropped there are dropped, and a drop made in GlowPlayer that never reached the account is
- * sent again. A follow of an official artist channel is a music follow, under GlowPlayer's Music subscriptions. Only a complete read is acted on, and only while the account page's sync switch is on.
+ * Brings Flow's follows in step with the account's, both ways, as [planSubscriptionSync] lays out: follows made in
+ * YouTube's apps are added, ones dropped there are dropped, and a drop made in Flow that never reached the account is
+ * sent again. A follow of an official artist channel is a music follow, under Flow's Music subscriptions. Only a complete read is acted on, and only while the account page's sync switch is on.
  */
 @Singleton
 class SubscriptionSync
@@ -83,7 +83,7 @@ class SubscriptionSync
         }
     }
 
-/** Follows of the official artist channels [artists] that GlowPlayer still keeps under videos, as music ones. */
+/** Follows of the official artist channels [artists] that Flow still keeps under videos, as music ones. */
 internal fun artistsUnderVideos(
     follows: List<ChannelSubscription>,
     artists: Set<String>,

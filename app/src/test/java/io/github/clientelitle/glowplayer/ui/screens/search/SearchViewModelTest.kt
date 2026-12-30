@@ -15,7 +15,7 @@ import io.github.clientelitle.glowplayer.data.local.SearchHistoryRepository
 import io.github.clientelitle.glowplayer.data.local.SearchHistoryScope
 import io.github.clientelitle.glowplayer.data.local.SortType
 import io.github.clientelitle.glowplayer.data.local.UploadDate
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.search.SearchSuggestionsRepository
 import io.github.clientelitle.glowplayer.data.shorts.ShortsContentFilter
 import io.github.clientelitle.glowplayer.data.shorts.queue.ShortsQueueHandoff
@@ -31,7 +31,7 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -48,12 +48,12 @@ class SearchViewModelTest {
     private val history: SearchHistoryRepository = mockk(relaxed = true)
     private val preferences: PlayerPreferences = mockk(relaxed = true)
 
-    private var deepGlowPlayer = false
+    private var deepFlow = false
     private val privacyGate =
         PrivacyGate(
-            deepGlowPlayerActive = { deepGlowPlayer },
+            deepFlowActive = { deepFlow },
             watchHistoryPaused = { false },
-            scrobbleDuringDeepGlowPlayer = { false },
+            scrobbleDuringDeepFlow = { false },
         )
 
     private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()) =
@@ -78,8 +78,8 @@ class SearchViewModelTest {
         Dispatchers.setMain(testDispatcher)
         // A real engine built on the mocked context reads DataStore on its own scope and fails there,
         // which surfaces as an uncaught exception in whichever runTest comes next.
-        mockkObject(GlowPlayerNeuroEngine.Companion)
-        coEvery { GlowPlayerNeuroEngine.onSearchQuery(any(), any()) } just runs
+        mockkObject(FlowNeuroEngine.Companion)
+        coEvery { FlowNeuroEngine.onSearchQuery(any(), any()) } just runs
     }
 
     @After
@@ -131,9 +131,9 @@ class SearchViewModelTest {
         }
 
     @Test
-    fun `Deep GlowPlayer keeps a submitted search and its filter changes out of history`() =
+    fun `Deep Flow keeps a submitted search and its filter changes out of history`() =
         runTest(testDispatcher) {
-            deepGlowPlayer = true
+            deepFlow = true
             val viewModel = viewModel()
             viewModel.submit("world news", SearchFilter.DEFAULT)
             viewModel.updateFilters(SearchFilter(uploadDate = UploadDate.TODAY))

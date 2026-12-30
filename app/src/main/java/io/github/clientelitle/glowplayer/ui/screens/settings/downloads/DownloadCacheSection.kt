@@ -5,7 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,9 +44,9 @@ import io.github.clientelitle.glowplayer.data.local.MediaCacheSizes
 import io.github.clientelitle.glowplayer.data.repository.MediaCacheType
 import io.github.clientelitle.glowplayer.data.repository.MediaCacheUsage
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsListScope
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DownloadsIndex
 
 private val UsageSpacing = 8.dp
@@ -120,15 +120,15 @@ internal fun DownloadCacheLimitDialog(
         return
     }
     val customChoice =
-        GlowPlayerChoice(
+        FlowChoice(
             CUSTOM_CHOICE,
             stringResource(R.string.cache_size_custom),
             custom?.let { cacheSizeText(it) },
         )
-    GlowPlayerChoiceDialog(
+    FlowChoiceDialog(
         title = title,
         description = stringResource(R.string.cache_size_applies_on_restart),
-        options = presets.map { GlowPlayerChoice(it, cacheSizeText(it, artwork)) } + listOfNotNull(customChoice.takeUnless { artwork }),
+        options = presets.map { FlowChoice(it, cacheSizeText(it, artwork)) } + listOfNotNull(customChoice.takeUnless { artwork }),
         selected = if (custom != null && !artwork) CUSTOM_CHOICE else selected,
         onSelect = { if (it == CUSTOM_CHOICE) typingCustom = true else viewModel.setLimit(type, it) },
         onDismiss = { if (!typingCustom) onDismiss() },
@@ -194,7 +194,7 @@ private fun CacheBar(usage: MediaCacheUsage?) {
 @Composable
 private fun CacheLegend(usage: MediaCacheUsage) {
     val context = LocalContext.current
-    GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(LegendRowSpacing)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(LegendRowSpacing)) {
         MeteredTypes.forEach { type ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LegendSpacing)) {
                 Box(
@@ -253,7 +253,7 @@ private fun CacheRow(
         TextButton(onClick = { viewModel.clear(type) }) { Text(stringResource(R.string.clear)) }
     }
     if (onClick != null) {
-        GlowPlayerNavRow(
+        FlowNavRow(
             title = stringResource(type.title()),
             supportingText = summary,
             onClick = onClick,

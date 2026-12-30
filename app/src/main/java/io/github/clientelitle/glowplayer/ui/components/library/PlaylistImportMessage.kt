@@ -4,7 +4,7 @@ import android.content.Context
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.playlist.PlaylistImport
 
-/** What to tell the viewer after an import, from the Playlists screen or a file opened in GlowPlayer. */
+/** What to tell the viewer after an import, from the Playlists screen or a file opened in Flow. */
 internal fun PlaylistImport.message(context: Context): String =
     when (this) {
         is PlaylistImport.Imported -> {

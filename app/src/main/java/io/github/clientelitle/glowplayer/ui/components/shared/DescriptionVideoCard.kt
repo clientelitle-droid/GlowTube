@@ -49,7 +49,7 @@ internal fun DescriptionVideoCard(
                     text = card.title,
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = stringResource(R.string.description_video_card_source),

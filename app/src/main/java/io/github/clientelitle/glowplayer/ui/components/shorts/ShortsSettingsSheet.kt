@@ -32,17 +32,17 @@ import io.github.clientelitle.glowplayer.player.shorts.ShortsCaptionState
 import io.github.clientelitle.glowplayer.player.shorts.ShortsPlayerPool
 import io.github.clientelitle.glowplayer.player.state.SubtitleOption
 import io.github.clientelitle.glowplayer.player.stream.VideoCodecUtils
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerBottomSheet
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaAudioTrackRow
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPlaybackSpeedPicker
 import io.github.clientelitle.glowplayer.ui.components.shared.audioTrackBitrateLabel
 import io.github.clientelitle.glowplayer.ui.components.shared.audioTrackFallbackLabel
 import io.github.clientelitle.glowplayer.ui.components.shared.defaultSheetExpandedHeight
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerBottomSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowBottomSheetState
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.settings.PlayerSettingsQualityPage
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.settings.PlayerSettingsSubtitlesPage
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.subtitle.SubtitleCustomizer
@@ -77,7 +77,7 @@ internal fun ShortsSettingsSheet(
     onSheetProgressChange: (Float) -> Unit = {},
     bottomContentPadding: Dp = 0.dp,
 ) {
-    val sheetState = rememberGlowPlayerBottomSheetState()
+    val sheetState = rememberFlowBottomSheetState()
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
     val pageIndex = state.targetIndex
@@ -143,7 +143,7 @@ internal fun ShortsSettingsSheet(
         withStreams { state.availableAudioTracks = viewModel.availableAudioTracks(short.id) }
     }
 
-    GlowPlayerBottomSheet(
+    FlowBottomSheet(
         onDismiss = onDismiss,
         state = sheetState,
         expandedHeight = expandedHeight ?: defaultSheetExpandedHeight(),
@@ -153,7 +153,7 @@ internal fun ShortsSettingsSheet(
         onBack = backPage?.let { page -> { state.page = page } },
         onProgressChange = onSheetProgressChange,
         header = { dragModifier ->
-            GlowPlayerSheetHeader(
+            FlowSheetHeader(
                 title = title,
                 onClose = { sheetState.dismiss() },
                 modifier = dragModifier,
@@ -333,7 +333,7 @@ private fun ShortsAudioPage(
         )
         return
     }
-    GlowPlayerRowGroup {
+    FlowRowGroup {
         tracks.forEachIndexed { index, track ->
             MediaAudioTrackRow(
                 label = track.label.ifBlank { audioTrackFallbackLabel(index) },
@@ -356,7 +356,7 @@ private fun SheetLoading() {
                 .padding(LoadingPadding),
         contentAlignment = Alignment.Center,
     ) {
-        GlowPlayerSpinner()
+        FlowSpinner()
     }
 }
 

@@ -22,15 +22,15 @@ import io.github.clientelitle.glowplayer.auth.playlists.MoveReport
 import io.github.clientelitle.glowplayer.auth.playlists.PlaylistMoveOffer
 import io.github.clientelitle.glowplayer.ui.components.profiles.AccountPrompts
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.receiveAsGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** The auth build's dialogs over the app: the offer to move GlowPlayer's playlists to a newly signed-in account. */
+/** The auth build's dialogs over the app: the offer to move Flow's playlists to a newly signed-in account. */
 class YouTubeAccountPrompts
     @Inject
     constructor() : AccountPrompts {
@@ -53,11 +53,11 @@ class PlaylistMoveViewModel
         feeds: YouTubeAccountFeeds,
         private val offer: PlaylistMoveOffer,
     ) : ViewModel() {
-        private val _pending = MutableStateGlowPlayer<PendingMove?>(null)
-        val pending: StateGlowPlayer<PendingMove?> = _pending.asStateGlowPlayer()
+        private val _pending = MutableStateFlow<PendingMove?>(null)
+        val pending: StateFlow<PendingMove?> = _pending.asStateFlow()
 
         private val reportChannel = Channel<MoveReport>(Channel.BUFFERED)
-        val reports = reportChannel.receiveAsGlowPlayer()
+        val reports = reportChannel.receiveAsFlow()
 
         init {
             viewModelScope.launch {

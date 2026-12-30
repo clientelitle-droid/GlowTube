@@ -86,7 +86,7 @@ internal fun parseChangelog(
                 items += line.removePrefix(bullet).trim()
             }
 
-            line.equals("GLOWPLAYER CHANGE LOG", ignoreCase = true) -> {
+            line.equals("FLOW CHANGE LOG", ignoreCase = true) -> {
                 Unit
             }
 

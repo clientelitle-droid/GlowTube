@@ -11,14 +11,14 @@ import io.github.clientelitle.glowplayer.player.state.EnhancedPlayerState
 import io.github.clientelitle.glowplayer.player.state.QualityOption
 import io.github.clientelitle.glowplayer.player.stream.VideoCodecUtils
 import io.github.clientelitle.glowplayer.player.stream.model.VideoStream
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @UnstableApi
 class QualityManager(
     private val bandwidthMeter: DefaultBandwidthMeter?,
     private val trackSelector: DefaultTrackSelector?,
     private val videoSizeCap: VideoSizeCap,
-    private val stateGlowPlayer: MutableStateGlowPlayer<EnhancedPlayerState>,
+    private val stateFlow: MutableStateFlow<EnhancedPlayerState>,
     // Receives the stream to switch to and the position playback must resume from.
     private val onQualitySwitch: (VideoStream, Long) -> Unit,
 ) {
@@ -253,8 +253,8 @@ class QualityManager(
         currentVideoStream = targetStream
         if (!pinWithinLadder(targetStream)) onQualitySwitch(targetStream, currentPosition)
 
-        stateGlowPlayer.value =
-            stateGlowPlayer.value.copy(
+        stateFlow.value =
+            stateFlow.value.copy(
                 currentQuality = targetHeight,
                 effectiveQuality = targetHeight,
                 currentQualityKey = streamKey(targetStream),
@@ -293,8 +293,8 @@ class QualityManager(
             onQualitySwitch(targetStream, currentPosition)
         }
 
-        stateGlowPlayer.value =
-            stateGlowPlayer.value.copy(
+        stateFlow.value =
+            stateFlow.value.copy(
                 currentQuality = targetHeight,
                 effectiveQuality = targetHeight,
                 currentQualityKey = streamKey,
@@ -315,7 +315,7 @@ class QualityManager(
         Log.d(TAG, "Enabling adaptive quality mode")
         applyAdaptiveTrackSelectorDefaults()
         if (alreadyAdapting) {
-            stateGlowPlayer.value = stateGlowPlayer.value.copy(currentQuality = 0, currentQualityKey = null)
+            stateFlow.value = stateFlow.value.copy(currentQuality = 0, currentQualityKey = null)
             return
         }
 
@@ -329,15 +329,15 @@ class QualityManager(
             currentVideoStream = targetStream
             onQualitySwitch(targetStream, currentPosition)
 
-            stateGlowPlayer.value =
-                stateGlowPlayer.value.copy(
+            stateFlow.value =
+                stateFlow.value.copy(
                     currentQuality = 0,
                     effectiveQuality = selectedHeight,
                     currentQualityKey = null,
                 )
             lastAdaptiveQualityHeight = selectedHeight
         } else {
-            stateGlowPlayer.value = stateGlowPlayer.value.copy(currentQuality = 0, currentQualityKey = null)
+            stateFlow.value = stateFlow.value.copy(currentQuality = 0, currentQualityKey = null)
             lastAdaptiveQualityHeight = currentVideoStream?.let(::qualityHeight) ?: 0
         }
     }
@@ -418,8 +418,8 @@ class QualityManager(
             onQualitySwitch(targetStream, currentPosition)
         }
 
-        stateGlowPlayer.value =
-            stateGlowPlayer.value.copy(
+        stateFlow.value =
+            stateFlow.value.copy(
                 currentQuality = 0,
                 effectiveQuality = targetHeight,
                 currentQualityKey = null,
@@ -557,8 +557,8 @@ class QualityManager(
             currentVideoStream = lowerQualityStream
             streamErrorCount = 0
 
-            stateGlowPlayer.value =
-                stateGlowPlayer.value.copy(
+            stateFlow.value =
+                stateFlow.value.copy(
                     currentQuality = lowerHeight,
                     currentQualityKey = streamKey(lowerQualityStream),
                     isBuffering = true,
@@ -607,8 +607,8 @@ class QualityManager(
 
         onQualitySwitch(candidate, currentPosition)
 
-        stateGlowPlayer.value =
-            stateGlowPlayer.value.copy(
+        stateFlow.value =
+            stateFlow.value.copy(
                 currentQuality = if (isAdaptiveQualityEnabled) 0 else targetHeight,
                 effectiveQuality = targetHeight,
                 currentQualityKey = if (isAdaptiveQualityEnabled) null else streamKey(candidate),

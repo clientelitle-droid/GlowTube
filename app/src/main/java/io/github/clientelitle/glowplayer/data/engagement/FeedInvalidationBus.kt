@@ -1,9 +1,9 @@
 package io.github.clientelitle.glowplayer.data.engagement
 
 import io.github.clientelitle.glowplayer.data.model.Video
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 /**
  * Lightweight singleton event bus for feed-visible state changes.
@@ -50,8 +50,8 @@ object FeedInvalidationBus {
         ) : Event()
     }
 
-    private val _events = MutableSharedGlowPlayer<Event>(extraBufferCapacity = 8)
-    val events: SharedGlowPlayer<Event> = _events.asSharedGlowPlayer()
+    private val _events = MutableSharedFlow<Event>(extraBufferCapacity = 8)
+    val events: SharedFlow<Event> = _events.asSharedFlow()
 
     fun emit(event: Event) {
         _events.tryEmit(event)

@@ -4,10 +4,10 @@ import io.github.clientelitle.glowplayer.auth.library.PlaylistKeeper
 import io.github.clientelitle.glowplayer.di.ApplicationScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,7 +16,7 @@ import javax.inject.Singleton
 sealed interface SignOutState {
     data object Idle : SignOutState
 
-    /** Saving the account's playlists in GlowPlayer; [total] is 0 until they are listed. */
+    /** Saving the account's playlists in Flow; [total] is 0 until they are listed. */
     data class Saving(
         val done: Int,
         val total: Int,
@@ -27,7 +27,7 @@ sealed interface SignOutState {
 }
 
 /**
- * Signs out, first saving the account's playlists in GlowPlayer when the viewer keeps them. It runs in the app's scope, so
+ * Signs out, first saving the account's playlists in Flow when the viewer keeps them. It runs in the app's scope, so
  * leaving the screen does not stop it, and the account stays signed in until everything is saved.
  */
 @Singleton
@@ -39,8 +39,8 @@ class AccountSignOut
         private val keeper: PlaylistKeeper,
         @ApplicationScope private val scope: CoroutineScope,
     ) {
-        private val _state = MutableStateGlowPlayer<SignOutState>(SignOutState.Idle)
-        val state: StateGlowPlayer<SignOutState> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow<SignOutState>(SignOutState.Idle)
+        val state: StateFlow<SignOutState> = _state.asStateFlow()
 
         fun start() {
             if (!_state.compareAndSet(SignOutState.Idle, SignOutState.Saving(0, 0))) return

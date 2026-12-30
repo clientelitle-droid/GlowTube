@@ -4,7 +4,7 @@ import androidx.compose.runtime.*
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.gesture.DOUBLE_TAP_SEEK_WINDOW_MS
 import io.github.clientelitle.glowplayer.ui.screens.player.state.PlayerScreenState
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.collectLatest
+import kotlinx.coroutines.flow.collectLatest
 
 private const val AUTO_HIDE_CONTROLS_DELAY_MS = 3_000L
 private const val GESTURE_OVERLAY_HIDE_DELAY_MS = 1_000L
@@ -40,7 +40,7 @@ internal fun GestureOverlayAutoHideEffect(
     seekStepSeconds: Int,
 ) {
     LaunchedEffect(screenState) {
-        snapshotGlowPlayer { screenState.showBrightnessOverlay to screenState.brightnessLevel }
+        snapshotFlow { screenState.showBrightnessOverlay to screenState.brightnessLevel }
             .collectLatest { (visible, _) ->
                 if (visible) {
                     delay(GESTURE_OVERLAY_HIDE_DELAY_MS)
@@ -50,7 +50,7 @@ internal fun GestureOverlayAutoHideEffect(
     }
 
     LaunchedEffect(screenState) {
-        snapshotGlowPlayer { screenState.showVolumeOverlay to screenState.volumeLevel }
+        snapshotFlow { screenState.showVolumeOverlay to screenState.volumeLevel }
             .collectLatest { (visible, _) ->
                 if (visible) {
                     delay(GESTURE_OVERLAY_HIDE_DELAY_MS)
@@ -60,7 +60,7 @@ internal fun GestureOverlayAutoHideEffect(
     }
 
     LaunchedEffect(screenState) {
-        snapshotGlowPlayer { screenState.showSpeedSwipeOverlay to screenState.speedSwipeLevel }
+        snapshotFlow { screenState.showSpeedSwipeOverlay to screenState.speedSwipeLevel }
             .collectLatest { (visible, _) ->
                 if (visible) {
                     delay(GESTURE_OVERLAY_HIDE_DELAY_MS)

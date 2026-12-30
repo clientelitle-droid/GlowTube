@@ -18,8 +18,8 @@ import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -54,7 +54,7 @@ class MusicPlayerTrackActionsTest {
     ) = MusicPlayerTrackActions(
         context = mockk<Context>(relaxed = true),
         scope = TestScope(dispatcher),
-        uiState = MutableStateGlowPlayer(MusicPlayerUiState(currentTrack = playing, isLiked = isLiked)),
+        uiState = MutableStateFlow(MusicPlayerUiState(currentTrack = playing, isLiked = isLiked)),
         playlistRepository = mockk<PlaylistRepository>(relaxed = true),
         likedVideosRepository = likedVideosRepository,
         localMedia = localMedia,

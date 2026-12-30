@@ -10,16 +10,16 @@ import io.github.clientelitle.glowplayer.network.AppProxyType
 import io.github.clientelitle.glowplayer.network.VpnStateMonitor
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -78,13 +78,13 @@ class NetworkSettingsViewModel
         vpnStateMonitor: VpnStateMonitor,
     ) : SettingsViewModel() {
         private var savedPort = DEFAULT_PORT
-        private val _saved = MutableStateGlowPlayer<ProxyDraft?>(null)
-        private val _draft = MutableStateGlowPlayer<ProxyDraft?>(null)
-        val saved: StateGlowPlayer<ProxyDraft?> = _saved.asStateGlowPlayer()
-        val draft: StateGlowPlayer<ProxyDraft?> = _draft.asStateGlowPlayer()
+        private val _saved = MutableStateFlow<ProxyDraft?>(null)
+        private val _draft = MutableStateFlow<ProxyDraft?>(null)
+        val saved: StateFlow<ProxyDraft?> = _saved.asStateFlow()
+        val draft: StateFlow<ProxyDraft?> = _draft.asStateFlow()
 
         /** Whether a VPN is pausing the saved proxy right now. */
-        val pausedByVpn: StateGlowPlayer<Boolean> =
+        val pausedByVpn: StateFlow<Boolean> =
             preferences.proxyConfig
                 .distinctUntilChanged()
                 .flatMapLatest { config -> if (config.watchesVpn()) vpnStateMonitor.vpnActive() else flowOf(false) }

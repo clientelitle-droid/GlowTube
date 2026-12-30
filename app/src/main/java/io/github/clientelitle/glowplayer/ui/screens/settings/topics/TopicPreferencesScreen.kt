@@ -22,11 +22,11 @@ import io.github.clientelitle.glowplayer.data.recommendation.NeuroTopicCatalog
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTabs
 import io.github.clientelitle.glowplayer.ui.components.settings.notice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConfirmDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPillChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPillSection
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConfirmDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPillChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPillSection
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.topicCategoryIcon
 import io.github.clientelitle.glowplayer.ui.components.topicCategoryNameRes
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.TopicsIndex
@@ -53,7 +53,7 @@ internal fun TopicPreferencesScreen(
     val customInterests = interests.filterNot { it in viewModel.catalogueTopics }.sorted()
 
     blockedPick?.let { topic ->
-        GlowPlayerConfirmDialog(
+        FlowConfirmDialog(
             title = stringResource(R.string.topic_blocked_pick_title, topic),
             text = stringResource(R.string.topic_blocked_pick_text),
             confirmLabel = stringResource(R.string.topic_blocked_pick_confirm),
@@ -67,15 +67,15 @@ internal fun TopicPreferencesScreen(
         onBack = onBack,
         highlight = highlight,
         header = {
-            GlowPlayerConnectedToggleGroup(
+            FlowConnectedToggleGroup(
                 options =
                     listOf(
-                        GlowPlayerToggleOption(
+                        FlowToggleOption(
                             SettingsTabs.TOPICS_INTERESTS,
                             stringResource(R.string.settings_topics_tab_interests),
                             Icons.Outlined.Favorite,
                         ),
-                        GlowPlayerToggleOption(
+                        FlowToggleOption(
                             SettingsTabs.TOPICS_BLOCKED,
                             stringResource(R.string.settings_topics_tab_blocked),
                             Icons.Outlined.Block,
@@ -122,14 +122,14 @@ internal fun TopicPreferencesScreen(
             notice("topics.interests.notice", text = { stringResource(R.string.your_interests_desc) }, icon = Icons.Outlined.TipsAndUpdates)
             NeuroTopicCatalog.TOPIC_CATEGORIES.forEach { category ->
                 item("topics.category.${category.name}") {
-                    GlowPlayerPillSection(
+                    FlowPillSection(
                         title = stringResource(topicCategoryNameRes(category.name)),
                         icon = topicCategoryIcon(category.icon),
                         selectedCount = category.topics.count(interests::contains),
                         modifier = Modifier.padding(vertical = SectionVerticalPadding),
                     ) {
                         category.topics.forEach { topic ->
-                            GlowPlayerPillChip(label = topic, selected = topic in interests, onClick = { viewModel.toggleInterest(topic) })
+                            FlowPillChip(label = topic, selected = topic in interests, onClick = { viewModel.toggleInterest(topic) })
                         }
                     }
                 }

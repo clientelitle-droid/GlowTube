@@ -8,7 +8,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.glowplayer.collect
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.withContext
 
 private const val TAG = "SubsStartupRefresh"

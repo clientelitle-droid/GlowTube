@@ -20,9 +20,9 @@ internal data class CachedSongRecord(
         }
 
     companion object {
-        private const val FILE_KEY = ContentMetadata.KEY_CUSTOM_PREFIX + "glowplayer_song_file"
-        private const val LOUDNESS_GAIN_KEY = ContentMetadata.KEY_CUSTOM_PREFIX + "glowplayer_loudness_gain_db"
-        private const val LENGTH_KEY = ContentMetadata.KEY_CUSTOM_PREFIX + "glowplayer_song_length"
+        private const val FILE_KEY = ContentMetadata.KEY_CUSTOM_PREFIX + "flow_song_file"
+        private const val LOUDNESS_GAIN_KEY = ContentMetadata.KEY_CUSTOM_PREFIX + "flow_loudness_gain_db"
+        private const val LENGTH_KEY = ContentMetadata.KEY_CUSTOM_PREFIX + "flow_song_length"
 
         /** Null for a song cached before its file was recorded. */
         fun from(metadata: ContentMetadata): CachedSongRecord? {

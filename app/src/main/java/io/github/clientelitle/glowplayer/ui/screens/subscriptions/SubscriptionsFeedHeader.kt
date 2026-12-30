@@ -23,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Channel
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
 
 internal val GroupRowHorizontalPadding = 12.dp
 private val GroupRowVerticalPadding = 8.dp
@@ -86,7 +86,7 @@ internal fun SubscriptionsFeedHeader(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (onPostsClick != null) {
-                    GlowPlayerFilterChip(
+                    FlowFilterChip(
                         label = stringResource(R.string.tab_posts),
                         selected = postsSelected,
                         onClick = onPostsClick,
@@ -111,14 +111,14 @@ private fun SubscriptionGroupChips(
     val chips = state.groupChips()
     val selected = state.selectedChip(chips)
     if (state.allChipShown(chips)) {
-        GlowPlayerFilterChip(
+        FlowFilterChip(
             label = stringResource(R.string.group_all),
             selected = selected == null,
             onClick = { onGroupSelected(null) },
         )
     }
     chips.forEach { group ->
-        GlowPlayerFilterChip(
+        FlowFilterChip(
             label = if (group.isUngrouped()) stringResource(R.string.group_ungrouped) else group.name,
             selected = selected == group.name,
             onClick = { onGroupSelected(group.name) },

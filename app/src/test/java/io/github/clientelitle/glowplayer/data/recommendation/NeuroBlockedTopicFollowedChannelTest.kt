@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -15,7 +15,7 @@ import org.junit.Test
 
 /** A blocked topic does not take a followed channel's video out of the ranking or off a related list (#907). */
 class NeuroBlockedTopicFollowedChannelTest {
-    private fun engine(blockedChannels: Set<String> = emptySet()): GlowPlayerNeuroEngine {
+    private fun engine(blockedChannels: Set<String> = emptySet()): FlowNeuroEngine {
         val brain =
             UserBrain(
                 globalVector = ContentVector(topics = mapOf("zig" to 0.8, "server" to 0.5)),
@@ -29,7 +29,7 @@ class NeuroBlockedTopicFollowedChannelTest {
                 channelScores = mapOf("watched-a-lot" to 0.7, "opened-once" to 0.525),
             )
         val storage: NeuroStorage = mockk(relaxed = true) { coEvery { load() } returns brain }
-        return GlowPlayerNeuroEngine(
+        return FlowNeuroEngine(
             mockk(relaxed = true),
             storage,
             NeuroContentStore(mockk(relaxed = true), persisted = false),

@@ -7,7 +7,7 @@ import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.data.localmedia.LocalSubtitles
 import io.github.clientelitle.glowplayer.data.model.SponsorBlockSegment
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.data.repository.SponsorBlockRepository
 import io.github.clientelitle.glowplayer.data.repository.YouTubeRepository
@@ -30,9 +30,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -50,7 +50,7 @@ internal data class LoadContext(
  *
  * This is the second writer of the player screen's state, alongside [PlaybackRequestController]:
  * that one owns the session entry points and the player-state mirror, this class owns everything a
- * resolved step and its secondary metadata ([SecondaryMetadataApplier]) land on. Both write the one [MutableStateGlowPlayer] the
+ * resolved step and its secondary metadata ([SecondaryMetadataApplier]) land on. Both write the one [MutableStateFlow] the
  * ViewModel constructs and passes in, and both gate on the same load token, so a superseded load
  * stops writing at exactly the points it used to.
  *
@@ -59,7 +59,7 @@ internal data class LoadContext(
  */
 internal class PlaybackSessionApplier(
     private val context: Context,
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     private val isLoadCurrent: (Long) -> Boolean,
     private val playbackPreparer: PlaybackPreparer,
     private val streamPreparer: PlaybackStreamPreparer,
@@ -207,7 +207,7 @@ internal class PlaybackSessionApplier(
     private fun recordWatchClick(video: Video) {
         scope.launch(ioDispatcher) {
             try {
-                GlowPlayerNeuroEngine.onVideoInteraction(context, video, InteractionType.CLICK)
+                FlowNeuroEngine.onVideoInteraction(context, video, InteractionType.CLICK)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to record interaction", e)
             }

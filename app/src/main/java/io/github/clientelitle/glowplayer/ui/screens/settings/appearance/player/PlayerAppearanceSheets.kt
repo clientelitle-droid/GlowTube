@@ -22,8 +22,8 @@ import io.github.clientelitle.glowplayer.ui.components.musicplayer.lyrics.lyrics
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.queue.labelRes
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.queue.rowSwipe
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPreviewSheet
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 import io.github.clientelitle.glowplayer.ui.components.shared.labelRes
 
 internal enum class PreviewSheet {
@@ -148,11 +148,11 @@ internal fun PlayerAppearanceSheets(
 
         PreviewSheet.LYRICS_ANIMATION -> {
             val style by viewModel.lyricsAnimationStyle.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.lyrics_animation),
                 options =
                     LyricsAnimationStyle.entries.map {
-                        GlowPlayerChoice(it, stringResource(lyricsAnimationLabel(it)), stringResource(lyricsAnimationDetail(it)))
+                        FlowChoice(it, stringResource(lyricsAnimationLabel(it)), stringResource(lyricsAnimationDetail(it)))
                     },
                 selected = style,
                 onSelect = viewModel::setLyricsAnimationStyle,
@@ -162,11 +162,11 @@ internal fun PlayerAppearanceSheets(
 
         PreviewSheet.LYRICS_COLOUR -> {
             val colour by viewModel.lyricsColour.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.lyrics_colour),
                 options =
                     LyricsColour.entries.map {
-                        GlowPlayerChoice(it, stringResource(lyricsColourLabel(it)), stringResource(lyricsColourDetail(it)))
+                        FlowChoice(it, stringResource(lyricsColourLabel(it)), stringResource(lyricsColourDetail(it)))
                     },
                 selected = colour,
                 onSelect = viewModel::setLyricsColour,
@@ -176,11 +176,11 @@ internal fun PlayerAppearanceSheets(
 
         PreviewSheet.BEHIND_ART -> {
             val behind by viewModel.immersiveBehindArt.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_appearance_behind_art_title),
                 options =
                     ImmersiveBehindArt.entries.map {
-                        GlowPlayerChoice(it, stringResource(immersiveBehindArtLabel(it)), stringResource(immersiveBehindArtDetail(it)))
+                        FlowChoice(it, stringResource(immersiveBehindArtLabel(it)), stringResource(immersiveBehindArtDetail(it)))
                     },
                 selected = behind,
                 onSelect = viewModel::setImmersiveBehindArt,
@@ -190,11 +190,11 @@ internal fun PlayerAppearanceSheets(
 
         PreviewSheet.PICTURE_SIZE -> {
             val size by viewModel.fullscreenPictureSize.collectAsStateWithLifecycle()
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.player_fullscreen_picture_size_title),
                 options =
                     FullscreenPictureSize.entries.map {
-                        GlowPlayerChoice(it, stringResource(pictureSizeLabel(it)), stringResource(pictureSizeDetail(it)))
+                        FlowChoice(it, stringResource(pictureSizeLabel(it)), stringResource(pictureSizeDetail(it)))
                     },
                 selected = size,
                 onSelect = viewModel::setFullscreenPictureSize,

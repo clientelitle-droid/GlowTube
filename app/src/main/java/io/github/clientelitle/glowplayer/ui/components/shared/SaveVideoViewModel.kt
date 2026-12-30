@@ -15,16 +15,16 @@ import io.github.clientelitle.glowplayer.data.local.PlaylistRepository
 import io.github.clientelitle.glowplayer.data.model.PlaylistInfo
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.playlist.inListOrder
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -45,25 +45,25 @@ class SaveVideoViewModel
         accountPlaylists: Optional<AccountPlaylists> = Optional.empty(),
         accountLibrary: Optional<AccountLibrary> = Optional.empty(),
     ) : ViewModel() {
-        /** The account's YouTube playlists for the video, listed with GlowPlayer's own; empty without an account. */
+        /** The account's YouTube playlists for the video, listed with Flow's own; empty without an account. */
         val account = AccountSaveChoices(accountPlaylists.orElse(null), viewModelScope)
 
-        private val _savedIds = MutableStateGlowPlayer<Set<String>>(emptySet())
-        val savedIds: StateGlowPlayer<Set<String>> = _savedIds.asStateGlowPlayer()
+        private val _savedIds = MutableStateFlow<Set<String>>(emptySet())
+        val savedIds: StateFlow<Set<String>> = _savedIds.asStateFlow()
 
-        private val _membershipLoaded = MutableStateGlowPlayer(false)
-        val membershipLoaded: StateGlowPlayer<Boolean> = _membershipLoaded.asStateGlowPlayer()
+        private val _membershipLoaded = MutableStateFlow(false)
+        val membershipLoaded: StateFlow<Boolean> = _membershipLoaded.asStateFlow()
 
         private var loadedVideoId: String? = null
 
-        private val _filledIds = MutableStateGlowPlayer<Set<String>>(emptySet())
+        private val _filledIds = MutableStateFlow<Set<String>>(emptySet())
 
         /** The lists that got every video since [startSavingSeveral]. */
-        val filledIds: StateGlowPlayer<Set<String>> = _filledIds.asStateGlowPlayer()
+        val filledIds: StateFlow<Set<String>> = _filledIds.asStateFlow()
 
-        val playlists: StateGlowPlayer<List<PlaylistInfo>> =
+        val playlists: StateFlow<List<PlaylistInfo>> =
             repository
-                .getUserCreatedVideoPlaylistsGlowPlayer()
+                .getUserCreatedVideoPlaylistsFlow()
                 .inListOrder(playerPreferences.playlistListOrder)
                 .distinctUntilChanged()
                 .stateIn(
@@ -72,10 +72,10 @@ class SaveVideoViewModel
                     emptyList(),
                 )
 
-        /** Watch later as its row shows it: GlowPlayer's videos and then the account's, counted in all. */
-        val watchLater: StateGlowPlayer<WatchLaterSummary> =
+        /** Watch later as its row shows it: Flow's videos and then the account's, counted in all. */
+        val watchLater: StateFlow<WatchLaterSummary> =
             combine(
-                repository.getWatchLaterVideosGlowPlayer(),
+                repository.getWatchLaterVideosFlow(),
                 accountLibrary.orElse(null)?.read(AccountList.WATCH_LATER) ?: flowOf(AccountListRead()),
             ) { own, onAccount ->
                 val videos = own.withAccountItems(onAccount.videos, Video::id)
@@ -98,7 +98,7 @@ class SaveVideoViewModel
             account.load(videoId)
         }
 
-        /** Whether the video is in Watch later, in GlowPlayer's or on the account's. */
+        /** Whether the video is in Watch later, in Flow's or on the account's. */
         fun isInWatchLater(savedIds: Set<String>): Boolean =
             PlaylistRepository.WATCH_LATER_ID in savedIds || account.isSaved(AccountSaveChoices.WATCH_LATER_ID)
 

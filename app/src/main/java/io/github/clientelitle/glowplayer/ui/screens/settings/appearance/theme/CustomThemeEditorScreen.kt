@@ -46,8 +46,8 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerColorPickerDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowColorPickerDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.screens.settings.appearance.themeVariantLabel
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.CustomThemeIndex
 import io.github.clientelitle.glowplayer.ui.theme.CustomTheme
@@ -71,7 +71,7 @@ private val CheckerCell = 4.dp
 private const val PERCENT = 100
 
 /**
- * Edits one custom theme, style by style, over the thirteen roles GlowPlayer Desktop's editor offers.
+ * Edits one custom theme, style by style, over the thirteen roles Flow Desktop's editor offers.
  * Edits stay a draft until Save; saving a theme that is not the one in use offers to switch to it.
  */
 @Composable
@@ -94,7 +94,7 @@ internal fun CustomThemeEditorScreen(
 
     val savedMessage = stringResource(R.string.settings_custom_theme_saved)
     val useLabel = stringResource(R.string.settings_custom_theme_use)
-    val variantOptions = ThemeVariant.entries.map { GlowPlayerToggleOption(it, stringResource(themeVariantLabel(it))) }
+    val variantOptions = ThemeVariant.entries.map { FlowToggleOption(it, stringResource(themeVariantLabel(it))) }
     val colors = current?.colorsFor(editing)
     val scheme = remember(colors, editing) { colors?.toColorScheme(editing) }
 
@@ -143,7 +143,7 @@ internal fun CustomThemeEditorScreen(
 
     val theme = current ?: return
     pickingRole?.let { role ->
-        GlowPlayerColorPickerDialog(
+        FlowColorPickerDialog(
             title = stringResource(role.labelRes),
             initialArgb = role.read(theme.colorsFor(editing)).toArgb().toLong() and 0xFFFFFFFFL,
             onDismiss = { pickingRole = null },

@@ -13,8 +13,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import kotlinx.coroutines.glowplayer.collectLatest
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * The Undo snackbar for each delete the Downloads screen makes. The files go when it closes without
@@ -52,7 +52,7 @@ internal fun DeleteDownloadsDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.delete_download_dialog_title)) },
         text = {

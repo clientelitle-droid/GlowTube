@@ -24,7 +24,7 @@ class AccountHistoryMergeTest {
         )
 
     @Test
-    fun `videos watched elsewhere sit between the ones GlowPlayer has, in YouTube's order`() {
+    fun `videos watched elsewhere sit between the ones Flow has, in YouTube's order`() {
         val local = listOf(entry("b", 5_000), entry("d", 1_000))
         val account = listOf("a", "b", "c", "d", "e").map(::video)
 
@@ -50,7 +50,7 @@ class AccountHistoryMergeTest {
     }
 
     @Test
-    fun `without an account the history is GlowPlayer's own`() {
+    fun `without an account the history is Flow's own`() {
         val local = listOf(entry("b", 5_000))
 
         assertThat(withAccountHistory(local, emptyList(), nowMs = 9_000)).isSameInstanceAs(local)

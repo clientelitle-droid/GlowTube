@@ -6,10 +6,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.auth.account.YouTubeAccounts
 import io.github.clientelitle.glowplayer.auth.session.SessionState
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -28,8 +28,8 @@ class LiveChatInputViewModel
         private val accounts: YouTubeAccounts,
         private val sender: LiveChatSender,
     ) : ViewModel() {
-        private val input = MutableStateGlowPlayer(LiveChatInputState())
-        internal val state: StateGlowPlayer<LiveChatInputState> = input.asStateGlowPlayer()
+        private val input = MutableStateFlow(LiveChatInputState())
+        internal val state: StateFlow<LiveChatInputState> = input.asStateFlow()
 
         private var openedFor: String? = null
         private var opening: Job? = null

@@ -6,13 +6,13 @@ import io.github.clientelitle.glowplayer.auth.account.accountKey
 import io.github.clientelitle.glowplayer.data.local.PlaylistRepository
 import io.github.clientelitle.glowplayer.data.repository.RemotePlaylistPage
 import io.github.clientelitle.glowplayer.data.repository.YouTubePlaylistRepository
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Takes out of GlowPlayer's own Saved Shorts what the viewer took out of the account's in YouTube's apps, by the same rules as
+ * Takes out of Flow's own Saved Shorts what the viewer took out of the account's in YouTube's apps, by the same rules as
  * [WatchLaterSync], except that YouTube lists every saved Short, so one read answers for them all.
  */
 @Singleton
@@ -27,7 +27,7 @@ class SavedShortsSync
     ) {
         private val running = Mutex()
 
-        /** The Shorts taken out of GlowPlayer's list. */
+        /** The Shorts taken out of Flow's list. */
         suspend fun run(): Set<String> {
             if (!running.tryLock()) return emptySet()
             try {
@@ -64,6 +64,6 @@ internal suspend fun savedShortIds(pages: YouTubePlaylistRepository): Set<String
     return pages.completeFrom(SAVED_SHORTS_ID, first)?.wholeIds()
 }
 
-/** An empty or short read counts as missing some: taking it at its word would empty GlowPlayer's own list. */
+/** An empty or short read counts as missing some: taking it at its word would empty Flow's own list. */
 internal fun RemotePlaylistPage.wholeIds(): Set<String>? =
     videos.mapTo(HashSet()) { it.id }.takeIf { it.isNotEmpty() && it.size >= (videoCount ?: 0) }

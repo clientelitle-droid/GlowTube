@@ -71,18 +71,18 @@ fun MediaChannelSubscribeRow(
         },
         supportingContent = supportingText?.let { text -> { Text(text) } },
         trailingContent = {
-            GlowPlayerSubscribeButton(
+            FlowSubscribeButton(
                 isSubscribed = subscribed,
                 onSubscribeClick = onToggle,
                 onUnsubscribeClick = onToggle,
                 isNotificationsEnabled = notifying,
                 onNotificationChange = onNotificationsChange,
-                size = GlowPlayerSubscribeButtonSize.Compact,
+                size = FlowSubscribeButtonSize.Compact,
                 onAddNote = organize?.onAddNote,
                 onManageGroups = organize?.onManageGroups,
             )
         },
     ) {
-        Text(text = name, maxLines = 1, overflow = TextOverglowplayer.Ellipsis)
+        Text(text = name, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

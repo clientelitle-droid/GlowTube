@@ -8,7 +8,7 @@ import androidx.room.Upsert
 import io.github.clientelitle.glowplayer.data.local.entity.CollectionItemState
 import io.github.clientelitle.glowplayer.data.local.entity.DownloadCollectionEntity
 import io.github.clientelitle.glowplayer.data.local.entity.DownloadCollectionItemEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 /** A downloaded collection with how much of it is on disk. */
 data class DownloadCollectionSummary(
@@ -43,16 +43,16 @@ interface DownloadCollectionDao {
     suspend fun getCollection(id: String): DownloadCollectionEntity?
 
     @Query("SELECT * FROM download_collections WHERE id = :id")
-    fun observeCollection(id: String): GlowPlayer<DownloadCollectionEntity?>
+    fun observeCollection(id: String): Flow<DownloadCollectionEntity?>
 
     @Query("SELECT * FROM download_collections ORDER BY id")
-    fun observeCollections(): GlowPlayer<List<DownloadCollectionEntity>>
+    fun observeCollections(): Flow<List<DownloadCollectionEntity>>
 
     @Query("SELECT * FROM download_collection_items WHERE collectionId = :collectionId ORDER BY position")
     suspend fun itemsOf(collectionId: String): List<DownloadCollectionItemEntity>
 
     @Query("SELECT * FROM download_collection_items WHERE collectionId = :collectionId ORDER BY position")
-    fun observeItems(collectionId: String): GlowPlayer<List<DownloadCollectionItemEntity>>
+    fun observeItems(collectionId: String): Flow<List<DownloadCollectionItemEntity>>
 
     @Query("SELECT * FROM download_collection_items WHERE videoId = :videoId")
     suspend fun membershipsOf(videoId: String): List<DownloadCollectionItemEntity>
@@ -108,5 +108,5 @@ interface DownloadCollectionDao {
         ORDER BY c.createdAt DESC
         """,
     )
-    fun observeSummaries(): GlowPlayer<List<DownloadCollectionSummary>>
+    fun observeSummaries(): Flow<List<DownloadCollectionSummary>>
 }

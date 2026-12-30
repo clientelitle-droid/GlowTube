@@ -22,7 +22,7 @@ import meow.nyx.quackjs.PlayerProgram
  * own functions in Kotlin; the WebView is only built when QuackJS cannot read a player.
  */
 object CipherDeobfuscator {
-    private const val TAG = "GlowPlayer_CipherDeobfusc"
+    private const val TAG = "Flow_CipherDeobfusc"
 
     lateinit var appContext: Context
         private set

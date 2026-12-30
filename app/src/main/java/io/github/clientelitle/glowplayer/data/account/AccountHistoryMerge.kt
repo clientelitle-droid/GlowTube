@@ -6,9 +6,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * GlowPlayer's history with the videos the account watched elsewhere, such as on another device. YouTube's history is newest
+ * Flow's history with the videos the account watched elsewhere, such as on another device. YouTube's history is newest
  * first and carries no times, only the day each video sits under ([days], by video id; a video without one shares the
- * day of the one above it). Each video GlowPlayer does not have takes its place from the nearest one above it that GlowPlayer has
+ * day of the one above it). Each video Flow does not have takes its place from the nearest one above it that Flow has
  * on the same day, a millisecond older per step, or from the end of its day ([nowMs] for today) when there is none.
  * [positions] are how far the account is into each. Without days, the ones above every shared video sit just newer than the first shared one, or at [nowMs].
  */

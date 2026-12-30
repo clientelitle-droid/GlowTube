@@ -30,10 +30,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.lyrics.LyricsEntry
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerActionButton
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerModalSheetDefaults
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowActionButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowModalSheetDefaults
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 import io.github.clientelitle.glowplayer.ui.components.shared.toggleHapticType
 import kotlinx.coroutines.launch
 
@@ -65,7 +65,7 @@ internal fun LyricsShareSheet(
     var aspect by remember { mutableStateOf(LyricsCardAspect.FIT) }
     var layout by remember { mutableStateOf(LyricsCardLayout.CLASSIC) }
     val styling = customising && selected.isNotEmpty()
-    val sheetState = rememberGlowPlayerSheetState()
+    val sheetState = rememberFlowSheetState()
     val scope = rememberCoroutineScope()
     val properties = remember(styling) { ModalBottomSheetProperties(shouldDismissOnBackPress = !styling) }
 
@@ -73,11 +73,11 @@ internal fun LyricsShareSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         properties = properties,
-        modifier = GlowPlayerModalSheetDefaults.modifier,
-        contentWindowInsets = GlowPlayerModalSheetDefaults.contentWindowInsets,
+        modifier = FlowModalSheetDefaults.modifier,
+        contentWindowInsets = FlowModalSheetDefaults.contentWindowInsets,
     ) {
         BackHandler(enabled = styling) { customising = false }
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = stringResource(R.string.lyrics_share),
             subtitle = stringResource(R.string.lyrics_share_selected, selected.size, MAX_SHARE_LINES),
             onClose = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } },
@@ -157,7 +157,7 @@ private fun ColumnScope.LyricsSharePicker(
             }
         }
     }
-    GlowPlayerActionButton(
+    FlowActionButton(
         text = stringResource(R.string.next),
         onClick = onNext,
         enabled = selected.isNotEmpty(),

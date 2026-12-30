@@ -11,12 +11,12 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.data.recommendation.MusicSection
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFeedProgress
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFeedProgress
 import io.github.clientelitle.glowplayer.ui.screens.music.MusicUiState
 
 /**
  * The signed-in account's music home: its first [lead] shelves as YouTube Music sent them, then the four shelves
- * GlowPlayer's music brain builds from the viewer's own plays, then every later shelf. The next page is asked for each
+ * Flow's music brain builds from the viewer's own plays, then every later shelf. The next page is asked for each
  * time the end comes into view with a new cursor, so a page that adds little never stalls the walk. A shelf with a
  * page of its own behind YouTube Music's "More" grows from that page once it is scrolled to its end.
  */
@@ -66,7 +66,7 @@ internal fun LazyListScope.musicAccountHomeFeed(
     val cursor = uiState.homeContinuation ?: return
     item(key = "home_continuation", contentType = MusicShelfContentType.Continuation) {
         LaunchedEffect(cursor) { onLoadMore() }
-        if (uiState.isMoreLoading) GlowPlayerFeedProgress() else Box(modifier = Modifier.height(0.dp))
+        if (uiState.isMoreLoading) FlowFeedProgress() else Box(modifier = Modifier.height(0.dp))
     }
 }
 

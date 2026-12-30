@@ -65,7 +65,7 @@ internal fun VideoCardRow(
                 style = MaterialTheme.typography.cardTitleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
 
             Spacer(modifier = Modifier.height(VideoCardDefaults.RowTitleGap))
@@ -76,7 +76,7 @@ internal fun VideoCardRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.videoCardChannelClickable(state),
                 )
             }
@@ -96,7 +96,7 @@ internal fun VideoCardRow(
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
 
             MembersOnlyLabel(video)

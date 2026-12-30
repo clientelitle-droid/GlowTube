@@ -13,7 +13,7 @@ enum class SettingsDestination(
     @StringRes val titleRes: Int,
     val parent: SettingsDestination? = null,
 ) {
-    /** The settings list itself, for options that live directly on it such as Deep GlowPlayer. */
+    /** The settings list itself, for options that live directly on it such as Deep Flow. */
     HOME("home", R.string.settings_title),
     TASTE("taste", R.string.taste_title),
     INTERESTS("interests", R.string.taste_all_interests_title, TASTE),

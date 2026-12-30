@@ -1,14 +1,14 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  * Test-source-set only — never shipped in the APK.
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation.eval
 
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.IdfSnapshot
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroCategoryStore
@@ -26,7 +26,7 @@ import kotlinx.coroutines.runBlocking
 import kotlin.math.ln
 
 /**
- * Offline model of how the engine LEARNS, driving the real [GlowPlayerNeuroEngine] (learning, rejection,
+ * Offline model of how the engine LEARNS, driving the real [FlowNeuroEngine] (learning, rejection,
  * ranking and discovery) with storage mocked out. It answers the #907 reports in numbers:
  *  - retention: months of comedy, tech and cooking, then a Shorts binge and two guitar playalongs.
  *    Does comedy survive, and does guitar take over?
@@ -326,7 +326,7 @@ internal object NeuroLearningBenchmark {
         random: java.util.Random = java.util.Random(JITTER_SEED),
         categoryStore: NeuroCategoryStore = NeuroCategoryStore(mockk(relaxed = true)),
         coWatchStore: NeuroCoWatchStore = NeuroCoWatchStore(mockk(relaxed = true)),
-    ): GlowPlayerNeuroEngine {
+    ): FlowNeuroEngine {
         val storage: NeuroStorage =
             mockk(relaxed = true) {
                 coEvery { load() } returns brain
@@ -335,7 +335,7 @@ internal object NeuroLearningBenchmark {
             mockk(relaxed = true) {
                 every { topicsFor(any()) } returns null
             }
-        return GlowPlayerNeuroEngine(mockk(relaxed = true), storage, contentStore, categoryStore, coWatchStore, learningPaused = {
+        return FlowNeuroEngine(mockk(relaxed = true), storage, contentStore, categoryStore, coWatchStore, learningPaused = {
             false
         }, rankRandom = random)
     }
@@ -345,7 +345,7 @@ internal object NeuroLearningBenchmark {
             override fun nextDouble() = 0.0
         }
 
-    suspend fun GlowPlayerNeuroEngine.watch(
+    suspend fun FlowNeuroEngine.watch(
         video: Video,
         percent: Float = 0.9f,
     ) {
@@ -354,7 +354,7 @@ internal object NeuroLearningBenchmark {
     }
 
     /** Months of mixed watching: comedy, tech and cooking interleaved, 40 of each. */
-    suspend fun GlowPlayerNeuroEngine.longHistory() {
+    suspend fun FlowNeuroEngine.longHistory() {
         for (i in 0 until 40) {
             watch(comedy(i))
             watch(tech(i))
@@ -364,12 +364,12 @@ internal object NeuroLearningBenchmark {
 
     private val profile = setOf(Family.COMEDY, Family.TECH, Family.COOKING)
 
-    suspend fun GlowPlayerNeuroEngine.shareInTop(
+    suspend fun FlowNeuroEngine.shareInTop(
         family: Family,
         n: Int = TOP_N,
     ): Double = shareInTop(setOf(family), n)
 
-    suspend fun GlowPlayerNeuroEngine.shareInTop(
+    suspend fun FlowNeuroEngine.shareInTop(
         families: Set<Family>,
         n: Int = TOP_N,
     ): Double {
@@ -454,7 +454,7 @@ internal object NeuroLearningBenchmark {
 
     private fun noveltyWeight(brain: UserBrain): Double = 0.2 + (brain.consecutiveSkips / 20.0).coerceIn(0.0, 0.5)
 
-    private suspend fun phonkWatcher(): GlowPlayerNeuroEngine {
+    private suspend fun phonkWatcher(): FlowNeuroEngine {
         val engine = engine()
         engine.longHistory()
         for (i in 0 until 3) engine.watch(phonk(i), percent = 0.6f)

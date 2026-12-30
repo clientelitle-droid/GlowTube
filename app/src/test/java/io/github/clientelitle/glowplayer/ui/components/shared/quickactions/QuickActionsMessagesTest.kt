@@ -30,9 +30,9 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -81,10 +81,10 @@ class QuickActionsMessagesTest {
     private val likedMedia: LikedMediaUseCase = mockk(relaxed = true)
     private val viewHistory: ViewHistory = mockk(relaxed = true)
     private val musicPlaylists: MusicPlaylistRepository = mockk(relaxed = true)
-    private val autoDownloads = MutableSharedGlowPlayer<String>(extraBufferCapacity = 1)
+    private val autoDownloads = MutableSharedFlow<String>(extraBufferCapacity = 1)
     private val autoDownload: AutoDownloadTrigger = mockk(relaxed = true) { every { queued } returns autoDownloads }
 
-    private val playerState = MutableStateGlowPlayer(EnhancedPlayerState())
+    private val playerState = MutableStateFlow(EnhancedPlayerState())
     private val playerManager: EnhancedPlayerManager =
         mockk(relaxed = true) {
             every { playerState } returns

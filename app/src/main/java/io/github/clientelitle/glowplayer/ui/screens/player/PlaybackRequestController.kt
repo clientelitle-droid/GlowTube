@@ -18,11 +18,11 @@ import io.github.clientelitle.glowplayer.player.stream.ResetYouTubeSession
 import io.github.clientelitle.glowplayer.ui.screens.player.state.*
 import io.github.clientelitle.glowplayer.utils.NetworkState
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
  */
 internal class PlaybackRequestController(
     private val context: Context,
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     private val playerManager: EnhancedPlayerManager,
     private val playerPreferences: PlayerPreferences,
     private val lifecyclePlayback: LifecyclePlaybackPreferences,
@@ -51,8 +51,8 @@ internal class PlaybackRequestController(
 
     private var clearedUnplayableVideoId: String? = null
 
-    private val _expandPlayerRequest = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
-    val expandPlayerRequest: SharedGlowPlayer<Unit> = _expandPlayerRequest.asSharedGlowPlayer()
+    private val _expandPlayerRequest = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val expandPlayerRequest: SharedFlow<Unit> = _expandPlayerRequest.asSharedFlow()
 
     fun expandPlayer() {
         _expandPlayerRequest.tryEmit(Unit)

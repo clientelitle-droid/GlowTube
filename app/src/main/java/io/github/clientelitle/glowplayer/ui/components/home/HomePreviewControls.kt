@@ -44,7 +44,7 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.SeekIndicatorStyle
 import io.github.clientelitle.glowplayer.player.stream.StoryboardLevel
 import io.github.clientelitle.glowplayer.player.stream.StoryboardSpec
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaSeekBar
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaTextBadge
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaThumbnailDefaults
@@ -205,7 +205,7 @@ internal fun HomePreviewControls(
                 horizontalArrangement = Arrangement.spacedBy(MediaThumbnailDefaults.BadgePadding),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (state.buffering) GlowPlayerSpinner(modifier = Modifier.size(SpinnerSize), color = PlayerScrimContent)
+                if (state.buffering) FlowSpinner(modifier = Modifier.size(SpinnerSize), color = PlayerScrimContent)
                 MediaTextBadge(text = formatDuration(remaining))
             }
         }

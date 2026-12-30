@@ -21,7 +21,7 @@ class BellSyncPlanTest {
     }
 
     @Test
-    fun `the first time, a bell GlowPlayer is still sending or just sent is left to that`() {
+    fun `the first time, a bell Flow is still sending or just sent is left to that`() {
         val waiting = SubscriptionSyncRecord(pendingBells = mapOf("a" to false))
 
         val plan = planBellSync(mapOf("a" to true, "b" to true), mapOf("a" to false, "b" to false), waiting, setOf("b"))
@@ -31,14 +31,14 @@ class BellSyncPlanTest {
     }
 
     @Test
-    fun `a bell changed on the account changes in GlowPlayer, and one that always differed stays`() {
+    fun `a bell changed on the account changes in Flow, and one that always differed stays`() {
         val plan = planBellSync(mapOf("a" to true, "b" to true), mapOf("a" to false, "b" to false), read, emptySet())
 
         assertThat(plan.set).containsExactly("a", true)
     }
 
     @Test
-    fun `a bell changed in GlowPlayer wins and is sent until the account has it`() {
+    fun `a bell changed in Flow wins and is sent until the account has it`() {
         val waiting = read.copy(pendingBells = mapOf("a" to true, "b" to false))
 
         val plan = planBellSync(mapOf("a" to true, "b" to true), mapOf("a" to true, "b" to false), waiting, emptySet())
@@ -48,7 +48,7 @@ class BellSyncPlanTest {
     }
 
     @Test
-    fun `a read older than the last send changes nothing, and a channel GlowPlayer does not follow is left out`() {
+    fun `a read older than the last send changes nothing, and a channel Flow does not follow is left out`() {
         val local = mapOf("a" to true)
 
         assertThat(planBellSync(mapOf("a" to false), local, read.copy(bells = mapOf("a" to true)), setOf("a")).set).isEmpty()

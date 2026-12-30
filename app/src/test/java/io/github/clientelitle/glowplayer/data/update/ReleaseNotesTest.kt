@@ -9,11 +9,11 @@ import org.junit.Test
 class ReleaseNotesTest {
     private val body =
         """
-        # GlowPlayer v2.3.0
+        # Flow v2.3.0
 
         **Release date:** 2026-09-28
 
-        Enjoying GlowPlayer? Consider supporting it on [Patreon](https://patreon.com/A_EDev) to keep it free.
+        Enjoying Flow? Consider supporting it on [Patreon](https://patreon.com/A_EDev) to keep it free.
 
         ## New features
 
@@ -34,7 +34,7 @@ class ReleaseNotesTest {
         assertThat(notes.intro).hasSize(1)
         assertThat(notes.intro.single().spans)
             .containsExactly(
-                Plain("Enjoying GlowPlayer? Consider supporting it on "),
+                Plain("Enjoying Flow? Consider supporting it on "),
                 Link("Patreon", "https://patreon.com/A_EDev"),
                 Plain(" to keep it free."),
             ).inOrder()
@@ -53,7 +53,7 @@ class ReleaseNotesTest {
         val items = parseReleaseNotes(body).sections.first().items
 
         assertThat(items[0].spans.last()).isEqualTo(Link("@PastaHimself", "https://github.com/PastaHimself"))
-        assertThat(items[1].spans.last()).isEqualTo(Link("#823", "https://github.com/GlowPlayer-Tube/GlowPlayer/issues/823"))
+        assertThat(items[1].spans.last()).isEqualTo(Link("#823", "https://github.com/Flow-Tube/Flow/issues/823"))
         assertThat(items[2].spans).containsExactly(Plain("A "), Strong("bold"), Plain(" claim")).inOrder()
     }
 
@@ -72,8 +72,8 @@ class ReleaseNotesTest {
 
     @Test
     fun `bare links become links`() {
-        val spans = parseInline("See https://github.com/GlowPlayer-Tube/GlowPlayer/releases for more").spans
+        val spans = parseInline("See https://github.com/Flow-Tube/Flow/releases for more").spans
 
-        assertThat(spans[1]).isEqualTo(Link("https://github.com/GlowPlayer-Tube/GlowPlayer/releases", "https://github.com/GlowPlayer-Tube/GlowPlayer/releases"))
+        assertThat(spans[1]).isEqualTo(Link("https://github.com/Flow-Tube/Flow/releases", "https://github.com/Flow-Tube/Flow/releases"))
     }
 }

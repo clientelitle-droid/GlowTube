@@ -44,7 +44,7 @@ internal class AiListUpdate(
 )
 
 /**
- * One update run of the client contract (GlowPlayer-Tube/AIlist README, "Update procedure"). Every
+ * One update run of the client contract (Flow-Tube/AIlist README, "Update procedure"). Every
  * failure leaves the stored list exactly as it was; the in-memory list changes only after a commit.
  */
 internal class AiListUpdater(

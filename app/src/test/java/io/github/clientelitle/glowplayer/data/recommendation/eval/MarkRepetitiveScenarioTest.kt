@@ -1,14 +1,14 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation.eval
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedInput
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedSource
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroCooldown
@@ -18,7 +18,7 @@ import org.junit.Test
 
 /** "Mark as repetitive" on the real engine, for a viewer with months of comedy, tech and cooking (#1388). */
 class MarkRepetitiveScenarioTest {
-    private fun withViewer(block: suspend GlowPlayerNeuroEngine.() -> Unit) {
+    private fun withViewer(block: suspend FlowNeuroEngine.() -> Unit) {
         runBlocking {
             val engine = NeuroLearningBenchmark.engine(random = NeuroLearningBenchmark.NO_JITTER)
             engine.longHistory()

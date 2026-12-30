@@ -19,8 +19,8 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.emptyGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -46,7 +46,7 @@ class NotificationViewModelTest {
         every { repository.allNotifications } returns flowOf(listOf(unread, read))
         every { repository.unreadCount } returns flowOf(1)
         coEvery { feed.planAllRefresh(force = false) } returns plan
-        every { feed.refresh(plan) } returns emptyGlowPlayer()
+        every { feed.refresh(plan) } returns emptyFlow()
     }
 
     @After

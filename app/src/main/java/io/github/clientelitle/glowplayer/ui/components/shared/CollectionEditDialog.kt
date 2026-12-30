@@ -42,7 +42,7 @@ fun CollectionEditDialog(
     var name by remember(initialName) { mutableStateOf(initialName) }
     var description by remember(initialDescription) { mutableStateOf(initialDescription) }
 
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         icon =
             if (icon != null) {
@@ -104,7 +104,7 @@ fun DeleteCollectionDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         icon = {
             Icon(

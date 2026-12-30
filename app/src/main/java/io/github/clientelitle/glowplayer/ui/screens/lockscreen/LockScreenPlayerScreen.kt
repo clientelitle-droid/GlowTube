@@ -200,14 +200,14 @@ private fun TrackText(
         fontWeight = FontWeight.Bold,
         color = titleColor,
         maxLines = 1,
-        overflow = TextOverglowplayer.Ellipsis,
+        overflow = TextOverflow.Ellipsis,
     )
     Text(
         text = song.artist,
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
-        overflow = TextOverglowplayer.Ellipsis,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(top = 4.dp),
     )
 }

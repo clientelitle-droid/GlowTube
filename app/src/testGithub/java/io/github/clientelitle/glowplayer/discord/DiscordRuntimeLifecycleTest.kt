@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.discord
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -13,7 +13,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class DiscordRuntimeLifecycleTest {
     @Test
-    fun `account link is preserved while login activity backgrounds GlowPlayer`() {
+    fun `account link is preserved while login activity backgrounds Flow`() {
         val action = discordRuntimeAction(
             enabled = true,
             appForeground = false,
@@ -74,7 +74,7 @@ class DiscordRuntimeLifecycleTest {
 
     @Test
     fun `transient inactive playback does not emit disconnect state`() = runTest {
-        val playbackActive = MutableStateGlowPlayer(true)
+        val playbackActive = MutableStateFlow(true)
         val states = mutableListOf<Boolean>()
         val job = launch {
             playbackActive
@@ -94,7 +94,7 @@ class DiscordRuntimeLifecycleTest {
 
     @Test
     fun `sustained inactive background playback emits disconnect state after grace`() = runTest {
-        val playbackActive = MutableStateGlowPlayer(true)
+        val playbackActive = MutableStateFlow(true)
         val states = mutableListOf<Boolean>()
         val job = launch {
             playbackActive

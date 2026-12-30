@@ -17,7 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -48,8 +48,8 @@ import io.github.clientelitle.glowplayer.ui.screens.player.state.PlayerSheet
 import io.github.clientelitle.glowplayer.ui.screens.player.state.effectiveResizeMode
 import io.github.clientelitle.glowplayer.ui.screens.player.state.pictureSizeOf
 import io.github.clientelitle.glowplayer.ui.screens.player.state.toResizeMode
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.filterNotNull
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.abs
 
 /**
@@ -109,7 +109,7 @@ internal fun VideoStage(
     SideEffect { screenState.resizeModeOnScreen = resizeMode }
     // The button, a pinch and the player menu all pick a size through the override.
     LaunchedEffect(screenState, playerPreferences) {
-        snapshotGlowPlayer { screenState.resizeModeOverride }
+        snapshotFlow { screenState.resizeModeOverride }
             .filterNotNull()
             .collect { mode -> playerPreferences.setFullscreenLastPictureSize(pictureSizeOf(mode)) }
     }
@@ -412,7 +412,7 @@ private fun rememberExitDragGive(
     val settle = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val shown by rememberUpdatedState(isFullscreenShown)
     LaunchedEffect(screenState, commitPx) {
-        snapshotGlowPlayer { if (shown) screenState.exitDragOffsetY else 0f }
+        snapshotFlow { if (shown) screenState.exitDragOffsetY else 0f }
             .collectLatest { offset ->
                 if (offset != 0f) {
                     give.snapTo((abs(offset) / commitPx).coerceIn(0f, 1f) * EXIT_DRAG_SHRINK)

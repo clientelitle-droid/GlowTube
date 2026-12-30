@@ -28,7 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -44,14 +44,14 @@ import io.github.clientelitle.glowplayer.ui.OnTabReselected
 import io.github.clientelitle.glowplayer.ui.components.categories.CategoryPageBody
 import io.github.clientelitle.glowplayer.ui.components.categories.CategorySubTabMenu
 import io.github.clientelitle.glowplayer.ui.components.categories.CategoryTabBar
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.rememberFeedGridLayout
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.utils.RegionCatalog
-import kotlinx.coroutines.glowplayer.drop
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /**
@@ -85,14 +85,14 @@ fun CategoriesScreen(
     // Only a settled page loads, so a swipe across several categories fetches the last one alone. The
     // first value is the page the pager opened on, which the ViewModel picked itself.
     LaunchedEffect(pagerState) {
-        snapshotGlowPlayer { pagerState.settledPage }.drop(1).collect { viewModel.select(CATEGORY_TABS[it].destination) }
+        snapshotFlow { pagerState.settledPage }.drop(1).collect { viewModel.select(CATEGORY_TABS[it].destination) }
     }
     // The ViewModel reads the start category after the pager exists, so the pager follows it there.
     LaunchedEffect(selectedPage) {
         if (pagerState.settledPage != selectedPage && !pagerState.isScrollInProgress) pagerState.scrollToPage(selectedPage)
     }
 
-    OnTabReselected(GlowPlayerTab.Explore.route) {
+    OnTabReselected(FlowTab.Explore.route) {
         val page = pagerState.settledPage
         val isGridSection =
             uiState.sectionKind == ExploreSectionKind.CHART || uiState.sectionKind == ExploreSectionKind.GRID
@@ -107,7 +107,7 @@ fun CategoriesScreen(
 
     Scaffold(
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = uiState.openShelfTitle ?: stringResource(R.string.categories_title),
                 onBack = uiState.openShelfTitle?.let { { viewModel.closeShelf() } },
                 actions = {
@@ -190,8 +190,8 @@ fun CategoriesScreen(
     }
 
     if (showRegionDialog) {
-        val regionOptions = remember { RegionCatalog.sorted().map { (code, name) -> GlowPlayerChoice(code, name) } }
-        GlowPlayerChoiceDialog(
+        val regionOptions = remember { RegionCatalog.sorted().map { (code, name) -> FlowChoice(code, name) } }
+        FlowChoiceDialog(
             title = stringResource(R.string.settings_region_dialog_title),
             options = regionOptions,
             selected = trendingRegion,

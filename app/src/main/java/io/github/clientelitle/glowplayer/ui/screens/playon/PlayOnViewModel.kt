@@ -28,19 +28,19 @@ import io.github.clientelitle.glowplayer.sync2.service.LinkedDevice
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.callbackGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.conflate
-import kotlinx.coroutines.glowplayer.merge
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.transformLatest
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -53,7 +53,7 @@ private const val FAILED_MS = 4_000L
 class PlayOnSheet
     @Inject
     constructor() {
-        val open = MutableStateGlowPlayer(false)
+        val open = MutableStateFlow(false)
     }
 
 /** Where a device sits in the list (spec/live.md, Playing on another device). */
@@ -107,17 +107,17 @@ class PlayOnViewModel
         lan: LanSync,
         sheet: PlayOnSheet,
     ) : ViewModel() {
-        private val local = MutableStateGlowPlayer<LiveMessage.Now?>(null)
-        private val roster = MutableStateGlowPlayer<List<LinkedDevice>>(emptyList())
-        private val moving = MutableStateGlowPlayer(false)
-        private val target = MutableStateGlowPlayer<String?>(null)
-        private val failure = MutableStateGlowPlayer<String?>(null)
-        private val me = MutableStateGlowPlayer<String?>(null)
-        private val closedHints = MutableStateGlowPlayer<Map<String, String?>>(emptyMap())
+        private val local = MutableStateFlow<LiveMessage.Now?>(null)
+        private val roster = MutableStateFlow<List<LinkedDevice>>(emptyList())
+        private val moving = MutableStateFlow(false)
+        private val target = MutableStateFlow<String?>(null)
+        private val failure = MutableStateFlow<String?>(null)
+        private val me = MutableStateFlow<String?>(null)
+        private val closedHints = MutableStateFlow<Map<String, String?>>(emptyMap())
 
-        private val names = MutableStateGlowPlayer<Map<String, String>>(emptyMap())
+        private val names = MutableStateFlow<Map<String, String>>(emptyMap())
 
-        val open: MutableStateGlowPlayer<Boolean> = sheet.open
+        val open: MutableStateFlow<Boolean> = sheet.open
 
         init {
             viewModelScope.launch { names.value = channel.names() }
@@ -127,7 +127,7 @@ class PlayOnViewModel
          * The session of the device the user chose to drive from here, which the players then show
          * and control (Spotify Connect style).
          */
-        val elsewhere: StateGlowPlayer<Elsewhere?> =
+        val elsewhere: StateFlow<Elsewhere?> =
             combine(remote.did, live.devices, names) { did, peers, known ->
                 did?.let { peers[it]?.now }?.takeIf { it.video != null }?.let { Elsewhere(did, known[did] ?: did.take(8), it) }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -138,7 +138,7 @@ class PlayOnViewModel
          * once at that moment rather than on a timer.
          */
         @OptIn(ExperimentalCoroutinesApi::class)
-        val playingElsewhere: StateGlowPlayer<Elsewhere?> =
+        val playingElsewhere: StateFlow<Elsewhere?> =
             combine(remote.did, live.devices, closedHints) { did, peers, closed ->
                 { at: Long -> findPlayingElsewhere(peers, did, closed, at) }
             }.transformLatest { find ->
@@ -168,26 +168,26 @@ class PlayOnViewModel
         }
 
         /** Shown when the group can reach a device: the server's live channel is up, or a LAN peer is near. */
-        val available: StateGlowPlayer<Boolean> =
+        val available: StateFlow<Boolean> =
             combine(actions.group, channel.connected, lan.nearby) { group, transports, nearby ->
                 group != null && (transports.isNotEmpty() || nearby.isNotEmpty())
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-        val busy: StateGlowPlayer<Boolean> = moving.asStateGlowPlayer()
+        val busy: StateFlow<Boolean> = moving.asStateFlow()
 
         /** The device playback is being moved to, while the move runs. */
-        val movingTo: StateGlowPlayer<String?> = target.asStateGlowPlayer()
+        val movingTo: StateFlow<String?> = target.asStateFlow()
 
         /** The device a move just failed to reach, for a few seconds. */
-        val failed: StateGlowPlayer<String?> = failure.asStateGlowPlayer()
+        val failed: StateFlow<String?> = failure.asStateFlow()
 
-        val consentRequest: StateGlowPlayer<ConsentRequest?> = consent.request
+        val consentRequest: StateFlow<ConsentRequest?> = consent.request
 
-        val controlledBy: SharedGlowPlayer<String> = handoff.controlledBy
+        val controlledBy: SharedFlow<String> = handoff.controlledBy
 
-        val musicStarted: SharedGlowPlayer<Unit> = playback.musicStarted
+        val musicStarted: SharedFlow<Unit> = playback.musicStarted
 
-        val devices: StateGlowPlayer<List<PlayOnDevice>> =
+        val devices: StateFlow<List<PlayOnDevice>> =
             combine(
                 roster,
                 live.devices,
@@ -200,12 +200,12 @@ class PlayOnViewModel
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
         /** The active device's session: this device playing, else the device driven from here, else what this one holds. */
-        val session: StateGlowPlayer<PlayOnSession?> =
+        val session: StateFlow<PlayOnSession?> =
             combine(devices, remote.did, live.devices) { list, driven, _ -> sessionOf(list, driven) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
         /** The device the sheet checks: the session's, else this one. */
-        val activeDevice: StateGlowPlayer<String?> =
+        val activeDevice: StateFlow<String?> =
             combine(session, devices) { current, list -> current?.device?.did ?: list.firstOrNull { it.thisDevice }?.did }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -361,8 +361,8 @@ internal fun playOnDevices(
     }
 
 /** Each change of the media volume, which the platform saves to system settings as it moves. */
-private fun volumeChanges(context: Context): GlowPlayer<Unit> =
-    callbackGlowPlayer {
+private fun volumeChanges(context: Context): Flow<Unit> =
+    callbackFlow {
         val observer =
             object : ContentObserver(Handler(Looper.getMainLooper())) {
                 override fun onChange(selfChange: Boolean) {

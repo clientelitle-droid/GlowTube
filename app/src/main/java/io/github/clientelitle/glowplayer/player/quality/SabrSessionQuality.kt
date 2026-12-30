@@ -13,7 +13,7 @@ import io.github.clientelitle.glowplayer.player.factory.BandwidthSeeds
 import io.github.clientelitle.glowplayer.player.sabr.integration.SabrUrlResolver
 import io.github.clientelitle.glowplayer.player.stream.InnerTubeVideoStreamExtractor.VideoExtractionResult
 import io.github.clientelitle.glowplayer.player.stream.VideoCodecUtils
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlin.math.abs
 import kotlin.math.min
 

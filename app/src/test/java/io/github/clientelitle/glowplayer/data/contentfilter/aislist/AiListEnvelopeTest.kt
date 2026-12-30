@@ -10,7 +10,7 @@ import org.junit.Test
 import java.util.Base64
 
 /**
- * `node-envelope.json` was signed by the pipeline's own `signEnvelope` (GlowPlayer-Tube/AIlist
+ * `node-envelope.json` was signed by the pipeline's own `signEnvelope` (Flow-Tube/AIlist
  * `src/sign.js`) with a throwaway key, so these tests check this verifier against the real signer.
  */
 class AiListEnvelopeTest {

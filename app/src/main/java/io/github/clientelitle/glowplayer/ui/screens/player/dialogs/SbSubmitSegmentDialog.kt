@@ -15,7 +15,7 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.model.SponsorBlockCategories
 import io.github.clientelitle.glowplayer.data.repository.SponsorBlockRepository
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerDialogDefaults
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowDialogDefaults
 import io.github.clientelitle.glowplayer.utils.formatDurationMillis
 import io.github.clientelitle.glowplayer.utils.parseTimestampMs
 import io.github.clientelitle.glowplayer.utils.sponsorCategoryLabelRes
@@ -58,12 +58,12 @@ internal fun SbSubmitSegmentDialog(
                     Modifier
                         .fillMaxWidth()
                         .padding(
-                            start = GlowPlayerDialogDefaults.ContentPadding,
-                            top = GlowPlayerDialogDefaults.ContentPadding,
-                            end = GlowPlayerDialogDefaults.ContentPadding,
-                            bottom = GlowPlayerDialogDefaults.BottomPadding,
+                            start = FlowDialogDefaults.ContentPadding,
+                            top = FlowDialogDefaults.ContentPadding,
+                            end = FlowDialogDefaults.ContentPadding,
+                            bottom = FlowDialogDefaults.BottomPadding,
                         ),
-                verticalArrangement = Arrangement.spacedBy(GlowPlayerDialogDefaults.ActionsSpacing),
+                verticalArrangement = Arrangement.spacedBy(FlowDialogDefaults.ActionsSpacing),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     // Title

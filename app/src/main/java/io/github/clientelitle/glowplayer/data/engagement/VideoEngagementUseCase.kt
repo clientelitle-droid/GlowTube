@@ -14,10 +14,10 @@ import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.data.stats.DislikedVideo
 import io.github.clientelitle.glowplayer.data.stats.LedgerAction
 import io.github.clientelitle.glowplayer.data.stats.VideoStatsRecorder
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.util.Optional
 import javax.inject.Inject
 
@@ -58,12 +58,12 @@ class VideoEngagementUseCase
     ) {
         private val accountActions: AccountActions? = accountActions.orElse(null)
 
-        fun subscriptionState(channelId: String): GlowPlayer<Boolean> = subscriptionRepository.isSubscribed(channelId)
+        fun subscriptionState(channelId: String): Flow<Boolean> = subscriptionRepository.isSubscribed(channelId)
 
-        fun notificationState(channelId: String): GlowPlayer<Boolean> =
+        fun notificationState(channelId: String): Flow<Boolean> =
             subscriptionRepository.getSubscription(channelId).map { it?.isNotificationEnabled ?: false }
 
-        fun likeState(videoId: String): GlowPlayer<String?> =
+        fun likeState(videoId: String): Flow<String?> =
             if (LocalMediaIds.isLocal(videoId)) {
                 localMedia.isFavourite(videoId).map { favourite -> if (favourite) LIKED else null }
             } else {
@@ -77,7 +77,7 @@ class VideoEngagementUseCase
         fun engagement(
             videoId: String,
             channelId: String,
-        ): GlowPlayer<VideoEngagement> =
+        ): Flow<VideoEngagement> =
             combine(
                 subscriptionState(channelId),
                 notificationState(channelId),

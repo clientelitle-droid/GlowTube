@@ -17,20 +17,20 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.account.isFromAccount
 import io.github.clientelitle.glowplayer.data.local.entity.NotificationEntity
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 
 /** Whose notifications the inbox shows while an account is signed in. */
 internal enum class InboxOrigin(
     @param:StringRes val labelRes: Int,
 ) {
     ALL(R.string.group_all),
-    GLOWPLAYER(R.string.app_name),
+    FLOW(R.string.app_name),
     YOUTUBE(R.string.auth_inbox_youtube),
 }
 
 /**
- * GlowPlayer's own notifications and the account's in one list, newest first. A new upload both tell about keeps GlowPlayer's row,
+ * Flow's own notifications and the account's in one list, newest first. A new upload both tell about keeps Flow's row,
  * which names the video and its channel.
  */
 internal fun mergeInbox(
@@ -39,7 +39,7 @@ internal fun mergeInbox(
     origin: InboxOrigin,
 ): List<NotificationEntity> =
     when (origin) {
-        InboxOrigin.GLOWPLAYER -> {
+        InboxOrigin.FLOW -> {
             own
         }
 
@@ -61,7 +61,7 @@ internal fun InboxOriginChips(
 ) {
     Row(modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         InboxOrigin.entries.forEach { origin ->
-            GlowPlayerFilterChip(label = stringResource(origin.labelRes), selected = origin == selected, onClick = { onSelect(origin) })
+            FlowFilterChip(label = stringResource(origin.labelRes), selected = origin == selected, onClick = { onSelect(origin) })
         }
     }
 }
@@ -82,7 +82,7 @@ internal fun AccountInboxFooter(
             )
             TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
         } else {
-            GlowPlayerSpinner()
+            FlowSpinner()
         }
     }
 }

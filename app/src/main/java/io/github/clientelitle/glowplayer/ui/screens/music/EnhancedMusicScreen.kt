@@ -42,24 +42,24 @@ import io.github.clientelitle.glowplayer.data.music.model.audioMusicOnly
 import io.github.clientelitle.glowplayer.innertube.pages.MoodAndGenres
 import io.github.clientelitle.glowplayer.ui.OnTabReselected
 import io.github.clientelitle.glowplayer.ui.TabScrollEventBus
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerSnackbarHostState
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowSnackbarHostState
 import io.github.clientelitle.glowplayer.ui.components.layout.floatAboveBottomChrome
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerScrollAwayLayout
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.rememberGlowPlayerScrollAwayState
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowScrollAwayLayout
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.rememberFlowScrollAwayState
 import io.github.clientelitle.glowplayer.ui.components.music.section.HomeSectionType
 import io.github.clientelitle.glowplayer.ui.components.music.section.MusicHomeLibrary
 import io.github.clientelitle.glowplayer.ui.components.music.section.musicHomeFeed
 import io.github.clientelitle.glowplayer.ui.components.music.sheet.LocalMusicMenus
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPullToRefreshBox
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPullToRefreshBox
 import io.github.clientelitle.glowplayer.ui.components.shared.MusicScreenShimmerLoading
 import io.github.clientelitle.glowplayer.ui.utils.reachUnderStatusBar
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.filter
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import java.util.Random
 
 private val FeedBottomClearance = 96.dp
@@ -173,7 +173,7 @@ fun EnhancedMusicScreen(
     }
     val musicMenus = LocalMusicMenus.current
 
-    val shellSnackbar = LocalGlowPlayerSnackbarHostState.current
+    val shellSnackbar = LocalFlowSnackbarHostState.current
     val snackbarHostState = shellSnackbar ?: remember { SnackbarHostState() }
     val refreshFailed = stringResource(R.string.music_refresh_failed)
     val retryLabel = stringResource(R.string.retry)
@@ -184,10 +184,10 @@ fun EnhancedMusicScreen(
         }
     }
 
-    val bottomInsets = LocalGlowPlayerBottomInsets.current
-    val headerState = rememberGlowPlayerScrollAwayState()
+    val bottomInsets = LocalFlowBottomInsets.current
+    val headerState = rememberFlowScrollAwayState()
     val headerSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    OnTabReselected(GlowPlayerTab.Music.route) { headerState.show(headerSpec) }
+    OnTabReselected(FlowTab.Music.route) { headerState.show(headerSpec) }
 
     Scaffold(
         modifier = Modifier.reachUnderStatusBar(),
@@ -205,12 +205,12 @@ fun EnhancedMusicScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),
     ) { paddingValues ->
-        GlowPlayerScrollAwayLayout(
+        FlowScrollAwayLayout(
             modifier = Modifier.padding(paddingValues),
             state = headerState,
             hideOnScroll = topBarHideOnScroll,
             header = {
-                GlowPlayerTopBar(
+                FlowTopBar(
                     title = stringResource(R.string.screen_title_music),
                     actions = {
                         IconButton(onClick = onSearchClick) {
@@ -228,7 +228,7 @@ fun EnhancedMusicScreen(
                 }
 
                 uiState.error != null && uiState.trendingSongs.isEmpty() -> {
-                    GlowPlayerErrorState(
+                    FlowErrorState(
                         error = uiState.error ?: stringResource(R.string.error_occurred),
                         onRetry = { viewModel.retry() },
                         modifier = Modifier.padding(top = topPadding),
@@ -258,7 +258,7 @@ fun EnhancedMusicScreen(
                         }
                     val pullState = rememberPullToRefreshState()
 
-                    GlowPlayerPullToRefreshBox(
+                    FlowPullToRefreshBox(
                         isRefreshing = uiState.isRefreshing || uiState.homeChipPage?.status == MusicHomeChipStatus.REFRESHING,
                         onRefresh = { viewModel.refresh() },
                         state = pullState,

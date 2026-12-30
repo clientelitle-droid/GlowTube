@@ -3,8 +3,8 @@ package io.github.clientelitle.glowplayer.data.comments
 import io.github.clientelitle.glowplayer.data.local.dao.SavedCommentDao
 import io.github.clientelitle.glowplayer.data.model.Comment
 import io.github.clientelitle.glowplayer.innertube.YouTube
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,13 +16,13 @@ class SavedCommentsRepository
         private val dao: SavedCommentDao,
     ) {
         /** The comments saved under one video, Short or post, newest save first. */
-        fun observeFor(targetId: String): GlowPlayer<List<SavedComment>> =
+        fun observeFor(targetId: String): Flow<List<SavedComment>> =
             dao.observeFor(targetId).map { rows -> rows.map { it.toSavedComment() } }
 
         /** Newest save first. */
-        fun observeAll(): GlowPlayer<List<SavedComment>> = dao.observeAll().map { rows -> rows.map { it.toSavedComment() } }
+        fun observeAll(): Flow<List<SavedComment>> = dao.observeAll().map { rows -> rows.map { it.toSavedComment() } }
 
-        fun observeCount(): GlowPlayer<Int> = dao.observeCount()
+        fun observeCount(): Flow<Int> = dao.observeCount()
 
         suspend fun delete(id: String) = dao.deleteById(id)
 

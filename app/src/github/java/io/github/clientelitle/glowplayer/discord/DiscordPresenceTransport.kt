@@ -1,13 +1,13 @@
 package io.github.clientelitle.glowplayer.discord
 
 import android.app.Activity
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
+import kotlinx.coroutines.flow.StateFlow
 
 interface DiscordPresenceTransport {
     val isAvailable: Boolean
-    val connectionState: StateGlowPlayer<DiscordConnectionState>
-    val linkedAccountName: StateGlowPlayer<String?>
-    val lastError: StateGlowPlayer<String?>
+    val connectionState: StateFlow<DiscordConnectionState>
+    val linkedAccountName: StateFlow<String?>
+    val lastError: StateFlow<String?>
 
     fun attachActivity(activity: Activity?)
 

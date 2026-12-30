@@ -1,11 +1,11 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
- * This recommendation algorithm (GlowPlayerNeuroEngine) is the intellectual property
- * of the GlowPlayer project. Any use of this code in other projects must
- * explicitly credit "GlowPlayer Android Client" and link back to the original repository.
+ * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
+ * of the Flow project. Any use of this code in other projects must
+ * explicitly credit "Flow Android Client" and link back to the original repository.
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -142,7 +142,7 @@ internal object NeuroTitleRebuild {
 
     /** Plays [rows] to [engine] in the order they were watched, each as the open and the watch or skip it was. */
     suspend fun replay(
-        engine: GlowPlayerNeuroEngine,
+        engine: FlowNeuroEngine,
         rows: List<WatchedRow>,
     ) {
         rows.sortedBy { it.video.timestamp }.forEach { row ->

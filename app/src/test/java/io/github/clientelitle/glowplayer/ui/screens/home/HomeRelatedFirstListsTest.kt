@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.screens.home
@@ -10,7 +10,7 @@ import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheFilters
 import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheRepository
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.repository.YouTubeRepository
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -41,7 +41,7 @@ class HomeRelatedFirstListsTest {
             }
         }
     private val cache: HomeFeedCacheRepository = mockk(relaxed = true) { coEvery { loadRelated(any(), any(), any()) } returns emptyList() }
-    private val engine: GlowPlayerNeuroEngine =
+    private val engine: FlowNeuroEngine =
         mockk(relaxed = true) {
             coEvery { releaseRelatedSeeds(any()) } coAnswers { released += firstArg<Collection<String>>().toSet() }
             coEvery { noteSeedResults(any(), any(), any()) } coAnswers { noted += firstArg<Map<String, *>>().keys.toSet() }

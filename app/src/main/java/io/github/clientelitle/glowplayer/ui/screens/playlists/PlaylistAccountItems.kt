@@ -8,14 +8,14 @@ import io.github.clientelitle.glowplayer.data.account.mergedCount
 import io.github.clientelitle.glowplayer.data.account.withAccountItems
 import io.github.clientelitle.glowplayer.data.model.Video
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 /**
- * The account's Watch later or Liked videos that GlowPlayer's own list shows after its items, paged as the list scrolls, and
- * taken out on YouTube when removed. Without an account the list is GlowPlayer's alone.
+ * The account's Watch later or Liked videos that Flow's own list shows after its items, paged as the list scrolls, and
+ * taken out on YouTube when removed. Without an account the list is Flow's alone.
  */
 internal class PlaylistAccountItems(
     private val account: AccountLibrary?,
@@ -31,15 +31,15 @@ internal class PlaylistAccountItems(
 
     private var list: AccountList? = null
 
-    /** Ids in the account's own list on YouTube, whether or not GlowPlayer's list has them too. */
+    /** Ids in the account's own list on YouTube, whether or not Flow's list has them too. */
     private var accountIds: Set<String> = emptySet()
 
     /** Each value of [own] with the account's [list] after its videos, again whenever either changes. */
     fun <T> merged(
         list: AccountList,
-        own: GlowPlayer<T>,
+        own: Flow<T>,
         videosOf: (T) -> List<Video>,
-    ): GlowPlayer<Pair<T, Merged>> {
+    ): Flow<Pair<T, Merged>> {
         this.list = list
         val read = account?.read(list) ?: flowOf(AccountListRead())
         return combine(own, read) { value, onAccount ->
@@ -67,7 +67,7 @@ internal class PlaylistAccountItems(
     }
 }
 
-/** The list as [merged] shows it, GlowPlayer's videos first, with the account's count when it gave one. */
+/** The list as [merged] shows it, Flow's videos first, with the account's count when it gave one. */
 internal fun PlaylistDetailUiState.showing(merged: PlaylistAccountItems.Merged): PlaylistDetailUiState =
     copy(
         videos = merged.videos,

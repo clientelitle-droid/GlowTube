@@ -34,9 +34,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.sync.SyncState
 import io.github.clientelitle.glowplayer.sync.protocol.SyncRole
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerGlobalActionsMode
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowGlobalActionsMode
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsNotice
 import io.github.clientelitle.glowplayer.ui.components.shared.dpadFocusOnEnter
 import io.github.clientelitle.glowplayer.ui.screens.sync.linked.LinkedDevicesSection
@@ -166,14 +166,14 @@ fun SyncScreen(
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = state.title(step),
                 onBack = if (atStart && onBack == null) null else ::goBack,
-                globalActions = GlowPlayerGlobalActionsMode.None,
+                globalActions = FlowGlobalActionsMode.None,
             )
         },
     ) { padding ->
-        val bottom = LocalGlowPlayerBottomInsets.current.contentBottom
+        val bottom = LocalFlowBottomInsets.current.contentBottom
         ProvideSyncPage(padding, bottom) {
             Column(
                 modifier =

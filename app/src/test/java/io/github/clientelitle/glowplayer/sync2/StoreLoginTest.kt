@@ -64,7 +64,7 @@ class StoreLoginTest {
         val files = dav.store()
         g.store.roster.forEach { files.put(StorePaths.roster(it.seq, entryHash(it)), canonicalEntry(it).toByteArray()) }
         g.store.keys.forEach { (key, wrap) -> files.put(StorePaths.key(key.epoch, key.kc, key.name), wrap) }
-        files.put("store.json", """{"format":"GLOWPLAYER-SYNC/2","group":"${SyncBytes.toHex(g.group)}"}""".toByteArray())
+        files.put("store.json", """{"format":"FLOW-SYNC/2","group":"${SyncBytes.toHex(g.group)}"}""".toByteArray())
     }
 
     private inner class Device(
@@ -169,7 +169,7 @@ class StoreLoginTest {
     }
 
     @Test
-    fun a_login_on_a_group_with_a_glowplayer_server_is_ignored() =
+    fun a_login_on_a_group_with_a_flow_server_is_ignored() =
         runTest {
             val g = LinkedGroup(this).apply { create() }
             publish(g)

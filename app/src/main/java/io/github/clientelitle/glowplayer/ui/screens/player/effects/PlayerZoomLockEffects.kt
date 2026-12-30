@@ -2,10 +2,10 @@ package io.github.clientelitle.glowplayer.ui.screens.player.effects
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import io.github.clientelitle.glowplayer.ui.screens.player.state.PlayerScreenState
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.collectLatest
+import kotlinx.coroutines.flow.collectLatest
 
 /** A new video, or a switch into or out of the 360 view, starts unzoomed; the read-out fades after each pinch. */
 @Composable
@@ -31,7 +31,7 @@ internal fun PlayerZoomEffects(
     }
 
     LaunchedEffect(screenState) {
-        snapshotGlowPlayer { screenState.zoomIndicatorSequence }
+        snapshotFlow { screenState.zoomIndicatorSequence }
             .collectLatest {
                 if (!screenState.showZoomIndicator) return@collectLatest
                 delay(if (screenState.zoomScale > 1.02f || screenState.zoomIndicatorLabel != null) 900 else 600)

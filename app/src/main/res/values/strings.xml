@@ -1037,43 +1037,43 @@
     <string name="notifications_empty_body">You\'re all caught up! New updates from your subscriptions will appear here.</string>
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
-    <string name="settings_glowplayer_engine_header">Glow Player Engine</string>
+    <string name="settings_flow_engine_header">Glow Player Engine</string>
     <string name="settings_active_learning">ACTIVE LEARNING</string>
     <string name="settings_reset_brain_title">Reset Glow Player Personality?</string>
     <string name="settings_reset_brain_body">This erases your Glow Player Brain profile.\n\n• Learned topics are forgotten.\n• Personality traits reset.\n• Recommendations go back to default.\n\nThis cannot be undone.</string>
     <string name="settings_reset_everything">Reset Everything</string>
     <string name="settings_analyzing_interactions">Analyzing your interactions...</string>
     <string name="settings_view_analytics">View Analytics</string>
-    <!-- Deep GlowPlayer Mode -->
-    <string name="deep_glowplayer_mode_title">Focus Mode</string>
-    <string name="deep_glowplayer_mode_subtitle">Pause learning and search history</string>
-    <string name="deep_glowplayer_learning_paused">LEARNING PAUSED</string>
-    <string name="deep_glowplayer_expires_in">Expires in %s</string>
-    <string name="deep_glowplayer_expire_duration_title">Auto-disable after</string>
-    <string name="deep_glowplayer_expire_duration_subtitle">Learning resumes automatically after %s</string>
-    <string name="deep_glowplayer_save_history_title">Save to watch history</string>
-    <string name="deep_glowplayer_save_history_subtitle">Keep watch history without teaching recommendations</string>
-    <string name="deep_glowplayer_scrobble_title">Scrobble during Focus Mode</string>
+    <!-- Deep Flow Mode -->
+    <string name="deep_flow_mode_title">Focus Mode</string>
+    <string name="deep_flow_mode_subtitle">Pause learning and search history</string>
+    <string name="deep_flow_learning_paused">LEARNING PAUSED</string>
+    <string name="deep_flow_expires_in">Expires in %s</string>
+    <string name="deep_flow_expire_duration_title">Auto-disable after</string>
+    <string name="deep_flow_expire_duration_subtitle">Learning resumes automatically after %s</string>
+    <string name="deep_flow_save_history_title">Save to watch history</string>
+    <string name="deep_flow_save_history_subtitle">Keep watch history without teaching recommendations</string>
+    <string name="deep_flow_scrobble_title">Scrobble during Focus Mode</string>
     <string name="taste_learning_paused">Focus Mode is on, learning is paused</string>
-    <string name="deep_glowplayer_scrobble_subtitle">Keep sending listens to Last.fm, Libre.fm and ListenBrainz</string>
-    <string name="deep_glowplayer_on_search_title">Show on search</string>
-    <string name="deep_glowplayer_on_search_subtitle">A Focus Mode switch above recent searches</string>
-    <string name="deep_glowplayer_long_press_hint">Long-press the Glow Player logo or name on Home to switch Focus Mode</string>
-    <string name="deep_glowplayer_dialog_title">Pause Duration</string>
-    <string name="deep_glowplayer_dialog_body">How long should learning stay paused?</string>
-    <string name="deep_glowplayer_enabled_message">Focus Mode enabled</string>
-    <string name="deep_glowplayer_disabled_message">Focus Mode disabled</string>
-    <string name="deep_glowplayer_expired_message">Focus Mode timer ended</string>
-    <string name="deep_glowplayer_active_until_disabled">Focus Mode stays active until you turn it off</string>
-    <string name="deep_glowplayer_duration_never">Never</string>
-    <string name="deep_glowplayer_duration_1h">1 hour</string>
-    <string name="deep_glowplayer_duration_2h">2 hours</string>
-    <string name="deep_glowplayer_duration_4h">4 hours</string>
-    <string name="deep_glowplayer_duration_6h">6 hours</string>
-    <string name="deep_glowplayer_duration_8h">8 hours</string>
-    <string name="deep_glowplayer_duration_12h">12 hours</string>
-    <string name="deep_glowplayer_duration_24h">24 hours</string>
-    <plurals name="deep_glowplayer_duration_hours">
+    <string name="deep_flow_scrobble_subtitle">Keep sending listens to Last.fm, Libre.fm and ListenBrainz</string>
+    <string name="deep_flow_on_search_title">Show on search</string>
+    <string name="deep_flow_on_search_subtitle">A Focus Mode switch above recent searches</string>
+    <string name="deep_flow_long_press_hint">Long-press the Glow Player logo or name on Home to switch Focus Mode</string>
+    <string name="deep_flow_dialog_title">Pause Duration</string>
+    <string name="deep_flow_dialog_body">How long should learning stay paused?</string>
+    <string name="deep_flow_enabled_message">Focus Mode enabled</string>
+    <string name="deep_flow_disabled_message">Focus Mode disabled</string>
+    <string name="deep_flow_expired_message">Focus Mode timer ended</string>
+    <string name="deep_flow_active_until_disabled">Focus Mode stays active until you turn it off</string>
+    <string name="deep_flow_duration_never">Never</string>
+    <string name="deep_flow_duration_1h">1 hour</string>
+    <string name="deep_flow_duration_2h">2 hours</string>
+    <string name="deep_flow_duration_4h">4 hours</string>
+    <string name="deep_flow_duration_6h">6 hours</string>
+    <string name="deep_flow_duration_8h">8 hours</string>
+    <string name="deep_flow_duration_12h">12 hours</string>
+    <string name="deep_flow_duration_24h">24 hours</string>
+    <plurals name="deep_flow_duration_hours">
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>
     </plurals>
@@ -1151,7 +1151,7 @@
     <string name="settings_item_import_data">Import Data</string>
     <string name="settings_item_import_data_subtitle">Restore from backup or import from other apps</string>
     <string name="settings_item_about_flow">About Glow Player</string>
-    <string name="settings_item_about_glowplayer_subtitle">Version, License, Contributors</string>
+    <string name="settings_item_about_flow_subtitle">Version, License, Contributors</string>
     <string name="settings_item_support">Support &amp; Donations</string>
     <string name="settings_item_support_subtitle">Help support the development of Glow Player</string>
     <string name="settings_region_dialog_title">Select Region</string>
@@ -1235,9 +1235,9 @@
     <string name="app_icon_picker_subtitle">Choose a launcher icon style. The change takes effect immediately and the launcher will briefly refresh.</string>
     <string name="app_icon_picker_warning">Changing the icon may remove Glow Player from your home screen for a moment. Add it back from the app drawer if needed.</string>
     <string name="app_icon_apply_toast">Icon updated - your launcher will refresh</string>
-    <string name="icon_name_glowplayer_red">Glow Teddy</string>
-    <string name="icon_name_glowplayer_light">Classic Light</string>
-    <string name="icon_name_glowplayer_play">Classic Play</string>
+    <string name="icon_name_flow_red">Glow Teddy</string>
+    <string name="icon_name_flow_light">Classic Light</string>
+    <string name="icon_name_flow_play">Classic Play</string>
     <string name="icon_name_amoled">Glow Teddy Dark</string>
     <string name="icon_name_monochrome">Glow Teddy Mono</string>
     <string name="icon_name_ghost">Ghost</string>
@@ -2375,12 +2375,12 @@
     </plurals>
     <!-- Import Data Screen -->
     <string name="import_data_title">Import Data</string>
-    <string name="import_glowplayer_backup_success">Glow Player backup imported successfully</string>
-    <string name="import_glowplayer_backup_failed_template">Failed to import Glow Player backup: %1$s</string>
+    <string name="import_flow_backup_success">Glow Player backup imported successfully</string>
+    <string name="import_flow_backup_failed_template">Failed to import Glow Player backup: %1$s</string>
     <string name="import_newpipe_failed_template">Failed to import NewPipe backup: %1$s</string>
     <string name="import_youtube_failed_template">Failed to import YouTube backup: %1$s</string>
-    <string name="import_glowplayer_backup_item_title">Import Glow Player Backup</string>
-    <string name="import_glowplayer_backup_desc">Restore your history, settings, and subscriptions from a Glow Player backup file.</string>
+    <string name="import_flow_backup_item_title">Import Glow Player Backup</string>
+    <string name="import_flow_backup_desc">Restore your history, settings, and subscriptions from a Glow Player backup file.</string>
     <string name="import_from_newpipe">Import from NewPipe</string>
     <string name="import_from_newpipe_desc">Import subscriptions from a NewPipe export file (JSON).</string>
     <string name="import_from_libretube">Import from LibreTube</string>
@@ -2557,10 +2557,10 @@
     </plurals>
     <!-- Donations Screen -->
     <string name="support_donations_title">Support &amp; Donations</string>
-    <string name="support_glowplayer_dev_title">Support Glow Player Development</string>
-    <string name="support_glowplayer_dev_desc">If Glow Player is useful to you, you can support it on Open Collective, Patreon or with crypto below. Thank you!</string>
-    <string name="support_glowplayer_open_collective">Support Glow Player on Open Collective</string>
-    <string name="support_glowplayer_patreon">Support Glow Player on Patreon</string>
+    <string name="support_flow_dev_title">Support Glow Player Development</string>
+    <string name="support_flow_dev_desc">If Glow Player is useful to you, you can support it on Open Collective, Patreon or with crypto below. Thank you!</string>
+    <string name="support_flow_open_collective">Support Glow Player on Open Collective</string>
+    <string name="support_flow_patreon">Support Glow Player on Patreon</string>
     <string name="thank_you_support_message">Thank you for your support! ❤️</string>
     <string name="address_copied_toast">Address copied to clipboard</string>
     <string name="donation_address_clip_label">Donation Address</string>
@@ -2748,7 +2748,7 @@
     <string name="category_science_nature">Science &amp; Nature</string>
     <string name="category_news_current_events">News &amp; Current Events</string>
     <!-- Glow Player Personality Screen -->
-    <string name="glowplayer_control_center">Glow Player Control Center</string>
+    <string name="flow_control_center">Glow Player Control Center</string>
     <string name="action_refresh">Refresh</string>
     <string name="loading_neural_matrix">Loading Neural Matrix...</string>
     <string name="neural_interest_map_subtitle">Your neural interest map</string>
@@ -2792,7 +2792,7 @@
     <string name="stats_topics">Topics</string>
     <string name="empty_bubble_cloud_message">Watch some videos to populate your interest nebula!</string>
     <string name="export_profile_data">Export Profile Data</string>
-    <string name="glowplayer_neural_profile_export_subject">Glow Player Neural Profile Export</string>
+    <string name="flow_neural_profile_export_subject">Glow Player Neural Profile Export</string>
     <!-- Music Playlists Screen -->
     <string name="screen_title_music_library">Music Library</string>
     <string name="header_your_collection">Your Collection</string>
@@ -3433,7 +3433,7 @@
     <string name="check_for_updates">Check for Updates</string>
     <string name="check_for_updates_subtitle">Tap to check for the latest version</string>
     <string name="checking_for_updates">Checking for updates…</string>
-    <string name="glowplayer_is_up_to_date">Glow Player is up to date!</string>
+    <string name="flow_is_up_to_date">Glow Player is up to date!</string>
     <string name="update_check_failed">Couldn\'t check for updates. Check your connection.</string>
     <!-- Export / Import Glow Player Engine data (Settings + ImportDataScreen) -->
     <string name="export_engine_data">Export Engine Profile</string>
@@ -4518,7 +4518,7 @@
     <string name="ui_navigate">Navigate</string>
     <string name="ui_options">Options</string>
     <string name="ui_selected">Selected</string>
-    <string name="ui_glowplayer_logo">Glow Player logo</string>
+    <string name="ui_flow_logo">Glow Player logo</string>
     <string name="ui_list_view">List view</string>
     <string name="ui_grid_view">Grid view</string>
     <string name="ui_back">Back</string>

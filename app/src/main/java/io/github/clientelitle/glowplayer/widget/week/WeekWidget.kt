@@ -42,15 +42,15 @@ import io.github.clientelitle.glowplayer.widget.core.action.WidgetDeepLink
 import io.github.clientelitle.glowplayer.widget.core.image.ShapeDecor
 import io.github.clientelitle.glowplayer.widget.core.image.WidgetImageLoader
 import io.github.clientelitle.glowplayer.widget.core.image.WidgetShape
-import io.github.clientelitle.glowplayer.widget.core.theme.GlowPlayerGlanceTheme
+import io.github.clientelitle.glowplayer.widget.core.theme.FlowGlanceTheme
 import io.github.clientelitle.glowplayer.widget.core.theme.WidgetDimens
 import io.github.clientelitle.glowplayer.widget.core.theme.WidgetText
 import io.github.clientelitle.glowplayer.widget.core.theme.dpToPx
-import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsGlowPlayer
+import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsFlow
 import io.github.clientelitle.glowplayer.widget.core.theme.widgetSurface
 import io.github.clientelitle.glowplayer.widget.core.widgetEntryPoint
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -68,11 +68,11 @@ class WeekWidget : GlanceAppWidget() {
     ) {
         val week = withContext(Dispatchers.IO) { widgetEntryPoint(context).weekSource().load() }
         val portrait = WidgetImageLoader.load(context, week.topArtistImage, context.dpToPx(PORTRAIT_DP), shape = WidgetShape.COOKIE_9)
-        val colorsGlowPlayer = widgetColorsGlowPlayer(context)
-        val initialColors = colorsGlowPlayer.first()
+        val colorsFlow = widgetColorsFlow(context)
+        val initialColors = colorsFlow.first()
         provideContent {
-            val colors by colorsGlowPlayer.collectAsState(initialColors)
-            GlowPlayerGlanceTheme(colors) { WeekContent(week, portrait) }
+            val colors by colorsFlow.collectAsState(initialColors)
+            FlowGlanceTheme(colors) { WeekContent(week, portrait) }
         }
     }
 
@@ -81,8 +81,8 @@ class WeekWidget : GlanceAppWidget() {
         widgetCategory: Int,
     ) {
         val week = withContext(Dispatchers.IO) { widgetEntryPoint(context).weekSource().load() }
-        val colors = widgetColorsGlowPlayer(context).first()
-        provideContent { GlowPlayerGlanceTheme(colors) { WeekContent(week, portrait = null) } }
+        val colors = widgetColorsFlow(context).first()
+        provideContent { FlowGlanceTheme(colors) { WeekContent(week, portrait = null) } }
     }
 
     internal companion object {

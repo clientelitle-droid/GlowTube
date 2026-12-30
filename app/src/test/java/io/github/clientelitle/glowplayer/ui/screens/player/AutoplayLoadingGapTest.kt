@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.screens.player
@@ -10,7 +10,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import com.google.common.truth.Truth.assertThat
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.player.state.EnhancedPlayerState
 import io.github.clientelitle.glowplayer.ui.screens.player.effects.updateScreenPositionFromPlayer
@@ -50,7 +50,7 @@ class AutoplayLoadingGapTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         harness = VideoPlayerViewModelHarness(testDispatcher)
-        every { GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any(), any()) } just Runs
+        every { FlowNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any(), any()) } just Runs
     }
 
     @After
@@ -127,7 +127,7 @@ class AutoplayLoadingGapTest {
                 harness.viewHistory.savePlaybackPosition(any(), ENDED_MS, any(), any(), any(), any(), any(), any(), any(), any())
             }
             verify(exactly = 1) {
-                GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "next" }, InteractionType.WATCHED, 0.5f, any())
+                FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "next" }, InteractionType.WATCHED, 0.5f, any())
             }
         }
 

@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.music.search
@@ -39,8 +39,8 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.innertube.YouTube.SearchFilter
 import io.github.clientelitle.glowplayer.innertube.pages.SearchSummary
 import io.github.clientelitle.glowplayer.innertube.pages.SearchSummaryKind
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
 import io.github.clientelitle.glowplayer.ui.theme.Dimensions
 
 /**
@@ -75,7 +75,7 @@ fun MusicSearchBar(
                 )
             }
 
-            GlowPlayerSearchField(
+            FlowSearchField(
                 query = query,
                 onQueryChange = onQueryChange,
                 placeholder = stringResource(R.string.search_music_placeholder),
@@ -120,7 +120,7 @@ fun SearchFilterChips(
     ) {
         items(filters, key = { it.value }) { filter ->
             val selected = activeFilter == filter
-            GlowPlayerFilterChip(
+            FlowFilterChip(
                 label = filter.label(),
                 selected = selected,
                 onClick = { onFilterClick(if (selected) null else filter) },

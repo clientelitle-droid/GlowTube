@@ -1,7 +1,7 @@
 package io.github.clientelitle.glowplayer.ui.screens.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -23,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMorphingPortrait
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMorphingPortrait
 
 private val PortraitSize = 56.dp
 private val ChipSpacing = 8.dp
@@ -53,7 +53,7 @@ internal fun ReadyStep(
             hero(HeroReady)
             state.subscribed.take(PortraitOrbit.size).forEachIndexed { index, channel ->
                 val offset = PortraitOrbit[index]
-                GlowPlayerMorphingPortrait(
+                FlowMorphingPortrait(
                     imageUrl = channel.thumbnailUrl,
                     fallback = channel.name,
                     diameter = PortraitSize,
@@ -75,7 +75,7 @@ internal fun ReadyStep(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(ChipSpacing)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ChipSpacing)) {
             SummaryChip(
                 text = pluralStringResource(R.plurals.onboarding_ready_interests, state.topics.size, state.topics.size),
                 icon = Icons.Outlined.Interests,

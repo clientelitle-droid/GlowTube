@@ -2,8 +2,8 @@ package io.github.clientelitle.glowplayer.player
 
 import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaIds
 import io.github.clientelitle.glowplayer.data.playlist.PlaylistTrackDetails
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 

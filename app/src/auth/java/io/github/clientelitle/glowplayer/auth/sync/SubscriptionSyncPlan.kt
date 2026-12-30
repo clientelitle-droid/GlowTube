@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * What the last complete read of the account's subscriptions found. [seen] and the keys of [aliases] are the account's
- * channel ids; [pending], the values of [aliases] and the keys of the bell maps are the ids GlowPlayer keeps its follows under.
+ * channel ids; [pending], the values of [aliases] and the keys of the bell maps are the ids Flow keeps its follows under.
  */
 @Serializable
 internal data class SubscriptionSyncRecord(
@@ -15,9 +15,9 @@ internal data class SubscriptionSyncRecord(
     val aliases: Map<String, String> = emptyMap(),
     /** Each channel's bell on the account at the last read, on only for all uploads; null before the first read of them. */
     val bells: Map<String, Boolean>? = null,
-    /** Bells turned on or off in GlowPlayer that the account does not have yet. */
+    /** Bells turned on or off in Flow that the account does not have yet. */
     val pendingBells: Map<String, Boolean> = emptyMap(),
-    /** What a bell GlowPlayer turned on was set to before, to go back to when it is turned off. */
+    /** What a bell Flow turned on was set to before, to go back to when it is turned off. */
     val bellsBefore: Map<String, BellSetting> = emptyMap(),
     /** Whether the bells on each side were put together once, after which only changes move. */
     val bellsAdopted: Boolean = false,
@@ -31,14 +31,14 @@ internal class SubscriptionSyncPlan(
 )
 
 /**
- * Brings GlowPlayer's follows in step with a complete read of the account's: [account] as read now, [local] GlowPlayer's follows with
- * when each was made, [unsubscribedAt] when GlowPlayer dropped a follow, [record] the last read (null the first time).
+ * Brings Flow's follows in step with a complete read of the account's: [account] as read now, [local] Flow's follows with
+ * when each was made, [unsubscribedAt] when Flow dropped a follow, [record] the last read (null the first time).
  *
- * - A channel the account follows and GlowPlayer does not is added, unless GlowPlayer dropped it since the last read: then the drop
+ * - A channel the account follows and Flow does not is added, unless Flow dropped it since the last read: then the drop
  *   is the newer choice, and it is sent to the account instead.
- * - A channel GlowPlayer follows that the account had at the last read and has no longer is dropped once two reads in a row
- *   agree, so one short or stale answer never takes a follow away. Follows GlowPlayer made since the last read are kept.
- * - The first read only adds: what GlowPlayer followed before it is never taken away.
+ * - A channel Flow follows that the account had at the last read and has no longer is dropped once two reads in a row
+ *   agree, so one short or stale answer never takes a follow away. Follows Flow made since the last read are kept.
+ * - The first read only adds: what Flow followed before it is never taken away.
  */
 internal fun planSubscriptionSync(
     account: List<Channel>,

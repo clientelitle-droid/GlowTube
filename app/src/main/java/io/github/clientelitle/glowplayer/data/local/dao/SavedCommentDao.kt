@@ -4,18 +4,18 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
 import io.github.clientelitle.glowplayer.data.local.entity.SavedCommentEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SavedCommentDao {
     @Query("SELECT * FROM saved_comments WHERE targetId = :targetId ORDER BY savedAt DESC")
-    fun observeFor(targetId: String): GlowPlayer<List<SavedCommentEntity>>
+    fun observeFor(targetId: String): Flow<List<SavedCommentEntity>>
 
     @Query("SELECT * FROM saved_comments ORDER BY savedAt DESC")
-    fun observeAll(): GlowPlayer<List<SavedCommentEntity>>
+    fun observeAll(): Flow<List<SavedCommentEntity>>
 
     @Query("SELECT COUNT(*) FROM saved_comments")
-    fun observeCount(): GlowPlayer<Int>
+    fun observeCount(): Flow<Int>
 
     @Query("SELECT * FROM saved_comments ORDER BY savedAt DESC")
     suspend fun getAll(): List<SavedCommentEntity>

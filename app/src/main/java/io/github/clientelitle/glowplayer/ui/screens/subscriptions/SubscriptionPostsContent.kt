@@ -31,10 +31,10 @@ import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
 import io.github.clientelitle.glowplayer.ui.components.shared.FeedPagingFooter
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPullToRefreshBox
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPullToRefreshBox
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPostCard
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPostCommentsSheet
 import io.github.clientelitle.glowplayer.ui.components.shared.RetryWhenBackOnline
@@ -70,7 +70,7 @@ internal fun SubscriptionPostsContent(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        GlowPlayerPullToRefreshBox(
+        FlowPullToRefreshBox(
             isRefreshing = userRefreshing,
             onRefresh = {
                 userRefreshing = true
@@ -92,7 +92,7 @@ internal fun SubscriptionPostsContent(
                         val stateModifier = Modifier.fillParentMaxWidth().padding(vertical = StatePadding)
                         when {
                             refreshState is LoadState.Error || appendState is LoadState.Error -> {
-                                GlowPlayerErrorState(
+                                FlowErrorState(
                                     error = stringResource(R.string.community_posts_load_failed),
                                     onRetry = posts::retry,
                                     modifier = stateModifier,
@@ -100,7 +100,7 @@ internal fun SubscriptionPostsContent(
                             }
 
                             refreshState is LoadState.NotLoading && appendState.endOfPaginationReached -> {
-                                GlowPlayerEmptyState(
+                                FlowEmptyState(
                                     title = stringResource(R.string.subscription_posts_empty),
                                     icon = Icons.Outlined.ChatBubbleOutline,
                                     modifier = stateModifier,
@@ -108,7 +108,7 @@ internal fun SubscriptionPostsContent(
                             }
 
                             else -> {
-                                Box(stateModifier, contentAlignment = Alignment.Center) { GlowPlayerLoadingIndicator() }
+                                Box(stateModifier, contentAlignment = Alignment.Center) { FlowLoadingIndicator() }
                             }
                         }
                     }

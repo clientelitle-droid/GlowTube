@@ -34,7 +34,7 @@ data class MusicCollectionUiState(
     /** Your own playlist's first-song cover, and the one you chose over it. */
     val automaticCover: String = "",
     val customCover: String? = null,
-    /** A YouTube playlist the signed-in account made, which GlowPlayer changes on YouTube. */
+    /** A YouTube playlist the signed-in account made, which Flow changes on YouTube. */
     val isAccountOwn: Boolean = false,
     /** Who can see that playlist on YouTube; null until YouTube says. */
     val accountPrivacy: PlaylistPrivacy? = null,
@@ -46,10 +46,10 @@ data class MusicCollectionUiState(
 
     val isOwn: Boolean get() = kind == MusicCollectionKind.OWN
 
-    /** Your playlist, in GlowPlayer or on the account, whose songs, name and order can change. */
+    /** Your playlist, in Flow or on the account, whose songs, name and order can change. */
     val canEdit: Boolean get() = isOwn || isAccountOwn
 
-    /** Saved in GlowPlayer, or kept in the signed-in account's library. */
+    /** Saved in Flow, or kept in the signed-in account's library. */
     val isKept: Boolean get() = isSaved || inAccountLibrary == true
 
     /** Your own playlist or Liked music, where songs can be taken out. */

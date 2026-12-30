@@ -40,8 +40,8 @@ import io.github.clientelitle.glowplayer.data.music.artwork.ArtworkSource
 import io.github.clientelitle.glowplayer.data.music.artwork.ArtworkWords
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.ui.components.shared.ArtworkThumbnail
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.artworkSourceLabel
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsGroup
@@ -81,7 +81,7 @@ internal fun ArtworkSearchPage(
 private fun ArtworkSearchStatus(state: ArtworkSearchState) {
     if (state.searching.isNotEmpty()) {
         Column(modifier = Modifier.fillMaxWidth().padding(PageTextPadding), horizontalAlignment = Alignment.CenterHorizontally) {
-            GlowPlayerSpinner()
+            FlowSpinner()
         }
         return
     }
@@ -112,7 +112,7 @@ private fun artworkResultRow(
                 ArtworkPickProblem.FAILED -> stringResource(R.string.animated_artwork_search_check_failed)
                 null -> listOfNotNull(result.artist.ifBlank { null }, result.year).joinToString(" · ")
             }
-        GlowPlayerNavRow(
+        FlowNavRow(
             title = result.title,
             supportingText = supporting,
             onClick = onClick,
@@ -124,7 +124,7 @@ private fun artworkResultRow(
             },
             trailingContent =
                 if (state.checking == result.choice) {
-                    { GlowPlayerSpinner(modifier = Modifier.size(RowSpinnerSize)) }
+                    { FlowSpinner(modifier = Modifier.size(RowSpinnerSize)) }
                 } else {
                     null
                 },

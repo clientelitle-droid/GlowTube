@@ -21,7 +21,7 @@ import io.github.clientelitle.glowplayer.ui.components.music.item.MusicTrackItem
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicVideoCard
 import io.github.clientelitle.glowplayer.ui.components.music.section.MusicShelf
 import io.github.clientelitle.glowplayer.ui.components.music.section.MusicTrackShelf
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
 import io.github.clientelitle.glowplayer.ui.components.shared.flowLaneItemWidth
 import io.github.clientelitle.glowplayer.ui.components.shared.flowSegmentShape
 import io.github.clientelitle.glowplayer.ui.theme.Dimensions
@@ -53,7 +53,7 @@ internal fun LazyListScope.segmentedTracks(
             modifier =
                 Modifier
                     .padding(horizontal = Dimensions.ContentPaddingHorizontal)
-                    .padding(bottom = GlowPlayerSegmentedGap),
+                    .padding(bottom = FlowSegmentedGap),
         )
     }
 }

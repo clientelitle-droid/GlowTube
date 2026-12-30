@@ -67,9 +67,9 @@ import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.slider
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DestinationIndex
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DownloadsIndex
 import io.github.clientelitle.glowplayer.ui.screens.settings.quality.MusicQualities
@@ -161,8 +161,8 @@ internal fun DownloadSettingsScreen(
         stringResource(if (access.allFiles) R.string.files_access_granted_subtitle else R.string.files_access_denied_subtitle)
     val menuStyles =
         listOf(
-            GlowPlayerToggleOption(DownloadDialogStyle.FULL, stringResource(R.string.download_menu_style_classic)),
-            GlowPlayerToggleOption(DownloadDialogStyle.COMPACT, stringResource(R.string.download_menu_style_compact)),
+            FlowToggleOption(DownloadDialogStyle.FULL, stringResource(R.string.download_menu_style_classic)),
+            FlowToggleOption(DownloadDialogStyle.COMPACT, stringResource(R.string.download_menu_style_compact)),
         )
 
     SettingsPage(
@@ -302,9 +302,9 @@ internal fun DownloadSettingsScreen(
 
     when (picker) {
         DownloadPicker.QUALITY -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_quick_download_quality),
-                options = VideoQualities.drop(1).map { GlowPlayerChoice(it, stringResource(videoQualityLabel(it))) },
+                options = VideoQualities.drop(1).map { FlowChoice(it, stringResource(videoQualityLabel(it))) },
                 selected = quickQuality,
                 onSelect = viewModel::setQuickQuality,
                 onDismiss = { picker = null },
@@ -312,11 +312,11 @@ internal fun DownloadSettingsScreen(
         }
 
         DownloadPicker.CODEC -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.default_download_codec_label),
                 options =
                     VideoCodec.entries.map { codecOption ->
-                        GlowPlayerChoice(
+                        FlowChoice(
                             codecOption,
                             codecLabel(codecOption),
                             if (codecOption == VideoCodec.AUTO) stringResource(R.string.default_download_codec_auto_subtitle) else null,
@@ -329,11 +329,11 @@ internal fun DownloadSettingsScreen(
         }
 
         DownloadPicker.MUSIC_QUALITY -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_music_download_quality),
                 options =
                     MusicQualities.filter { it != MusicAudioQuality.AUTO }.map {
-                        GlowPlayerChoice(
+                        FlowChoice(
                             it,
                             stringResource(musicQualityLabel(it)),
                         )
@@ -345,9 +345,9 @@ internal fun DownloadSettingsScreen(
         }
 
         DownloadPicker.AUTO_DOWNLOAD -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.settings_auto_download_opened_title),
-                options = AutoDownloadMode.entries.map { GlowPlayerChoice(it, stringResource(autoDownloadLabel(it))) },
+                options = AutoDownloadMode.entries.map { FlowChoice(it, stringResource(autoDownloadLabel(it))) },
                 selected = autoDownloadOpened,
                 onSelect = viewModel::setAutoDownloadOpened,
                 onDismiss = { picker = null },

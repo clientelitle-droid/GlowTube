@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation.music
@@ -19,7 +19,7 @@ import java.io.File
 class MusicBrainLeakGuardTest {
     private val forbidden =
         listOf(
-            "GlowPlayerNeuroEngine",
+            "FlowNeuroEngine",
             "NeuroScoring",
             "NeuroDiscovery",
             "NeuroStorage",
@@ -34,7 +34,7 @@ class MusicBrainLeakGuardTest {
     @Test
     fun `music brain sources never reference the video engine`() {
         // Unit tests run with the app module as the working directory.
-        val dir = File("src/main/java/io/github/clientelitle/glowplayer/data/recommendation/music")
+        val dir = File("src/main/java/io/github/aedev/flow/data/recommendation/music")
         assertWithMessage("music brain package missing at ${dir.absolutePath}").that(dir.isDirectory).isTrue()
 
         val violations = mutableListOf<String>()

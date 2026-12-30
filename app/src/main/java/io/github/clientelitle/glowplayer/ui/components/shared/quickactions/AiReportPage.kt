@@ -21,7 +21,7 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.contentfilter.aislist.AiReportCheck
 import io.github.clientelitle.glowplayer.data.contentfilter.aislist.AiVerdict
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 
 private val PagePadding = 16.dp
 private val PageSpacing = 12.dp
@@ -49,7 +49,7 @@ internal fun AiReportPage(
         when (val current = check) {
             null -> {
                 Text(stringResource(R.string.ai_report_looking_up), style = MaterialTheme.typography.bodyMedium)
-                GlowPlayerLoadingIndicator(modifier = Modifier.fillMaxWidth().height(LoadingHeight))
+                FlowLoadingIndicator(modifier = Modifier.fillMaxWidth().height(LoadingHeight))
             }
 
             is AiReportCheck.Ready -> {

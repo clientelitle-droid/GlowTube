@@ -7,7 +7,7 @@ import io.github.clientelitle.glowplayer.data.music.model.PlaylistDetails
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -18,7 +18,7 @@ class MusicCollectionAccountTest {
     private val loaded = listOf(track("a"), track("b"))
     private val whole = listOf(track("a"), track("b"), track("c"))
     private val state =
-        MutableStateGlowPlayer(
+        MutableStateFlow(
             MusicCollectionUiState(
                 details = PlaylistDetails("PL1", "Mine", "", author = "", trackCount = 3, tracks = loaded, continuation = "next"),
                 isAccountOwn = true,

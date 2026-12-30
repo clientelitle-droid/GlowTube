@@ -16,7 +16,7 @@ import io.github.clientelitle.glowplayer.innertube.pages.renderer.FeedShelf
 import io.github.clientelitle.glowplayer.innertube.pages.search.SearchResultsPage
 import io.github.clientelitle.glowplayer.innertube.pages.search.SearchSection
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -58,7 +58,7 @@ class MembersOnlyFilterTest {
     @Test
     fun `the filter follows the preference`() =
         runTest {
-            val preference = MutableStateGlowPlayer(false)
+            val preference = MutableStateFlow(false)
             val filter = MembersOnlyFilter(preference, backgroundScope)
 
             assertThat(filter.current()).isFalse()

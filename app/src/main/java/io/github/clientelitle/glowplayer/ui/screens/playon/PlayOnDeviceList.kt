@@ -30,8 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.PlayingWaveform
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.deviceKindIcon
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsGroup
@@ -75,7 +75,7 @@ internal fun DeviceList(
                 listOfNotNull(
                     if (rows.foldOffline) {
                         QuickActionRow("offline") { shape ->
-                            GlowPlayerNavRow(
+                            FlowNavRow(
                                 title = stringResource(R.string.play_on_not_available),
                                 onClick = { showOffline = !showOffline },
                                 supportingText = if (showOffline) null else rows.offline.joinToString { it.name },
@@ -106,7 +106,7 @@ private fun DeviceRow(
 ) {
     val active = device.did == state.active
     val moving = device.did == state.movingTo
-    GlowPlayerNavRow(
+    FlowNavRow(
         title = deviceName(device),
         onClick = { if (!state.moving) onPick(device) },
         supportingContent = { DeviceStatus(device, moving, failed = device.did == state.failed, carded = device.did == state.carded) },
@@ -153,7 +153,7 @@ private fun DeviceTile(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MovingIndicator() {
-    GlowPlayerSpinner(modifier = Modifier.size(TrailingSize))
+    FlowSpinner(modifier = Modifier.size(TrailingSize))
 }
 
 /**
@@ -215,7 +215,7 @@ private fun DeviceStatus(
             text,
             color = if (failed) MaterialTheme.colorScheme.error else Color.Unspecified,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

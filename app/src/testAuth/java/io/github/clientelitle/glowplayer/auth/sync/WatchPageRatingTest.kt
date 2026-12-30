@@ -22,14 +22,14 @@ class WatchPageRatingTest {
     }
 
     @Test
-    fun `a dislike made in YouTube's apps shows in GlowPlayer, over a like too`() {
+    fun `a dislike made in YouTube's apps shows in Flow, over a like too`() {
         assertThat(dislikeChange(onAccount = true, local = null, known = false)).isEqualTo(DislikeChange.SET)
         assertThat(dislikeChange(onAccount = true, local = "LIKED", known = false)).isEqualTo(DislikeChange.SET)
         assertThat(dislikeChange(onAccount = true, local = "DISLIKED", known = true)).isNull()
     }
 
     @Test
-    fun `a dislike taken back there goes in GlowPlayer, one the account never had stays`() {
+    fun `a dislike taken back there goes in Flow, one the account never had stays`() {
         assertThat(dislikeChange(onAccount = false, local = "DISLIKED", known = true)).isEqualTo(DislikeChange.CLEAR)
         assertThat(dislikeChange(onAccount = false, local = "DISLIKED", known = false)).isNull()
         assertThat(dislikeChange(onAccount = false, local = "LIKED", known = true)).isNull()

@@ -21,7 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -33,9 +33,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLogo
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLogo
 import io.github.clientelitle.glowplayer.ui.components.shared.drawMorph
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 
 private const val HERO_TURN = -45f
 private const val HERO_ICON_SHARE = 0.44f
@@ -59,13 +59,13 @@ private fun heroShape(step: OnboardingStep): RoundedPolygon =
 
 private fun backdropShapes(step: OnboardingStep): Pair<RoundedPolygon, RoundedPolygon> =
     when (step) {
-        OnboardingStep.WELCOME -> MaterialShapes.GlowPlayerer to MaterialShapes.Cookie6Sided
+        OnboardingStep.WELCOME -> MaterialShapes.Flower to MaterialShapes.Cookie6Sided
         OnboardingStep.INTERESTS -> MaterialShapes.Clover8Leaf to MaterialShapes.Cookie4Sided
         OnboardingStep.CHANNELS -> MaterialShapes.Cookie9Sided to MaterialShapes.Sunny
         OnboardingStep.ARTISTS -> MaterialShapes.Cookie6Sided to MaterialShapes.Burst
         OnboardingStep.ALERTS -> MaterialShapes.Burst to MaterialShapes.Cookie12Sided
         OnboardingStep.IMPORT -> MaterialShapes.Cookie4Sided to MaterialShapes.Clover4Leaf
-        OnboardingStep.READY -> MaterialShapes.SoftBurst to MaterialShapes.GlowPlayerer
+        OnboardingStep.READY -> MaterialShapes.SoftBurst to MaterialShapes.Flower
     }.let { (near, far) -> near.normalized() to far.normalized() }
 
 private val PetalMorph: Morph by lazy { Morph(MaterialShapes.Clover4Leaf.normalized(), MaterialShapes.Clover8Leaf.normalized()) }
@@ -92,7 +92,7 @@ internal fun OnboardingHero(
 
     LaunchedEffect(Unit) { entry.animateTo(1f, entrySpec) }
     LaunchedEffect(petals) {
-        snapshotGlowPlayer { entry.value >= 1f }.first { it }
+        snapshotFlow { entry.value >= 1f }.first { it }
         petal.animateTo(petals, petalSpec)
     }
 
@@ -143,7 +143,7 @@ private fun HeroMark(step: OnboardingStep) {
     if (icon != null) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.fillMaxWidth(HERO_ICON_SHARE).aspectRatio(1f))
     } else {
-        GlowPlayerLogo(Modifier.fillMaxWidth(LOGO_SHARE))
+        FlowLogo(Modifier.fillMaxWidth(LOGO_SHARE))
     }
 }
 

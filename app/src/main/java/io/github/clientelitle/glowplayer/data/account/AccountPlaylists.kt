@@ -1,8 +1,8 @@
 package io.github.clientelitle.glowplayer.data.account
 
 import androidx.annotation.StringRes
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /** Who can see a playlist on YouTube. */
 enum class PlaylistPrivacy {
@@ -35,7 +35,7 @@ interface AccountPlaylists {
     ): Result<List<AccountPlaylistChoice>>?
 
     /** Whether an account is signed in, so a new playlist would go to it. */
-    val isSignedIn: GlowPlayer<Boolean> get() = flowOf(false)
+    val isSignedIn: Flow<Boolean> get() = flowOf(false)
 
     /** Makes a playlist on the account holding [videoIds]: its id, or null when YouTube refused. */
     suspend fun create(
@@ -74,7 +74,7 @@ interface AccountPlaylists {
         videoId: String,
     ): Boolean? = null
 
-    /** Whether the account made [playlistId], so GlowPlayer can change it on YouTube. */
+    /** Whether the account made [playlistId], so Flow can change it on YouTube. */
     suspend fun owns(playlistId: String): Boolean = false
 
     /** Renames the account's [playlistId] and sets its description and [privacy], unless null; false when YouTube refused. */

@@ -8,7 +8,7 @@ import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.ui.theme.CustomTheme
 import io.github.clientelitle.glowplayer.ui.theme.ThemeMode
 import io.github.clientelitle.glowplayer.ui.theme.ThemeVariant
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith

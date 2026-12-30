@@ -8,7 +8,7 @@ import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaDetails
 import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaIds
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.FeedExclusions
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.video.AutoDownloadResolution
 import io.github.clientelitle.glowplayer.data.video.AutoDownloadTrigger
 import io.github.clientelitle.glowplayer.player.EnhancedPlayerManager
@@ -30,12 +30,12 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.launchIn
-import kotlinx.coroutines.glowplayer.onEach
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -50,7 +50,7 @@ private const val TAG = "VideoPlayerViewModel"
  */
 internal class PlaybackLoadController(
     private val context: Context,
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     private val resolver: PlaybackLoadResolver,
     private val playerManager: EnhancedPlayerManager,
     private val playerPreferences: PlayerPreferences,
@@ -66,8 +66,8 @@ internal class PlaybackLoadController(
     private val ioDispatcher: CoroutineDispatcher,
 ) {
     private val navigationHistory = PlayerNavigationHistory()
-    private val _canGoPrevious = MutableStateGlowPlayer(false)
-    val canGoPrevious: StateGlowPlayer<Boolean> = _canGoPrevious.asStateGlowPlayer()
+    private val _canGoPrevious = MutableStateFlow(false)
+    val canGoPrevious: StateFlow<Boolean> = _canGoPrevious.asStateFlow()
 
     private var activeLoadJob: Job? = null
     private var loadingVideoId: String? = null
@@ -300,7 +300,7 @@ internal class PlaybackLoadController(
 
     private fun refreshFeedExclusions() {
         scope.launch(ioDispatcher) {
-            runCatching { playerManager.feedExclusionsSource?.current() ?: GlowPlayerNeuroEngine.getInstance(context).feedExclusions() }
+            runCatching { playerManager.feedExclusionsSource?.current() ?: FlowNeuroEngine.getInstance(context).feedExclusions() }
                 .onSuccess { exclusions = it }
         }
     }

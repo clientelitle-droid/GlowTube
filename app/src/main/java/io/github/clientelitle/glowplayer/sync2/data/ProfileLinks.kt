@@ -10,7 +10,7 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Which local profile syncs under which link (spec/protocol.md, Profiles); a link has one profile at most. A link
@@ -75,14 +75,14 @@ interface LinkedProfileDao {
     suspend fun links(): List<ProfileLinkRow>
 
     @Query("SELECT * FROM profile_links")
-    fun observeLinks(): GlowPlayer<List<ProfileLinkRow>>
+    fun observeLinks(): Flow<List<ProfileLinkRow>>
 
     @Query("SELECT * FROM profile_names")
-    fun observeNames(): GlowPlayer<List<ProfileNameRow>>
+    fun observeNames(): Flow<List<ProfileNameRow>>
 
     /** The links batches and manifests named, as JSON (`null` for `profiles`). */
     @Query("SELECT link FROM links")
-    fun observeNamed(): GlowPlayer<List<String>>
+    fun observeNamed(): Flow<List<String>>
 
     @Query("DELETE FROM profile_links WHERE profile = :profile")
     suspend fun unlink(profile: String)

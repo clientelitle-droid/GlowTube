@@ -1,10 +1,10 @@
 package io.github.clientelitle.glowplayer.ui.tv.navigation
 
 import androidx.compose.runtime.Immutable
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.NavigationVisibility
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.resolveDefaultGlowPlayerTab
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.visibleGlowPlayerTabs
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.resolveDefaultFlowTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.visibleFlowTabs
 
 /** The rail's foot: Settings is a TV root destination, not a tab the user orders. */
 const val TV_SETTINGS_ROUTE = "settings"
@@ -12,10 +12,10 @@ const val TV_SETTINGS_ROUTE = "settings"
 /** The rail's tabs in the user's order, and the tab the app opens on. */
 @Immutable
 data class TvNavigation(
-    val tabs: List<GlowPlayerTab>,
-    val startTab: GlowPlayerTab,
+    val tabs: List<FlowTab>,
+    val startTab: FlowTab,
 ) {
-    val rootRoutes: Set<String> get() = tabs.mapTo(mutableSetOf(), GlowPlayerTab::route) + TV_SETTINGS_ROUTE
+    val rootRoutes: Set<String> get() = tabs.mapTo(mutableSetOf(), FlowTab::route) + TV_SETTINGS_ROUTE
 
     /**
      * The root whose pages are showing: the nearest root from the top of [stackRoutes]. A root brought back
@@ -38,7 +38,7 @@ fun tvNavigation(
 ): TvNavigation {
     val tvVisibility = visibility.copy(shorts = false, search = true, categories = false)
     return TvNavigation(
-        tabs = visibleGlowPlayerTabs(order, tvVisibility),
-        startTab = resolveDefaultGlowPlayerTab(defaultTabId, order, tvVisibility),
+        tabs = visibleFlowTabs(order, tvVisibility),
+        startTab = resolveDefaultFlowTab(defaultTabId, order, tvVisibility),
     )
 }

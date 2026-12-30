@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroTopicCatalog
 import io.github.clientelitle.glowplayer.data.recommendation.TopicCategory
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPillChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPillSection
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPillChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPillSection
 import io.github.clientelitle.glowplayer.ui.components.topicCategoryIcon
 import io.github.clientelitle.glowplayer.ui.components.topicCategoryNameRes
 import kotlinx.coroutines.delay
@@ -85,13 +85,13 @@ private fun InterestCategorySection(
     selectedTopics: Set<String>,
     onTopicToggle: (String) -> Unit,
 ) {
-    GlowPlayerPillSection(
+    FlowPillSection(
         title = stringResource(topicCategoryNameRes(category.name)),
         icon = topicCategoryIcon(category.icon),
         selectedCount = category.topics.count(selectedTopics::contains),
     ) {
         category.topics.forEach { topic ->
-            GlowPlayerPillChip(
+            FlowPillChip(
                 label = topic,
                 selected = selectedTopics.contains(topic),
                 onClick = { onTopicToggle(topic) },

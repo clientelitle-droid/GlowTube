@@ -5,7 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheRepository
 import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.data.repository.YouTubeRepository
 import io.github.clientelitle.glowplayer.data.stats.ViewFormat
@@ -54,8 +54,8 @@ class WatchSessionTrackerTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        mockkObject(GlowPlayerNeuroEngine.Companion)
-        every { GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) } just Runs
+        mockkObject(FlowNeuroEngine.Companion)
+        every { FlowNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) } just Runs
         coEvery { repository.getRelatedCandidates(any()) } returns emptyList()
     }
 
@@ -211,7 +211,7 @@ class WatchSessionTrackerTest {
                     any(),
                 )
             }
-            verify(exactly = 0) { GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) }
+            verify(exactly = 0) { FlowNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) }
         }
 
     @Test
@@ -225,7 +225,7 @@ class WatchSessionTrackerTest {
             advanceUntilIdle()
 
             verify(exactly = 1) {
-                GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, InteractionType.WATCHED, any())
+                FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, InteractionType.WATCHED, any())
             }
         }
 
@@ -245,7 +245,7 @@ class WatchSessionTrackerTest {
                 viewHistory.savePlaybackPosition("v1", 40_000L, any(), any(), any(), any(), any(), any(), any(), any())
             }
             verify(exactly = 1) {
-                GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, InteractionType.WATCHED, 40_000f / 120_000f)
+                FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, InteractionType.WATCHED, 40_000f / 120_000f)
             }
         }
 
@@ -264,7 +264,7 @@ class WatchSessionTrackerTest {
             coVerify(exactly = 1) {
                 viewHistory.savePlaybackPosition("v1", 40_000L, any(), any(), any(), any(), any(), any(), any(), any())
             }
-            verify(exactly = 1) { GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, any(), any()) }
+            verify(exactly = 1) { FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, any(), any()) }
         }
 
     @Test
@@ -282,7 +282,7 @@ class WatchSessionTrackerTest {
                 viewHistory.savePlaybackPosition("v1", 5_000L, any(), any(), any(), any(), any(), any(), any(), any())
             }
             verify(exactly = 1) {
-                GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, InteractionType.WATCHED, 30_000f / 120_000f)
+                FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, InteractionType.WATCHED, 30_000f / 120_000f)
             }
         }
 
@@ -297,7 +297,7 @@ class WatchSessionTrackerTest {
             advanceUntilIdle()
 
             verify(exactly = 1) {
-                GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, any(), any())
+                FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, any(), any())
             }
         }
 
@@ -312,7 +312,7 @@ class WatchSessionTrackerTest {
             advanceUntilIdle()
 
             verify(exactly = 1) {
-                GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), match { it.description == "rich" }, any(), any())
+                FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.description == "rich" }, any(), any())
             }
         }
 
@@ -329,7 +329,7 @@ class WatchSessionTrackerTest {
             advanceUntilIdle()
 
             verify(exactly = 1) {
-                GlowPlayerNeuroEngine.onVideoInteractionAsync(
+                FlowNeuroEngine.onVideoInteractionAsync(
                     any(),
                     match { it.id == "v1" && it.description == "rich" && it.tags == listOf("guitar playalong") },
                     InteractionType.WATCHED,
@@ -462,6 +462,6 @@ class WatchSessionTrackerTest {
             verify(exactly = 1) {
                 videoStats.onView(match { it.videoId == local && it.counted && it.channelId.isEmpty() && it.watchedMs == 60_000L }, null)
             }
-            verify(exactly = 0) { GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) }
+            verify(exactly = 0) { FlowNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) }
         }
 }

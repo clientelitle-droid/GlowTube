@@ -35,10 +35,10 @@ import io.github.clientelitle.glowplayer.data.local.LocalDataManager.AutoBackupT
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTabs
 import io.github.clientelitle.glowplayer.ui.components.settings.notice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConfirmDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerProgressBanner
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConfirmDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowProgressBanner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.utils.rememberDocumentPickerAvailable
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
@@ -79,7 +79,7 @@ internal fun BackupScreen(
     val start: (Boolean) -> Unit = { started -> if (!started) scope.launch { snackbarHostState.showSnackbar(busy) } }
 
     (operation as? BackupOperation.Confirming)?.let { confirming ->
-        GlowPlayerConfirmDialog(
+        FlowConfirmDialog(
             title = stringResource(R.string.master_restore_confirm_title),
             text = confirming.message,
             confirmLabel = stringResource(R.string.master_restore_confirm),
@@ -148,10 +148,10 @@ internal fun BackupScreen(
             severalProfiles = severalProfiles,
             frequencyOptions =
                 listOf(
-                    GlowPlayerToggleOption(AutoBackupFrequency.NONE, stringResource(R.string.auto_backup_frequency_none)),
-                    GlowPlayerToggleOption(AutoBackupFrequency.DAILY, stringResource(R.string.auto_backup_frequency_daily)),
-                    GlowPlayerToggleOption(AutoBackupFrequency.WEEKLY, stringResource(R.string.auto_backup_frequency_weekly)),
-                    GlowPlayerToggleOption(AutoBackupFrequency.MONTHLY, stringResource(R.string.auto_backup_frequency_monthly)),
+                    FlowToggleOption(AutoBackupFrequency.NONE, stringResource(R.string.auto_backup_frequency_none)),
+                    FlowToggleOption(AutoBackupFrequency.DAILY, stringResource(R.string.auto_backup_frequency_daily)),
+                    FlowToggleOption(AutoBackupFrequency.WEEKLY, stringResource(R.string.auto_backup_frequency_weekly)),
+                    FlowToggleOption(AutoBackupFrequency.MONTHLY, stringResource(R.string.auto_backup_frequency_monthly)),
                 ),
             typeLabels =
                 mapOf(
@@ -168,20 +168,20 @@ internal fun BackupScreen(
         snackbarHostState = snackbarHostState,
         header = {
             Column {
-                GlowPlayerConnectedToggleGroup(
+                FlowConnectedToggleGroup(
                     options =
                         listOf(
-                            GlowPlayerToggleOption(
+                            FlowToggleOption(
                                 SettingsTabs.BACKUP_EXPORT,
                                 stringResource(R.string.settings_backup_tab_export),
                                 Icons.Outlined.FileUpload,
                             ),
-                            GlowPlayerToggleOption(
+                            FlowToggleOption(
                                 SettingsTabs.BACKUP_IMPORT,
                                 stringResource(R.string.settings_backup_tab_import),
                                 Icons.Outlined.FileDownload,
                             ),
-                            GlowPlayerToggleOption(
+                            FlowToggleOption(
                                 SettingsTabs.BACKUP_AUTO,
                                 stringResource(R.string.settings_backup_tab_auto),
                                 Icons.Outlined.Schedule,
@@ -192,7 +192,7 @@ internal fun BackupScreen(
                     modifier = Modifier.padding(bottom = HeaderSpacing),
                 )
                 (operation as? BackupOperation.Running)?.let { running ->
-                    GlowPlayerProgressBanner(
+                    FlowProgressBanner(
                         headline = running.headline,
                         current = running.current,
                         total = running.total,

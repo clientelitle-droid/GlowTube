@@ -1,9 +1,9 @@
 package io.github.clientelitle.glowplayer.auth.session
 
 import io.github.clientelitle.glowplayer.auth.cookies.CookieJar
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -17,11 +17,11 @@ class SessionManager(
     private val cookieWriteIntervalSeconds: Long = 60,
 ) {
     private val lock = Mutex()
-    private val mutableState = MutableStateGlowPlayer<SessionState>(SessionState.SignedOut)
+    private val mutableState = MutableStateFlow<SessionState>(SessionState.SignedOut)
     private var nextGeneration = 1L
     private var lastCookieWrite = 0L
 
-    val state: StateGlowPlayer<SessionState> = mutableState.asStateGlowPlayer()
+    val state: StateFlow<SessionState> = mutableState.asStateFlow()
 
     /** Loads the stored session once at start. A session that cannot be read counts as signed out. */
     suspend fun restore() =

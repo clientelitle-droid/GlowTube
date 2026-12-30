@@ -24,9 +24,9 @@ import io.github.clientelitle.glowplayer.player.QualityOption
 import io.github.clientelitle.glowplayer.player.SubtitleOption
 import io.github.clientelitle.glowplayer.player.state.SubtitleOrigin
 import io.github.clientelitle.glowplayer.player.stream.VideoCodecUtils
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaAudioTrackRow
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPlaybackSpeedPicker
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaQualitySelectorContent
@@ -82,8 +82,8 @@ internal fun PlayerSettingsQualityPage(
     }
     if (onStreamOnline != null) {
         Spacer(modifier = Modifier.height(SubtitleStyleRowSpacing))
-        GlowPlayerRowGroup {
-            GlowPlayerNavRow(
+        FlowRowGroup {
+            FlowNavRow(
                 title = stringResource(R.string.quality_stream_online),
                 supportingText = stringResource(R.string.quality_stream_online_summary),
                 leadingIcon = Icons.Filled.Cloud,
@@ -146,9 +146,9 @@ internal fun PlayerSettingsSphericalDragSpeedPage(
     currentSpeed: Float,
     onSpeedSelected: (Float) -> Unit,
 ) {
-    GlowPlayerRowGroup {
+    FlowRowGroup {
         SPHERICAL_DRAG_SPEEDS.forEachIndexed { index, speed ->
-            GlowPlayerSelectionRow(
+            FlowSelectionRow(
                 title = playbackSpeedLabel(speed),
                 selected = speed == currentSpeed,
                 shape = flowRowGroupShape(index, SPHERICAL_DRAG_SPEEDS.size),
@@ -164,7 +164,7 @@ internal fun PlayerSettingsAudioPage(
     currentAudioTrack: Int,
     onTrackSelected: (Int) -> Unit,
 ) {
-    GlowPlayerRowGroup {
+    FlowRowGroup {
         availableAudioTracks.forEachIndexed { index, track ->
             val label = audioTrackDisplayLabel(track, index)
             MediaAudioTrackRow(
@@ -197,15 +197,15 @@ internal fun PlayerSettingsSubtitlesPage(
     onSubtitleOffsetChange: ((Long) -> Unit)? = null,
 ) {
     val rowCount = availableSubtitles.size + 1
-    GlowPlayerRowGroup {
-        GlowPlayerSelectionRow(
+    FlowRowGroup {
+        FlowSelectionRow(
             title = stringResource(R.string.off),
             selected = !subtitlesEnabled,
             shape = flowRowGroupShape(0, rowCount),
             onClick = onDisableSubtitles,
         )
         availableSubtitles.forEachIndexed { index, subtitle ->
-            GlowPlayerSelectionRow(
+            FlowSelectionRow(
                 title = subtitleRowTitle(subtitle, index),
                 supportingText =
                     when (subtitle.origin) {
@@ -234,16 +234,16 @@ internal fun PlayerSettingsSubtitlesPage(
     }
     Spacer(modifier = Modifier.height(SubtitleStyleRowSpacing))
     val navRows = if (onAddSubtitleFile != null) 2 else 1
-    GlowPlayerRowGroup {
+    FlowRowGroup {
         if (onAddSubtitleFile != null) {
-            GlowPlayerNavRow(
+            FlowNavRow(
                 title = stringResource(R.string.subtitle_add_file),
                 leadingIcon = Icons.Filled.FileOpen,
                 shape = flowRowGroupShape(0, navRows),
                 onClick = onAddSubtitleFile,
             )
         }
-        GlowPlayerNavRow(
+        FlowNavRow(
             title = stringResource(R.string.subtitle_style),
             leadingIcon = Icons.Filled.Tune,
             shape = flowRowGroupShape(navRows - 1, navRows),

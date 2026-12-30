@@ -22,9 +22,9 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTarget
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.ContentIndex
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DestinationIndex
 
@@ -116,7 +116,7 @@ internal fun ContentSettingsScreen(
             switch(ContentIndex.subsPostsChip, viewModel.subsPostsChip, viewModel::setSubsPostsChip)
             switch(ContentIndex.subsGroups, viewModel.subsGroups, viewModel::setSubsGroups)
             row(ContentIndex.subsAllChip.key) { shape ->
-                GlowPlayerSwitchRow(
+                FlowSwitchRow(
                     title = stringResource(ContentIndex.subsAllChip.title),
                     supportingText = stringResource(R.string.content_settings_subs_all_chip_subtitle),
                     checked = subsAllChip || !subsHasGroupChip,
@@ -139,7 +139,7 @@ internal fun ContentSettingsScreen(
         group(key = "content.shorts", header = R.string.content_settings_header_shorts) {
             switch(ContentIndex.shortsContent, viewModel.shortsContent, viewModel::setShortsContent)
             row(ContentIndex.channelShortsTab.key) { shape ->
-                GlowPlayerSwitchRow(
+                FlowSwitchRow(
                     title = stringResource(ContentIndex.channelShortsTab.title),
                     supportingText = stringResource(R.string.content_settings_channel_shorts_tab_subtitle),
                     checked = channelShortsTab || shortsContent,
@@ -149,7 +149,7 @@ internal fun ContentSettingsScreen(
                 )
             }
             row(ContentIndex.searchShorts.key) { shape ->
-                GlowPlayerSwitchRow(
+                FlowSwitchRow(
                     title = stringResource(ContentIndex.searchShorts.title),
                     supportingText = stringResource(R.string.content_settings_search_shorts_subtitle),
                     checked = searchShorts || shortsContent,
@@ -201,7 +201,7 @@ internal fun ContentSettingsScreen(
 
     if (showThresholdDialog) {
         val threshold by viewModel.watchedThreshold.collectAsStateWithLifecycle()
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.content_settings_watched_threshold_title),
             description = stringResource(R.string.content_settings_watched_threshold_dialog_body),
             options =
@@ -214,7 +214,7 @@ internal fun ContentSettingsScreen(
                     WatchedThreshold.PERCENT_80,
                     WatchedThreshold.PERCENT_75,
                     WatchedThreshold.PERCENT_70,
-                ).map { GlowPlayerChoice(it, watchedThresholdLabel(it)) },
+                ).map { FlowChoice(it, watchedThresholdLabel(it)) },
             selected = threshold,
             onSelect = viewModel::setWatchedThreshold,
             onDismiss = { showThresholdDialog = false },
@@ -226,12 +226,12 @@ internal fun ContentSettingsScreen(
             val music = dialog == SourceDialog.MUSIC
             val source by (if (music) viewModel.musicHomeSource else viewModel.homeSource).collectAsStateWithLifecycle()
             val accountLabel = if (music) accountFeeds.musicHomeLabel else accountFeeds.homeLabel
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title =
                     stringResource(
                         if (music) R.string.content_settings_music_home_source_title else R.string.content_settings_home_source_title,
                     ),
-                options = HomeSource.entries.map { GlowPlayerChoice(it, homeSourceLabel(it, accountLabel)) },
+                options = HomeSource.entries.map { FlowChoice(it, homeSourceLabel(it, accountLabel)) },
                 selected = source,
                 onSelect = { if (music) viewModel.setMusicHomeSource(it) else viewModel.setHomeSource(it) },
                 onDismiss = { sourceDialog = null },
@@ -241,10 +241,10 @@ internal fun ContentSettingsScreen(
 
     if (showFeedAutoplayDialog) {
         val mode by viewModel.feedAutoplay.collectAsStateWithLifecycle()
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.content_settings_feed_autoplay_title),
             description = stringResource(R.string.content_settings_feed_autoplay_dialog_body),
-            options = FeedAutoplay.entries.map { GlowPlayerChoice(it, feedAutoplayLabel(it)) },
+            options = FeedAutoplay.entries.map { FlowChoice(it, feedAutoplayLabel(it)) },
             selected = mode,
             onSelect = viewModel::setFeedAutoplay,
             onDismiss = { showFeedAutoplayDialog = false },
@@ -253,9 +253,9 @@ internal fun ContentSettingsScreen(
 
     if (showExploreStartDialog) {
         val start by viewModel.exploreStart.collectAsStateWithLifecycle()
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.content_settings_explore_start_title),
-            options = ExploreStartCategory.entries.map { GlowPlayerChoice(it, exploreStartLabel(it)) },
+            options = ExploreStartCategory.entries.map { FlowChoice(it, exploreStartLabel(it)) },
             selected = start,
             onSelect = viewModel::setExploreStart,
             onDismiss = { showExploreStartDialog = false },
@@ -264,10 +264,10 @@ internal fun ContentSettingsScreen(
 
     if (showSharedLinksDialog) {
         val action by viewModel.sharedLinkAction.collectAsStateWithLifecycle()
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.content_settings_shared_links_title),
             description = stringResource(R.string.content_settings_shared_links_dialog_body),
-            options = SharedLinkAction.entries.map { GlowPlayerChoice(it, sharedLinkActionLabel(it)) },
+            options = SharedLinkAction.entries.map { FlowChoice(it, sharedLinkActionLabel(it)) },
             selected = action,
             onSelect = viewModel::setSharedLinkAction,
             onDismiss = { showSharedLinksDialog = false },
@@ -284,7 +284,7 @@ private fun homeSourceLabel(
 ): String =
     stringResource(
         when (source) {
-            HomeSource.GLOWPLAYER -> R.string.content_settings_source_flow
+            HomeSource.FLOW -> R.string.content_settings_source_flow
             HomeSource.ACCOUNT -> accountLabel
         },
     )

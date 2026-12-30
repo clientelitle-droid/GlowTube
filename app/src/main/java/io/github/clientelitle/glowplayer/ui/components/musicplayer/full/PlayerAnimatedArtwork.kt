@@ -31,7 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
@@ -64,7 +64,7 @@ import io.github.clientelitle.glowplayer.data.music.artwork.musicVideoClipSource
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.ui.screens.music.AnimatedArtworkViewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.drop
+import kotlinx.coroutines.flow.drop
 
 /** How long a hidden loop keeps its decoder, so a quick swipe back resumes at once. */
 private const val HIDDEN_DECODER_KEEP_MS = 30_000L
@@ -145,7 +145,7 @@ internal fun rememberAnimatedArtwork(
     val video = loop?.videoFor(track?.videoId, tallSpace)
     val hold = remember(viewModel) { LoopFrameHold() }
     val latestMoveSignal by rememberUpdatedState(moveSignal)
-    LaunchedEffect(hold) { snapshotGlowPlayer { latestMoveSignal }.drop(1).collect { hold.capture() } }
+    LaunchedEffect(hold) { snapshotFlow { latestMoveSignal }.drop(1).collect { hold.capture() } }
     LaunchedEffect(hold, video) { hold.frame = null }
     LaunchedEffect(hold.frame) {
         if (hold.frame != null) {

@@ -6,7 +6,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -14,9 +14,9 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MusicRadioSwitchTest {
-    private val setting = MutableStateGlowPlayer(false)
-    private val station = MutableStateGlowPlayer(false)
-    private val uiState = MutableStateGlowPlayer(MusicPlayerUiState())
+    private val setting = MutableStateFlow(false)
+    private val station = MutableStateFlow(false)
+    private val uiState = MutableStateFlow(MusicPlayerUiState())
     private val preferences =
         mockk<PlayerPreferences> {
             every { musicEndlessRadioEnabled } returns setting

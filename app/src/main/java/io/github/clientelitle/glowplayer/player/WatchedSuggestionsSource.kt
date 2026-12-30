@@ -5,7 +5,7 @@ import io.github.clientelitle.glowplayer.data.local.dao.WatchHistoryDao
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.paging.watchedVideoIds
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 

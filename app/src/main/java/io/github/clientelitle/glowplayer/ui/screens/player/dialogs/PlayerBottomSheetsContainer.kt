@@ -19,10 +19,10 @@ import io.github.clientelitle.glowplayer.player.EnhancedPlayerManager
 import io.github.clientelitle.glowplayer.player.EnhancedPlayerState
 import io.github.clientelitle.glowplayer.player.SleepTimerManager
 import io.github.clientelitle.glowplayer.ui.components.shared.CommentSortFilter
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerCommentsBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowCommentsBottomSheet
 import io.github.clientelitle.glowplayer.ui.components.shared.oldestCommentsNote
-import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.GlowPlayerLiveChatBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.FlowLiveChatBottomSheet
 import io.github.clientelitle.glowplayer.ui.screens.player.VideoPlayerViewModel
 import io.github.clientelitle.glowplayer.ui.screens.player.state.PlayerCommentsUiState
 import io.github.clientelitle.glowplayer.ui.screens.player.state.PlayerScreenState
@@ -74,7 +74,7 @@ internal fun PlayerBottomSheetsContainer(
     // Comments Bottom Sheet
     if (screenState.activeSheet == PlayerSheet.Comments() && commentsEnabled && !hostedInSidePanel) {
         val commentSaves = rememberPlayerCommentSaves(completeVideo, viewModel)
-        GlowPlayerCommentsBottomSheet(
+        FlowCommentsBottomSheet(
             comments = commentsUiState.visibleComments(screenState, commentSaves),
             isLoading = commentsUiState.isLoading,
             selectedFilter = screenState.commentSortFilter,
@@ -110,7 +110,7 @@ internal fun PlayerBottomSheetsContainer(
     }
 
     if (screenState.activeSheet == PlayerSheet.LiveChat() && uiState.isLiveChatAvailable && !hostedInSidePanel) {
-        GlowPlayerLiveChatBottomSheet(
+        FlowLiveChatBottomSheet(
             messages = uiState.liveChatMessages,
             isLoading = uiState.isLiveChatLoading,
             expandedHeight = mediaSheetExpandedHeight,
@@ -214,7 +214,7 @@ private fun ShortsSuggestionDialog(
     onPlayAsShort: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.SmartDisplay, null) },
         title = {

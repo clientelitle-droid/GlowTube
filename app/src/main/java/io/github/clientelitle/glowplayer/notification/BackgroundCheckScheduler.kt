@@ -5,18 +5,18 @@ import io.github.clientelitle.glowplayer.BuildConfig
 import io.github.clientelitle.glowplayer.data.local.ChannelSubscription
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.catch
-import kotlinx.coroutines.glowplayer.collectIndexed
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collectIndexed
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
  * Keeps the periodic background checks in step with the notification and automatic download
  * switches, wherever they are changed (settings, onboarding, a restored backup). A check nothing
- * wants is cancelled, so GlowPlayer is never woken for a result it would throw away. That includes new
+ * wants is cancelled, so Flow is never woken for a result it would throw away. That includes new
  * video alerts with no channel's bell on.
  */
 internal object BackgroundCheckScheduler {
@@ -35,7 +35,7 @@ internal object BackgroundCheckScheduler {
     ): Boolean = alertsWanted && anyBelled
 
     /** Whether any channel has its bell on. A list that cannot be read counts as one that might. */
-    fun anyBelled(subscriptions: GlowPlayer<List<ChannelSubscription>>): GlowPlayer<Boolean> =
+    fun anyBelled(subscriptions: Flow<List<ChannelSubscription>>): Flow<Boolean> =
         subscriptions
             .map { channels -> channels.any { it.isNotificationEnabled } }
             .catch { emit(true) }
@@ -43,13 +43,13 @@ internal object BackgroundCheckScheduler {
 
     /** The interval the subscription check should run at, or null while nothing wants it. */
     fun subscriptionCheckMinutes(
-        notificationsEnabled: GlowPlayer<Boolean>,
-        newVideosEnabled: GlowPlayer<Boolean>,
-        anyBelled: GlowPlayer<Boolean>,
-        intervalMinutes: GlowPlayer<Int>,
-        autoDownloadEnabled: GlowPlayer<Boolean>,
-        autoDownloadChannels: GlowPlayer<Set<String>>,
-    ): GlowPlayer<Int?> {
+        notificationsEnabled: Flow<Boolean>,
+        newVideosEnabled: Flow<Boolean>,
+        anyBelled: Flow<Boolean>,
+        intervalMinutes: Flow<Int>,
+        autoDownloadEnabled: Flow<Boolean>,
+        autoDownloadChannels: Flow<Set<String>>,
+    ): Flow<Int?> {
         val alertChecks =
             combine(notificationsEnabled, newVideosEnabled, anyBelled) { enabled, newVideos, belled ->
                 alertCheckWanted(alertsWanted(enabled, newVideos), belled)
@@ -87,7 +87,7 @@ internal object BackgroundCheckScheduler {
     suspend fun follow(
         context: Context,
         preferences: PlayerPreferences,
-        subscriptions: GlowPlayer<List<ChannelSubscription>>,
+        subscriptions: Flow<List<ChannelSubscription>>,
     ) = coroutineScope {
         launch {
             subscriptionCheckMinutes(

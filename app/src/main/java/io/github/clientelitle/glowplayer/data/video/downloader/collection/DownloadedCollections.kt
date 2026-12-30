@@ -18,9 +18,9 @@ import io.github.clientelitle.glowplayer.data.video.VideoDownloadManager
 import io.github.clientelitle.glowplayer.data.video.downloader.collection.CollectionOwners.asPage
 import io.github.clientelitle.glowplayer.data.video.storage.DownloadFiles
 import io.github.clientelitle.glowplayer.data.video.storage.DownloadNaming
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -41,12 +41,12 @@ class DownloadedCollections
         private val profile get() = ActiveProfile.get(context)
 
         /** The running profile's collections and the shared ones, each under the playlist id its page opens with. */
-        val summaries: GlowPlayer<List<DownloadCollectionSummary>> =
+        val summaries: Flow<List<DownloadCollectionSummary>> =
             collectionDao.observeSummaries().map { list ->
                 CollectionOwners.shown(list, profile) { it.collection }.map { it.copy(collection = it.collection.asPage()) }
             }
 
-        fun observe(id: String): GlowPlayer<DownloadCollectionSummary?> = summaries.map { list -> list.firstOrNull { it.collection.id == id } }
+        fun observe(id: String): Flow<DownloadCollectionSummary?> = summaries.map { list -> list.firstOrNull { it.collection.id == id } }
 
         /** The id [spec]'s collection is stored under, which its download requests carry. */
         fun storedId(spec: CollectionSpec): String = CollectionOwners.storedId(spec.id, spec.ownPlaylist, profile)

@@ -1,9 +1,9 @@
 package io.github.clientelitle.glowplayer.player.crossfade
 
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -12,8 +12,8 @@ import javax.inject.Singleton
 class CrossfadeSessionPause
     @Inject
     constructor() {
-        private val _paused = MutableStateGlowPlayer(false)
-        val paused: StateGlowPlayer<Boolean> = _paused.asStateGlowPlayer()
+        private val _paused = MutableStateFlow(false)
+        val paused: StateFlow<Boolean> = _paused.asStateFlow()
 
         fun toggle() = _paused.update { !it }
     }

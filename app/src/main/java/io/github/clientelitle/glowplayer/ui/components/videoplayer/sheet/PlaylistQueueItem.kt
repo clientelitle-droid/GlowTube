@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerReorderButtons
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowReorderButtons
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaThumbnail
 import io.github.clientelitle.glowplayer.ui.components.shared.ReorderHandle
@@ -187,19 +187,19 @@ private fun QueueRowContent(
                             else -> colors.onSurface
                         },
                     maxLines = 2,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = video.channelName,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isPlaying) colors.onSecondaryContainer else colors.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
             if (LocalDpadNavigation.current) {
-                GlowPlayerReorderButtons(onMoveUp = onMoveUp, onMoveDown = onMoveDown)
+                FlowReorderButtons(onMoveUp = onMoveUp, onMoveDown = onMoveDown)
             } else {
                 val reorderLabel = stringResource(R.string.reorder_queue_item)
                 Box(

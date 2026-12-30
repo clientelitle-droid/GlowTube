@@ -6,7 +6,7 @@ import io.github.clientelitle.glowplayer.player.state.EnhancedPlayerState
 import io.github.clientelitle.glowplayer.player.stream.model.AudioStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
 
 class TrackLoudnessTest {
@@ -20,7 +20,7 @@ class TrackLoudnessTest {
     private val spanishDub = track("es.3", loudnessDb = 0.0, absoluteLkfs = -14.0)
 
     private val manager =
-        AudioFeaturesManager(CoroutineScope(Dispatchers.Unconfined), MutableStateGlowPlayer(EnhancedPlayerState())).apply {
+        AudioFeaturesManager(CoroutineScope(Dispatchers.Unconfined), MutableStateFlow(EnhancedPlayerState())).apply {
             toggleVolumeNormalization(isEnabled = true, context = null)
         }
 

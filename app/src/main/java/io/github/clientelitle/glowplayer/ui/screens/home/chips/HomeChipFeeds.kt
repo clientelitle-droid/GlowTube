@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.local.dao.VideoDao
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.ChannelMemoryRepository
 import io.github.clientelitle.glowplayer.data.recommendation.FeedExclusions
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedInput
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedSelector
 import io.github.clientelitle.glowplayer.data.recommendation.InterestChip
@@ -35,11 +35,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -72,8 +72,8 @@ class HomeChipFeeds
         private val homeFeedCache: HomeFeedCacheRepository,
         private val videoDao: VideoDao,
     ) {
-        private val chipsState = MutableStateGlowPlayer(HomeChipsState())
-        internal val state: StateGlowPlayer<HomeChipsState> = chipsState.asStateGlowPlayer()
+        private val chipsState = MutableStateFlow(HomeChipsState())
+        internal val state: StateFlow<HomeChipsState> = chipsState.asStateFlow()
 
         private val cache = ChipResultCache()
         private lateinit var scope: CoroutineScope
@@ -115,7 +115,7 @@ class HomeChipFeeds
         fun refreshChips() {
             scope.launch(io) {
                 try {
-                    interests = runCatching { GlowPlayerNeuroEngine.interestChips() }.getOrDefault(interests)
+                    interests = runCatching { FlowNeuroEngine.interestChips() }.getOrDefault(interests)
                     hasMixSeeds = mixSeedCandidates().size >= HomeChipParams.MIXES_MIN
                     hasWatched = watchAgainVideos(HomeChipParams.WATCHED_MIN_VIDEOS).size >= HomeChipParams.WATCHED_MIN_VIDEOS
                     publishChips()
@@ -139,7 +139,7 @@ class HomeChipFeeds
                 return
             }
             (chip as? HomeChip.Interest)?.let { interest ->
-                scope.launch { GlowPlayerNeuroEngine.noteSessionTopics(interest.interest.topics.take(HomeChipParams.SESSION_TOPICS)) }
+                scope.launch { FlowNeuroEngine.noteSessionTopics(interest.interest.topics.take(HomeChipParams.SESSION_TOPICS)) }
             }
             chipsState.update { it.copy(selected = chip.key, feed = cache.get(chip, System.currentTimeMillis()) ?: ChipFeed.Loading) }
             load(chip, force = false)
@@ -223,7 +223,7 @@ class HomeChipFeeds
                     .filter { !it.isShort }
                     .filterWatched(context.watched())
                     .filterNot(exclusions::hidesFromRecommendations)
-            return if (pool.isEmpty()) pool else withSubscriptionAvatars(GlowPlayerNeuroEngine.rank(pool, userSubs()))
+            return if (pool.isEmpty()) pool else withSubscriptionAvatars(FlowNeuroEngine.rank(pool, userSubs()))
         }
 
         /** Subscription-store rows carry no avatar; the subscription list already knows each one. */
@@ -325,7 +325,7 @@ class HomeChipFeeds
 
         /** The watched videos a chip may open a related list from: not the ones whose list held nothing of any age lately. */
         private suspend fun unspentSeeds(): List<GraphSeedInput> {
-            val spent = GlowPlayerNeuroEngine.seedsSpentAtAnyAge()
+            val spent = FlowNeuroEngine.seedsSpentAtAnyAge()
             return feedSources.historySeedInputs().filterNot { it.id in spent }
         }
 
@@ -348,24 +348,24 @@ class HomeChipFeeds
         private suspend fun interestVideos(interest: InterestChip): List<Video> {
             val clusters = interest.clusters.toHashSet()
             val history = unspentSeeds()
-            val clusterOf = GlowPlayerNeuroEngine.clusterKeys(history.map { it.asVideo() })
+            val clusterOf = FlowNeuroEngine.clusterKeys(history.map { it.asVideo() })
             val seeds =
                 GraphSeedSelector
                     .select(history.filter { clusterOf[it.id] in clusters }, HomeChipParams.RELATED_SEEDS)
             val stored = storedUploads().filter { !it.isShort }
-            val storedClusters = GlowPlayerNeuroEngine.clusterKeys(stored)
+            val storedClusters = FlowNeuroEngine.clusterKeys(stored)
             val pool =
                 search(interestQueries(interest)) +
                     related(seeds) +
                     stored.filter { storedClusters[it.id] in clusters }
-            val outside = interest.category?.let { GlowPlayerNeuroEngine.outsideCategory(pool, it) }.orEmpty()
+            val outside = interest.category?.let { FlowNeuroEngine.outsideCategory(pool, it) }.orEmpty()
             return ranked(pool.filterNot { it.id in outside }).take(HomeChipParams.MAX_VIDEOS)
         }
 
         private suspend fun newToYou(): List<Video> {
             val strongSeeds = GraphSeedSelector.select(unspentSeeds(), HomeChipParams.RELATED_SEEDS)
-            val pool = search(GlowPlayerNeuroEngine.explorationQueries(HomeChipParams.QUERIES_PER_INTEREST)) + related(strongSeeds)
-            val brain = GlowPlayerNeuroEngine.getBrainSnapshot()
+            val pool = search(FlowNeuroEngine.explorationQueries(HomeChipParams.QUERIES_PER_INTEREST)) + related(strongSeeds)
+            val brain = FlowNeuroEngine.getBrainSnapshot()
             val known =
                 buildSet {
                     viewHistory.getRecentVideoHistory(HomeChipParams.HISTORY_LOOKBACK, includeShorts = true).mapTo(this) { it.channelId }
@@ -379,7 +379,7 @@ class HomeChipFeeds
                     runCatching { channelMemory.remembered() }.getOrDefault(emptyList()).mapTo(this) { it.channelId }
                 }
             val unknown = fromUnknownChannels(ranked(pool), known)
-            val rejected = GlowPlayerNeuroEngine.rejectedByPattern(unknown)
+            val rejected = FlowNeuroEngine.rejectedByPattern(unknown)
             return unknown.filterNot { it.id in rejected }.take(HomeChipParams.MAX_VIDEOS)
         }
 
@@ -413,7 +413,7 @@ class HomeChipFeeds
             runCatching { videoStats.snapshot() }.getOrNull()?.months?.values?.forEach { month ->
                 month.videoViews.forEach { (id, views) -> rewatches.merge(id, views, Int::plus) }
             }
-            val taste = GlowPlayerNeuroEngine.tasteAffinity(history.map { it.toResumeVideo() })
+            val taste = FlowNeuroEngine.tasteAffinity(history.map { it.toResumeVideo() })
             val disliked = runCatching { likedVideos.dislikedVideoIds() }.getOrDefault(emptySet())
             val exclusions = context.exclusions()
             val ordered =
@@ -432,7 +432,7 @@ class HomeChipFeeds
                 viewHistory
                     .getRecentVideoHistory(HomeChipParams.HISTORY_LOOKBACK, includeShorts = false)
                     .filter { GraphSeedSelector.isRealWatch(it.duration / 1000L, it.progressPercentage.toDouble()) }
-            val likes = runCatching { likedVideos.getLikedVideosGlowPlayer().first() }.getOrDefault(emptyList())
+            val likes = runCatching { likedVideos.getLikedVideosFlow().first() }.getOrDefault(emptyList())
             val videos =
                 history.map { it.toResumeVideo() to it.timestamp } +
                     likes.map {
@@ -448,7 +448,7 @@ class HomeChipFeeds
                         ) to it.likedAt
                     }
             if (videos.isEmpty()) return emptyList()
-            val clusters = GlowPlayerNeuroEngine.clusterKeys(videos.map { it.first })
+            val clusters = FlowNeuroEngine.clusterKeys(videos.map { it.first })
             val likedIds = likes.mapTo(HashSet()) { it.videoId }
             val candidates =
                 videos.map { (video, at) ->
@@ -462,7 +462,7 @@ class HomeChipFeeds
                         longTerm = liked || now - at > RECENT_SEED_MS,
                     )
                 }
-            val brain = GlowPlayerNeuroEngine.getBrainSnapshot()
+            val brain = FlowNeuroEngine.getBrainSnapshot()
             val disliked = runCatching { likedVideos.dislikedVideoIds() }.getOrDefault(emptySet())
             return mixSeeds(candidates, disliked + brain.suppressedVideoIds.keys, brain.blockedChannels + brain.suppressedChannels.keys)
         }

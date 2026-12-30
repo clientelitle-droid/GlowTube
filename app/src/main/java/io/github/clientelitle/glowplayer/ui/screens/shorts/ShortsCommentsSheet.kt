@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.comments.SavedCommentTarget
 import io.github.clientelitle.glowplayer.data.comments.SavedCommentTargetKind
 import io.github.clientelitle.glowplayer.data.model.ShortVideo
 import io.github.clientelitle.glowplayer.ui.components.shared.CommentSortFilter
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerCommentsBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowCommentsBottomSheet
 import io.github.clientelitle.glowplayer.ui.components.shared.applyVideoCommentFilters
 import io.github.clientelitle.glowplayer.ui.components.shared.oldestCommentsNote
 import io.github.clientelitle.glowplayer.ui.components.shared.savedcomments.rememberCommentSaves
@@ -46,7 +46,7 @@ internal fun ShortsCommentsSheet(
             if (filter == CommentSortFilter.SAVED) savedRows else applyVideoCommentFilters(comments, filter)
         }
 
-    GlowPlayerCommentsBottomSheet(
+    FlowCommentsBottomSheet(
         videoId = short.id,
         comments = visibleComments,
         isLoading = isLoading,

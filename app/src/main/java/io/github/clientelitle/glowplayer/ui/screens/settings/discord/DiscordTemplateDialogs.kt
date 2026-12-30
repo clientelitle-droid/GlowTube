@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.ui.screens.settings.discord
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SuggestionChip
@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.discord.DiscordButtonSetting
 import io.github.clientelitle.glowplayer.discord.DiscordCustomization
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
 
 private const val TEMPLATE_MAX = 128
 private val FieldSpacing = 8.dp
@@ -42,7 +42,7 @@ internal fun DiscordTemplateDialog(
     onDismiss: () -> Unit,
 ) {
     var value by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) }
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -72,7 +72,7 @@ internal fun DiscordButtonDialog(
         mutableStateOf(TextFieldValue(initial.url, TextRange(initial.url.length)))
     }
     val linkValid = isValidButtonLink(link.text)
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -124,7 +124,7 @@ private fun TemplateField(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(FieldSpacing)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(FieldSpacing)) {
             DiscordCustomization.PLACEHOLDERS.forEach { token ->
                 SuggestionChip(onClick = { accept(value.inserting(token)) }, label = { Text(token) })
             }

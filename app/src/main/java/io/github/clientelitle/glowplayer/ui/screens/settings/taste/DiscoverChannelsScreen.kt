@@ -19,10 +19,10 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsListScop
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelOrganizeActions
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelOrganizeTarget
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerQuickSearchChips
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowQuickSearchChips
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaChannelSubscribeRow
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberChannelOrganizeActions
 import io.github.clientelitle.glowplayer.utils.formatSubscriberCount
@@ -41,7 +41,7 @@ internal fun DiscoverChannelsScreen(
 
     SettingsPage(title = stringResource(R.string.discover_channels_title), onBack = onBack, highlight = highlight) {
         item("discover.search") {
-            GlowPlayerSearchField(
+            FlowSearchField(
                 query = query,
                 onQueryChange = viewModel::onQueryChange,
                 placeholder = stringResource(R.string.onboarding_channels_search_placeholder),
@@ -53,7 +53,7 @@ internal fun DiscoverChannelsScreen(
         }
         if (state.quickSearches.isNotEmpty()) {
             item("discover.quick") {
-                GlowPlayerQuickSearchChips(searches = state.quickSearches, query = query, onQueryChange = viewModel::onQueryChange)
+                FlowQuickSearchChips(searches = state.quickSearches, query = query, onQueryChange = viewModel::onQueryChange)
             }
         }
         if (query.isBlank()) suggestions(state, viewModel) else results(state, query, viewModel)
@@ -140,12 +140,12 @@ private fun SettingsListScope.results(
     val results = state.results
     when {
         results == null -> {
-            item("discover.loading") { GlowPlayerLoadingIndicator(Modifier.fillMaxWidth().height(LoadingHeight)) }
+            item("discover.loading") { FlowLoadingIndicator(Modifier.fillMaxWidth().height(LoadingHeight)) }
         }
 
         results.isEmpty() -> {
             item("discover.none") {
-                GlowPlayerEmptyState(
+                FlowEmptyState(
                     title = stringResource(R.string.onboarding_channels_no_results, query),
                     icon = Icons.Outlined.PersonSearch,
                 )

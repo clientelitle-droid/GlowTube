@@ -54,10 +54,10 @@ internal fun WatchProgressRecord?.after(
 }
 
 /**
- * Where to resume when the account's place is the later watch, null when GlowPlayer's own is ([ownPositionMs], written at
- * [ownAtMs]; null when GlowPlayer has none). It is later when it appeared after GlowPlayer last played the video. When both
- * happened between the same two reads, a place further on than GlowPlayer's, or the end, can only come from another app,
- * since GlowPlayer reports no further than it played.
+ * Where to resume when the account's place is the later watch, null when Flow's own is ([ownPositionMs], written at
+ * [ownAtMs]; null when Flow has none). It is later when it appeared after Flow last played the video. When both
+ * happened between the same two reads, a place further on than Flow's, or the end, can only come from another app,
+ * since Flow reports no further than it played.
  */
 internal fun WatchMark.resumeOver(
     ownPositionMs: Long,

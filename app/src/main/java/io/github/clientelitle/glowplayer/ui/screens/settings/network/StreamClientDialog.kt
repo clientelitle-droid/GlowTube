@@ -5,8 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.StreamClient
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 
 @get:StringRes
 internal val StreamClient.label: Int
@@ -43,10 +43,10 @@ internal fun StreamClientDialog(
     onSelect: (StreamClient) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerChoiceDialog(
+    FlowChoiceDialog(
         title = stringResource(R.string.settings_stream_client),
         description = stringResource(R.string.settings_stream_client_dialog_body),
-        options = StreamClient.entries.map { GlowPlayerChoice(it, stringResource(it.label), stringResource(it.description)) },
+        options = StreamClient.entries.map { FlowChoice(it, stringResource(it.label), stringResource(it.description)) },
         selected = selected,
         onSelect = onSelect,
         onDismiss = onDismiss,

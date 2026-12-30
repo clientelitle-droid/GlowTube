@@ -46,7 +46,7 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.model.VideoCollaborator
 import io.github.clientelitle.glowplayer.ui.components.profiles.OtherProfilesPage
 import io.github.clientelitle.glowplayer.ui.components.profiles.sharedProfileSwitchViewModel
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalYouTubeFramesOnly
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaThumbnail
 import io.github.clientelitle.glowplayer.ui.components.shared.SaveVideoSheet
@@ -70,7 +70,7 @@ private enum class VideoMenuPage { Actions, Details, Collaborators, BlockChannel
  * can drop the video passes [onRemoveFromCollection] with its [removeFromCollectionLabel] and icon;
  * it is the last row of the Options group. [whyShown] says why a feed shows
  * the video, on the Details page. [onPlayNow] puts Play now first in the Playback group, for a video
- * that is not open yet, such as one shared to GlowPlayer.
+ * that is not open yet, such as one shared to Flow.
  */
 @Composable
 fun VideoQuickActionsBottomSheet(
@@ -336,7 +336,7 @@ private fun feedRows(
             onDismiss()
         },
         QuickActionRow("watched") { shape ->
-            GlowPlayerNavRow(
+            FlowNavRow(
                 title = stringResource(if (isWatched) R.string.mark_as_unwatched else R.string.mark_as_watched),
                 leadingIcon = if (isWatched) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                 onClick = {
@@ -350,7 +350,7 @@ private fun feedRows(
             )
         },
         QuickActionRow("block") { shape ->
-            GlowPlayerNavRow(
+            FlowNavRow(
                 title = stringResource(R.string.dont_show_channel),
                 supportingText = stringResource(R.string.dont_show_channel_desc),
                 leadingIcon = Icons.Outlined.Block,
@@ -369,7 +369,7 @@ private fun feedRows(
         },
         if (reportAi && video.channelId.isNotBlank()) {
             QuickActionRow("report_ai") { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.ai_report_action),
                     leadingIcon = Icons.Outlined.Flag,
                     onClick = onReportAi,
@@ -408,7 +408,7 @@ private fun moreRows(
         },
         onOpenOtherProfiles?.let { open ->
             QuickActionRow("other_profiles") { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.profiles_open_in_another),
                     leadingIcon = Icons.Outlined.SwitchAccount,
                     onClick = open,
@@ -417,7 +417,7 @@ private fun moreRows(
             }
         },
         QuickActionRow("details") { shape ->
-            GlowPlayerNavRow(
+            FlowNavRow(
                 title = stringResource(R.string.details_metadata),
                 leadingIcon = Icons.Outlined.Info,
                 onClick = onOpenDetails,
@@ -437,7 +437,7 @@ internal fun actionRow(
     onClick: () -> Unit,
 ): QuickActionRow =
     QuickActionRow(key) { shape ->
-        GlowPlayerNavRow(
+        FlowNavRow(
             title = title,
             supportingText = supporting,
             leadingIcon = icon,

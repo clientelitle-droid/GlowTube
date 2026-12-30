@@ -63,7 +63,7 @@ fun MergeIntoCollectionSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberGlowPlayerSheetState(),
+        sheetState = rememberFlowSheetState(),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
@@ -123,7 +123,7 @@ fun MergeIntoCollectionSheet(
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
-                                    overflow = TextOverglowplayer.Ellipsis,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     text = itemCountLabel(target.itemCount),

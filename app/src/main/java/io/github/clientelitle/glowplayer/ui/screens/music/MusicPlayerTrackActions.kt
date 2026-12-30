@@ -19,9 +19,9 @@ import io.github.clientelitle.glowplayer.player.EnhancedMusicPlayerManager
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -32,7 +32,7 @@ import kotlinx.coroutines.withContext
 internal class MusicPlayerTrackActions(
     private val context: Context,
     private val scope: CoroutineScope,
-    private val uiState: MutableStateGlowPlayer<MusicPlayerUiState>,
+    private val uiState: MutableStateFlow<MusicPlayerUiState>,
     private val playlistRepository: PlaylistRepository,
     private val likedVideosRepository: LikedVideosRepository,
     private val localMedia: LocalMediaPreferences,

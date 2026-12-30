@@ -8,7 +8,7 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -21,7 +21,7 @@ import org.junit.Test
 class QuickActionsSubscriptionStateTest {
     private val testDispatcher = StandardTestDispatcher()
     private val engagement: VideoEngagementUseCase = mockk(relaxed = true)
-    private val subscribed = MutableStateGlowPlayer(false)
+    private val subscribed = MutableStateFlow(false)
 
     @Before
     fun setUp() {

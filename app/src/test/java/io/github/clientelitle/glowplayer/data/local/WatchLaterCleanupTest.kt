@@ -9,7 +9,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -62,7 +62,7 @@ class WatchLaterCleanupTest {
             WatchLaterCleanup(playlists, preferences, history, mockk(relaxed = true)).sweep(listOf(video("a"), video("song")))
 
             coVerify { playlists.takeVideosFromPlaylist(PlaylistRepository.WATCH_LATER_ID, listOf("a")) }
-            verify(exactly = 0) { history.getVideoHistoryGlowPlayer() }
+            verify(exactly = 0) { history.getVideoHistoryFlow() }
         }
 
     @Test

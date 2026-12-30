@@ -5,9 +5,9 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -27,8 +27,8 @@ class DiscordCustomizationTest {
 
     private val mapper =
         DiscordPresenceMapper(
-            appName = "GlowPlayer",
-            playingFallback = "Playing in GlowPlayer",
+            appName = "Flow",
+            playingFallback = "Playing in Flow",
             creatorLabel = { creator -> "by $creator" },
         )
 
@@ -163,7 +163,7 @@ class DiscordCustomizationTest {
     fun `the gateway sends no buttons when there are none`() {
         val activity =
             Json
-                .parseToJsonElement(KizzyGatewayProtocol.presence(mapper.map(song, 1_000L), "123", null, "GlowPlayer"))
+                .parseToJsonElement(KizzyGatewayProtocol.presence(mapper.map(song, 1_000L), "123", null, "Flow"))
                 .jsonObject
                 .getValue("d")
                 .jsonObject
@@ -178,12 +178,12 @@ class DiscordCustomizationTest {
     @Test
     fun `changing the activity type updates the status at once`() =
         runTest {
-            val custom = MutableStateGlowPlayer(DiscordCustomization.DEFAULT)
+            val custom = MutableStateFlow(DiscordCustomization.DEFAULT)
             val transport = RecordingTransport()
             val coordinator =
                 DiscordPresenceCoordinator(
                     enabled = flowOf(true),
-                    playback = MutableStateGlowPlayer(video),
+                    playback = MutableStateFlow(video),
                     transport = transport,
                     mapper = mapper,
                     nowEpochSeconds = { 1_000L },
@@ -225,9 +225,9 @@ class DiscordCustomizationTest {
 
     private class RecordingTransport : DiscordPresenceTransport {
         override val isAvailable: Boolean = true
-        override val connectionState = MutableStateGlowPlayer(DiscordConnectionState.CONNECTED)
-        override val linkedAccountName = MutableStateGlowPlayer<String?>(null)
-        override val lastError = MutableStateGlowPlayer<String?>(null)
+        override val connectionState = MutableStateFlow(DiscordConnectionState.CONNECTED)
+        override val linkedAccountName = MutableStateFlow<String?>(null)
+        override val lastError = MutableStateFlow<String?>(null)
         val updates = mutableListOf<DiscordPresencePayload>()
 
         override fun attachActivity(activity: Activity?) = Unit

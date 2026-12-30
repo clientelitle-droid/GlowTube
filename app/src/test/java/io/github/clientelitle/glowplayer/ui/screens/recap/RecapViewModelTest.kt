@@ -18,8 +18,8 @@ import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -51,7 +51,7 @@ class RecapViewModelTest {
             VideoStatsSnapshot(months = mapOf("2026-08" to month, "2026-09" to month))
         }
         coEvery { musicBrain.listeningStats() } returns MusicStatsStorage.SerializableStats()
-        every { searchHistory.isAutoDeleteHistoryEnabledGlowPlayer() } returns flowOf(false)
+        every { searchHistory.isAutoDeleteHistoryEnabledFlow() } returns flowOf(false)
         coEvery { images.localImages() } returns emptyMap()
         coEvery { images.fetchMissing(any()) } returns emptyMap()
         coEvery { musicGraph.albumsOfTracks(any()) } returns emptyMap()

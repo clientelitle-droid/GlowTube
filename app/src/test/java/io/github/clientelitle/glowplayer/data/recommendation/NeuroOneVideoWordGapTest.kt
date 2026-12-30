@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -15,7 +15,7 @@ import org.junit.Test
  * leaves behind as interests.
  */
 class NeuroOneVideoWordGapTest {
-    private suspend fun GlowPlayerNeuroEngine.watch(
+    private suspend fun FlowNeuroEngine.watch(
         id: String,
         title: String,
         channelId: String,
@@ -25,7 +25,7 @@ class NeuroOneVideoWordGapTest {
         onVideoInteraction(video, InteractionType.WATCHED, 0.95f)
     }
 
-    private suspend fun GlowPlayerNeuroEngine.watchBread() =
+    private suspend fun FlowNeuroEngine.watchBread() =
         SyntheticViewer.BREAD.forEachIndexed { index, title -> watch("bread$index", title, "UCbakery") }
 
     @Test

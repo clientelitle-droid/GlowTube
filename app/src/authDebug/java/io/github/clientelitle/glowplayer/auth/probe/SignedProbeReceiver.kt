@@ -38,7 +38,7 @@ import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.models.YouTubeClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
@@ -115,7 +115,7 @@ class SignedProbeReceiver : BroadcastReceiver() {
         context: Context,
         intent: Intent,
     ) {
-        // Probes run for minutes, past the broadcast timeout, so the broadcast is not held open: GlowPlayer is on screen while a
+        // Probes run for minutes, past the broadcast timeout, so the broadcast is not held open: Flow is on screen while a
         // probe runs, which keeps the process alive, and the result goes to a file the script waits for.
         CoroutineScope(Dispatchers.IO).launch {
             val name = intent.getStringExtra("name") ?: "probe"
@@ -323,7 +323,7 @@ class SignedProbeReceiver : BroadcastReceiver() {
 
     private fun librarySync() = LibrarySyncProbe(accounts, playlists, library as YouTubeLibrary)
 
-    /** Reads [list] the way GlowPlayer's screens do, then asks for [LIST_PAGES] more pages, and reports each step. */
+    /** Reads [list] the way Flow's screens do, then asks for [LIST_PAGES] more pages, and reports each step. */
     private suspend fun listProbe(list: AccountList): String {
         accounts.ensureRestoring()
         accounts.awaitRestored()

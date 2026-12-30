@@ -5,10 +5,10 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.local.SubscriptionRepository
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.FeedExclusions
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.RankTrace
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import java.util.concurrent.ConcurrentHashMap
 
 // Every Home pipeline logs under the view model's tag, so one logcat filter follows a whole load.
@@ -23,11 +23,11 @@ internal class HomeFeedSession(
     private val playerPreferences: PlayerPreferences,
     val searchPages: HomeSearchPages,
 ) {
-    val uiState = MutableStateGlowPlayer(HomeUiState())
+    val uiState = MutableStateFlow(HomeUiState())
 
     /** What the Home lanes leave out: [HomeHistoryFilterResult.hiddenFromFeedIds]. */
-    val watchedVideoIds = MutableStateGlowPlayer<Set<String>>(emptySet())
-    val watchedShortIds = MutableStateGlowPlayer<Set<String>>(emptySet())
+    val watchedVideoIds = MutableStateFlow<Set<String>>(emptySet())
+    val watchedShortIds = MutableStateFlow<Set<String>>(emptySet())
 
     val relatedPickIds = ConcurrentHashMap.newKeySet<String>()
 
@@ -61,7 +61,7 @@ internal class HomeFeedSession(
 
     suspend fun feedExclusions(): FeedExclusions {
         val scope = subscriptionScope()
-        return runCatching { GlowPlayerNeuroEngine.feedExclusions() }
+        return runCatching { FlowNeuroEngine.feedExclusions() }
             .getOrDefault(FeedExclusions.NONE)
             .hidingChannels(scope.hidden)
             .sparing(scope.boosted)

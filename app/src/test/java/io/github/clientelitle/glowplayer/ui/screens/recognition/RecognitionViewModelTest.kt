@@ -15,7 +15,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -29,11 +29,11 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecognitionViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val status = MutableStateGlowPlayer<RecognitionStatus>(RecognitionStatus.Ready)
+    private val status = MutableStateFlow<RecognitionStatus>(RecognitionStatus.Ready)
     private val recognition: MusicRecognitionRepository =
         mockk(relaxed = true) {
             every { status } returns this@RecognitionViewModelTest.status
-            every { micLevel } returns MutableStateGlowPlayer(0f)
+            every { micLevel } returns MutableStateFlow(0f)
         }
     private val history: RecognitionHistoryRepository = mockk(relaxed = true)
     private val resolver: RecognizedTrackResolver = mockk()

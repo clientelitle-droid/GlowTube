@@ -55,11 +55,11 @@ import io.github.clientelitle.glowplayer.data.notes.NoteMoments
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
 import io.github.clientelitle.glowplayer.ui.components.shared.DurationBadge
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerActionButtonPair
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPairAction
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowActionButtonPair
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPairAction
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
 import io.github.clientelitle.glowplayer.ui.components.shared.VideoThumbnailImage
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberNoteText
@@ -69,7 +69,7 @@ private val TwoColumnMinWidth = 720.dp
 private val ChannelAvatarLarge = 96.dp
 private val ChannelAvatarSmall = 36.dp
 
-/** [GlowPlayerRowGroup] insets its rows by this much, so everything else in the pane does too. */
+/** [FlowRowGroup] insets its rows by this much, so everything else in the pane does too. */
 private val ContentInset = 12.dp
 
 /**
@@ -123,15 +123,15 @@ private fun NoteSubjectHeader(
     val channelId = if (isVideo) note.subject?.channelId?.takeIf { it.isNotBlank() } else note.targetId
     Column(modifier = Modifier.padding(horizontal = ContentInset), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (isVideo) VideoHero(note, onPlay, onOpenChannel) else ChannelHero(note)
-        val edit = GlowPlayerPairAction(Icons.Outlined.EditNote, stringResource(R.string.note_edit), onEdit)
+        val edit = FlowPairAction(Icons.Outlined.EditNote, stringResource(R.string.note_edit), onEdit)
         when {
             isVideo -> {
-                GlowPlayerActionButtonPair(GlowPlayerPairAction(Icons.Rounded.PlayArrow, stringResource(R.string.resume)) { onPlay(null) }, edit)
+                FlowActionButtonPair(FlowPairAction(Icons.Rounded.PlayArrow, stringResource(R.string.resume)) { onPlay(null) }, edit)
             }
 
             channelId != null -> {
-                GlowPlayerActionButtonPair(
-                    GlowPlayerPairAction(Icons.Rounded.AccountCircle, stringResource(R.string.note_open_channel)) { onOpenChannel(channelId) },
+                FlowActionButtonPair(
+                    FlowPairAction(Icons.Rounded.AccountCircle, stringResource(R.string.note_open_channel)) { onOpenChannel(channelId) },
                     edit,
                 )
             }
@@ -206,14 +206,14 @@ private fun ChannelHero(note: Note) {
                 text = subject?.title ?: stringResource(R.string.note_channel_note),
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subject?.channelHandle?.takeIf { it.isNotBlank() } ?: note.targetId,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             subject?.subscriberCountText?.takeIf { it.isNotBlank() }?.let { subscribers ->
                 Text(text = subscribers, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -275,11 +275,11 @@ private fun ColumnScope.NoteBody(
     onPlay: (Long?) -> Unit,
 ) {
     if (moments.isNotEmpty()) {
-        GlowPlayerSectionHeader(stringResource(R.string.note_timestamps))
-        GlowPlayerRowGroup {
+        FlowSectionHeader(stringResource(R.string.note_timestamps))
+        FlowRowGroup {
             moments.forEachIndexed { index, moment ->
                 val time = formatDurationMillis(moment.positionMs)
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = moment.label.ifBlank { time },
                     onClick = { onPlay(moment.positionMs) },
                     shape = flowRowGroupShape(index, moments.size),
@@ -294,7 +294,7 @@ private fun ColumnScope.NoteBody(
             }
         }
     }
-    GlowPlayerSectionHeader(stringResource(R.string.note_title))
+    FlowSectionHeader(stringResource(R.string.note_title))
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,

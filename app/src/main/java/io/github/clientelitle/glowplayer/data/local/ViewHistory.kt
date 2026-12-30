@@ -20,13 +20,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.mapLatest
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 
@@ -48,18 +48,18 @@ class ViewHistory private constructor(
     private val database = AppDatabase.profile(context)
     private val dao = database.watchHistoryDao()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val historyChanges = MutableSharedGlowPlayer<HistoryChange>(extraBufferCapacity = 64, onBufferOverflow = BufferOverglowplayer.DROP_OLDEST)
+    private val historyChanges = MutableSharedFlow<HistoryChange>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     /**
      * The rows each write here touched, emitted after the write lands. Writers outside this class
      * (sync, import enrichment) are not announced; [WatchProgressStore] catches those through
      * [progressFingerprint].
      */
-    val changes: GlowPlayer<HistoryChange> = historyChanges.asSharedGlowPlayer()
+    val changes: Flow<HistoryChange> = historyChanges.asSharedFlow()
 
     private val opened = OpenedStamps()
 
-    /** When GlowPlayer last played [videoId], where [recordAtMs] is the time on its history row. */
+    /** When Flow last played [videoId], where [recordAtMs] is the time on its history row. */
     fun playedAtMs(
         videoId: String,
         recordAtMs: Long?,
@@ -298,24 +298,24 @@ class ViewHistory private constructor(
 
     // ── Reads ────────────────────────────────────────────────────────────────
 
-    fun getPlaybackPosition(videoId: String): GlowPlayer<Long> = dao.getEntry(videoId).map { it?.position ?: 0L }
+    fun getPlaybackPosition(videoId: String): Flow<Long> = dao.getEntry(videoId).map { it?.position ?: 0L }
 
-    fun getVideoHistory(videoId: String): GlowPlayer<VideoHistoryEntry?> = dao.getEntry(videoId).map { it?.toDomain() }
+    fun getVideoHistory(videoId: String): Flow<VideoHistoryEntry?> = dao.getEntry(videoId).map { it?.toDomain() }
 
     /** All history, newest first. */
-    fun getAllHistory(): GlowPlayer<List<VideoHistoryEntry>> = observeHistory()
+    fun getAllHistory(): Flow<List<VideoHistoryEntry>> = observeHistory()
 
-    fun getRecentLibraryHistory(limit: Int): GlowPlayer<List<VideoHistoryEntry>> =
+    fun getRecentLibraryHistory(limit: Int): Flow<List<VideoHistoryEntry>> =
         dao.getRecentLibraryHistory(limit).map { list -> list.map { it.toDomain() } }
 
     /** Video (non-music) history, newest first. */
-    fun getVideoHistoryGlowPlayer(): GlowPlayer<List<VideoHistoryEntry>> = observeHistory(isMusic = 0, isLocal = 0)
+    fun getVideoHistoryFlow(): Flow<List<VideoHistoryEntry>> = observeHistory(isMusic = 0, isLocal = 0)
 
     /** Music history, newest first. */
-    fun getMusicHistoryGlowPlayer(): GlowPlayer<List<VideoHistoryEntry>> = observeHistory(isMusic = 1, isLocal = 0)
+    fun getMusicHistoryFlow(): Flow<List<VideoHistoryEntry>> = observeHistory(isMusic = 1, isLocal = 0)
 
     /** Plays of files on the device, newest first: their progress and when they were last played. */
-    fun getLocalHistoryGlowPlayer(): GlowPlayer<List<VideoHistoryEntry>> = observeHistory(isLocal = 1)
+    fun getLocalHistoryFlow(): Flow<List<VideoHistoryEntry>> = observeHistory(isLocal = 1)
 
     /** Position and duration of every entry, a page at a time. Readers that stay subscribed go through [WatchProgressStore]. */
     suspend fun forEachProgressPage(onPage: (List<WatchProgress>) -> Unit) = dao.forEachProgressPage(onPage)
@@ -331,7 +331,7 @@ class ViewHistory private constructor(
         videoIds.chunked(ID_BATCH).flatMap { chunk -> dao.getEntries(chunk).map { it.toDomain() } }
 
     /** Fires once on collection and after every change to the table, whoever made it. */
-    fun invalidations(): GlowPlayer<Unit> = database.invalidationTracker.createGlowPlayer(WATCH_HISTORY_TABLE).map { }
+    fun invalidations(): Flow<Unit> = database.invalidationTracker.createFlow(WATCH_HISTORY_TABLE).map { }
 
     /** The latest [limit] video entries, newest first, without reading the rest of the table. */
     suspend fun getRecentVideoHistory(
@@ -357,18 +357,18 @@ class ViewHistory private constructor(
     fun observeRecentVideoHistory(
         limit: Int,
         includeShorts: Boolean,
-    ): GlowPlayer<List<VideoHistoryEntry>> = observe { getRecentVideoHistory(limit, includeShorts) }
+    ): Flow<List<VideoHistoryEntry>> = observe { getRecentVideoHistory(limit, includeShorts) }
 
     private fun observeHistory(
         isMusic: Int = WatchHistoryDao.ANY,
         isLocal: Int = WatchHistoryDao.ANY,
-    ): GlowPlayer<List<VideoHistoryEntry>> = observe { dao.readHistory(isMusic, isLocal).map { it.toDomain() } }
+    ): Flow<List<VideoHistoryEntry>> = observe { dao.readHistory(isMusic, isLocal).map { it.toDomain() } }
 
-    /** Re-reads on every change to the table, as a Room GlowPlayer query would, dropping a read a newer change supersedes. */
+    /** Re-reads on every change to the table, as a Room Flow query would, dropping a read a newer change supersedes. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun <T> observe(read: suspend () -> T): GlowPlayer<T> =
+    private fun <T> observe(read: suspend () -> T): Flow<T> =
         database.invalidationTracker
-            .createGlowPlayer(WATCH_HISTORY_TABLE)
+            .createFlow(WATCH_HISTORY_TABLE)
             .mapLatest { read() }
             .flowOn(Dispatchers.IO)
 
@@ -377,9 +377,9 @@ class ViewHistory private constructor(
     suspend fun getWatchProgress(videoId: String): WatchProgress? = dao.getProgress(videoId)
 
     /** Efficient count without loading all rows — use this instead of list.size. */
-    fun getVideoCount(): GlowPlayer<Int> = dao.getVideoCount()
+    fun getVideoCount(): Flow<Int> = dao.getVideoCount()
 
-    fun getLibraryHistoryCount(): GlowPlayer<Int> = dao.getLibraryHistoryCount()
+    fun getLibraryHistoryCount(): Flow<Int> = dao.getLibraryHistoryCount()
 
     /**
      * Returns the most recently watched unfinished video (<95% complete).

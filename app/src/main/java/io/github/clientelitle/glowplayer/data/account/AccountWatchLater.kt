@@ -10,7 +10,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Makes a change to GlowPlayer's own Watch later on the signed-in account's too, in the background and in the order the
+ * Makes a change to Flow's own Watch later on the signed-in account's too, in the background and in the order the
  * changes were made. Builds without sign-in bind no [AccountPlaylists], and then it does nothing.
  */
 @Singleton

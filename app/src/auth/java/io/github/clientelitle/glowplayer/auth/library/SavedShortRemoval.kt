@@ -32,7 +32,7 @@ class SavedShortRemoval
             val token = page?.body?.let(::parseSavedShortTokens)?.get(videoId) ?: return false
             val fields = buildJsonObject { putJsonArray("feedbackTokens") { add(token) } }
             val removed = accounts.call("feedback", fields, CallPurpose.PERSONAL) is SignedResult.Ok
-            // GlowPlayer took it out itself, so an Undo that keeps it in GlowPlayer is not mistaken for a removal made in YouTube's apps.
+            // Flow took it out itself, so an Undo that keeps it in Flow is not mistaken for a removal made in YouTube's apps.
             if (removed) syncState.write(savedShortsKey(account)) { record -> record.orEmpty().let { it.copy(seen = it.seen - videoId) } }
             return removed
         }

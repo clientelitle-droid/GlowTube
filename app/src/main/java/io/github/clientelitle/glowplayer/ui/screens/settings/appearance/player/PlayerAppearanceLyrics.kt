@@ -18,23 +18,23 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsListScop
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.PlayerAppearanceIndex
 
 /** The choices the lyrics group offers, resolved once per screen. */
 @Immutable
 internal class LyricsLookOptions(
-    val glow: List<GlowPlayerToggleOption<LyricsGlow>>,
-    val background: List<GlowPlayerToggleOption<LyricsBackgroundStyle>>,
-    val alignment: List<GlowPlayerToggleOption<String>>,
+    val glow: List<FlowToggleOption<LyricsGlow>>,
+    val background: List<FlowToggleOption<LyricsBackgroundStyle>>,
+    val alignment: List<FlowToggleOption<String>>,
 )
 
 @Composable
 internal fun rememberLyricsLookOptions(): LyricsLookOptions =
     LyricsLookOptions(
-        glow = LyricsGlow.entries.map { GlowPlayerToggleOption(it, stringResource(lyricsGlowLabel(it))) },
-        background = LyricsBackgroundStyle.entries.map { GlowPlayerToggleOption(it, stringResource(lyricsBackgroundLabel(it))) },
-        alignment = LyricsAlignments.map { GlowPlayerToggleOption(it, stringResource(lyricsAlignmentLabel(it))) },
+        glow = LyricsGlow.entries.map { FlowToggleOption(it, stringResource(lyricsGlowLabel(it))) },
+        background = LyricsBackgroundStyle.entries.map { FlowToggleOption(it, stringResource(lyricsBackgroundLabel(it))) },
+        alignment = LyricsAlignments.map { FlowToggleOption(it, stringResource(lyricsAlignmentLabel(it))) },
     )
 
 /** How synced lyrics look and move, beside the music player's other looks. */

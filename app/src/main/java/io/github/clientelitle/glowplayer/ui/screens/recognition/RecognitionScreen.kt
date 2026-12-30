@@ -60,9 +60,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.data.recognition.RecognitionStatus
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerStateIcon
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowStateIcon
 import io.github.clientelitle.glowplayer.ui.components.shared.flowActionShape
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
 
@@ -127,7 +127,7 @@ fun RecognitionScreen(
 
     Scaffold(
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = stringResource(R.string.recognize_music),
                 onBack = onBackClick,
                 actions = {
@@ -159,7 +159,7 @@ fun RecognitionScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(24.dp)
-                        .padding(bottom = LocalGlowPlayerBottomInsets.current.contentBottom),
+                        .padding(bottom = LocalFlowBottomInsets.current.contentBottom),
                 contentAlignment = Alignment.Center,
             ) {
                 when (state) {
@@ -302,7 +302,7 @@ private fun RecognitionMessage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        GlowPlayerStateIcon(icon = icon, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowStateIcon(icon = icon, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             text = title,
             style = MaterialTheme.typography.titleLargeEmphasized,

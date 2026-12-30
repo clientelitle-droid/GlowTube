@@ -39,7 +39,7 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.backup.BackupOperation
 import io.github.clientelitle.glowplayer.data.backup.ImportKind
 import io.github.clientelitle.glowplayer.data.backup.ImportSource
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerProgressBanner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowProgressBanner
 
 private val TileSpacing = 10.dp
 private val TilePadding = 16.dp
@@ -80,7 +80,7 @@ internal fun ImportStep(
             header()
             (importOperation as? BackupOperation.Running)?.let { running ->
                 item(key = "progress") {
-                    GlowPlayerProgressBanner(
+                    FlowProgressBanner(
                         headline = running.headline,
                         current = running.current,
                         total = running.total,

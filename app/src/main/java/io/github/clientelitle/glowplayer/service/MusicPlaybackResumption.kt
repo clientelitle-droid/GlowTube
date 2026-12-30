@@ -10,7 +10,7 @@ import io.github.clientelitle.glowplayer.player.musicMediaItem
 
 /**
  * The saved music queue as Media3 playback resumption wants it, so the system media controls and a
- * headset's play button bring music back after GlowPlayer was closed or killed. The items are the ones the
+ * headset's play button bring music back after Flow was closed or killed. The items are the ones the
  * app itself builds, and the song starts where it stopped.
  */
 @OptIn(UnstableApi::class)

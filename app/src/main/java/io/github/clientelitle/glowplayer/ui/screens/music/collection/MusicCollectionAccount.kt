@@ -7,21 +7,21 @@ import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaIds
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
  * A YouTube Music playlist or album as the signed-in account has it: one it made is changed on YouTube from its page,
  * and one it keeps is saved to its library or taken out. Each change shows at once and is undone, with a message, if
- * YouTube refuses it. Without an account each call returns false, for the page to change GlowPlayer's own.
+ * YouTube refuses it. Without an account each call returns false, for the page to change Flow's own.
  */
 internal class MusicCollectionAccount(
     private val account: AccountPlaylists?,
     private val collectionId: String,
     private val scope: CoroutineScope,
-    private val state: MutableStateGlowPlayer<MusicCollectionUiState>,
+    private val state: MutableStateFlow<MusicCollectionUiState>,
     private val tell: suspend (CollectionMessage) -> Unit,
 ) {
     private val playlistId: String get() = collectionId.removePrefix("VL")
@@ -119,7 +119,7 @@ internal class MusicCollectionAccount(
         return true
     }
 
-    /** Saves the album or playlist to the account's library, or takes it out, alongside GlowPlayer's own copy. */
+    /** Saves the album or playlist to the account's library, or takes it out, alongside Flow's own copy. */
     fun setInLibrary(saved: Boolean) {
         val account = account ?: return
         if (state.value.inAccountLibrary == null) return

@@ -25,9 +25,9 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.HistoryIndex
 
 private enum class HistoryDialog { MAX_SIZE, RETENTION, CLEAR }
@@ -42,7 +42,7 @@ private val RetentionPeriods =
         365 to R.string.period_one_year,
     )
 
-/** Whether GlowPlayer keeps your watch history, what it remembers about your searches, and for how long. */
+/** Whether Flow keeps your watch history, what it remembers about your searches, and for how long. */
 @Composable
 internal fun HistorySettingsScreen(
     onBack: (() -> Unit)?,
@@ -116,10 +116,10 @@ internal fun HistorySettingsScreen(
 
     when (dialog) {
         HistoryDialog.MAX_SIZE -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.max_history_size_title),
                 description = stringResource(R.string.choose_history_size),
-                options = HistorySizes.map { GlowPlayerChoice(it, pluralStringResource(R.plurals.searches_count_template, it, it)) },
+                options = HistorySizes.map { FlowChoice(it, pluralStringResource(R.plurals.searches_count_template, it, it)) },
                 selected = maxSize,
                 onSelect = viewModel::setMaxSize,
                 onDismiss = { dialog = null },
@@ -127,10 +127,10 @@ internal fun HistorySettingsScreen(
         }
 
         HistoryDialog.RETENTION -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.retention_period_title),
                 description = stringResource(R.string.delete_searches_older_than),
-                options = RetentionPeriods.map { (days, label) -> GlowPlayerChoice(days, stringResource(label)) },
+                options = RetentionPeriods.map { (days, label) -> FlowChoice(days, stringResource(label)) },
                 selected = retentionDays,
                 onSelect = viewModel::setRetentionDays,
                 onDismiss = { dialog = null },
@@ -138,7 +138,7 @@ internal fun HistorySettingsScreen(
         }
 
         HistoryDialog.CLEAR -> {
-            GlowPlayerAlertDialog(
+            FlowAlertDialog(
                 onDismissRequest = { dialog = null },
                 title = { Text(stringResource(R.string.clear_history_dialog_title)) },
                 text = { Text(stringResource(R.string.clear_history_dialog_text)) },

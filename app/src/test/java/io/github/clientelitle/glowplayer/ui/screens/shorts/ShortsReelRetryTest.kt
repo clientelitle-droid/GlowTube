@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.ui.screens.shorts
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
@@ -13,7 +13,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShortsReelRetryTest {
-    private val online = MutableStateGlowPlayer(true)
+    private val online = MutableStateFlow(true)
     private val lookups = mutableListOf<Long>()
     private var refused = false
 

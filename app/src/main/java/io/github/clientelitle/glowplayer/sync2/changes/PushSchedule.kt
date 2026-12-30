@@ -1,9 +1,9 @@
 package io.github.clientelitle.glowplayer.sync2.changes
 
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.getAndUpdate
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** A push waits until nothing changed for this long, so a burst of edits leaves as one. */
@@ -28,7 +28,7 @@ internal class PushSchedule(
     private val quietMs: Long = PUSH_QUIET_MS,
     private val spacingMs: Long = PUSH_SPACING_MS,
 ) {
-    private val waiting = MutableStateGlowPlayer(Waiting())
+    private val waiting = MutableStateFlow(Waiting())
 
     fun changed(collection: String) {
         val at = clock()

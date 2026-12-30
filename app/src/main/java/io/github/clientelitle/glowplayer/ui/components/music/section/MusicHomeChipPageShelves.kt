@@ -12,9 +12,9 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.music.model.MUSIC_GENRE_SOURCE_PREFIX
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.ui.components.music.header.MusicSectionAction
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFeedProgress
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFeedProgress
 import io.github.clientelitle.glowplayer.ui.screens.music.MusicHomeChipPage
 import io.github.clientelitle.glowplayer.ui.screens.music.MusicHomeChipStatus
 import io.github.clientelitle.glowplayer.ui.screens.music.isEpisodeShelf
@@ -39,13 +39,13 @@ internal fun LazyListScope.musicHomeChipPage(
 
     when {
         page.status == MusicHomeChipStatus.LOADING -> {
-            item(key = "chip_loading", contentType = MusicShelfContentType.ChipStatus) { GlowPlayerFeedProgress() }
+            item(key = "chip_loading", contentType = MusicShelfContentType.ChipStatus) { FlowFeedProgress() }
             return
         }
 
         page.status == MusicHomeChipStatus.FAILED -> {
             item(key = "chip_failed", contentType = MusicShelfContentType.ChipStatus) {
-                GlowPlayerErrorState(
+                FlowErrorState(
                     error = stringResource(R.string.music_chip_load_failed, page.chip.title),
                     onRetry = onRetry,
                     modifier = Modifier.fillParentMaxHeight(STATE_HEIGHT_FRACTION),
@@ -56,7 +56,7 @@ internal fun LazyListScope.musicHomeChipPage(
 
         page.sections.isEmpty() && page.continuation == null -> {
             item(key = "chip_empty", contentType = MusicShelfContentType.ChipStatus) {
-                GlowPlayerEmptyState(
+                FlowEmptyState(
                     title = stringResource(R.string.music_chip_empty),
                     modifier = Modifier.fillParentMaxHeight(STATE_HEIGHT_FRACTION),
                 )
@@ -100,7 +100,7 @@ internal fun LazyListScope.musicHomeChipPage(
     page.continuation?.let { continuation ->
         item(key = "chip_continuation", contentType = MusicShelfContentType.Continuation) {
             LaunchedEffect(continuation) { onLoadMore() }
-            if (page.isMoreLoading) GlowPlayerFeedProgress() else Box(modifier = Modifier.height(0.dp))
+            if (page.isMoreLoading) FlowFeedProgress() else Box(modifier = Modifier.height(0.dp))
         }
     }
 }

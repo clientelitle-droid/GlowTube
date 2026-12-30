@@ -27,7 +27,7 @@ import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.notice
 import io.github.clientelitle.glowplayer.ui.components.settings.option
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.BackupIndex
 
 internal fun SettingsListScope.exportPage(onExport: (ExportKind) -> Unit) {
@@ -59,7 +59,7 @@ internal class AutoBackupState(
     val lastRun: String?,
     val running: Boolean,
     val severalProfiles: Boolean,
-    val frequencyOptions: List<GlowPlayerToggleOption<AutoBackupFrequency>>,
+    val frequencyOptions: List<FlowToggleOption<AutoBackupFrequency>>,
     val typeLabels: Map<AutoBackupType, String>,
 )
 

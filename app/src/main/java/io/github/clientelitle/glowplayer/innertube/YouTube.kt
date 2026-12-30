@@ -150,9 +150,9 @@ import io.ktor.client.call.body
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -778,7 +778,7 @@ object YouTube {
     fun exploreDestination(
         browseId: String,
         params: String? = null,
-    ): GlowPlayer<ExploreDestinationPage> =
+    ): Flow<ExploreDestinationPage> =
         flow {
             val response = channelBrowseJson(browseId = browseId, params = params)
             val shell = response.toExploreDestinationShell()

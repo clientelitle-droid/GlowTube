@@ -71,7 +71,7 @@ private val ListEndPadding = 80.dp
  * EnhancedVideoPlayerScreen - Simplified version for DraggablePlayerLayout
  *
  * This composable only renders the VIDEO DETAILS (description, comments, related videos).
- * The video player surface and all effects are handled by GlowPlayerApp.kt
+ * The video player surface and all effects are handled by FlowApp.kt
  */
 @UnstableApi
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
@@ -82,7 +82,7 @@ internal fun EnhancedVideoPlayerScreen(
     alpha: () -> Float,
     videoPlayerHeightPx: () -> Float = { 0f },
     offscreenBottomPx: () -> Float = { 0f },
-    screenState: PlayerScreenState, // Shared screenState from GlowPlayerApp
+    screenState: PlayerScreenState, // Shared screenState from FlowApp
     isFullscreenShown: Boolean,
     prefs: VideoPlayerPreferencesState,
     ambientGlowFrames: AmbientFrameHolder? = null,

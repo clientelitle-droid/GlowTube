@@ -11,10 +11,10 @@ import io.github.clientelitle.glowplayer.data.local.KeystoreSecretBox
 import io.github.clientelitle.glowplayer.data.local.safePreferencesDataStore
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -74,7 +74,7 @@ class ScrobbleStore
 
         private fun lovesKey(target: ScrobbleTarget) = stringPreferencesKey("${target.prefix()}_loves")
 
-        val settings: GlowPlayer<ScrobbleSettings> =
+        val settings: Flow<ScrobbleSettings> =
             context.scrobbleDataStore.data
                 .map { preferences ->
                     val webhooks = preferences.webhooks()

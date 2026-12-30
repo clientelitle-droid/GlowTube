@@ -25,13 +25,13 @@ import io.github.clientelitle.glowplayer.widget.core.image.WidgetImageLoader
 import io.github.clientelitle.glowplayer.widget.core.image.WidgetImageSpec
 import io.github.clientelitle.glowplayer.widget.core.image.preloadWidgetImages
 import io.github.clientelitle.glowplayer.widget.core.image.rememberWidgetImages
-import io.github.clientelitle.glowplayer.widget.core.theme.GlowPlayerGlanceTheme
+import io.github.clientelitle.glowplayer.widget.core.theme.FlowGlanceTheme
 import io.github.clientelitle.glowplayer.widget.core.theme.bakedCornerRadiusPx
 import io.github.clientelitle.glowplayer.widget.core.theme.dpToPx
-import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsGlowPlayer
+import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsFlow
 import io.github.clientelitle.glowplayer.widget.core.widgetEntryPoint
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlin.math.min
 
@@ -59,8 +59,8 @@ class PlaylistWidget : GlanceAppWidget() {
         val initial = withContext(Dispatchers.IO) { source.content(initialId).first() }
         val initialCover = WidgetImageLoader.load(context, initial.playlist?.coverUrl, coverPx, cornerRadiusPx = cornerPx)
         val initialImages = preloadWidgetImages(context, rowImageSpecs(context, initial.items, drawsList, cornerPx))
-        val colorsGlowPlayer = widgetColorsGlowPlayer(context)
-        val initialColors = colorsGlowPlayer.first()
+        val colorsFlow = widgetColorsFlow(context)
+        val initialColors = colorsFlow.first()
         val choose = actionStartActivity(WidgetDeepLink.configure(context, appWidgetId))
 
         // A running session only recomposes on update, so the chosen playlist and its rows are read here.
@@ -75,8 +75,8 @@ class PlaylistWidget : GlanceAppWidget() {
             }
             val specs = remember(content) { rowImageSpecs(context, content?.items.orEmpty(), drawsList, cornerPx) }
             val images by rememberWidgetImages(context, specs, initialImages)
-            val colors by colorsGlowPlayer.collectAsState(initialColors)
-            GlowPlayerGlanceTheme(colors) {
+            val colors by colorsFlow.collectAsState(initialColors)
+            FlowGlanceTheme(colors) {
                 PlaylistContent(content, cover, images, choose, refreshing)
             }
         }
@@ -97,8 +97,8 @@ class PlaylistWidget : GlanceAppWidget() {
                         ?.id ?: PlaylistWidgetSource.DEFAULT_PLAYLIST_ID
                 source.content(id).first()
             }
-        val colors = widgetColorsGlowPlayer(context).first()
-        provideContent { GlowPlayerGlanceTheme(colors) { PlaylistContent(sample, cover = null, images = emptyMap(), choose = null) } }
+        val colors = widgetColorsFlow(context).first()
+        provideContent { FlowGlanceTheme(colors) { PlaylistContent(sample, cover = null, images = emptyMap(), choose = null) } }
     }
 
     private fun rowImageSpecs(

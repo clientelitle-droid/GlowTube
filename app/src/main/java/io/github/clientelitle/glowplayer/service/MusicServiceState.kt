@@ -1,8 +1,8 @@
 package io.github.clientelitle.glowplayer.service
 
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -10,10 +10,10 @@ import java.util.concurrent.atomic.AtomicInteger
  * resumed it. Kept apart from [Media3MusicService] so reading it never loads the service class.
  */
 internal object MusicServiceState {
-    private val state = MutableStateGlowPlayer(false)
+    private val state = MutableStateFlow(false)
 
     /** For waiting until the service has stopped, as a profile switch does. */
-    val running: StateGlowPlayer<Boolean> = state.asStateGlowPlayer()
+    val running: StateFlow<Boolean> = state.asStateFlow()
 
     private val cars = AtomicInteger()
 

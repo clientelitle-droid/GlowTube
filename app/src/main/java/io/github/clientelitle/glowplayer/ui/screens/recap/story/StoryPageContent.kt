@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.ui.screens.recap.story
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,8 +35,8 @@ import io.github.clientelitle.glowplayer.data.stats.RankedItem
 import io.github.clientelitle.glowplayer.data.stats.RecapPeriod
 import io.github.clientelitle.glowplayer.data.stats.RecapSummary
 import io.github.clientelitle.glowplayer.data.stats.ViewFormat
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMorphingPortrait
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPopIn
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMorphingPortrait
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPopIn
 import io.github.clientelitle.glowplayer.ui.components.stats.StatCalendar
 import io.github.clientelitle.glowplayer.ui.components.stats.StatClock
 import io.github.clientelitle.glowplayer.ui.components.stats.StatLegendItem
@@ -86,7 +86,7 @@ internal fun StoryPageContent(
                 Eyebrow(stringResource(R.string.recap_story_intro, periodLabel), tint)
                 Hero(CountUp(summary.combined.totalMs, pop) { spentTimeLabel(it) })
                 Body(pluralStringResource(R.plurals.recap_story_intro_body, summary.combined.activeDays, summary.combined.activeDays))
-                GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(SmallSpacing, Alignment.CenterHorizontally)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(SmallSpacing, Alignment.CenterHorizontally)) {
                     var index = 0
                     if (!summary.video.isEmpty) {
                         StatPill(summary.video.views.toString(), stringResource(R.string.recap_views), tint, index++)
@@ -99,7 +99,7 @@ internal fun StoryPageContent(
             }
 
             is StoryPage.TopChannel -> {
-                GlowPlayerMorphingPortrait(page.channel.imageUrl, page.channel.name, HeroPortrait, tint.accent, tint.container)
+                FlowMorphingPortrait(page.channel.imageUrl, page.channel.name, HeroPortrait, tint.accent, tint.container)
                 Eyebrow(stringResource(R.string.recap_story_top_channel), tint)
                 Headline(page.channel.name)
                 val watched = spentTimeLabel(page.channel.durationMs)
@@ -134,7 +134,7 @@ internal fun StoryPageContent(
             }
 
             is StoryPage.TopArtist -> {
-                GlowPlayerMorphingPortrait(page.artist.imageUrl, page.artist.name, HeroPortrait, tint.accent, tint.container)
+                FlowMorphingPortrait(page.artist.imageUrl, page.artist.name, HeroPortrait, tint.accent, tint.container)
                 Eyebrow(stringResource(R.string.recap_story_artist), tint)
                 Headline(page.artist.name)
                 Body(stringResource(R.string.recap_story_artist_body, playsLabel(page.artist), page.sharePercent))
@@ -177,7 +177,7 @@ private fun StatPill(
     tint: StoryTint,
     index: Int,
 ) {
-    GlowPlayerPopIn(index) {
+    FlowPopIn(index) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = tint.raised, contentColor = tint.onContainer) {
             Column(
                 modifier = Modifier.padding(horizontal = PillPaddingH, vertical = PillPaddingV),
@@ -199,8 +199,8 @@ private fun FaceRow(
     Row(horizontalArrangement = Arrangement.spacedBy(SmallSpacing), verticalAlignment = Alignment.Top) {
         items.forEachIndexed { index, item ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = SmallPortrait * 1.6f)) {
-                GlowPlayerMorphingPortrait(item.imageUrl, item.name, SmallPortrait, tint.accent, tint.container, delayIndex = index + 2)
-                Text(item.name, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverglowplayer.Ellipsis)
+                FlowMorphingPortrait(item.imageUrl, item.name, SmallPortrait, tint.accent, tint.container, delayIndex = index + 2)
+                Text(item.name, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -213,7 +213,7 @@ private fun RepeatArtwork(
     tint: StoryTint,
 ) {
     Box(Modifier.widthIn(max = StoryMaxWidth).fillMaxWidth()) {
-        GlowPlayerPopIn(0) {
+        FlowPopIn(0) {
             AsyncImage(
                 model = video.imageUrl,
                 contentDescription = null,
@@ -221,7 +221,7 @@ private fun RepeatArtwork(
                 modifier = Modifier.fillMaxWidth().aspectRatio(VIDEO_ASPECT).clip(MaterialTheme.shapes.extraLarge),
             )
         }
-        GlowPlayerPopIn(3, Modifier.align(Alignment.TopEnd).offset(x = SmallSpacing, y = -SmallSpacing)) {
+        FlowPopIn(3, Modifier.align(Alignment.TopEnd).offset(x = SmallSpacing, y = -SmallSpacing)) {
             Surface(
                 shape = MaterialShapes.SoftBurst.toShape(),
                 color = tint.accent,
@@ -245,12 +245,12 @@ private fun Topics(
 ) {
     val topics = summary.video.topTopics
     Eyebrow(stringResource(R.string.recap_story_topics), tint)
-    GlowPlayerRow(
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(SmallSpacing, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(SmallSpacing),
     ) {
         topics.take(STORY_LIST + 2).forEachIndexed { index, topic ->
-            GlowPlayerPopIn(index) {
+            FlowPopIn(index) {
                 Surface(
                     shape = MaterialTheme.shapes.extraLarge,
                     color = if (index == 0) tint.accent else tint.raised,
@@ -312,14 +312,14 @@ private fun NewToYou(
     Eyebrow(stringResource(R.string.recap_story_new), tint)
     if (channels.isNotEmpty()) Headline(pluralStringResource(R.plurals.recap_new_channels, channels.size, channels.size))
     if (artists.isNotEmpty()) Headline(pluralStringResource(R.plurals.recap_new_artists, artists.size, artists.size))
-    GlowPlayerRow(
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(SmallSpacing, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(SmallSpacing),
     ) {
         (channels + artists).take(NEW_FACES).forEachIndexed { index, item ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = SmallPortrait * 1.6f)) {
-                GlowPlayerMorphingPortrait(item.imageUrl, item.name, SmallPortrait, tint.accent, tint.container, delayIndex = index)
-                Text(item.name, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverglowplayer.Ellipsis)
+                FlowMorphingPortrait(item.imageUrl, item.name, SmallPortrait, tint.accent, tint.container, delayIndex = index)
+                Text(item.name, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -370,7 +370,7 @@ private fun ArtworkList(
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SmallSpacing)) {
         items.forEachIndexed { index, item ->
-            GlowPlayerPopIn(index) {
+            FlowPopIn(index) {
                 Surface(shape = MaterialTheme.shapes.large, color = tint.raised, contentColor = tint.onContainer) {
                     Row(
                         Modifier.fillMaxWidth().padding(SmallSpacing),
@@ -388,7 +388,7 @@ private fun ArtworkList(
                             text = item.name.ifBlank { stringResource(R.string.recap_unnamed_item) },
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 2,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
                         Text(value(item), style = MaterialTheme.typography.labelLarge)
@@ -423,7 +423,7 @@ private fun Headline(text: String) =
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
         maxLines = 3,
-        overflow = TextOverglowplayer.Ellipsis,
+        overflow = TextOverflow.Ellipsis,
     )
 
 @Composable

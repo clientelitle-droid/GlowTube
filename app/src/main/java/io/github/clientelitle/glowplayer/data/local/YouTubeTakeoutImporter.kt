@@ -8,7 +8,7 @@ import io.github.clientelitle.glowplayer.data.local.entity.PlaylistEntity
 import io.github.clientelitle.glowplayer.data.local.entity.PlaylistVideoCrossRef
 import io.github.clientelitle.glowplayer.data.local.entity.VideoEntity
 import io.github.clientelitle.glowplayer.data.playlist.PlaylistDetailsWorker
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.di.ProfileDb
 import io.github.clientelitle.glowplayer.utils.ThumbnailUrlResolver
 import kotlinx.coroutines.Dispatchers
@@ -253,7 +253,7 @@ internal class YouTubeTakeoutImporter(
 
     /**
      * An earlier import, before ads were told apart, saved them as watched (#1944). Rows for the
-     * ads this export lists go, unless they were played in GlowPlayer since or the export also lists the
+     * ads this export lists go, unless they were played in Flow since or the export also lists the
      * video as a real watch.
      */
     private suspend fun removeImportedAds(found: Found): Int {
@@ -293,7 +293,7 @@ internal class YouTubeTakeoutImporter(
         }
         subscriptions.subscribeAll(imported)
         val names = rows.map { it.channelName }.filter { it.isNotEmpty() }
-        if (names.isNotEmpty()) runCatching { GlowPlayerNeuroEngine.bootstrapFromSubscriptions(context, names) }
+        if (names.isNotEmpty()) runCatching { FlowNeuroEngine.bootstrapFromSubscriptions(context, names) }
         return imported.size
     }
 

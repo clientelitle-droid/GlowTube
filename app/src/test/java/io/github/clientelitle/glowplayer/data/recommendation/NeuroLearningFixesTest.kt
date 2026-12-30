@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -211,7 +211,7 @@ class NeuroLearningFixesTest {
         val discovery = NeuroDiscovery(NeuroTopicCatalog.TOPIC_CATEGORIES, tokenizer)
 
         val queries =
-            discovery.generateQueries(brain, NeuroEval.FIXED_NOW, depth = 0) { GlowPlayerPersona.EXPLORER }
+            discovery.generateQueries(brain, NeuroEval.FIXED_NOW, depth = 0) { FlowPersona.EXPLORER }
         val servedClusters = queries.mapNotNull { it.clusterKey }.toSet()
 
         // All six groups (gaming, cooking, guitar, physics, chess, woodworking)
@@ -227,7 +227,7 @@ class NeuroLearningFixesTest {
 
         fun deepDives(depth: Int) =
             discovery
-                .generateQueries(brain, NeuroEval.FIXED_NOW, depth) { GlowPlayerPersona.EXPLORER }
+                .generateQueries(brain, NeuroEval.FIXED_NOW, depth) { FlowPersona.EXPLORER }
                 .filter { it.strategy == QueryStrategy.DEEP_DIVE }
                 .map { it.query }
                 .toSet()
@@ -249,7 +249,7 @@ class NeuroLearningFixesTest {
         val brain = NeuroBenchmark.brainFor(universe)
         val surface =
             NeuroDiscovery(NeuroTopicCatalog.TOPIC_CATEGORIES, tokenizer)
-                .generateQueries(brain, NeuroEval.FIXED_NOW, depth = 0) { GlowPlayerPersona.EXPLORER }
+                .generateQueries(brain, NeuroEval.FIXED_NOW, depth = 0) { FlowPersona.EXPLORER }
                 .filter { it.strategy == QueryStrategy.DEEP_DIVE }
                 .map { it.query }
 

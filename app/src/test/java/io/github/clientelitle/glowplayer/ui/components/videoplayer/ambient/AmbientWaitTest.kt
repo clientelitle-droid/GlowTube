@@ -2,9 +2,9 @@ package io.github.clientelitle.glowplayer.ui.components.videoplayer.ambient
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -35,7 +35,7 @@ class AmbientWaitTest {
     @Test
     fun `returns once playback starts`() =
         runTest {
-            val playing = MutableStateGlowPlayer(false)
+            val playing = MutableStateFlow(false)
             val wait = launch { awaitPlayingOrNewFrame(playing, renderedFrames = null) }
             runCurrent()
             assertThat(wait.isActive).isTrue()
@@ -49,8 +49,8 @@ class AmbientWaitTest {
     @Test
     fun `returns on a new frame while paused`() =
         runTest {
-            val frames = MutableSharedGlowPlayer<Unit>()
-            val wait = launch { awaitPlayingOrNewFrame(MutableStateGlowPlayer(false), frames) }
+            val frames = MutableSharedFlow<Unit>()
+            val wait = launch { awaitPlayingOrNewFrame(MutableStateFlow(false), frames) }
             runCurrent()
             assertThat(wait.isActive).isTrue()
 

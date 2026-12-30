@@ -6,8 +6,8 @@ import io.github.clientelitle.glowplayer.data.repository.TimedSegment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,7 +30,7 @@ class MusicVideoLyricsTiming
         preferences: PlayerPreferences,
         private val sponsorBlock: SponsorBlockRepository,
     ) {
-        val enabled: GlowPlayer<Boolean> = preferences.lyricsSponsorBlockTiming
+        val enabled: Flow<Boolean> = preferences.lyricsSponsorBlockTiming
 
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         private val inFlight = InFlightRuns<String, List<TimedSegment>?>(scope)

@@ -12,7 +12,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -27,7 +27,7 @@ class MusicPlayStartTest {
     private val track = MusicTrack(videoId = "song", title = "Salt Line", artist = "Harbour Lights", thumbnailUrl = "", duration = 200)
 
     private fun playStart(
-        deepGlowPlayer: Boolean = false,
+        deepFlow: Boolean = false,
         historyPaused: Boolean = false,
     ) = MusicPlayStart(
         downloadManager = mockk(relaxed = true),
@@ -36,9 +36,9 @@ class MusicPlayStartTest {
         playlistRepository = playlists,
         privacyGate =
             PrivacyGate(
-                deepGlowPlayerActive = { deepGlowPlayer },
+                deepFlowActive = { deepFlow },
                 watchHistoryPaused = { historyPaused },
-                scrobbleDuringDeepGlowPlayer = { false },
+                scrobbleDuringDeepFlow = { false },
             ),
     )
 
@@ -52,9 +52,9 @@ class MusicPlayStartTest {
         }
 
     @Test
-    fun `Deep GlowPlayer keeps the song out of the recently played list and leaves the history row to its own rule`() =
+    fun `Deep Flow keeps the song out of the recently played list and leaves the history row to its own rule`() =
         runTest {
-            playStart(deepGlowPlayer = true).recordPlay(track)
+            playStart(deepFlow = true).recordPlay(track)
 
             coVerify(exactly = 0) { playlists.addToHistory(any()) }
             coVerify(exactly = 1) { viewHistory.touchMusicEntry("song", any(), any(), any(), any(), any(), any()) }

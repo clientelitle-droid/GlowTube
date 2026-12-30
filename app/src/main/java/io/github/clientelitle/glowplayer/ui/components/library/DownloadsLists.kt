@@ -36,9 +36,9 @@ import io.github.clientelitle.glowplayer.data.music.DownloadedTrack
 import io.github.clientelitle.glowplayer.data.video.DownloadProgressUpdate
 import io.github.clientelitle.glowplayer.data.video.DownloadedVideo
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPullToRefreshBox
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwipeToDelete
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPullToRefreshBox
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwipeToDelete
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import io.github.clientelitle.glowplayer.ui.components.shared.animateMediaGridItem
 
@@ -99,7 +99,7 @@ internal fun VideosDownloadsList(
     onHomeClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlowPlayerPullToRefreshBox(
+    FlowPullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         state = rememberPullToRefreshState(),
@@ -107,7 +107,7 @@ internal fun VideosDownloadsList(
     ) {
         if (totalCount == 0 && incomplete.isEmpty()) {
             DownloadsEmptyState(kind = MediaKind.Videos, onHomeClick = onHomeClick)
-            return@GlowPlayerPullToRefreshBox
+            return@FlowPullToRefreshBox
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val grid = remember(maxWidth) { libraryGridLayoutFor(maxWidth) }
@@ -136,7 +136,7 @@ internal fun VideosDownloadsList(
                     span = { index, _ -> GridItemSpan(if (index in partialRows) maxLineSpan else 1) },
                 ) { index, video ->
                     val asCard = grid.isGrid && index !in partialRows
-                    GlowPlayerSwipeToDelete(
+                    FlowSwipeToDelete(
                         enabled = !selection.active,
                         onDelete = { onSwipeDelete(video.video.id) },
                         modifier = animateMediaGridItem().padding(bottom = if (asCard) GridSpacing else 0.dp),
@@ -178,7 +178,7 @@ internal fun MusicDownloadsList(
     onHomeClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlowPlayerPullToRefreshBox(
+    FlowPullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         state = rememberPullToRefreshState(),
@@ -186,7 +186,7 @@ internal fun MusicDownloadsList(
     ) {
         if (totalCount == 0 && incomplete.isEmpty()) {
             DownloadsEmptyState(kind = MediaKind.Music, onHomeClick = onHomeClick)
-            return@GlowPlayerPullToRefreshBox
+            return@FlowPullToRefreshBox
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
@@ -205,7 +205,7 @@ internal fun MusicDownloadsList(
                 fullWidth("no_results") { NoResults(query) }
             }
             itemsIndexed(tracks, key = { _, track -> track.track.videoId }, contentType = { _, _ -> "track" }) { index, track ->
-                GlowPlayerSwipeToDelete(
+                FlowSwipeToDelete(
                     enabled = !selection.active,
                     onDelete = { onSwipeDelete(track.track.videoId) },
                     modifier = animateMediaGridItem(),
@@ -288,7 +288,7 @@ private fun DownloadsSectionHeader(
 
 @Composable
 private fun NoResults(query: String) {
-    GlowPlayerEmptyState(
+    FlowEmptyState(
         title = stringResource(R.string.downloads_no_results, query.trim()),
         icon = Icons.Outlined.SearchOff,
         modifier = Modifier.padding(top = 48.dp),

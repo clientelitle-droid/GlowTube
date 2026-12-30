@@ -34,13 +34,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -76,19 +76,19 @@ object EnhancedMusicPlayerManager {
 
     internal val radioTuning = MusicRadioTuning()
 
-    private val _radioLoading = MutableStateGlowPlayer(false)
+    private val _radioLoading = MutableStateFlow(false)
 
     /** True while the service is seeding or topping up the station, for the queue sheet's spinner. */
-    val radioLoading: StateGlowPlayer<Boolean> = _radioLoading.asStateGlowPlayer()
+    val radioLoading: StateFlow<Boolean> = _radioLoading.asStateFlow()
 
     fun setRadioLoading(loading: Boolean) {
         _radioLoading.value = loading
     }
 
-    private val _radioStationActive = MutableStateGlowPlayer(false)
+    private val _radioStationActive = MutableStateFlow(false)
 
     /** A radio the user started by name: it outruns the endless-radio setting, for this session only. */
-    val radioStationActive: StateGlowPlayer<Boolean> = _radioStationActive.asStateGlowPlayer()
+    val radioStationActive: StateFlow<Boolean> = _radioStationActive.asStateFlow()
 
     fun setRadioStationActive(active: Boolean) {
         _radioStationActive.value = active
@@ -96,8 +96,8 @@ object EnhancedMusicPlayerManager {
 
     private var appContext: Context? = null
 
-    private val _playerInstance = MutableStateGlowPlayer<Player?>(null)
-    val playerInstance: StateGlowPlayer<Player?> = _playerInstance.asStateGlowPlayer()
+    private val _playerInstance = MutableStateFlow<Player?>(null)
+    val playerInstance: StateFlow<Player?> = _playerInstance.asStateFlow()
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var isInitialized = false
@@ -148,18 +148,18 @@ object EnhancedMusicPlayerManager {
     private var audioSettingsPersistence: AudioSettingsPersistence? = null
 
     // Audio Settings State
-    private val _playbackSpeed = MutableStateGlowPlayer(1.0f)
-    val playbackSpeed: StateGlowPlayer<Float> = _playbackSpeed.asStateGlowPlayer()
+    private val _playbackSpeed = MutableStateFlow(1.0f)
+    val playbackSpeed: StateFlow<Float> = _playbackSpeed.asStateFlow()
 
-    private val _playbackPitch = MutableStateGlowPlayer(0.0f)
-    val playbackPitch: StateGlowPlayer<Float> = _playbackPitch.asStateGlowPlayer()
+    private val _playbackPitch = MutableStateFlow(0.0f)
+    val playbackPitch: StateFlow<Float> = _playbackPitch.asStateFlow()
 
     // Player state flows
-    private val _playerState = MutableStateGlowPlayer(MusicPlayerState())
-    val playerState: StateGlowPlayer<MusicPlayerState> = _playerState.asStateGlowPlayer()
+    private val _playerState = MutableStateFlow(MusicPlayerState())
+    val playerState: StateFlow<MusicPlayerState> = _playerState.asStateFlow()
 
-    private val _currentPosition = MutableStateGlowPlayer(0L)
-    val currentPosition: StateGlowPlayer<Long> = _currentPosition.asStateGlowPlayer()
+    private val _currentPosition = MutableStateFlow(0L)
+    val currentPosition: StateFlow<Long> = _currentPosition.asStateFlow()
 
     /**
      * Number of consumers that need sub-second progress — in practice only the expanded music
@@ -171,10 +171,10 @@ object EnhancedMusicPlayerManager {
      */
     private var preciseProgressConsumers = 0
 
-    private val _preciseProgressWanted = MutableStateGlowPlayer(false)
+    private val _preciseProgressWanted = MutableStateFlow(false)
 
     /** Whether a screen shows the position to the second now, so a cast renderer is asked about it each second. */
-    val preciseProgressWanted: StateGlowPlayer<Boolean> = _preciseProgressWanted.asStateGlowPlayer()
+    val preciseProgressWanted: StateFlow<Boolean> = _preciseProgressWanted.asStateFlow()
 
     fun acquirePreciseProgress() {
         preciseProgressConsumers++
@@ -200,50 +200,50 @@ object EnhancedMusicPlayerManager {
         ) : PlayerEvent()
     }
 
-    private val _playerEvents = MutableSharedGlowPlayer<PlayerEvent>()
-    val playerEvents: SharedGlowPlayer<PlayerEvent> = _playerEvents.asSharedGlowPlayer()
+    private val _playerEvents = MutableSharedFlow<PlayerEvent>()
+    val playerEvents: SharedFlow<PlayerEvent> = _playerEvents.asSharedFlow()
 
-    private val _playbackWarnings = MutableSharedGlowPlayer<String>(extraBufferCapacity = 1)
-    val playbackWarnings: SharedGlowPlayer<String> = _playbackWarnings.asSharedGlowPlayer()
+    private val _playbackWarnings = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val playbackWarnings: SharedFlow<String> = _playbackWarnings.asSharedFlow()
 
     /** Emitted after every seek, however it was asked for, so other devices hear the new position at once. */
-    private val _seekEvent = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
+    private val _seekEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     // A song was taken out, or Next was pressed on the last one: the radio may be short with no song change to notice it.
-    private val _queueRanShort = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverglowplayer.DROP_OLDEST)
-    val queueRanShort: SharedGlowPlayer<Unit> = _queueRanShort.asSharedGlowPlayer()
-    val seekEvent: SharedGlowPlayer<Unit> = _seekEvent.asSharedGlowPlayer()
+    private val _queueRanShort = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val queueRanShort: SharedFlow<Unit> = _queueRanShort.asSharedFlow()
+    val seekEvent: SharedFlow<Unit> = _seekEvent.asSharedFlow()
 
     // Queue
 
-    private val _queue = MutableStateGlowPlayer<List<MusicTrack>>(emptyList())
-    val queue: StateGlowPlayer<List<MusicTrack>> = _queue.asStateGlowPlayer()
+    private val _queue = MutableStateFlow<List<MusicTrack>>(emptyList())
+    val queue: StateFlow<List<MusicTrack>> = _queue.asStateFlow()
 
-    private val _automixItems = MutableStateGlowPlayer<List<MusicTrack>>(emptyList())
-    val automixItems: StateGlowPlayer<List<MusicTrack>> = _automixItems.asStateGlowPlayer()
+    private val _automixItems = MutableStateFlow<List<MusicTrack>>(emptyList())
+    val automixItems: StateFlow<List<MusicTrack>> = _automixItems.asStateFlow()
 
-    private val _currentQueueIndex = MutableStateGlowPlayer(0)
-    val currentQueueIndex: StateGlowPlayer<Int> = _currentQueueIndex.asStateGlowPlayer()
+    private val _currentQueueIndex = MutableStateFlow(0)
+    val currentQueueIndex: StateFlow<Int> = _currentQueueIndex.asStateFlow()
 
-    private val _currentTrack = MutableStateGlowPlayer<MusicTrack?>(null)
-    val currentTrack: StateGlowPlayer<MusicTrack?> = _currentTrack.asStateGlowPlayer()
+    private val _currentTrack = MutableStateFlow<MusicTrack?>(null)
+    val currentTrack: StateFlow<MusicTrack?> = _currentTrack.asStateFlow()
 
-    private val _isRestoredQueue = MutableStateGlowPlayer(false)
+    private val _isRestoredQueue = MutableStateFlow(false)
 
     /** True while the queue is the one brought back from last time and nothing has played since. */
-    val isRestoredQueue: StateGlowPlayer<Boolean> = _isRestoredQueue.asStateGlowPlayer()
+    val isRestoredQueue: StateFlow<Boolean> = _isRestoredQueue.asStateFlow()
 
-    private val _shuffleEnabled = MutableStateGlowPlayer(false)
-    val shuffleEnabled: StateGlowPlayer<Boolean> = _shuffleEnabled.asStateGlowPlayer()
+    private val _shuffleEnabled = MutableStateFlow(false)
+    val shuffleEnabled: StateFlow<Boolean> = _shuffleEnabled.asStateFlow()
 
-    private val _repeatMode = MutableStateGlowPlayer(RepeatMode.OFF)
-    val repeatMode: StateGlowPlayer<RepeatMode> = _repeatMode.asStateGlowPlayer()
+    private val _repeatMode = MutableStateFlow(RepeatMode.OFF)
+    val repeatMode: StateFlow<RepeatMode> = _repeatMode.asStateFlow()
 
-    private val _playingFrom = MutableStateGlowPlayer("GlowPlayer Music")
-    val playingFrom: StateGlowPlayer<String> = _playingFrom.asStateGlowPlayer()
+    private val _playingFrom = MutableStateFlow("Flow Music")
+    val playingFrom: StateFlow<String> = _playingFrom.asStateFlow()
 
-    private val _isLiked = MutableStateGlowPlayer(false)
-    val isLiked: StateGlowPlayer<Boolean> = _isLiked.asStateGlowPlayer()
+    private val _isLiked = MutableStateFlow(false)
+    val isLiked: StateFlow<Boolean> = _isLiked.asStateFlow()
 
     private var pendingPlayNextMediaId: String? = null
     private var pendingPlayNextMediaIndex: Int = MusicQueuePlanner.INDEX_UNSET
@@ -341,7 +341,7 @@ object EnhancedMusicPlayerManager {
                             QueuePersistence.QueueState(
                                 queue = currentQ,
                                 currentIndex = _currentQueueIndex.value,
-                                currentPosition = _currentPosition.value, // Use StateGlowPlayer, not player directly
+                                currentPosition = _currentPosition.value, // Use StateFlow, not player directly
                                 currentTrackId = _currentTrack.value?.videoId,
                                 shuffleEnabled = _shuffleEnabled.value,
                                 repeatMode = _repeatMode.value.savedCode,
@@ -873,7 +873,7 @@ object EnhancedMusicPlayerManager {
             queuePersistence?.saveQueueDebounced(
                 queue = currentQ,
                 currentIndex = _currentQueueIndex.value,
-                currentPosition = _currentPosition.value, // Use StateGlowPlayer for thread safety
+                currentPosition = _currentPosition.value, // Use StateFlow for thread safety
                 currentTrackId = _currentTrack.value?.videoId,
                 shuffleEnabled = _shuffleEnabled.value,
                 repeatMode = _repeatMode.value.savedCode,
@@ -939,7 +939,7 @@ object EnhancedMusicPlayerManager {
 
     /**
      * Force save current queue immediately.
-     * Uses cached position from StateGlowPlayer for thread safety.
+     * Uses cached position from StateFlow for thread safety.
      */
     fun saveQueueNow() {
         scope.launch(Dispatchers.IO) { persistQueueNow() }
@@ -953,7 +953,7 @@ object EnhancedMusicPlayerManager {
             queuePersistence?.saveQueueImmediate(
                 queue = currentQ,
                 currentIndex = _currentQueueIndex.value,
-                currentPosition = _currentPosition.value, // Use StateGlowPlayer for thread safety
+                currentPosition = _currentPosition.value, // Use StateFlow for thread safety
                 currentTrackId = _currentTrack.value?.videoId,
                 shuffleEnabled = _shuffleEnabled.value,
                 repeatMode = _repeatMode.value.savedCode,
@@ -1475,7 +1475,7 @@ object EnhancedMusicPlayerManager {
 
     private suspend fun restoreAudioSettings() {
         try {
-            val settings = audioSettingsPersistence?.settingsGlowPlayer?.first() ?: return
+            val settings = audioSettingsPersistence?.settingsFlow?.first() ?: return
 
             Log.d("EnhancedMusicPlayer", "Restoring audio settings: $settings")
 
@@ -1549,7 +1549,7 @@ object EnhancedMusicPlayerManager {
         earlyNext = null
         playerItemFiles = emptyMap()
         _currentPosition.value = 0L
-        _playingFrom.value = "GlowPlayer Music"
+        _playingFrom.value = "Flow Music"
         _playerState.value = MusicPlayerState()
     }
 

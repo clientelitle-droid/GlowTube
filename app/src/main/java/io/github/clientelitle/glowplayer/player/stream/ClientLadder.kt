@@ -2,15 +2,15 @@ package io.github.clientelitle.glowplayer.player.stream
 
 import io.github.clientelitle.glowplayer.data.local.StreamClient
 import io.github.clientelitle.glowplayer.innertube.models.YouTubeClient
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.filterNotNull
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Direct clients GVS cuts off without a PO Token GlowPlayer cannot mint (DroidGuard). The gate is bound to
+ * Direct clients GVS cuts off without a PO Token Flow cannot mint (DroidGuard). The gate is bound to
  * the byte offset, not wall-clock time, and measured between media position 60s and 67s. Never
  * promote these above the SABR clients. 1.65.10 leads as the only build still answering; the others
  * are kept because a bot wall is reputation-bound, not structural.
@@ -58,7 +58,7 @@ internal fun preferredStep(
 
 /**
  * The SABR clients in the order they are asked. MWEB first: it carries every dubbed audio track and
- * is web-family, so its GVS token is one GlowPlayer's own BotGuard session can mint. A user who chose Web
+ * is web-family, so its GVS token is one Flow's own BotGuard session can mint. A user who chose Web
  * gets it first here too, so a forced SABR reload stays on their client.
  */
 internal fun sabrClientOrder(choice: StreamClient): List<YouTubeClient> =
@@ -72,9 +72,9 @@ internal fun sabrClientOrder(choice: StreamClient): List<YouTubeClient> =
 object StreamClientChoice {
     private const val LOAD_WAIT_MS = 500L
 
-    private val state = MutableStateGlowPlayer<StreamClient?>(null)
+    private val state = MutableStateFlow<StreamClient?>(null)
 
-    val current: StateGlowPlayer<StreamClient?> = state.asStateGlowPlayer()
+    val current: StateFlow<StreamClient?> = state.asStateFlow()
 
     fun set(choice: StreamClient) {
         state.value = choice

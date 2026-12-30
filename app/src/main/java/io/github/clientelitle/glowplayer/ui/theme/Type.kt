@@ -8,9 +8,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /** The system font (Roboto on most devices); the app font when the user has not picked another. */
-val GlowPlayerFontFamily: FontFamily = FontFamily.Default
+val FlowFontFamily: FontFamily = FontFamily.Default
 
-/** Material's own scale, for the roles GlowPlayer keeps at their Material size. */
+/** Material's own scale, for the roles Flow keeps at their Material size. */
 private val MaterialScale = Typography()
 
 private fun baseTypography(family: FontFamily) =
@@ -165,4 +165,4 @@ val Typography.cardTitleSmall: TextStyle
     get() = titleSmall.copy(lineHeight = 18.sp)
 
 /** The type scale in the system font, for surfaces that cannot take the user's font (widgets). */
-val Typography: Typography = flowTypography(GlowPlayerFontFamily)
+val Typography: Typography = flowTypography(FlowFontFamily)

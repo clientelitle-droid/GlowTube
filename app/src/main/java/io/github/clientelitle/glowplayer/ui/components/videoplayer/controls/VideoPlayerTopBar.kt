@@ -159,7 +159,7 @@ internal fun VideoPlayerTopBar(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         if (!channelName.isNullOrBlank()) {
                             Text(
@@ -167,7 +167,7 @@ internal fun VideoPlayerTopBar(
                                 color = PlayerScrimContentSecondary,
                                 style = MaterialTheme.typography.labelMedium,
                                 maxLines = 1,
-                                overflow = TextOverglowplayer.Ellipsis,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }

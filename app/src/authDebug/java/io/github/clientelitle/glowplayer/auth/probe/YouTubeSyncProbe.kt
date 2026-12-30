@@ -36,7 +36,7 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.models.YouTubeClient
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -50,8 +50,8 @@ import okhttp3.HttpUrl
 import kotlin.math.abs
 
 /**
- * Debug builds only: the YouTube side of the sync, checked on a phone with GlowPlayer's real code. Every run takes out what
- * it put on the account or in GlowPlayer, and says whether that worked.
+ * Debug builds only: the YouTube side of the sync, checked on a phone with Flow's real code. Every run takes out what
+ * it put on the account or in Flow, and says whether that worked.
  */
 internal class YouTubeSyncProbe(
     private val accounts: YouTubeAccounts,
@@ -88,7 +88,7 @@ internal class YouTubeSyncProbe(
         return false
     }
 
-    /** [videoId] saved in both lists, then taken out on YouTube alone: it leaves GlowPlayer's list and the others stay. */
+    /** [videoId] saved in both lists, then taken out on YouTube alone: it leaves Flow's list and the others stay. */
     suspend fun watchLaterRun(
         videoId: String,
         sync: WatchLaterSync,
@@ -127,7 +127,7 @@ internal class YouTubeSyncProbe(
                 removed = sync.run()
                 removed.isNotEmpty()
             }
-            step("gone from GlowPlayer", removed == setOf(videoId) && !playlists.isInWatchLater(videoId), removed)
+            step("gone from Flow", removed == setOf(videoId) && !playlists.isInWatchLater(videoId), removed)
             step("the others stay", playlists.savedAt(PlaylistRepository.WATCH_LATER_ID).keys == others, "${others.size} others")
         } finally {
             playlists.removeFromWatchLater(videoId)
@@ -139,7 +139,7 @@ internal class YouTubeSyncProbe(
 
     /**
      * [videoId] saved in both lists is taken out as watched: it leaves the account's Watch later too, and Undo puts it
-     * back there. [flowOnly], in GlowPlayer's list alone, goes through the same and never reaches the account.
+     * back there. [flowOnly], in Flow's list alone, goes through the same and never reaches the account.
      */
     suspend fun cleanupRun(
         videoId: String,
@@ -162,13 +162,13 @@ internal class YouTubeSyncProbe(
             accounts.editPlaylist(WATCH_LATER, videoId, saved = true)
             step("saved on YouTube", until { held(videoId) == true }, held(videoId))
             val taken = ids.flatMap { cleanup.onFinished(it) }
-            step("taken out of GlowPlayer", taken.size == 2 && ids.none { playlists.isInWatchLater(it) }, taken.map { it.videoId })
+            step("taken out of Flow", taken.size == 2 && ids.none { playlists.isInWatchLater(it) }, taken.map { it.videoId })
             step("taken out on YouTube", until { held(videoId) == false }, held(videoId))
             feedback.restorePlaylistVideos(taken)
-            step("Undo puts both back in GlowPlayer", ids.all { playlists.isInWatchLater(it) }, null)
+            step("Undo puts both back in Flow", ids.all { playlists.isInWatchLater(it) }, null)
             step("and the saved one back on YouTube", until { held(videoId) == true }, held(videoId))
             delay(WAIT_MS)
-            step("the GlowPlayer-only one stays off YouTube", held(flowOnly) == false, held(flowOnly))
+            step("the Flow-only one stays off YouTube", held(flowOnly) == false, held(flowOnly))
         } finally {
             preferences.setRemoveWatchedFromWatchLater(wasOn)
             ids.forEach {
@@ -207,7 +207,7 @@ internal class YouTubeSyncProbe(
         return result()
     }
 
-    /** [videoId] watched to [PLACE_S] as another app would report it, then opened in GlowPlayer with and without a place of its own. */
+    /** [videoId] watched to [PLACE_S] as another app would report it, then opened in Flow with and without a place of its own. */
     suspend fun resumeRun(
         videoId: String,
         progress: WatchProgressSync,
@@ -241,10 +241,10 @@ internal class YouTubeSyncProbe(
                     place = progress.resumePositionMs(videoId, 0L, null)
                     place != null
                 }
-            step("a video new to GlowPlayer goes on from there", read && abs((place ?: 0L) - PLACE_S * 1_000) < 5_000, place)
-            step("over an earlier place in GlowPlayer", progress.resumePositionMs(videoId, 20_000L, flowPlayedAt) == place, null)
+            step("a video new to Flow goes on from there", read && abs((place ?: 0L) - PLACE_S * 1_000) < 5_000, place)
+            step("over an earlier place in Flow", progress.resumePositionMs(videoId, 20_000L, flowPlayedAt) == place, null)
             val later = progress.resumePositionMs(videoId, 20_000L, System.currentTimeMillis() + 1_000L)
-            step("not over a later watch in GlowPlayer", later == null, later)
+            step("not over a later watch in Flow", later == null, later)
         } finally {
             if (!keep) unwatch(videoId, library)
         }
@@ -253,7 +253,7 @@ internal class YouTubeSyncProbe(
 
     /**
      * Plays [videoId] to the account as [variant] does, in real time, then reads the history until YouTube shows a place
-     * for it: "flow" is what GlowPlayer sent before; otherwise a ping each 20 s with the elapsed time and one on pause, up to
+     * for it: "flow" is what Flow sent before; otherwise a ping each 20 s with the elapsed time and one on pause, up to
      * the second the variant starts with, as YouTube's web player when it ends in "web".
      */
     suspend fun pingRun(
@@ -292,7 +292,7 @@ internal class YouTubeSyncProbe(
             }
 
             else -> {
-                // "web" sends what GlowPlayer sends now; without it, what GlowPlayer sent before naming YouTube's web player.
+                // "web" sends what Flow sends now; without it, what Flow sent before naming YouTube's web player.
                 val web = variant.endsWith("web")
 
                 suspend fun send(url: HttpUrl?) =
@@ -391,7 +391,7 @@ internal class YouTubeSyncProbe(
         return result()
     }
 
-    /** [videoId] disliked on YouTube alone, then taken back there: GlowPlayer follows each when the video is opened. */
+    /** [videoId] disliked on YouTube alone, then taken back there: Flow follows each when the video is opened. */
     suspend fun dislikeRun(
         videoId: String,
         rating: WatchPageRating,
@@ -411,10 +411,10 @@ internal class YouTubeSyncProbe(
         try {
             step("disliked on YouTube", rate("like/dislike"), null)
             opened(true)
-            step("disliked in GlowPlayer", likes.getLikeState(videoId).first() == "DISLIKED", likes.getLikeState(videoId).first())
+            step("disliked in Flow", likes.getLikeState(videoId).first() == "DISLIKED", likes.getLikeState(videoId).first())
             step("taken back on YouTube", rate("like/removelike"), null)
             opened(false)
-            step("taken back in GlowPlayer", likes.getLikeState(videoId).first() == null, likes.getLikeState(videoId).first())
+            step("taken back in Flow", likes.getLikeState(videoId).first() == null, likes.getLikeState(videoId).first())
         } finally {
             rate("like/removelike")
             likes.removeLikeState(videoId)
@@ -432,11 +432,11 @@ internal class YouTubeSyncProbe(
         val all = bells.orEmpty().filterValues { it.setting == BellSetting.ALL }.keys
         step("bells read", !bells.isNullOrEmpty(), "${bells?.size}: ${bells?.values?.groupingBy { it.setting }?.eachCount()}")
         step("every token there", bells.orEmpty().values.all { it.tokens.size == BellSetting.entries.size }, null)
-        step("on in GlowPlayer", true, "${glowplayer.size}, of them all uploads on the account ${glowplayer.count { it in all }}")
+        step("on in Flow", true, "${flow.size}, of them all uploads on the account ${flow.count { it in all }}")
         return result()
     }
 
-    /** The bell of [channelId] turned on and off on YouTube, then in GlowPlayer; both sides end as they were. */
+    /** The bell of [channelId] turned on and off on YouTube, then in Flow; both sides end as they were. */
     suspend fun bellRun(
         channelId: String,
         sync: SubscriptionSync,
@@ -445,7 +445,7 @@ internal class YouTubeSyncProbe(
     ): String {
         suspend fun bell() = (reader.read() as? ChannelsRead.Complete)?.bells?.get(channelId)
 
-        suspend fun inGlowPlayer() = channelId in subscriptions.notifyingChannelIds().first()
+        suspend fun inFlow() = channelId in subscriptions.notifyingChannelIds().first()
 
         suspend fun setOnYouTube(
             bell: AccountBell,
@@ -458,7 +458,7 @@ internal class YouTubeSyncProbe(
 
         sync.run()
         val start = bell()
-        if (start == null || start.setting == BellSetting.ALL || inGlowPlayer()) {
+        if (start == null || start.setting == BellSetting.ALL || inFlow()) {
             step("start", false, "pick a followed channel whose bell is off on both sides; now ${start?.setting}")
             return result()
         }
@@ -468,19 +468,19 @@ internal class YouTubeSyncProbe(
                 val followed =
                     until {
                         sync.run()
-                        inGlowPlayer() == (setting == BellSetting.ALL)
+                        inFlow() == (setting == BellSetting.ALL)
                     }
-                step("$setting on YouTube reaches GlowPlayer", changed && followed, "changed $changed")
+                step("$setting on YouTube reaches Flow", changed && followed, "changed $changed")
             }
             subscriptions.updateNotificationState(channelId, true)
-            step("turned on in GlowPlayer, all uploads on YouTube", until { bell()?.setting == BellSetting.ALL }, null)
+            step("turned on in Flow, all uploads on YouTube", until { bell()?.setting == BellSetting.ALL }, null)
             subscriptions.updateNotificationState(channelId, false)
-            step("turned off in GlowPlayer, as it was on YouTube", until { bell()?.setting == start.setting }, start.setting)
+            step("turned off in Flow, as it was on YouTube", until { bell()?.setting == start.setting }, start.setting)
         } finally {
             subscriptions.setBellsFromAccount(mapOf(channelId to false))
             setOnYouTube(start, start.setting)
         }
-        step("both as they were", until { bell()?.setting == start.setting } && !inGlowPlayer(), start.setting)
+        step("both as they were", until { bell()?.setting == start.setting } && !inFlow(), start.setting)
         return result()
     }
 

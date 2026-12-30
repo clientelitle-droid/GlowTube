@@ -52,13 +52,13 @@ import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.shorts.queue.ShortsQueueSource
 import io.github.clientelitle.glowplayer.ui.OnTabReselected
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
 import io.github.clientelitle.glowplayer.ui.components.layout.floatAboveBottomChrome
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerScrollAwayLayout
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerSearchTopBar
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.rememberGlowPlayerScrollAwayState
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowScrollAwayLayout
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowSearchTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.rememberFlowScrollAwayState
 import io.github.clientelitle.glowplayer.ui.utils.reachUnderStatusBar
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
 import kotlinx.coroutines.launch
@@ -85,9 +85,9 @@ fun SubscriptionsScreen(
     val scope = rememberCoroutineScope()
     val feedGridState = rememberLazyGridState()
     val postsListState = rememberLazyListState()
-    val headerState = rememberGlowPlayerScrollAwayState()
+    val headerState = rememberFlowScrollAwayState()
     val headerSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    OnTabReselected(GlowPlayerTab.Subscriptions.route) { headerState.show(headerSpec) }
+    OnTabReselected(FlowTab.Subscriptions.route) { headerState.show(headerSpec) }
     var showPosts by rememberSaveable { mutableStateOf(false) }
 
     var isManagingSubs by rememberSaveable { mutableStateOf(false) }
@@ -141,7 +141,7 @@ fun SubscriptionsScreen(
         modifier = Modifier.reachUnderStatusBar(),
         topBar = {
             if (isManagingSubs) {
-                GlowPlayerSearchTopBar(
+                FlowSearchTopBar(
                     modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars),
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
@@ -194,7 +194,7 @@ fun SubscriptionsScreen(
             }
         },
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalGlowPlayerBottomInsets.current))
+            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
         },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),
@@ -237,11 +237,11 @@ fun SubscriptionsScreen(
                         },
                     )
                 } else {
-                    GlowPlayerScrollAwayLayout(
+                    FlowScrollAwayLayout(
                         state = headerState,
                         hideOnScroll = topBarHideOnScroll,
                         header = {
-                            GlowPlayerTopBar(
+                            FlowTopBar(
                                 title = stringResource(R.string.top_bar_subscriptions_title),
                                 crowded = true,
                                 actions = {

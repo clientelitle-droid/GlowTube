@@ -28,7 +28,7 @@ import io.github.clientelitle.glowplayer.player.stream.ClientGateTracker
 import io.github.clientelitle.glowplayer.player.stream.InnerTubeVideoStreamExtractor
 import io.github.clientelitle.glowplayer.player.stream.TizenStreamResolver
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 

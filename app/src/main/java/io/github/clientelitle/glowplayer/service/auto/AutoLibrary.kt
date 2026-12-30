@@ -14,7 +14,7 @@ import io.github.clientelitle.glowplayer.data.recommendation.music.MusicBrainEng
 import io.github.clientelitle.glowplayer.data.recommendation.music.onRepeatShelf
 import io.github.clientelitle.glowplayer.player.EnhancedMusicPlayerManager
 import io.github.clientelitle.glowplayer.player.PlaybackResumePolicy
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -44,10 +44,10 @@ class AutoLibrary
         private val searchLock = Mutex()
         private val searches = LinkedHashMap<String, CachedSearch>()
 
-        suspend fun playlists(): List<PlaylistInfo> = playlists.getMusicPlaylistsGlowPlayer().first()
+        suspend fun playlists(): List<PlaylistInfo> = playlists.getMusicPlaylistsFlow().first()
 
         /** The user's own and saved video playlists that hold something to play. */
-        suspend fun videoPlaylists(): List<PlaylistInfo> = playlists.getAllPlaylistsGlowPlayer().first().filter { it.videoCount > 0 }
+        suspend fun videoPlaylists(): List<PlaylistInfo> = playlists.getAllPlaylistsFlow().first().filter { it.videoCount > 0 }
 
         /** Where a video from a video list was left, so the car carries on from there; 0 to start over. */
         suspend fun resumePositionMs(videoId: String): Long =
@@ -60,17 +60,17 @@ class AutoLibrary
         /** The songs under [parentId], or null when it is not a list of songs. */
         suspend fun tracks(parentId: String): List<MusicTrack>? {
             (AutoBrowseTree.playlistIdOf(parentId) ?: AutoBrowseTree.videoPlaylistIdOf(parentId))?.let { id ->
-                return playlists.getPlaylistVideosGlowPlayer(id).first().map { it.toMusicTrack() }
+                return playlists.getPlaylistVideosFlow(id).first().map { it.toMusicTrack() }
             }
             AutoBrowseTree.searchQueryOf(parentId)?.let { return search(it) }
             return when (parentId) {
                 AutoBrowseTree.ON_REPEAT -> musicBrain.onRepeatShelf()
                 AutoBrowseTree.RIGHT_NOW -> musicBrain.timeOfDayTracks(MIX_SIZE).audioMusicOnly()
                 AutoBrowseTree.REDISCOVER -> musicBrain.rediscoverTracks(MIX_SIZE).audioMusicOnly()
-                AutoBrowseTree.LIKED -> liked.getLikedMusicGlowPlayer().first().map { it.toMusicTrack() }
+                AutoBrowseTree.LIKED -> liked.getLikedMusicFlow().first().map { it.toMusicTrack() }
                 AutoBrowseTree.DOWNLOADS -> downloads.downloadedTracks.first().map { it.track }
                 AutoBrowseTree.RECENT -> musicHistory.history.first()
-                AutoBrowseTree.WATCH_LATER -> playlists.getVideoOnlyWatchLaterGlowPlayer().first().map { it.toMusicTrack() }
+                AutoBrowseTree.WATCH_LATER -> playlists.getVideoOnlyWatchLaterFlow().first().map { it.toMusicTrack() }
                 AutoBrowseTree.QUEUE -> EnhancedMusicPlayerManager.queue.value
                 else -> null
             }

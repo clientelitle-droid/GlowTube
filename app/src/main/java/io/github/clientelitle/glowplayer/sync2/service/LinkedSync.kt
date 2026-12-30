@@ -49,12 +49,12 @@ import io.github.clientelitle.glowplayer.sync2.store.checkFolder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -105,30 +105,30 @@ class LinkedSync
 
         /** Stands while a sync runs: still there at the next start means the process died in it. */
         private val unfinished by lazy { File(context.noBackupFilesDir, UNFINISHED_FILE) }
-        private val last = MutableStateGlowPlayer<LastSync?>(null)
+        private val last = MutableStateFlow<LastSync?>(null)
         private val stuck = StuckSenders()
 
         @Volatile private var unreadable: Set<String> = emptySet()
-        private val active = MutableStateGlowPlayer(false)
-        private val arrivals = MutableSharedGlowPlayer<Received>(extraBufferCapacity = 16)
+        private val active = MutableStateFlow(false)
+        private val arrivals = MutableSharedFlow<Received>(extraBufferCapacity = 16)
 
-        val lastSync: StateGlowPlayer<LastSync?> = last.asStateGlowPlayer()
+        val lastSync: StateFlow<LastSync?> = last.asStateFlow()
 
         /** New recovery words a restore's removal had to make, to show once. */
-        val replacedWords = MutableStateGlowPlayer<String?>(null)
+        val replacedWords = MutableStateFlow<String?>(null)
 
-        val syncing: StateGlowPlayer<Boolean> = active.asStateGlowPlayer()
+        val syncing: StateFlow<Boolean> = active.asStateFlow()
 
         /** Each device a sync the user asked for applied changes from. */
-        val received: SharedGlowPlayer<Received> = arrivals.asSharedGlowPlayer()
+        val received: SharedFlow<Received> = arrivals.asSharedFlow()
 
-        /** The group's GlowPlayer server, or null for a group that lives on its devices alone. */
+        /** The group's Flow server, or null for a group that lives on its devices alone. */
         fun server(
             record: GroupRecord,
             device: MemberSecrets,
         ): ServerStore? = record.serverUrl?.let { ServerStore.connect(it, device, record.instance, record.groupId) }
 
-        /** The group's shared store: its GlowPlayer server or WebDAV folder, or null for a group on its devices alone. */
+        /** The group's shared store: its Flow server or WebDAV folder, or null for a group on its devices alone. */
         suspend fun remote(
             record: GroupRecord,
             device: MemberSecrets,
@@ -144,7 +144,7 @@ class LinkedSync
             return WebDavStore.connect(url, login.user, login.password, login.conditional)
         }
 
-        /** When the group's store last heard from each device: its GlowPlayer server, or its WebDAV folder; null for a group with neither. */
+        /** When the group's store last heard from each device: its Flow server, or its WebDAV folder; null for a group with neither. */
         suspend fun seen(
             record: GroupRecord,
             device: MemberSecrets,

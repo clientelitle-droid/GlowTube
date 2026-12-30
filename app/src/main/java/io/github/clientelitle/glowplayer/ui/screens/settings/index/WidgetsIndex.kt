@@ -3,11 +3,11 @@ package io.github.clientelitle.glowplayer.ui.screens.settings.index
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingEntry
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsDestination
-import io.github.clientelitle.glowplayer.widget.core.GlowPlayerWidgetEntry
-import io.github.clientelitle.glowplayer.widget.core.GlowPlayerWidgets
+import io.github.clientelitle.glowplayer.widget.core.FlowWidgetEntry
+import io.github.clientelitle.glowplayer.widget.core.FlowWidgets
 
 internal object WidgetsIndex {
-    fun entryFor(widget: GlowPlayerWidgetEntry) =
+    fun entryFor(widget: FlowWidgetEntry) =
         SettingEntry(
             key = "widgets.${widget.id}",
             title = widget.label,
@@ -17,5 +17,5 @@ internal object WidgetsIndex {
             destination = SettingsDestination.WIDGETS,
         )
 
-    val all = GlowPlayerWidgets.catalog.map(::entryFor)
+    val all = FlowWidgets.catalog.map(::entryFor)
 }

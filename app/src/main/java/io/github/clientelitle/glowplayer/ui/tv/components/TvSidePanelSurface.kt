@@ -23,7 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.tv.theme.LocalTvDimens
-import kotlinx.coroutines.glowplayer.filter
+import kotlinx.coroutines.flow.filter
 
 /**
  * TV's side panel, its replacement for bottom sheets: a full-height surface on the end edge and a focus
@@ -112,7 +112,7 @@ internal fun TvSidePanelSurface(
     }
 
     LaunchedEffect(Unit) {
-        snapshotGlowPlayer { !panelHasFocus && keepsFocus() }
+        snapshotFlow { !panelHasFocus && keepsFocus() }
             .filter { it }
             .collect { contentFocusRequester.requestFocus() }
     }

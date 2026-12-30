@@ -20,7 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -39,16 +39,16 @@ import io.github.clientelitle.glowplayer.ui.components.FeedCardMinWidth
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
 import io.github.clientelitle.glowplayer.ui.components.rememberFeedGridLayout
 import io.github.clientelitle.glowplayer.ui.components.shared.FeedGridPlan
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadMoreFailed
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNewItemsButton
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPullToRefreshBox
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadMoreFailed
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNewItemsButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPullToRefreshBox
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaShortsShelf
 import io.github.clientelitle.glowplayer.ui.components.shared.card.MediaVideoCard
 import io.github.clientelitle.glowplayer.ui.components.shared.dpadFocusGroup
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberFeedGridPlan
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.filter
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
 private val ShelfSpacing = 8.dp
@@ -101,16 +101,16 @@ internal fun SubscriptionsFeedContent(
     val reachedEnd by rememberUpdatedState(onReachedEnd)
     LaunchedEffect(gridState, onReachedEnd != null) {
         if (onReachedEnd == null) return@LaunchedEffect
-        snapshotGlowPlayer {
+        snapshotFlow {
             val layout = gridState.layoutInfo
-            val last = layout.visibleItemsInfo.lastOrNull()?.index ?: return@snapshotGlowPlayer false
+            val last = layout.visibleItemsInfo.lastOrNull()?.index ?: return@snapshotFlow false
             last >= layout.totalItemsCount - END_REACH_ITEMS
         }.distinctUntilChanged()
             .filter { it }
             .collect { reachedEnd?.invoke() }
     }
 
-    GlowPlayerPullToRefreshBox(
+    FlowPullToRefreshBox(
         isRefreshing = state.isLoading,
         onRefresh = onRefresh,
         state = pullRefreshState,
@@ -216,7 +216,7 @@ internal fun SubscriptionsFeedContent(
                 }
             }
             if (onShowNewVideos != null) {
-                GlowPlayerNewItemsButton(
+                FlowNewItemsButton(
                     visible = state.hasHeldVideos,
                     label = stringResource(R.string.home_new_videos),
                     onClick = {
@@ -255,13 +255,13 @@ private fun LazyGridScope.subscriptionOlderVideos(
     when {
         loadState.refresh is LoadState.Error || loadState.append is LoadState.Error -> {
             item(key = "older_failed", contentType = "older_failed", span = { GridItemSpan(maxLineSpan) }) {
-                GlowPlayerLoadMoreFailed(onRetry = olderVideos::retry)
+                FlowLoadMoreFailed(onRetry = olderVideos::retry)
             }
         }
 
         loadState.refresh is LoadState.Loading || loadState.append is LoadState.Loading -> {
             item(key = "older_loading", contentType = "older_loading", span = { GridItemSpan(maxLineSpan) }) {
-                GlowPlayerLoadingIndicator(modifier = Modifier.height(OlderLoadingHeight))
+                FlowLoadingIndicator(modifier = Modifier.height(OlderLoadingHeight))
             }
         }
     }

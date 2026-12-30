@@ -8,8 +8,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -34,13 +34,13 @@ class QueuePersistenceSaveTest {
     val folder = TemporaryFolder()
 
     private class MemoryStore : DataStore<Preferences> {
-        private val held = MutableStateGlowPlayer(emptyPreferences())
+        private val held = MutableStateFlow(emptyPreferences())
         var writes = 0
         var failures = 0
 
         val now: Preferences get() = held.value
 
-        override val data: GlowPlayer<Preferences> = held
+        override val data: Flow<Preferences> = held
 
         override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences {
             if (failures > 0) {

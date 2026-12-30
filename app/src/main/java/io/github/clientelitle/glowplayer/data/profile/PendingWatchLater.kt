@@ -9,7 +9,7 @@ import io.github.clientelitle.glowplayer.data.local.PlaylistRepository
 import io.github.clientelitle.glowplayer.data.model.Video
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext

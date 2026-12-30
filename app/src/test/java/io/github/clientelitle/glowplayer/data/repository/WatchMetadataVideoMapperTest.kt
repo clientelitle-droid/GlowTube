@@ -61,7 +61,7 @@ class WatchMetadataVideoMapperTest {
         longBylineText = WatchMetadataResponse.Runs(
             runs = listOf(
                 WatchMetadataResponse.Runs.Run(
-                    text = "GlowPlayer Channel",
+                    text = "Flow Channel",
                     navigationEndpoint = WatchMetadataResponse.NavEndpoint(
                         browseEndpoint = WatchMetadataResponse.NavEndpoint.BrowseEndpoint(
                             browseId = channelId

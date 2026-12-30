@@ -14,9 +14,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -72,14 +72,14 @@ class KizzyDiscordPresenceTransport(
 
     @Volatile private var generation = 0
 
-    private val _connectionState = MutableStateGlowPlayer(DiscordConnectionState.DISCONNECTED)
-    override val connectionState: StateGlowPlayer<DiscordConnectionState> = _connectionState.asStateGlowPlayer()
+    private val _connectionState = MutableStateFlow(DiscordConnectionState.DISCONNECTED)
+    override val connectionState: StateFlow<DiscordConnectionState> = _connectionState.asStateFlow()
 
-    private val _linkedAccountName = MutableStateGlowPlayer<String?>(null)
-    override val linkedAccountName: StateGlowPlayer<String?> = _linkedAccountName.asStateGlowPlayer()
+    private val _linkedAccountName = MutableStateFlow<String?>(null)
+    override val linkedAccountName: StateFlow<String?> = _linkedAccountName.asStateFlow()
 
-    private val _lastError = MutableStateGlowPlayer<String?>(null)
-    override val lastError: StateGlowPlayer<String?> = _lastError.asStateGlowPlayer()
+    private val _lastError = MutableStateFlow<String?>(null)
+    override val lastError: StateFlow<String?> = _lastError.asStateFlow()
 
     override fun attachActivity(activity: Activity?) {
         activityReference = WeakReference(activity)
@@ -410,7 +410,7 @@ class KizzyDiscordPresenceTransport(
         heartbeatJob = null
         readySignal?.cancel()
         readySignal = null
-        socket?.close(1000, "GlowPlayer Discord presence closed")
+        socket?.close(1000, "Flow Discord presence closed")
         socket = null
         sequence = null
         heartbeatTracker.reset()

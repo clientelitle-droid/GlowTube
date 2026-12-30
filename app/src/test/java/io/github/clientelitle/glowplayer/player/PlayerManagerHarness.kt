@@ -15,7 +15,7 @@ import io.github.clientelitle.glowplayer.player.stream.TestAudioStream
 import io.github.clientelitle.glowplayer.player.stream.TestVideoStream
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * A fresh [EnhancedPlayerManager] wired to a mocked ExoPlayer and the real [MediaLoader] and
@@ -40,7 +40,7 @@ internal class PlayerManagerHarness {
     val context: Context = mockk(relaxed = true)
 
     @Suppress("UNCHECKED_CAST")
-    val state: MutableStateGlowPlayer<EnhancedPlayerState> = get("_playerState") as MutableStateGlowPlayer<EnhancedPlayerState>
+    val state: MutableStateFlow<EnhancedPlayerState> = get("_playerState") as MutableStateFlow<EnhancedPlayerState>
     val quality: QualityManager
 
     init {

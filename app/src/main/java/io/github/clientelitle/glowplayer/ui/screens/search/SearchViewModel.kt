@@ -30,7 +30,7 @@ import io.github.clientelitle.glowplayer.data.paging.SearchResultItem
 import io.github.clientelitle.glowplayer.data.paging.WatchedVideoLookup
 import io.github.clientelitle.glowplayer.data.paging.watchedVideoIds
 import io.github.clientelitle.glowplayer.data.paging.withoutHidden
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.search.SearchSuggestionsRepository
 import io.github.clientelitle.glowplayer.data.shorts.ShortsContentFilter
 import io.github.clientelitle.glowplayer.data.shorts.queue.ShortsQueueHandoff
@@ -38,20 +38,20 @@ import io.github.clientelitle.glowplayer.data.shorts.queue.ShortsQueueSource
 import io.github.clientelitle.glowplayer.data.stats.VideoStatsRecorder
 import io.github.clientelitle.glowplayer.innertube.pages.search.SearchHeader
 import io.github.clientelitle.glowplayer.innertube.pages.search.SearchSuggestion
-import io.github.clientelitle.glowplayer.ui.components.shared.DeepGlowPlayerState
+import io.github.clientelitle.glowplayer.ui.components.shared.DeepFlowState
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.filter
-import kotlinx.coroutines.glowplayer.filterNotNull
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -76,7 +76,7 @@ class SearchViewModel
         private val shortsQueueHandoff: ShortsQueueHandoff,
         private val searchHistory: SearchHistoryRepository,
         private val videoStats: VideoStatsRecorder,
-        private val neuroEngine: GlowPlayerNeuroEngine,
+        private val neuroEngine: FlowNeuroEngine,
         private val watchHistoryDao: WatchHistoryDao,
         private val preferences: PlayerPreferences,
         private val privacyGate: PrivacyGate,
@@ -88,8 +88,8 @@ class SearchViewModel
 
         // Signal each distinct submitted query once — typing and filter churn stay silent.
         private var lastSignaledQuery: String? = null
-        private val _uiState = MutableStateGlowPlayer(SearchUiState())
-        val uiState: StateGlowPlayer<SearchUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(SearchUiState())
+        val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
         private data class SearchKey(
             val query: String,
@@ -97,9 +97,9 @@ class SearchViewModel
             val exactQuery: Boolean = false,
         )
 
-        private val _searchKey = MutableStateGlowPlayer<SearchKey?>(null)
+        private val _searchKey = MutableStateFlow<SearchKey?>(null)
 
-        val searchResults: GlowPlayer<PagingData<SearchResultItem>> =
+        val searchResults: Flow<PagingData<SearchResultItem>> =
             _searchKey
                 .filterNotNull()
                 .filter { it.query.isNotBlank() }
@@ -161,7 +161,7 @@ class SearchViewModel
             if (normalized != lastSignaledQuery) {
                 lastSignaledQuery = normalized
                 viewModelScope.launch {
-                    runCatching { GlowPlayerNeuroEngine.onSearchQuery(context, query) }
+                    runCatching { FlowNeuroEngine.onSearchQuery(context, query) }
                     videoStats.onSearch(query.takeIf { searchHistory.isSearchHistoryEnabled() })
                 }
             }
@@ -215,19 +215,19 @@ class SearchViewModel
             viewModelScope.launch(PerformanceDispatcher.networkIO) { suggestionsRepository.warm() }
         }
 
-        val searchHistoryItems: GlowPlayer<List<SearchHistoryItem>> = searchHistory.getSearchHistoryGlowPlayer()
-        val suggestionsEnabled: GlowPlayer<Boolean> = searchHistory.isSearchSuggestionsEnabledGlowPlayer()
-        val gridMode: GlowPlayer<Boolean> = preferences.searchIsGridMode
-        val shortsChipEnabled: GlowPlayer<Boolean> = preferences.effectiveSearchShortsChip
-        val feedColumns: GlowPlayer<HomeFeedColumns> = preferences.homeFeedColumns
-        val deepGlowPlayer: GlowPlayer<DeepGlowPlayerState> =
+        val searchHistoryItems: Flow<List<SearchHistoryItem>> = searchHistory.getSearchHistoryFlow()
+        val suggestionsEnabled: Flow<Boolean> = searchHistory.isSearchSuggestionsEnabledFlow()
+        val gridMode: Flow<Boolean> = preferences.searchIsGridMode
+        val shortsChipEnabled: Flow<Boolean> = preferences.effectiveSearchShortsChip
+        val feedColumns: Flow<HomeFeedColumns> = preferences.homeFeedColumns
+        val deepFlow: Flow<DeepFlowState> =
             combine(
-                preferences.deepGlowPlayerOnSearch,
-                preferences.deepGlowPlayerActive,
-                preferences.deepGlowPlayerActivatedAt,
-                preferences.deepGlowPlayerExpireHours,
+                preferences.deepFlowOnSearch,
+                preferences.deepFlowActive,
+                preferences.deepFlowActivatedAt,
+                preferences.deepFlowExpireHours,
             ) { onSearch, active, activatedAt, expireHours ->
-                DeepGlowPlayerState(active = active, activatedAt = activatedAt, expireHours = expireHours, showOnSearch = onSearch)
+                DeepFlowState(active = active, activatedAt = activatedAt, expireHours = expireHours, showOnSearch = onSearch)
             }
 
         fun deleteHistoryItem(item: SearchHistoryItem) {

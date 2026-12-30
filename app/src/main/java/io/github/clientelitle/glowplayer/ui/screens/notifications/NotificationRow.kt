@@ -209,7 +209,7 @@ private fun NotificationContent(
                             stringResource(R.string.notifications_meta, notification.channelName, time)
                         },
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         },
@@ -218,7 +218,7 @@ private fun NotificationContent(
             // The account's rows are whole sentences, which a DeArrow title would replace.
             text = if (notification.isFromAccount) notification.title else rememberCardTitle(notification.videoId, notification.title),
             maxLines = 2,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             fontWeight = if (isNew) FontWeight.SemiBold else null,
         )
     }

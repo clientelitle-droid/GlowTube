@@ -171,7 +171,7 @@ private fun SpeedDialTile(
                 style = MaterialTheme.typography.bodySmall,
                 color = subtitleColor,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         if (isDownloaded) {
@@ -214,7 +214,7 @@ private fun SpeedDialShuffleTile(
             style = MaterialTheme.typography.labelLargeEmphasized,
             color = MaterialTheme.colorScheme.onTertiaryContainer,
             maxLines = 2,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             modifier =
                 Modifier
                     .weight(1f)

@@ -36,18 +36,18 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.mapLatest
-import kotlinx.coroutines.glowplayer.onEach
-import kotlinx.coroutines.glowplayer.onStart
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -64,7 +64,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The account's YouTube library for GlowPlayer's own library screens: its playlists, Watch later, liked videos and music,
+ * The account's YouTube library for Flow's own library screens: its playlists, Watch later, liked videos and music,
  * and history. Each list is read once per account and kept for [KEEP_MS], so opening a screen again costs nothing. A
  * list shows from its first page while the rest arrive in the background, one load per list however many screens
  * collect it; a list that could not be read comes back empty rather than failing the screen it is merged into.
@@ -108,13 +108,13 @@ class YouTubeLibrary
 
         private val reads = ConcurrentHashMap<String, Read>()
         private val locks = ConcurrentHashMap<String, Mutex>()
-        private val lists = ConcurrentHashMap<AccountList, MutableStateGlowPlayer<ListRead?>>()
+        private val lists = ConcurrentHashMap<AccountList, MutableStateFlow<ListRead?>>()
         private val listLoads = ConcurrentHashMap<AccountList, Job>()
-        private val changes = MutableStateGlowPlayer(0)
+        private val changes = MutableStateFlow(0)
         private val watchingForeground = AtomicBoolean(false)
 
         /**
-         * Changes made in YouTube's own apps reach GlowPlayer when it comes back after [AWAY_MS] or more: every list is read
+         * Changes made in YouTube's own apps reach Flow when it comes back after [AWAY_MS] or more: every list is read
          * again, the screens collecting one at once and the rest when next opened. Starts with the first read.
          */
         private val foreground =
@@ -136,7 +136,7 @@ class YouTubeLibrary
             }
         }
 
-        /** Reads every list again, as coming back to GlowPlayer after a while does. */
+        /** Reads every list again, as coming back to Flow after a while does. */
         internal fun forgetAll() {
             reads.clear()
             playlistPages.trimMemory()
@@ -152,7 +152,7 @@ class YouTubeLibrary
          * playlists, each under one only, as [splitAccountPlaylists] decides; both playlist lists are read together, and
          * neither shows until both are read.
          */
-        override fun playlists(music: Boolean): GlowPlayer<List<AccountLibraryPlaylist>> {
+        override fun playlists(music: Boolean): Flow<List<AccountLibraryPlaylist>> {
             val listed =
                 if (music) {
                     // Podcasts join when they arrive: the lists every account has do not wait for them.
@@ -170,21 +170,21 @@ class YouTubeLibrary
             }.distinctUntilChanged()
         }
 
-        private val created = MutableStateGlowPlayer<List<CreatedPlaylist>>(emptyList())
+        private val created = MutableStateFlow<List<CreatedPlaylist>>(emptyList())
 
-        /** Shows a playlist GlowPlayer just made at once: YouTube's own list can take a while to hold it. */
+        /** Shows a playlist Flow just made at once: YouTube's own list can take a while to hold it. */
         internal fun markCreated(playlist: CreatedPlaylist) = created.update { it + playlist }
 
-        /** Playlists GlowPlayer deleted or took out of the library, by when: a list read soon after can still hold them. */
-        private val removed = MutableStateGlowPlayer<Map<String, Long>>(emptyMap())
+        /** Playlists Flow deleted or took out of the library, by when: a list read soon after can still hold them. */
+        private val removed = MutableStateFlow<Map<String, Long>>(emptyMap())
 
-        /** Keeps [playlistId] out of the lists for a while, after GlowPlayer deleted it or took it out of the library. */
+        /** Keeps [playlistId] out of the lists for a while, after Flow deleted it or took it out of the library. */
         fun markRemoved(playlistId: String) = removed.update { it + (playlistId to System.currentTimeMillis()) }
 
-        /** Lets [playlistId] show again, after GlowPlayer saved it back. */
+        /** Lets [playlistId] show again, after Flow saved it back. */
         fun unmarkRemoved(playlistId: String) = removed.update { it - playlistId }
 
-        internal fun playlistSplit(): GlowPlayer<AccountPlaylistSplit> =
+        internal fun playlistSplit(): Flow<AccountPlaylistSplit> =
             cached(PLAYLISTS, noPlaylists) { account -> playlistLists(account) }
                 .mapLatest { lists -> if (lists === noPlaylists) AccountPlaylistSplit() else split(lists) }
                 .distinctUntilChanged()
@@ -221,7 +221,7 @@ class YouTubeLibrary
          * YouTube files every liked song under Liked videos as well, so Liked videos leaves out what Liked music holds,
          * reading Liked music on as far as [MUSIC_FILTER_CAP] to know it.
          */
-        override fun read(list: AccountList): GlowPlayer<AccountListRead> {
+        override fun read(list: AccountList): Flow<AccountListRead> {
             if (list != AccountList.LIKED_VIDEOS) return listRead(list)
             val music =
                 listRead(AccountList.LIKED_MUSIC).onEach { read ->
@@ -230,7 +230,7 @@ class YouTubeLibrary
             return combine(listRead(list), music) { videos, songs -> videos.withoutMusic(songs) }.distinctUntilChanged()
         }
 
-        private fun listRead(list: AccountList): GlowPlayer<AccountListRead> =
+        private fun listRead(list: AccountList): Flow<AccountListRead> =
             combine(feeds.accountKey, changes) { account, _ -> account.also { watchForeground() } }
                 .flatMapLatest { account ->
                     if (account == null) {
@@ -246,7 +246,7 @@ class YouTubeLibrary
                                         it.total,
                                         it.next != null,
                                         it.days,
-                                        heldByGlowPlayer(account, list),
+                                        heldByFlow(account, list),
                                         it.positions,
                                     )
                                 }
@@ -255,8 +255,8 @@ class YouTubeLibrary
                     }
                 }.distinctUntilChanged()
 
-        /** Once the like sync has read every like, GlowPlayer's own liked lists hold them all. */
-        private suspend fun heldByGlowPlayer(
+        /** Once the like sync has read every like, Flow's own liked lists hold them all. */
+        private suspend fun heldByFlow(
             account: String,
             list: AccountList,
         ): Boolean =
@@ -291,7 +291,7 @@ class YouTubeLibrary
             if (isMusic) history.removeSong(videoId) else remove(AccountList.HISTORY, setOf(videoId))
         }
 
-        override val historyPaused: GlowPlayer<Boolean?> =
+        override val historyPaused: Flow<Boolean?> =
             combine(feeds.accountKey, history.controls) { account, _ -> history.pausedFor(account) }
 
         override suspend fun setHistoryPaused(paused: Boolean): Boolean = history.setPaused(paused)
@@ -307,7 +307,7 @@ class YouTubeLibrary
             return cleared
         }
 
-        /** Stops showing [videoIds] in what was read of [list], after GlowPlayer took them out of it on YouTube. */
+        /** Stops showing [videoIds] in what was read of [list], after Flow took them out of it on YouTube. */
         fun dropShown(
             list: AccountList,
             videoIds: Set<String>,
@@ -318,14 +318,14 @@ class YouTubeLibrary
             }
         }
 
-        /** Reads [list] again, after GlowPlayer changed it on YouTube; what was read stays shown until the new read arrives. */
+        /** Reads [list] again, after Flow changed it on YouTube; what was read stays shown until the new read arrives. */
         fun forget(list: AccountList) {
             listLoads.remove(list)?.cancel()
             listState(list).update { it?.copy(atMs = 0L) }
             changes.update { it + 1 }
         }
 
-        /** Reads the account's playlists again, after GlowPlayer made, changed or removed one on YouTube. */
+        /** Reads the account's playlists again, after Flow made, changed or removed one on YouTube. */
         fun forgetPlaylists() {
             reads.remove(PLAYLISTS)
             reads.remove(MUSIC_ALBUMS)
@@ -333,7 +333,7 @@ class YouTubeLibrary
             changes.update { it + 1 }
         }
 
-        private fun listState(list: AccountList) = lists.getOrPut(list) { MutableStateGlowPlayer(null) }
+        private fun listState(list: AccountList) = lists.getOrPut(list) { MutableStateFlow(null) }
 
         override fun loadMore(list: AccountList) {
             val read = listState(list).value ?: return
@@ -413,7 +413,7 @@ class YouTubeLibrary
             key: String,
             empty: T,
             load: suspend (String) -> T?,
-        ): GlowPlayer<T> =
+        ): Flow<T> =
             combine(feeds.accountKey, changes) { account, _ -> account.also { watchForeground() } }
                 .mapLatest { account -> account?.let { cachedOrLoad(it, key, load) } ?: empty }
                 .distinctUntilChanged()
@@ -466,12 +466,12 @@ class YouTubeLibrary
             return playlists.distinctBy { it.playlist.id }
         }
 
-        private fun albums(): GlowPlayer<List<LibraryAlbum>> = cached(MUSIC_ALBUMS, emptyList()) { readAlbums() }
+        private fun albums(): Flow<List<LibraryAlbum>> = cached(MUSIC_ALBUMS, emptyList()) { readAlbums() }
 
         private suspend fun readAlbums(): List<LibraryAlbum>? =
             musicLibraryPages(MUSIC_ALBUMS_BROWSE_ID)?.flatMap(::parseMusicLibraryAlbums)
 
-        private fun podcasts(): GlowPlayer<List<AccountLibraryPlaylist>> = cached(MUSIC_PODCASTS, emptyList(), ::readPodcasts)
+        private fun podcasts(): Flow<List<AccountLibraryPlaylist>> = cached(MUSIC_PODCASTS, emptyList(), ::readPodcasts)
 
         private suspend fun readPodcasts(account: String): List<AccountLibraryPlaylist>? =
             musicLibraryPages(MUSIC_PODCASTS_BROWSE_ID)

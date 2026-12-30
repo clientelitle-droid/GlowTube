@@ -14,9 +14,9 @@ import io.github.clientelitle.glowplayer.data.wellbeing.DailyLimitSettings
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsListScope
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 import io.github.clientelitle.glowplayer.ui.components.stats.spentTimeLabel
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.WellbeingIndex
 
@@ -51,10 +51,10 @@ internal fun DailyLimitMinutesDialog(
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerChoiceDialog(
+    FlowChoiceDialog(
         title = stringResource(R.string.daily_limit_time_title),
         description = stringResource(R.string.daily_limit_time_description),
-        options = DailyLimitPolicy.minuteChoices.map { GlowPlayerChoice(it, spentTimeLabel(it * MILLIS_PER_MINUTE)) },
+        options = DailyLimitPolicy.minuteChoices.map { FlowChoice(it, spentTimeLabel(it * MILLIS_PER_MINUTE)) },
         selected = selected,
         onSelect = onSelect,
         onDismiss = onDismiss,
@@ -70,7 +70,7 @@ internal fun DailyLimitWaitDialog(
     onDismiss: () -> Unit,
 ) {
     val secondsLeft = rememberSecondsUntil(pending.waitEndsAt)
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.daily_limit_wait_title)) },
         text = { Text(stringResource(R.string.daily_limit_wait_body)) },

@@ -31,9 +31,9 @@ import io.github.clientelitle.glowplayer.data.model.SponsorBlockCategories
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsListScope
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.components.shared.skipDpadFocus
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.IntegrationsIndex
@@ -65,7 +65,7 @@ internal fun SettingsListScope.sponsorBlockSection(
         switch(IntegrationsIndex.contribute, viewModel.submitButton, viewModel::setSubmitButton, enabled = enabled)
         if (submitButton) {
             row(IntegrationsIndex.userId.key) { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(IntegrationsIndex.userId.title),
                     supportingText =
                         userId?.let { stringResource(R.string.settings_truncated, it.take(USER_ID_PREVIEW_LENGTH)) }
@@ -135,11 +135,11 @@ private fun SegmentRow(
         Text(label)
     }
     if (menuOpen) {
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = label,
             options =
                 SponsorBlockCategories.actionsFor(category).map {
-                    GlowPlayerChoice(it, segmentActionLabel(category, it), segmentActionDetail(category, it))
+                    FlowChoice(it, segmentActionLabel(category, it), segmentActionDetail(category, it))
                 },
             selected = action,
             onSelect = onActionSelected,
@@ -148,7 +148,7 @@ private fun SegmentRow(
             footer =
                 if (LocalDpadNavigation.current) {
                     {
-                        GlowPlayerNavRow(
+                        FlowNavRow(
                             title = stringResource(R.string.settings_segment_colour, label),
                             onClick = {
                                 menuOpen = false

@@ -116,7 +116,7 @@ class PlaylistArchiveTest {
     }
 
     @Test
-    fun `a list only a newer GlowPlayer knows imports as an ordinary playlist`() {
+    fun `a list only a newer Flow knows imports as an ordinary playlist`() {
         val newer = """{"format":"flow-playlist","version":1,"exportedAt":1,"playlist":{"name":"x","kind":"history"},"videos":[]}"""
 
         assertThat(PlaylistFileKind.of((PlaylistFileCodec.decode(newer) as PlaylistFileRead.Read).file)).isNull()

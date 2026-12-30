@@ -25,8 +25,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerColorSwatch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerColorSwatchDefaults
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowColorSwatch
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowColorSwatchDefaults
 
 /**
  * A labelled row of colour swatches ending in a custom one. The custom swatch wears the chosen
@@ -49,7 +49,7 @@ internal fun SubtitleColorRow(
         Text(label, style = MaterialTheme.typography.labelLarge)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(swatches) { color ->
-                GlowPlayerColorSwatch(
+                FlowColorSwatch(
                     color = color.copy(alpha = alpha),
                     selected = !isOff && sameRgb(selected, color),
                     onClick = { onSelect(color) },
@@ -57,7 +57,7 @@ internal fun SubtitleColorRow(
             }
             item {
                 if (isCustom) {
-                    GlowPlayerColorSwatch(color = selected.copy(alpha = alpha), selected = true, onClick = onCustom)
+                    FlowColorSwatch(color = selected.copy(alpha = alpha), selected = true, onClick = onCustom)
                 } else {
                     CustomSwatch(onClick = onCustom)
                 }
@@ -71,10 +71,10 @@ private fun CustomSwatch(onClick: () -> Unit) {
     Box(
         modifier =
             Modifier
-                .size(GlowPlayerColorSwatchDefaults.Size)
+                .size(FlowColorSwatchDefaults.Size)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .border(GlowPlayerColorSwatchDefaults.BorderWidth, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                .border(FlowColorSwatchDefaults.BorderWidth, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                 .selectable(selected = false, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -82,7 +82,7 @@ private fun CustomSwatch(onClick: () -> Unit) {
             imageVector = Icons.Rounded.Palette,
             contentDescription = stringResource(R.string.subtitle_custom_color),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(GlowPlayerColorSwatchDefaults.IconSize),
+            modifier = Modifier.size(FlowColorSwatchDefaults.IconSize),
         )
     }
 }

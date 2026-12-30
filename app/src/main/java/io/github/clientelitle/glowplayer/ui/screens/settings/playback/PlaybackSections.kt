@@ -23,9 +23,9 @@ import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.slider
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shorts.shortsModeLabel
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DestinationIndex
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.PlaybackButtonsIndex
@@ -53,7 +53,7 @@ internal fun SettingsListScope.playbackSections(
         switch(PlaybackIndex.keepPlayingAfterSwipe, viewModel.keepPlayingAfterSwipe, viewModel::setKeepPlayingAfterSwipe)
         if (state.backgroundRestricted) {
             row("playback.background_restricted") { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.playback_background_restricted_title),
                     supportingText = stringResource(R.string.playback_background_restricted_subtitle),
                     leadingIcon = Icons.Outlined.BatteryAlert,
@@ -139,8 +139,8 @@ internal fun SettingsListScope.playbackSections(
                     summary = stringResource(R.string.player_settings_seek_indicator_summary),
                     options =
                         listOf(
-                            GlowPlayerToggleOption(SeekIndicatorStyle.DOME, stringResource(R.string.player_settings_seek_indicator_dome)),
-                            GlowPlayerToggleOption(SeekIndicatorStyle.PILL, stringResource(R.string.player_settings_seek_indicator_pill)),
+                            FlowToggleOption(SeekIndicatorStyle.DOME, stringResource(R.string.player_settings_seek_indicator_dome)),
+                            FlowToggleOption(SeekIndicatorStyle.PILL, stringResource(R.string.player_settings_seek_indicator_pill)),
                         ),
                     selected = selected,
                     onSelected = viewModel::setSeekIndicatorStyle,
@@ -355,8 +355,8 @@ private fun SettingsListScope.watchPageSection(
             summary = stringResource(R.string.content_settings_related_card_style_subtitle),
             options =
                 listOf(
-                    GlowPlayerToggleOption(PlayerRelatedCardStyle.COMPACT, stringResource(R.string.content_settings_related_card_compact)),
-                    GlowPlayerToggleOption(PlayerRelatedCardStyle.FULL_WIDTH, stringResource(R.string.content_settings_related_card_full_width)),
+                    FlowToggleOption(PlayerRelatedCardStyle.COMPACT, stringResource(R.string.content_settings_related_card_compact)),
+                    FlowToggleOption(PlayerRelatedCardStyle.FULL_WIDTH, stringResource(R.string.content_settings_related_card_full_width)),
                 ),
             selected = selected,
             onSelected = viewModel::setRelatedCardStyle,
@@ -370,10 +370,10 @@ private fun SettingsListScope.watchPageSection(
             summary = stringResource(R.string.content_settings_video_title_lines_subtitle),
             options =
                 listOf(
-                    GlowPlayerToggleOption(1, stringResource(R.string.content_settings_title_lines_1)),
-                    GlowPlayerToggleOption(2, stringResource(R.string.content_settings_title_lines_2)),
-                    GlowPlayerToggleOption(3, stringResource(R.string.content_settings_title_lines_3)),
-                    GlowPlayerToggleOption(UNLIMITED_TITLE_LINES, stringResource(R.string.content_settings_title_lines_unlimited)),
+                    FlowToggleOption(1, stringResource(R.string.content_settings_title_lines_1)),
+                    FlowToggleOption(2, stringResource(R.string.content_settings_title_lines_2)),
+                    FlowToggleOption(3, stringResource(R.string.content_settings_title_lines_3)),
+                    FlowToggleOption(UNLIMITED_TITLE_LINES, stringResource(R.string.content_settings_title_lines_unlimited)),
                 ),
             selected = selected,
             onSelected = viewModel::setTitleLines,
@@ -410,7 +410,7 @@ private fun SettingsListScope.shortsPlayerSection(
     openDialog: (PlaybackDialog) -> Unit,
 ) = group(key = "playback.shorts", header = R.string.settings_section_shorts_player) {
     row(PlaybackShortsIndex.disableShortsPlayer.key) { shape ->
-        GlowPlayerSwitchRow(
+        FlowSwitchRow(
             title = stringResource(PlaybackShortsIndex.disableShortsPlayer.title),
             supportingText = stringResource(R.string.content_settings_disable_shorts_player_subtitle),
             checked = state.disableShortsPlayer || !state.shortsContent,

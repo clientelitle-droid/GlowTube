@@ -16,7 +16,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.MapSerializer
@@ -25,7 +25,7 @@ import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.recapImages by safePreferencesDataStore(name = "glowplayer_recap_images", scope = StoreScope.PROFILE_LIBRARY)
+private val Context.recapImages by safePreferencesDataStore(name = "flow_recap_images", scope = StoreScope.PROFILE_LIBRARY)
 private val IMAGES = stringPreferencesKey("images")
 
 /**

@@ -2,9 +2,9 @@ package io.github.clientelitle.glowplayer.player.error
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.emptyGlowPlayer
-import kotlinx.coroutines.glowplayer.flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
@@ -151,7 +151,7 @@ class ReloadBackoffTest {
     @Test
     fun `with the connection up the whole wait passes`() =
         runTest {
-            val online = MutableStateGlowPlayer(true)
+            val online = MutableStateFlow(true)
 
             awaitReloadTurn(16_000L, online)
 
@@ -161,7 +161,7 @@ class ReloadBackoffTest {
     @Test
     fun `a connection that comes back ends the wait at once`() =
         runTest {
-            val online = MutableStateGlowPlayer(false)
+            val online = MutableStateFlow(false)
             var doneAt = -1L
             val waiting =
                 launch {
@@ -180,7 +180,7 @@ class ReloadBackoffTest {
     @Test
     fun `a connection that drops and returns during the wait ends it`() =
         runTest {
-            val online = MutableStateGlowPlayer(true)
+            val online = MutableStateFlow(true)
             var doneAt = -1L
             launch {
                 awaitReloadTurn(30_000L, online)
@@ -200,7 +200,7 @@ class ReloadBackoffTest {
     @Test
     fun `a connection that only goes away does not end the wait early`() =
         runTest {
-            val online = MutableStateGlowPlayer(true)
+            val online = MutableStateFlow(true)
             launch {
                 advanceTimeBy(1_000L)
                 online.value = false
@@ -214,7 +214,7 @@ class ReloadBackoffTest {
     @Test
     fun `with no connection for the whole wait the reload is still tried when it ends`() =
         runTest {
-            awaitReloadTurn(30_000L, MutableStateGlowPlayer(false))
+            awaitReloadTurn(30_000L, MutableStateFlow(false))
 
             assertThat(currentTime).isEqualTo(30_000L)
         }
@@ -225,7 +225,7 @@ class ReloadBackoffTest {
             awaitReloadTurn(4_000L, flow { throw IOException("no callback") })
             assertThat(currentTime).isEqualTo(4_000L)
 
-            awaitReloadTurn(4_000L, emptyGlowPlayer())
+            awaitReloadTurn(4_000L, emptyFlow())
             assertThat(currentTime).isEqualTo(8_000L)
         }
 
@@ -249,7 +249,7 @@ class ReloadBackoffTest {
             var finished = false
             val waiting =
                 launch {
-                    awaitReloadTurn(30_000L, MutableStateGlowPlayer(true))
+                    awaitReloadTurn(30_000L, MutableStateFlow(true))
                     finished = true
                 }
             advanceTimeBy(1_000L)

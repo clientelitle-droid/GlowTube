@@ -11,7 +11,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.profile.Profile
 import io.github.clientelitle.glowplayer.data.profile.displayName
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsGroup
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsPageHeader
@@ -38,7 +38,7 @@ internal fun OtherProfilesPage(
                 QuickActionRow(profile.id) { shape ->
                     val name = profile.displayName(context)
                     val saved = profile.id in savedIn
-                    GlowPlayerNavRow(
+                    FlowNavRow(
                         title = name,
                         supportingText =
                             stringResource(

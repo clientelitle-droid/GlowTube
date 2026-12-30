@@ -1,15 +1,15 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
- * GlowPlayer is free software: you can redistribute it and/or modify
+ * Flow is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, version 3 of the License.
  *
- * This recommendation algorithm (GlowPlayerNeuroEngine) is the intellectual property
- * of the GlowPlayer project. Any use of this code in other projects must
- * explicitly credit "GlowPlayer Android Client" and link back to the original repository.
+ * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
+ * of the Flow project. Any use of this code in other projects must
+ * explicitly credit "Flow Android Client" and link back to the original repository.
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -22,7 +22,7 @@ import androidx.datastore.core.Serializer
 import io.github.clientelitle.glowplayer.data.profile.ProfileFiles
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -48,10 +48,10 @@ internal class NeuroStorage(
     private val held: UserBrain? = null,
 ) {
     companion object {
-        private const val TAG = "GlowPlayerNeuroEngine"
+        private const val TAG = "FlowNeuroEngine"
         private const val BRAIN_FILENAME = "user_neuro_brain.json"
-        private const val BRAIN_DATASTORE_FILE = "glowplayer_neuro_brain_v10.json"
-        private val PREVIOUS_DATASTORE_FILES = listOf("v9", "v8", "v7").map { "glowplayer_neuro_brain_$it.json" }
+        private const val BRAIN_DATASTORE_FILE = "flow_neuro_brain_v10.json"
+        private val PREVIOUS_DATASTORE_FILES = listOf("v9", "v8", "v7").map { "flow_neuro_brain_$it.json" }
         private const val SCHEMA_VERSION = NeuroMaintenance.TARGET_SCHEMA_VERSION
         private const val PRE_MIGRATION_PREFIX = "neuro_brain_before_v"
         private const val BEFORE_TITLES_FILE = "neuro_interests_before_titles.json"

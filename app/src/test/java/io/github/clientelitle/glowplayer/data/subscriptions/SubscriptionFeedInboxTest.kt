@@ -17,8 +17,8 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -31,7 +31,7 @@ class SubscriptionFeedInboxTest {
     private val hour = 60L * 60L * 1000L
     private val bbc = "UC16niRr50-MSBwiO3YDb3RA"
 
-    private val cache = MutableStateGlowPlayer<List<SubscriptionFeedEntity>>(emptyList())
+    private val cache = MutableStateFlow<List<SubscriptionFeedEntity>>(emptyList())
     private val cacheDao: CacheDao =
         mockk(relaxed = true) {
             every { getSubscriptionFeed() } returns cache

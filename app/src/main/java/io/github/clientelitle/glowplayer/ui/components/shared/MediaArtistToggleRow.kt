@@ -55,6 +55,6 @@ fun MediaArtistToggleRow(
             }
         },
     ) {
-        Text(name, maxLines = 1, overflow = TextOverglowplayer.Ellipsis)
+        Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

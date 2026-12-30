@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.music.model.MusicArtist
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.data.music.model.toMusicTrack
 import io.github.clientelitle.glowplayer.data.music.model.toVideo
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.MediaNavigator
 import io.github.clientelitle.glowplayer.ui.screens.music.EnhancedMusicScreen
 import io.github.clientelitle.glowplayer.ui.screens.music.MusicViewModel
@@ -58,8 +58,8 @@ internal fun NavGraphBuilder.musicRoutes(
                 navController.navigate("playlists?kind=${io.github.clientelitle.glowplayer.ui.components.shared.MediaKind.Music.name}")
             },
             onAllSubscriptionsClick = {
-                currentRoute.value = GlowPlayerTab.Subscriptions.route
-                navController.navigateToTab(GlowPlayerTab.Subscriptions, defaultStartRoute)
+                currentRoute.value = FlowTab.Subscriptions.route
+                navController.navigateToTab(FlowTab.Subscriptions, defaultStartRoute)
                 navController.currentBackStackEntry?.savedStateHandle?.set(OPEN_MUSIC_SUBSCRIPTIONS, true)
             },
             onMoodsClick = { item ->

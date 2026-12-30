@@ -3,18 +3,18 @@ package io.github.clientelitle.glowplayer.data.localmedia
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.GlowPlayerPreview
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.channelGlowPlayer
-import kotlinx.coroutines.glowplayer.debounce
-import kotlinx.coroutines.glowplayer.filterNotNull
-import kotlinx.coroutines.glowplayer.shareIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -30,7 +30,7 @@ internal interface LocalMediaSource {
     fun generation(): Long?
 
     /** Emits whenever a file was added, changed or removed, for as long as it is collected. */
-    fun changes(): GlowPlayer<Unit>
+    fun changes(): Flow<Unit>
 
     /** [read] finished with the slower work that can follow the first look; may throw. */
     suspend fun complete(read: LocalLibrary): LocalLibrary = read
@@ -45,7 +45,7 @@ internal interface LocalMediaSource {
  * [refreshing], whether or not a screen is collecting when it finishes. Each good read is published
  * at once and again when [LocalMediaSource.complete] finishes with it, unless a newer read came first.
  */
-@OptIn(GlowPlayerPreview::class)
+@OptIn(FlowPreview::class)
 internal class LocalLibraryLoader(
     private val source: LocalMediaSource,
     private val scope: CoroutineScope,
@@ -53,17 +53,17 @@ internal class LocalLibraryLoader(
     stopTimeoutMs: Long,
 ) {
     private val lock = Mutex()
-    private val latest = MutableStateGlowPlayer<LocalLibrary?>(null)
+    private val latest = MutableStateFlow<LocalLibrary?>(null)
     private var lastGood: LocalLibrary? = null
     private var lastGoodGeneration: Long? = null
     private var refreshJob: Job? = null
     private var completion: Job? = null
 
-    private val _refreshing = MutableStateGlowPlayer(false)
-    val refreshing: StateGlowPlayer<Boolean> = _refreshing.asStateGlowPlayer()
+    private val _refreshing = MutableStateFlow(false)
+    val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
 
-    val library: GlowPlayer<LocalLibrary> =
-        channelGlowPlayer {
+    val library: Flow<LocalLibrary> =
+        channelFlow {
             launch { reload(force = false) }
             launch { source.changes().debounce(changeDebounceMs).collect { reload(force = true) } }
             launch { latest.filterNotNull().collect { send(it) } }

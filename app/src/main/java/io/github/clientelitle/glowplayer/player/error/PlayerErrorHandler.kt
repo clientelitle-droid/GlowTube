@@ -17,7 +17,7 @@ import io.github.clientelitle.glowplayer.player.stream.VideoCodecUtils
 import io.github.clientelitle.glowplayer.player.stream.model.AudioStream
 import io.github.clientelitle.glowplayer.player.stream.model.VideoStream
 import io.github.clientelitle.glowplayer.utils.potoken.WebPoTokenSession
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * Handles player errors and recovery logic.
@@ -40,7 +40,7 @@ import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
 @UnstableApi
 class PlayerErrorHandler(
     private val appContext: Context,
-    private val stateGlowPlayer: MutableStateGlowPlayer<EnhancedPlayerState>,
+    private val stateFlow: MutableStateFlow<EnhancedPlayerState>,
     private val onReloadStream: (Long, String) -> Unit,
     private val onQualityDowngrade: () -> Unit,
     private val onPlaybackShutdown: () -> Unit,
@@ -71,7 +71,7 @@ class PlayerErrorHandler(
     private val denialRecovery =
         StreamDenialRecovery(
             appContext = appContext,
-            stateGlowPlayer = stateGlowPlayer,
+            stateFlow = stateFlow,
             onPlaybackShutdown = onPlaybackShutdown,
             onStreamExpired = onStreamExpired,
             onPlaybackAbandoned = onPlaybackAbandoned,
@@ -118,8 +118,8 @@ class PlayerErrorHandler(
 
             PlaybackException.ERROR_CODE_REMOTE_ERROR -> {
                 PlayerDiagnostics.logError(TAG, "Remote playback error: ${error.message}")
-                stateGlowPlayer.value =
-                    stateGlowPlayer.value.copy(
+                stateFlow.value =
+                    stateFlow.value.copy(
                         error = appContext.getString(R.string.error_remote_playback),
                         isPlaying = false,
                     )
@@ -146,8 +146,8 @@ class PlayerErrorHandler(
                 }
                 // A file that is gone stays gone; reloading it as an expired stream never ends.
                 PlayerDiagnostics.logError(TAG, "Local file not found")
-                stateGlowPlayer.value =
-                    stateGlowPlayer.value.copy(
+                stateFlow.value =
+                    stateFlow.value.copy(
                         error = appContext.getString(R.string.error_local_file_missing),
                         isPlaying = false,
                         isBuffering = false,
@@ -156,8 +156,8 @@ class PlayerErrorHandler(
 
             PlaybackException.ERROR_CODE_IO_NO_PERMISSION -> {
                 PlayerDiagnostics.logError(TAG, "IO permission denied for stream URL")
-                stateGlowPlayer.value =
-                    stateGlowPlayer.value.copy(
+                stateFlow.value =
+                    stateFlow.value.copy(
                         error = appContext.getString(R.string.error_playback_permission_denied),
                         isPlaying = false,
                     )
@@ -165,8 +165,8 @@ class PlayerErrorHandler(
 
             PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> {
                 PlayerDiagnostics.logError(TAG, "Cleartext HTTP not permitted — stream uses plain http://")
-                stateGlowPlayer.value =
-                    stateGlowPlayer.value.copy(
+                stateFlow.value =
+                    stateFlow.value.copy(
                         error = appContext.getString(R.string.error_insecure_stream_blocked),
                         isPlaying = false,
                     )
@@ -255,7 +255,7 @@ class PlayerErrorHandler(
         PlayerDiagnostics.logInfo(TAG, "Behind live window — seeking to live edge and re-preparing")
         player?.seekToDefaultPosition()
         player?.prepare()
-        stateGlowPlayer.value = stateGlowPlayer.value.copy(isBuffering = true, error = null)
+        stateFlow.value = stateFlow.value.copy(isBuffering = true, error = null)
     }
 
     fun resetForNewVideo(videoId: String) {
@@ -271,7 +271,7 @@ class PlayerErrorHandler(
     /** The viewer asked for playback again. */
     fun onPlaybackRequested() = unreachableStreams.reset()
 
-    fun hasGivenUp(): Boolean = denialRecovery.hasGivenUp() || unreachableStreams.hasGivenUpOn(stateGlowPlayer.value.currentVideoId)
+    fun hasGivenUp(): Boolean = denialRecovery.hasGivenUp() || unreachableStreams.hasGivenUpOn(stateFlow.value.currentVideoId)
 
     private fun handleParsingError(error: PlaybackException) {
         Log.e(TAG, "Source validation error: ${error.errorCode} - ${error.message}")
@@ -369,7 +369,7 @@ class PlayerErrorHandler(
 
         // Standard network error
         Log.w(TAG, "Network error (${error.errorCode}): ${error.message}")
-        val state = stateGlowPlayer.value
+        val state = stateFlow.value
         val serverUnreachable =
             !state.isLive && !isPlayingDeviceFile() &&
                 UnreachableHostRetryDataSource.unreachableUrl(error) != null && isOnline()
@@ -393,7 +393,7 @@ class PlayerErrorHandler(
 
             UnreachableStreamPolicy.Decision.GIVE_UP -> {
                 onPlaybackShutdown()
-                stateGlowPlayer.value = stateGlowPlayer.value.copy(error = appContext.getString(R.string.error_servers_unreachable))
+                stateFlow.value = stateFlow.value.copy(error = appContext.getString(R.string.error_servers_unreachable))
                 onServersUnreachable()
             }
         }
@@ -441,8 +441,8 @@ class PlayerErrorHandler(
         // A device fault, not a broken stream: keep the place so Play, Retry and a quality change resume it.
         rememberPlaybackForRecovery()
         onPlaybackShutdown()
-        stateGlowPlayer.value =
-            stateGlowPlayer.value.copy(
+        stateFlow.value =
+            stateFlow.value.copy(
                 error = appContext.getString(R.string.error_playback_device, error.message.orEmpty()),
                 isPlaying = false,
             )
@@ -459,8 +459,8 @@ class PlayerErrorHandler(
         Log.e(TAG, "DRM error: ${error.errorCode}")
         PlayerDiagnostics.logError(TAG, "DRM error (${error.errorCode}): ${error.message}")
         onPlaybackShutdown()
-        stateGlowPlayer.value =
-            stateGlowPlayer.value.copy(
+        stateFlow.value =
+            stateFlow.value.copy(
                 error = appContext.getString(R.string.error_content_protection, error.message.orEmpty()),
                 isPlaying = false,
             )
@@ -494,8 +494,8 @@ class PlayerErrorHandler(
     fun setRecovery() {
         Log.d(TAG, "Setting recovery state")
         PlayerDiagnostics.logInfo(TAG, "Recovery state set")
-        stateGlowPlayer.value =
-            stateGlowPlayer.value.copy(
+        stateFlow.value =
+            stateFlow.value.copy(
                 isBuffering = true,
                 error = null,
                 recoveryAttempted = true,
@@ -508,8 +508,8 @@ class PlayerErrorHandler(
         try {
             player?.stop()
             player?.clearMediaItems()
-            stateGlowPlayer.value =
-                stateGlowPlayer.value.copy(
+            stateFlow.value =
+                stateFlow.value.copy(
                     isPlaying = false,
                     isBuffering = false,
                     error = appContext.getString(R.string.error_playback_stopped),

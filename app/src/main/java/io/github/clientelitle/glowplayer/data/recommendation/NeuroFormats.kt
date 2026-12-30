@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -12,7 +12,7 @@ package io.github.clientelitle.glowplayer.data.recommendation
  * Chinese surfaces are Hans.
  */
 internal object NeuroFormats {
-    /** Format id to the folded words that announce it, in the languages GlowPlayer can vouch for. */
+    /** Format id to the folded words that announce it, in the languages Flow can vouch for. */
     internal val SURFACES: Map<String, List<String>> =
         mapOf(
             "review" to listOf("review", "reviews", "reseña", "análisis", "análise", "обзор", "inceleme", "评测", "测评", "点评"),

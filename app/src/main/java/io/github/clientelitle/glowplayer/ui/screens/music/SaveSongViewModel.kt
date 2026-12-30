@@ -11,13 +11,13 @@ import io.github.clientelitle.glowplayer.data.model.PlaylistInfo
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.data.music.model.toPlaylistVideo
 import io.github.clientelitle.glowplayer.data.playlist.inListOrder
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Optional
 import java.util.UUID
@@ -34,20 +34,20 @@ class SaveSongViewModel
         playerPreferences: PlayerPreferences,
         accountPlaylists: Optional<AccountPlaylists> = Optional.empty(),
     ) : ViewModel() {
-        /** The account's YouTube playlists for the song, listed with GlowPlayer's own; empty without an account. */
+        /** The account's YouTube playlists for the song, listed with Flow's own; empty without an account. */
         val account = AccountSaveChoices(accountPlaylists.orElse(null), viewModelScope, music = true)
 
-        val playlists: StateGlowPlayer<List<PlaylistInfo>> =
+        val playlists: StateFlow<List<PlaylistInfo>> =
             repository
-                .getUserCreatedMusicPlaylistsGlowPlayer()
+                .getUserCreatedMusicPlaylistsFlow()
                 .inListOrder(playerPreferences.playlistListOrder)
                 .distinctUntilChanged()
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), emptyList())
 
-        private val _savedIds = MutableStateGlowPlayer<Set<String>>(emptySet())
-        val savedIds: StateGlowPlayer<Set<String>> = _savedIds.asStateGlowPlayer()
+        private val _savedIds = MutableStateFlow<Set<String>>(emptySet())
+        val savedIds: StateFlow<Set<String>> = _savedIds.asStateFlow()
 
-        private val membershipLoaded = MutableStateGlowPlayer(false)
+        private val membershipLoaded = MutableStateFlow(false)
 
         fun loadMembership(videoId: String) {
             account.load(videoId)

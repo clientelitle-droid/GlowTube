@@ -9,13 +9,13 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.data.model.Comment
 import io.github.clientelitle.glowplayer.data.model.CommentMenuAction
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -23,7 +23,7 @@ import javax.inject.Inject
 /** Liking, replying to and writing comments as the signed-in account, which another build adds. */
 interface CommentAccount {
     /** True while an account is signed in, so the comment sheet offers its actions. */
-    val canComment: StateGlowPlayer<Boolean>
+    val canComment: StateFlow<Boolean>
 
     /** Likes or unlikes [comment] with its own tokens; false when YouTube refused. */
     suspend fun setLiked(
@@ -83,13 +83,13 @@ class CommentAccountViewModel
     ) : ViewModel() {
         val account: CommentAccount? = account.orElse(null)
 
-        private val _edits = MutableStateGlowPlayer(CommentEdits())
-        val edits: StateGlowPlayer<CommentEdits> = _edits.asStateGlowPlayer()
+        private val _edits = MutableStateFlow(CommentEdits())
+        val edits: StateFlow<CommentEdits> = _edits.asStateFlow()
 
-        private val _refused = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
+        private val _refused = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
         /** Emits when YouTube refused a heart or a menu action, which the edits have already undone. */
-        val refused: SharedGlowPlayer<Unit> = _refused.asSharedGlowPlayer()
+        val refused: SharedFlow<Unit> = _refused.asSharedFlow()
 
         fun addPosted(posted: PostedComment) = _edits.update { it.copy(posted = it.posted + posted) }
 

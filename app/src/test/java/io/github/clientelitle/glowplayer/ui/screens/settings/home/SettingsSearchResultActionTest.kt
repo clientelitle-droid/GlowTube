@@ -25,8 +25,8 @@ class SettingsSearchResultActionTest {
 
     @Test
     fun `a row on the settings list clears the query so it can be highlighted`() {
-        val action = SettingsSearchResultAction.of(HomeIndex.deepGlowPlayer)
-        assertThat(action).isEqualTo(SettingsSearchResultAction.Highlight(HomeIndex.deepGlowPlayer.key))
+        val action = SettingsSearchResultAction.of(HomeIndex.deepFlow)
+        assertThat(action).isEqualTo(SettingsSearchResultAction.Highlight(HomeIndex.deepFlow.key))
         assertThat(action.keepsQuery).isFalse()
     }
 

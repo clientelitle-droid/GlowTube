@@ -5,7 +5,7 @@ import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheRepository
 import io.github.clientelitle.glowplayer.data.local.SubscriptionRepository
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.ChannelMemoryRepository
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.NeighbourChannel
 import io.github.clientelitle.glowplayer.data.recommendation.NeighbourChannelsRepository
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroScoring
@@ -17,8 +17,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class HomeLateMerges(
@@ -85,7 +85,7 @@ internal class HomeLateMerges(
                     }
                 if (uploads.isEmpty()) return@launch
                 // Passive channel profiling: upload titles teach the engine what each channel is about.
-                runCatching { GlowPlayerNeuroEngine.onChannelUploadsObserved(uploads) }
+                runCatching { FlowNeuroEngine.onChannelUploadsObserved(uploads) }
                 subscriptionFeedRepository.mergeChannelTabUploads(uploads)
                 mergeLateSubscriptions(uploads, userSubs)
             }
@@ -107,7 +107,7 @@ internal class HomeLateMerges(
                 .values
                 .flatMap { uploads -> uploads.sortedByDescending { it.timestamp }.take(LATE_SUBS_PER_CHANNEL) }
         val late =
-            GlowPlayerNeuroEngine
+            FlowNeuroEngine
                 .rank(candidates, userSubs)
                 .distinctBy { it.channelId }
                 .take(LATE_SUBS_MAX)
@@ -155,10 +155,10 @@ internal class HomeLateMerges(
                     }
                 if (fresh.isEmpty()) return@launch
                 val now = System.currentTimeMillis()
-                val brain = GlowPlayerNeuroEngine.getBrainSnapshot()
+                val brain = FlowNeuroEngine.getBrainSnapshot()
                 val exclusions = session.feedExclusions()
                 val ranked =
-                    GlowPlayerNeuroEngine.rank(
+                    FlowNeuroEngine.rank(
                         fresh
                             .filterValid()
                             .filterWatched(session.watchedVideoIds.value)
@@ -246,7 +246,7 @@ internal class HomeLateMerges(
                     val cooldown = feedSources.activeSavedSeedCooldown(now)
                     val seedInputs = savedInterestSeedInputs(feedSources.gatherSavedSeedSources(), cooldown)
                     val longTermInputs = feedSources.longTermSeedInputs().filterNot { it.id in cooldown }
-                    val seeds = GlowPlayerNeuroEngine.selectRelatedSeeds(seedInputs, MAX_SAVED_SEEDS, longTermInputs)
+                    val seeds = FlowNeuroEngine.selectRelatedSeeds(seedInputs, MAX_SAVED_SEEDS, longTermInputs)
                     if (seeds.isEmpty()) return@launch
                     feedSources.markSeedsUsed(seeds, now)
 
@@ -269,7 +269,7 @@ internal class HomeLateMerges(
                     if (enriched.isEmpty()) return@launch
                     enriched.mapTo(session.relatedPickIds) { it.id }
                     val seedTitles = relatedSeedTitles(relatedCandidates, seedInputs + longTermInputs, enriched.mapTo(HashSet()) { it.id })
-                    val topics = GlowPlayerNeuroEngine.primaryTopics(enriched + uiState.value.videos.takeLast(CHANNEL_GAP))
+                    val topics = FlowNeuroEngine.primaryTopics(enriched + uiState.value.videos.takeLast(CHANNEL_GAP))
 
                     uiState.update { state ->
                         val recentChannels = state.videos.takeLast(RECENT_CHANNEL_WINDOW).mapTo(HashSet()) { it.channelId }
@@ -321,13 +321,13 @@ internal class HomeLateMerges(
         val onScreen = uiState.value.videos.mapTo(HashSet()) { it.id }
         val metadata = candidates.associateBy { it.video.id }
         val ranked =
-            GlowPlayerNeuroEngine.rank(
+            FlowNeuroEngine.rank(
                 candidates.map { it.video }.filterNot { it.id in onScreen },
                 userSubs,
                 NeuroScoring.LANE_RELEVANCE_FLOOR,
                 session.snapshotTrace,
             )
-        return seedsInTurn(GlowPlayerNeuroEngine.shareByInterest(demoteByFit(applyGraphBoost(ranked, metadata), taste)), metadata)
+        return seedsInTurn(FlowNeuroEngine.shareByInterest(demoteByFit(applyGraphBoost(ranked, metadata), taste)), metadata)
     }
 
     /**

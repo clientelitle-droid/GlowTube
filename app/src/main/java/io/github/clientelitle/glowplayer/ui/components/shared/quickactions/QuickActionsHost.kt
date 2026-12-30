@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaDownloadPrompt
-import kotlinx.coroutines.glowplayer.collectLatest
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * What the video menus hand off to the shell: the download menu, in the style chosen in settings,

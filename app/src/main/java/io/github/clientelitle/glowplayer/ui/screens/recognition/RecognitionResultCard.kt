@@ -62,8 +62,8 @@ import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.data.recognition.RecognitionResult
 import io.github.clientelitle.glowplayer.ui.components.music.common.rememberMusicArtworkColors
 import io.github.clientelitle.glowplayer.ui.components.music.sheet.SaveSongSheet
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPopIn
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPopIn
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.flowArtistShape
 import io.github.clientelitle.glowplayer.ui.components.shared.flowHeroArtworkSize
 import io.github.clientelitle.glowplayer.utils.shareLink
@@ -77,7 +77,7 @@ private const val DISABLED_CONTENT_ALPHA = 0.38f
 /**
  * The recognised song in the colours of its cover, which lands in the cookie the listening shapes
  * formed. Play and Radio need the [track] that was looked up: they wait, disabled, while
- * [lookingUp], and without a track found Search in GlowPlayer leads.
+ * [lookingUp], and without a track found Search in Flow leads.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -106,7 +106,7 @@ internal fun RecognitionResultCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            GlowPlayerPopIn(index = 0) {
+            FlowPopIn(index = 0) {
                 Surface(
                     shape = flowArtistShape(),
                     color = colors.tonalContainer,
@@ -128,7 +128,7 @@ internal fun RecognitionResultCard(
                 color = colors.onContainer,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = result.artist,
@@ -136,7 +136,7 @@ internal fun RecognitionResultCard(
                 color = colors.onContainer.copy(alpha = SUBTITLE_ALPHA),
                 textAlign = TextAlign.Center,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             albumAndYear(result)?.let { details ->
                 Text(
@@ -145,7 +145,7 @@ internal fun RecognitionResultCard(
                     color = colors.onContainer.copy(alpha = SUBTITLE_ALPHA),
                     textAlign = TextAlign.Center,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             result.genre?.takeIf { it.isNotBlank() }?.let { genre ->
@@ -251,7 +251,7 @@ private fun RowScope.ResultButton(
                 .heightIn(min = height),
     ) {
         if (loading) {
-            GlowPlayerSpinner(modifier = Modifier.size(ButtonDefaults.iconSizeFor(height)), color = LocalContentColor.current)
+            FlowSpinner(modifier = Modifier.size(ButtonDefaults.iconSizeFor(height)), color = LocalContentColor.current)
         } else {
             Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.iconSizeFor(height)))
         }

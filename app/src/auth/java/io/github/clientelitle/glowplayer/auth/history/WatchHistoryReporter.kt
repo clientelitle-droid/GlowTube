@@ -20,7 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
@@ -32,12 +32,12 @@ import javax.inject.Singleton
 import kotlin.math.abs
 
 /**
- * Puts what the viewer watches in GlowPlayer into the account's history: videos and songs once they have played for
+ * Puts what the viewer watches in Flow into the account's history: videos and songs once they have played for
  * [THRESHOLD_MS], Shorts after [SHORT_THRESHOLD_MS]. One account read of the player answer gives the tracking URLs, then
  * a playback and a watchtime ping go out; songs ask YouTube Music so they land in its history. A video or song is
  * reported on every play, a Short or a live stream once per app run, and none while [mayReport] says no. While the
  * reported video plays on, a watchtime ping every [WATCHTIME_STEP_MS] of progress, and one where it is paused, keep the
- * account's resume point with it, so YouTube's apps go on from where GlowPlayer stopped. YouTube keeps that point only once a
+ * account's resume point with it, so YouTube's apps go on from where Flow stopped. YouTube keeps that point only once a
  * watch has gone on a while: on the phone 77 s of a 4 min video kept none, 190 s of a 6 min one did.
  */
 @Singleton
@@ -52,8 +52,8 @@ class WatchHistoryReporter
         private val accountHistory: AccountHistory,
     ) {
         /**
-         * Not with reporting off, nor while the account's own history is paused, and nothing GlowPlayer itself was told not to
-         * remember: Deep GlowPlayer, or its paused history.
+         * Not with reporting off, nor while the account's own history is paused, and nothing Flow itself was told not to
+         * remember: Deep Flow, or its paused history.
          */
         private suspend fun mayReport(): Boolean =
             settings.reportHistory.first() && !accountHistory.isPaused() && privacy.allowsListeningHistory()

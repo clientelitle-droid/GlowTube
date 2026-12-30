@@ -14,7 +14,7 @@ import io.github.clientelitle.glowplayer.service.MusicServiceState
 import io.github.clientelitle.glowplayer.utils.potoken.PoTokenGenerator
 import io.github.clientelitle.glowplayer.widget.core.state.clearNowPlayingSnapshot
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import java.io.File
 import javax.inject.Inject
 

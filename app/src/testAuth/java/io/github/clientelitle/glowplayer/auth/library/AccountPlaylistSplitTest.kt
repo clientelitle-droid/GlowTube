@@ -27,7 +27,7 @@ class AccountPlaylistSplitTest {
     }
 
     @Test
-    fun `a playlist GlowPlayer made keeps its kind before and after either list shows it`() {
+    fun `a playlist Flow made keeps its kind before and after either list shows it`() {
         val split =
             splitAccountPlaylists(
                 youtube = listOf(playlist("flow video"), playlist("flow music")),

@@ -1,13 +1,13 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  * Test-source-set only — never shipped in the APK.
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation.eval
 
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerPersona
+import io.github.clientelitle.glowplayer.data.recommendation.FlowPersona
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroClusters
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroDiscovery
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroMaintenance
@@ -23,7 +23,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * Offline diagnostic over a REAL exported brain (Settings → Export Data →
- * engine profile, or GlowPlayer Personality → export). Runs the production
+ * engine profile, or Flow Personality → export). Runs the production
  * clustering, scheduling, and discovery code on the user's actual data so
  * cluster shape, rotation state, and repetition defenses can be inspected
  * instead of guessed at.
@@ -104,7 +104,7 @@ internal object BrainDiagnostic {
         val brain = NeuroMaintenance.runIfNeeded(rawBrain, tokenizer)
         val discovery = NeuroDiscovery(NeuroTopicCatalog.TOPIC_CATEGORIES, tokenizer)
         val persona =
-            GlowPlayerPersona.entries.find { it.name == brain.lastPersona } ?: GlowPlayerPersona.EXPLORER
+            FlowPersona.entries.find { it.name == brain.lastPersona } ?: FlowPersona.EXPLORER
 
         // ── Clusters, exactly as production builds them ──
         val clusters =

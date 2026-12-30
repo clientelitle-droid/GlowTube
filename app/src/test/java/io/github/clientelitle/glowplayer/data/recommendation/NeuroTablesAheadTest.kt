@@ -104,10 +104,10 @@ class NeuroTablesAheadTest {
     private fun engine(
         asked: AtomicInteger,
         following: Boolean,
-    ): GlowPlayerNeuroEngine {
+    ): FlowNeuroEngine {
         val brain = UserBrain(schemaVersion = NeuroMaintenance.TARGET_SCHEMA_VERSION, languageProfile = "en", keyLanguage = "en")
         val storage: NeuroStorage = mockk(relaxed = true) { coEvery { load() } returns brain }
-        return GlowPlayerNeuroEngine(
+        return FlowNeuroEngine(
             mockk(relaxed = true),
             storage,
             NeuroContentStore(mockk(relaxed = true), persisted = false),

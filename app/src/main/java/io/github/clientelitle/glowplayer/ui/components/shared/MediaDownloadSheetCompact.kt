@@ -236,15 +236,15 @@ fun MediaDownloadSheetCompact(
             Spacer(Modifier.height(16.dp))
 
             if (hasVideo && hasAudio) {
-                GlowPlayerConnectedToggleGroup(
+                FlowConnectedToggleGroup(
                     options =
                         listOf(
-                            GlowPlayerToggleOption(
+                            FlowToggleOption(
                                 value = false,
                                 label = stringResource(R.string.video),
                                 icon = Icons.Outlined.VideoLibrary,
                             ),
-                            GlowPlayerToggleOption(
+                            FlowToggleOption(
                                 value = true,
                                 label = stringResource(R.string.download_audio),
                                 icon = Icons.Outlined.MusicNote,

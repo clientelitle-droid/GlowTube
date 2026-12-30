@@ -28,7 +28,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -51,7 +51,7 @@ class PlaybackSessionApplierTest {
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var harness: VideoPlayerViewModelHarness
 
-    private val uiState = MutableStateGlowPlayer(VideoPlayerUiState())
+    private val uiState = MutableStateFlow(VideoPlayerUiState())
     private val playbackPreparer: PlaybackPreparer = mockk(relaxed = true)
     private val secondaryMetadata: PlayerSecondaryMetadataLoader = mockk(relaxed = true)
     private val liveChat: LiveChatController = mockk(relaxed = true)

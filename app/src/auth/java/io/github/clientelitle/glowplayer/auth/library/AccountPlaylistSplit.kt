@@ -12,7 +12,7 @@ internal class PlaylistLists(
     fun ownIds(): Set<String> = (youtube + youtubeMusic).filter { it.isOwn }.mapTo(HashSet()) { it.playlist.id }
 }
 
-/** The account's playlists as GlowPlayer's Library shows them: each under Music or under Videos, never both. */
+/** The account's playlists as Flow's Library shows them: each under Music or under Videos, never both. */
 internal data class AccountPlaylistSplit(
     val music: List<AccountLibraryPlaylist> = emptyList(),
     val videos: List<AccountLibraryPlaylist> = emptyList(),
@@ -32,7 +32,7 @@ internal data class AccountPlaylistSplit(
 /**
  * Splits the account's playlists the way the official apps show them. YouTube lists every playlist ([youtube]), while
  * YouTube Music's library ([youtubeMusic]) lists those made or saved there or holding music, so a playlist in YouTube
- * Music's list goes under Music and every other under Videos. A playlist GlowPlayer made keeps the kind it was made as
+ * Music's list goes under Music and every other under Videos. A playlist Flow made keeps the kind it was made as
  * ([madeAs], true for music), even before either list shows it. YouTube Music lists every empty playlist and nothing
  * says which app made one, so an empty playlist of the account's own stays on the side it showed on while it held
  * something ([shownAs], see [playlistSidesShown]), and one never seen holding anything goes under Videos.

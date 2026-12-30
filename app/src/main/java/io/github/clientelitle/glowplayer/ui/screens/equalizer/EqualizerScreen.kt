@@ -52,15 +52,15 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.audio.eq.EqMode
 import io.github.clientelitle.glowplayer.data.audio.eq.EqState
 import io.github.clientelitle.glowplayer.ui.components.equalizer.EqBandEditor
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
 import io.github.clientelitle.glowplayer.ui.components.layout.floatAboveBottomChrome
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerGlobalActionsMode
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBarMenuItem
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBarOverflow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerModalSheetDefaults
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerPaneState
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowGlobalActionsMode
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBarMenuItem
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBarOverflow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowModalSheetDefaults
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowPaneState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
 import io.github.clientelitle.glowplayer.utils.shareLink
 import kotlinx.coroutines.launch
@@ -89,7 +89,7 @@ fun EqualizerScreen(
     var dialog by remember { mutableStateOf<EqDialog?>(null) }
     val hasSystemEqualizer = remember { viewModel.systemEqualizerIntent() != null }
     val undoLabel = stringResource(R.string.undo)
-    val panes = rememberGlowPlayerPaneState()
+    val panes = rememberFlowPaneState()
     val twoPane = !inSettings && panes.showsSidePane
 
     val openFile = rememberPickerLauncher(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(viewModel::importFromFile) }
@@ -116,44 +116,44 @@ fun EqualizerScreen(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbar, Modifier.floatAboveBottomChrome(LocalGlowPlayerBottomInsets.current)) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current)) },
         topBar = {
             if (showPresets) {
-                GlowPlayerTopBar(
+                FlowTopBar(
                     title = stringResource(R.string.eq_presets),
                     onBack = { showPresets = false },
-                    globalActions = GlowPlayerGlobalActionsMode.None,
+                    globalActions = FlowGlobalActionsMode.None,
                 )
             } else {
-                GlowPlayerTopBar(
+                FlowTopBar(
                     title = stringResource(R.string.equalizer),
                     onBack = onBack,
-                    globalActions = GlowPlayerGlobalActionsMode.None,
+                    globalActions = FlowGlobalActionsMode.None,
                     actions = {
                         IconButton(onClick = viewModel::undo, enabled = canUndo) {
                             Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = undoLabel)
                         }
                         CompareButton(onBypass = viewModel::setBypass)
-                        GlowPlayerTopBarOverflow(
+                        FlowTopBarOverflow(
                             items =
                                 listOf(
-                                    GlowPlayerTopBarMenuItem(
+                                    FlowTopBarMenuItem(
                                         stringResource(R.string.eq_presets),
                                         { showPresets = true },
                                         icon = Icons.Outlined.LibraryMusic,
                                     ),
-                                    GlowPlayerTopBarMenuItem(
+                                    FlowTopBarMenuItem(
                                         stringResource(R.string.eq_import_file),
                                         { openFile.launch(IMPORT_TYPES) },
                                         icon = Icons.Outlined.UploadFile,
                                     ),
-                                    GlowPlayerTopBarMenuItem(
+                                    FlowTopBarMenuItem(
                                         stringResource(R.string.eq_paste_text),
                                         { dialog = EqDialog.Paste },
                                         icon = Icons.Outlined.ContentPaste,
                                     ),
-                                    GlowPlayerTopBarMenuItem(exportTitle, { share(null) }, icon = Icons.Outlined.IosShare),
-                                    GlowPlayerTopBarMenuItem(
+                                    FlowTopBarMenuItem(exportTitle, { share(null) }, icon = Icons.Outlined.IosShare),
+                                    FlowTopBarMenuItem(
                                         stringResource(R.string.reset),
                                         viewModel::resetCurve,
                                         icon = Icons.Outlined.RestartAlt,
@@ -226,9 +226,9 @@ private fun BandSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberGlowPlayerSheetState(),
-        modifier = GlowPlayerModalSheetDefaults.modifier,
-        contentWindowInsets = GlowPlayerModalSheetDefaults.contentWindowInsets,
+        sheetState = rememberFlowSheetState(),
+        modifier = FlowModalSheetDefaults.modifier,
+        contentWindowInsets = FlowModalSheetDefaults.contentWindowInsets,
     ) {
         EqBandEditor(
             index = index,

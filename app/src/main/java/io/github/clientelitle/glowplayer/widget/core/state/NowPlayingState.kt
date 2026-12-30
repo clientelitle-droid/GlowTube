@@ -8,8 +8,8 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.clientelitle.glowplayer.data.local.safePreferencesDataStore
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /**
  * Cross-process-safe snapshot of the music session for the Now Playing widget.
@@ -46,7 +46,7 @@ private object Keys {
 }
 
 /** [isLive] is false when no player in this process has published, so "playing" cannot still be true. */
-fun Context.nowPlayingSnapshotGlowPlayer(isLive: () -> Boolean): GlowPlayer<NowPlayingSnapshot?> =
+fun Context.nowPlayingSnapshotFlow(isLive: () -> Boolean): Flow<NowPlayingSnapshot?> =
     nowPlayingWidgetStore.data.map { prefs ->
         val mediaId = prefs[Keys.MEDIA_ID] ?: return@map null
         NowPlayingSnapshot(

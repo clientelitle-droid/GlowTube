@@ -4,7 +4,7 @@ import android.content.Context
 import io.github.clientelitle.glowplayer.R
 
 /**
- * One-time sync (GLOWPLAYER-SYNC/1) belongs to Default: it carries no profile link, so another profile syncing under the
+ * One-time sync (FLOW-SYNC/1) belongs to Default: it carries no profile link, so another profile syncing under the
  * same device id would merge into the other device's Default. Linked devices sync each profile under its own link.
  */
 object SyncProfile {

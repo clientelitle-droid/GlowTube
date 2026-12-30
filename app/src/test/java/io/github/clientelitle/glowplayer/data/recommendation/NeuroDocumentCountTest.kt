@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -16,7 +16,7 @@ import org.junit.Test
 class NeuroDocumentCountTest {
     private val video = Video("q1", "Quantum gravity explained simply", "Physics Lab", "ch-physics", "", 900, 1L, uploadDate = "")
 
-    private suspend fun GlowPlayerNeuroEngine.openWatchAndLike() {
+    private suspend fun FlowNeuroEngine.openWatchAndLike() {
         onVideoInteraction(video, InteractionType.CLICK)
         onVideoInteraction(video, InteractionType.WATCHED, 0.9f)
         onVideoInteraction(video, InteractionType.LIKED)

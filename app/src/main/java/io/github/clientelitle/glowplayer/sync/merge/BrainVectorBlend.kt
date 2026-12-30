@@ -18,7 +18,7 @@ data class DeviceVectors(
 
 /**
  * The effective learned vectors: an experience-weighted mean over every known device's latest
- * snapshot. This is the desktop's `MergedGlowPlayerNeuroBrain::effective_vectors` rule for rule, down to
+ * snapshot. This is the desktop's `MergedFlowNeuroBrain::effective_vectors` rule for rule, down to
  * summing in device-id order, so both platforms derive the same numbers from the same snapshots.
  *
  * A pairwise merge cannot do this: blending a blend with a third device is not the blend of all

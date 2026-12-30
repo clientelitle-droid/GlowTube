@@ -24,8 +24,8 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.PlaylistInfo
 import io.github.clientelitle.glowplayer.data.playlist.PlaylistListOrder
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSortChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSortChip
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 
 private val FilterRowPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
@@ -69,7 +69,7 @@ internal fun PlaylistLibraryFilterRow(
             items = if (showKinds) MediaKind.entries else emptyList(),
             key = { it.name },
         ) { kind ->
-            GlowPlayerFilterChip(
+            FlowFilterChip(
                 label = stringResource(kind.labelRes),
                 selected = selectedKind == kind,
                 onClick = { onKindSelected(kind) },
@@ -78,7 +78,7 @@ internal fun PlaylistLibraryFilterRow(
 
         item(key = "ownership-filter") {
             Box {
-                GlowPlayerFilterChip(
+                FlowFilterChip(
                     label = selectedOwnership.label(),
                     selected = selectedOwnership != PlaylistOwnershipFilter.All,
                     onClick = { ownershipExpanded = true },
@@ -113,7 +113,7 @@ internal fun PlaylistLibraryFilterRow(
         }
 
         item(key = "order") {
-            GlowPlayerSortChip(
+            FlowSortChip(
                 options = PlaylistListOrder.entries,
                 selected = selectedOrder,
                 default = PlaylistListOrder.NEWEST,

@@ -23,8 +23,8 @@ import io.github.clientelitle.glowplayer.ui.components.home.ContinueWatchingShel
 import io.github.clientelitle.glowplayer.ui.components.home.ContinueWatchingShelfDefaults
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFeedProgress
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadMoreFailed
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFeedProgress
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadMoreFailed
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPostCard
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaShortsShelf
 import io.github.clientelitle.glowplayer.ui.components.shared.PostsShelf
@@ -178,7 +178,7 @@ internal fun HomeFeedGrid(
                 contentType = HomeContentType.LoadingMore,
                 span = { GridItemSpan(maxLineSpan) },
             ) {
-                GlowPlayerFeedProgress()
+                FlowFeedProgress()
             }
         }
 
@@ -188,7 +188,7 @@ internal fun HomeFeedGrid(
                 contentType = HomeContentType.LoadMoreFailed,
                 span = { GridItemSpan(maxLineSpan) },
             ) {
-                GlowPlayerLoadMoreFailed(onRetry = onRetryLoadMore)
+                FlowLoadMoreFailed(onRetry = onRetryLoadMore)
             }
         }
 
@@ -198,7 +198,7 @@ internal fun HomeFeedGrid(
                 contentType = HomeContentType.EndFooter,
                 span = { GridItemSpan(maxLineSpan) },
             ) {
-                GlowPlayerFeedFooter(
+                FlowFeedFooter(
                     videoCount = videos.size,
                     onRefresh = onRefresh,
                 )

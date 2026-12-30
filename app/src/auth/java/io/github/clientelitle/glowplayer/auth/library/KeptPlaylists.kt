@@ -7,7 +7,7 @@ import io.github.clientelitle.glowplayer.data.local.PlaylistRepository
 import io.github.clientelitle.glowplayer.data.local.entity.PlaylistEntity
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.sync.apply.SyncChangeLedgerStore
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import java.io.File
@@ -15,7 +15,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The account's own playlists that signing out saved in GlowPlayer, under their YouTube ids. The record outlives the sign-out,
+ * The account's own playlists that signing out saved in Flow, under their YouTube ids. The record outlives the sign-out,
  * so signing in to the same account again shows the playlists on YouTube instead of these copies.
  */
 @Singleton
@@ -32,7 +32,7 @@ class KeptPlaylists
         /** The ids of the playlists kept from [account]. */
         suspend fun idsOf(account: String): Set<String> = store.read(account).orEmpty().keys
 
-        /** Remembers GlowPlayer's copy of [account]'s [playlistId] as it is now, to tell later whether the viewer changed it. */
+        /** Remembers Flow's copy of [account]'s [playlistId] as it is now, to tell later whether the viewer changed it. */
         suspend fun remember(
             account: String,
             playlistId: String,
@@ -43,7 +43,7 @@ class KeptPlaylists
 
         /**
          * Gives way to [listed], the playlists [account] has on YouTube now: a copy the viewer did not change goes, and a
-         * changed one becomes a playlist of GlowPlayer's own. One that device sync has seen stays, as removing it here would
+         * changed one becomes a playlist of Flow's own. One that device sync has seen stays, as removing it here would
          * remove it on the other devices too.
          */
         suspend fun release(
@@ -69,13 +69,13 @@ class KeptPlaylists
             entity: PlaylistEntity,
             createdAt: Long,
         ) {
-            val videos = playlists.getPlaylistVideosWithAddedAtGlowPlayer(entity.id).first()
+            val videos = playlists.getPlaylistVideosWithAddedAtFlow(entity.id).first()
             playlists.importPlaylist(entity.name, entity.description, videos, entity.isMusic, createdAt)
         }
 
         private suspend fun contentsOf(playlistId: String): Int? {
             val entity = playlists.getPlaylistEntity(playlistId) ?: return null
-            return playlistContents(entity, playlists.getPlaylistVideosGlowPlayer(playlistId).first())
+            return playlistContents(entity, playlists.getPlaylistVideosFlow(playlistId).first())
         }
 
         private companion object {
@@ -94,7 +94,7 @@ internal enum class KeptFate {
     /** Left as it is. */
     STAY,
 
-    /** Copied to a playlist of GlowPlayer's own first, so the viewer's changes stay beside the account's playlist. */
+    /** Copied to a playlist of Flow's own first, so the viewer's changes stay beside the account's playlist. */
     DETACH,
 
     /** Removed: the account's playlist shows instead. */

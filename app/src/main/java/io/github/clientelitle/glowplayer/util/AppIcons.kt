@@ -13,12 +13,12 @@ data class LauncherIcon(
 
 object AppIcons {
     const val NAMESPACE = "io.github.clientelitle.glowplayer"
-    const val DEFAULT_SUFFIX = ".IconGlowPlayerRed"
+    const val DEFAULT_SUFFIX = ".IconFlowRed"
 
     // Keep the picker focused on Glow Player artwork; all three options use original Glow Teddy art.
     val ALL: List<LauncherIcon> =
         listOf(
-            LauncherIcon(".IconGlowPlayerRed", R.string.icon_name_glowplayer_red, R.mipmap.ic_launcher),
+            LauncherIcon(".IconFlowRed", R.string.icon_name_flow_red, R.mipmap.ic_launcher),
             LauncherIcon(".IconAmoled", R.string.icon_name_amoled, R.mipmap.ic_launcher_amoled),
             LauncherIcon(".IconMonochrome", R.string.icon_name_monochrome, R.mipmap.ic_launcher_monochrome),
         )

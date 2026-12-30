@@ -15,7 +15,7 @@ import io.github.clientelitle.glowplayer.data.local.dao.SubscriptionGroupDao
 import io.github.clientelitle.glowplayer.data.local.dao.WatchHistoryDao
 import io.github.clientelitle.glowplayer.data.local.recentPlaybackFailures
 import io.github.clientelitle.glowplayer.data.model.toUiModel
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.subscriptions.ChannelUploadsClient
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionFeedRepository
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionRefreshPlan
@@ -26,24 +26,24 @@ import io.github.clientelitle.glowplayer.utils.ThumbnailUrlResolver
 import io.github.clientelitle.glowplayer.utils.formatYouTubeRelativeTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.conflate
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.firstOrNull
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onEach
-import kotlinx.coroutines.glowplayer.receiveAsGlowPlayer
-import kotlinx.coroutines.glowplayer.shareIn
-import kotlinx.coroutines.glowplayer.update
-import kotlinx.coroutines.glowplayer.withIndex
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 import java.util.Optional
 import java.util.concurrent.atomic.AtomicInteger
@@ -60,7 +60,7 @@ class SubscriptionsViewModel
         private val playerPreferences: PlayerPreferences,
         private val subscriptionGroupDao: SubscriptionGroupDao,
         private val subscriptionWatchedVideos: SubscriptionWatchedVideos,
-        private val neuroEngine: GlowPlayerNeuroEngine,
+        private val neuroEngine: FlowNeuroEngine,
         private val backupCoordinator: BackupCoordinator,
         private val watchHistoryDao: WatchHistoryDao,
         channelUploads: ChannelUploadsClient,
@@ -74,8 +74,8 @@ class SubscriptionsViewModel
             private const val RELATIVE_TIME_TICK_MS = 60L * 1000L
         }
 
-        private val _uiState = MutableStateGlowPlayer(SubscriptionsUiState())
-        val uiState: StateGlowPlayer<SubscriptionsUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(SubscriptionsUiState())
+        val uiState: StateFlow<SubscriptionsUiState> = _uiState.asStateFlow()
 
         private val feed = SubscriptionFeedPresenter(viewModelScope, _uiState) { neuroEngine.feedExclusions() }
         internal val groupBacklog = SubscriptionGroupBacklog(viewModelScope, channelUploads, feed, uiState)
@@ -84,7 +84,7 @@ class SubscriptionsViewModel
 
         /**
          * Starts the preference/feed collectors. Deliberately not run from `init`: the TV shell
-         * hoists this ViewModel at launch (see `GlowPlayerTvApp`), so constructing it would kick off the
+         * hoists this ViewModel at launch (see `FlowTvApp`), so constructing it would kick off the
          * subscription RSS fetch before the user ever opens Subscriptions. Called from the screens
          * instead, so the work still begins exactly when the feed becomes visible.
          *
@@ -481,7 +481,7 @@ class SubscriptionsViewModel
         }
 
         private val _importMessages = EventChannel<String>(EventChannel.BUFFERED)
-        val importMessages = _importMessages.receiveAsGlowPlayer()
+        val importMessages = _importMessages.receiveAsFlow()
 
         fun importNewPipeBackup(uri: android.net.Uri) {
             viewModelScope.launch {

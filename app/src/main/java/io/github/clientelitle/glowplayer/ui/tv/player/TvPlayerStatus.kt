@@ -14,8 +14,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 
 private val ErrorMaxWidth = 560.dp
 
@@ -34,14 +34,14 @@ internal fun TvPlayerStatus(
     errorFocusRequester: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
-    if (loading) GlowPlayerLoadingIndicator(modifier = modifier)
+    if (loading) FlowLoadingIndicator(modifier = modifier)
     if (error != null) {
         Surface(
             modifier = modifier.widthIn(max = ErrorMaxWidth).focusRequester(errorFocusRequester),
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
-            GlowPlayerErrorState(
+            FlowErrorState(
                 error = error,
                 onRetry = onRetry,
                 secondaryAction =

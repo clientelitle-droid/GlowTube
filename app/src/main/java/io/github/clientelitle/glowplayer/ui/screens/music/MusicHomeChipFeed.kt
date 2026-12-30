@@ -9,10 +9,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 
@@ -55,8 +55,8 @@ internal class MusicHomeChipFeed(
     private val loadMorePage: suspend (String) -> Pair<List<MusicSection>, String?>,
     private val prepareSections: suspend (List<MusicSection>) -> List<MusicSection>,
 ) {
-    private val _page = MutableStateGlowPlayer<MusicHomeChipPage?>(null)
-    val page: StateGlowPlayer<MusicHomeChipPage?> = _page.asStateGlowPlayer()
+    private val _page = MutableStateFlow<MusicHomeChipPage?>(null)
+    val page: StateFlow<MusicHomeChipPage?> = _page.asStateFlow()
 
     private val cache = ConcurrentHashMap<String, MusicHomeChipPage>()
     private var loadJob: Job? = null

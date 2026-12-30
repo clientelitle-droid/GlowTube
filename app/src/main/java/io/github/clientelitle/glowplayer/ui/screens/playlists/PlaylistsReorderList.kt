@@ -28,7 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.PlaylistInfo
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerReorderButtons
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowReorderButtons
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.components.shared.ReorderHandle
 import sh.calvin.reorderable.ReorderableItem
@@ -98,7 +98,7 @@ internal fun PlaylistsReorderList(
                             },
                         trailing = {
                             if (LocalDpadNavigation.current) {
-                                GlowPlayerReorderButtons(
+                                FlowReorderButtons(
                                     onMoveUp = if (index > 0) ({ move(index, index - 1) }) else null,
                                     onMoveDown = if (index < ordered.lastIndex) ({ move(index, index + 1) }) else null,
                                 )

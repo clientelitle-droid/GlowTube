@@ -30,7 +30,7 @@ import io.github.clientelitle.glowplayer.data.local.AppFontPreferences
 import io.github.clientelitle.glowplayer.data.local.LocalDataManager
 import io.github.clientelitle.glowplayer.data.local.WatchProgressStore
 import io.github.clientelitle.glowplayer.data.playlist.PlaylistTransfer
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.repository.DeArrowRepository
 import io.github.clientelitle.glowplayer.data.repository.OriginalTitleRepository
 import io.github.clientelitle.glowplayer.data.translation.TextTranslator
@@ -55,19 +55,19 @@ import io.github.clientelitle.glowplayer.ui.components.shared.LocalOwnChannelId
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalTextTranslator
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.LiveChatAccount
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.sheet.LocalLiveChatAccount
-import io.github.clientelitle.glowplayer.ui.startup.GlowPlayerRoot
+import io.github.clientelitle.glowplayer.ui.startup.FlowRoot
 import io.github.clientelitle.glowplayer.ui.startup.SplashController
 import io.github.clientelitle.glowplayer.ui.startup.ThemeSettings
 import io.github.clientelitle.glowplayer.ui.startup.themeSettings
 import io.github.clientelitle.glowplayer.ui.utils.AppMotionScale
 import io.github.clientelitle.glowplayer.utils.AppLanguageManager
-import io.github.clientelitle.glowplayer.utils.GlowPlayerCrashHandler
+import io.github.clientelitle.glowplayer.utils.FlowCrashHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.*
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -169,7 +169,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun videoLifecycleLog(message: String) {
-        Log.w("GlowPlayerVideoLifecycle", "$message | ${lifecyclePlaybackSnapshot()}")
+        Log.w("FlowVideoLifecycle", "$message | ${lifecyclePlaybackSnapshot()}")
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -221,13 +221,13 @@ class MainActivity : ComponentActivity() {
 
         // Initialize Neuro Engine (Recommendation System)
         lifecycleScope.launch(Dispatchers.IO) {
-            GlowPlayerNeuroEngine.initialize(applicationContext)
+            FlowNeuroEngine.initialize(applicationContext)
         }
 
         val dataManager = LocalDataManager(applicationContext)
 
         lifecycleScope.launch {
-            io.github.clientelitle.glowplayer.widget.core.GlowPlayerWidgets
+            io.github.clientelitle.glowplayer.widget.core.FlowWidgets
                 .observeThemeChanges(applicationContext)
         }
         lifecycleScope.launch(Dispatchers.Default) {
@@ -238,7 +238,7 @@ class MainActivity : ComponentActivity() {
         incomingIntents.handleWhenUnlocked(intent, isRestoringState = incomingIntents.isRestoring(savedInstanceState))
 
         // Read now, alongside the rest of startup, so the theme is usually known by the first composition.
-        val storedTheme = MutableStateGlowPlayer<ThemeSettings?>(null)
+        val storedTheme = MutableStateFlow<ThemeSettings?>(null)
         lifecycleScope.launch { dataManager.themeSettings(appFontPreferences).collect { storedTheme.value = it } }
 
         motionScale.install(this)
@@ -251,7 +251,7 @@ class MainActivity : ComponentActivity() {
                 LocalTextTranslator provides textTranslator,
                 LocalOwnChannelId provides ownChannel,
             ) {
-                GlowPlayerRoot(
+                FlowRoot(
                     storedTheme = storedTheme,
                     links = links,
                     splashController = splashController,
@@ -394,7 +394,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        GlowPlayerCrashHandler.recordPhase("activity", "onResume pip=$isInPictureInPictureMode")
+        FlowCrashHandler.recordPhase("activity", "onResume pip=$isInPictureInPictureMode")
         videoLifecycleLog("onResume")
         // GlobalPlayerState outlives this Activity, so an instance destroyed straight out of PiP
         // without an onPictureInPictureModeChanged(false) would leave the flag latched true for
@@ -450,7 +450,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         DiscordPresenceRuntime.setAppForeground(false)
         super.onStop()
-        GlowPlayerCrashHandler.recordPhase(
+        FlowCrashHandler.recordPhase(
             "activity",
             "onStop pip=$isInPictureInPictureMode " +
                 "backgroundPlay=${lifecyclePlaybackPreferences.settings.backgroundPlayEnabled} " +
@@ -488,7 +488,7 @@ class MainActivity : ComponentActivity() {
         if (cachedAppUiRoot == AppUiRoot.TV) return
         val explicitBackgroundPlaybackActive =
             GlobalPlayerState.isExplicitBackgroundPlaybackActive.value
-        GlowPlayerCrashHandler.recordPhase(
+        FlowCrashHandler.recordPhase(
             "activity",
             "onUserLeaveHint autoPip=${lifecyclePlaybackPreferences.settings.autoPipEnabled} " +
                 "explicitBackground=$explicitBackgroundPlaybackActive",
@@ -583,7 +583,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handOffVideoPlaybackToBackground() {
-        GlowPlayerCrashHandler.recordPhase("background-handoff", "handOffVideoPlaybackToBackground")
+        FlowCrashHandler.recordPhase("background-handoff", "handOffVideoPlaybackToBackground")
         videoLifecycleLog("handOffVideoPlaybackToBackground")
         val playerManager =
             io.github.clientelitle.glowplayer.player.EnhancedPlayerManager
@@ -605,7 +605,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleBackgroundPlaybackOnStop() {
-        GlowPlayerCrashHandler.recordPhase("background-handoff", "handleBackgroundPlaybackOnStop")
+        FlowCrashHandler.recordPhase("background-handoff", "handleBackgroundPlaybackOnStop")
         videoLifecycleLog("handleBackgroundPlaybackOnStop")
         val playerManager =
             io.github.clientelitle.glowplayer.player.EnhancedPlayerManager

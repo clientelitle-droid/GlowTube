@@ -29,9 +29,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.platform.ShareTargetChosenReceiver
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitch
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitch
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsGroup
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsSheet
@@ -57,7 +57,7 @@ internal class ShareSubject(
 /**
  * What the one Share button opens: a start time, the apps shared to recently, Copy link, and the
  * system share sheet for everything else, and Open in another player, which hands the video to an
- * app on this phone through [onOpenInPlayer]. The system sheet tells GlowPlayer which app was picked, which is
+ * app on this phone through [onOpenInPlayer]. The system sheet tells Flow which app was picked, which is
  * how the recent apps are learned; nothing here guesses at apps.
  */
 @Composable
@@ -74,7 +74,7 @@ internal fun VideoShareSheet(
     val start = subject.startSeconds?.takeIf { atTime }
 
     QuickActionsSheet(onDismiss = onDismiss) { sheet ->
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = stringResource(R.string.share),
             onClose = sheet::close,
             showDragHandle = false,
@@ -100,7 +100,7 @@ internal fun VideoShareSheet(
             rows =
                 listOf(
                     QuickActionRow("copy_link") { shape ->
-                        GlowPlayerNavRow(
+                        FlowNavRow(
                             title = stringResource(R.string.player_action_copy_link),
                             leadingIcon = Icons.Outlined.Link,
                             onClick = {
@@ -113,7 +113,7 @@ internal fun VideoShareSheet(
                         )
                     },
                     QuickActionRow("open_in_player") { shape ->
-                        GlowPlayerNavRow(
+                        FlowNavRow(
                             title = stringResource(R.string.open_in_external_player),
                             leadingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
                             onClick = {
@@ -127,7 +127,7 @@ internal fun VideoShareSheet(
                         )
                     },
                     QuickActionRow("more_apps") { shape ->
-                        GlowPlayerNavRow(
+                        FlowNavRow(
                             title = stringResource(R.string.share_more_apps),
                             leadingIcon = Icons.Outlined.Apps,
                             onClick = {
@@ -164,7 +164,7 @@ private fun StartAtToggle(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.width(StartAtSpacing))
-        GlowPlayerSwitch(checked = checked, onCheckedChange = null)
+        FlowSwitch(checked = checked, onCheckedChange = null)
     }
 }
 

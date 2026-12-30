@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.data.local
 
 import io.github.clientelitle.glowplayer.data.local.dao.NotificationDao
 import io.github.clientelitle.glowplayer.data.local.entity.NotificationEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -12,8 +12,8 @@ class NotificationRepository
     constructor(
         private val notificationDao: NotificationDao,
     ) {
-        val allNotifications: GlowPlayer<List<NotificationEntity>> = notificationDao.getAllNotifications()
-        val unreadCount: GlowPlayer<Int> = notificationDao.getUnreadCount()
+        val allNotifications: Flow<List<NotificationEntity>> = notificationDao.getAllNotifications()
+        val unreadCount: Flow<Int> = notificationDao.getUnreadCount()
 
         /** Stores the entries whose video the inbox doesn't hold yet, and returns them. */
         suspend fun recordNew(entries: List<NotificationEntity>): List<NotificationEntity> {

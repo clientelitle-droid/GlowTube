@@ -1,6 +1,6 @@
 package io.github.clientelitle.glowplayer.discord
 
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
+import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -13,9 +13,9 @@ import javax.inject.Singleton
 class DiscordPresenceController
     @Inject
     constructor() {
-        val settingsState: StateGlowPlayer<DiscordSettingsState> = DiscordPresenceRuntime.settingsState
+        val settingsState: StateFlow<DiscordSettingsState> = DiscordPresenceRuntime.settingsState
 
-        val customization: StateGlowPlayer<DiscordCustomization> = DiscordPresenceRuntime.customization
+        val customization: StateFlow<DiscordCustomization> = DiscordPresenceRuntime.customization
 
         suspend fun updateCustomization(transform: (DiscordCustomization) -> DiscordCustomization) =
             DiscordPresenceRuntime.updateCustomization(transform)

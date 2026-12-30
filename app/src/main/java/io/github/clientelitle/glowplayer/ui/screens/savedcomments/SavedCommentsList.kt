@@ -35,11 +35,11 @@ import io.github.clientelitle.glowplayer.data.comments.SavedCommentTargetKind
 import io.github.clientelitle.glowplayer.data.comments.toComment
 import io.github.clientelitle.glowplayer.ui.components.layout.flowContentPadding
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerCommentImage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMaxContentWidth
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowCommentImage
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMaxContentWidth
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaThumbnail
 import io.github.clientelitle.glowplayer.ui.components.shared.formatAuthorName
 import io.github.clientelitle.glowplayer.ui.components.shared.localizedCommentPublishedTime
@@ -57,7 +57,7 @@ internal fun SavedCommentsList(
     onRemove: (SavedComment) -> Unit,
 ) {
     if (!state.all.isNullOrEmpty()) {
-        GlowPlayerSearchField(
+        FlowSearchField(
             query = state.query,
             onQueryChange = onQueryChange,
             placeholder = stringResource(R.string.saved_comments_search_placeholder),
@@ -71,11 +71,11 @@ internal fun SavedCommentsList(
     }
     when {
         state.all == null -> {
-            GlowPlayerLoadingIndicator()
+            FlowLoadingIndicator()
         }
 
         state.all.isEmpty() -> {
-            GlowPlayerEmptyState(
+            FlowEmptyState(
                 title = stringResource(R.string.no_saved_comments),
                 subtitle = stringResource(R.string.saved_comments_empty_body),
                 icon = Icons.Outlined.ThumbUp,
@@ -83,7 +83,7 @@ internal fun SavedCommentsList(
         }
 
         state.visible.isEmpty() -> {
-            GlowPlayerEmptyState(
+            FlowEmptyState(
                 title = stringResource(R.string.saved_comments_no_match),
                 icon = Icons.Default.Search,
             )
@@ -121,7 +121,7 @@ private fun SavedCommentCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = modifier.widthIn(max = GlowPlayerMaxContentWidth).fillMaxWidth(),
+        modifier = modifier.widthIn(max = FlowMaxContentWidth).fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -135,7 +135,7 @@ private fun SavedCommentCard(
                         text = formatAuthorName(saved.authorName),
                         style = MaterialTheme.typography.labelLarge,
                         maxLines = 1,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = localizedCommentPublishedTime(comment.publishedTime),
@@ -158,10 +158,10 @@ private fun SavedCommentCard(
                     text = saved.text,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = PREVIEW_LINES,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            saved.image?.let { GlowPlayerCommentImage(image = it) }
+            saved.image?.let { FlowCommentImage(image = it) }
             SavedCommentTargetRow(saved.target)
         }
     }
@@ -190,7 +190,7 @@ private fun SavedCommentTargetRow(target: SavedCommentTarget) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             if (target.channelName.isNotBlank()) {
                 Text(
@@ -198,7 +198,7 @@ private fun SavedCommentTargetRow(target: SavedCommentTarget) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

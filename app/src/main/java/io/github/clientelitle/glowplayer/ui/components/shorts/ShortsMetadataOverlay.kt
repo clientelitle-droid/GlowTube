@@ -41,8 +41,8 @@ import io.github.clientelitle.glowplayer.ui.components.PlayingWaveform
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelOrganizeTarget
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButton
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButtonSize
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButtonSize
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaStudioButton
 import io.github.clientelitle.glowplayer.ui.components.shared.StudioLinks
 import io.github.clientelitle.glowplayer.ui.components.shared.isOwnChannel
@@ -102,7 +102,7 @@ internal fun ShortsMetadataOverlay(
                 fontWeight = FontWeight.Bold,
                 color = PlayerScrimContent,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
             Spacer(modifier = Modifier.width(ChannelRowSpacing))
@@ -132,13 +132,13 @@ internal fun ShortsMetadataOverlay(
                                 },
                             isSubscribed = isSubscribed,
                         )
-                    GlowPlayerSubscribeButton(
+                    FlowSubscribeButton(
                         isSubscribed = isSubscribed,
                         onSubscribeClick = onSubscribeToggle,
                         onUnsubscribeClick = onSubscribeToggle,
                         isNotificationsEnabled = isNotificationsEnabled,
                         onNotificationChange = onNotificationChange,
-                        size = GlowPlayerSubscribeButtonSize.Compact,
+                        size = FlowSubscribeButtonSize.Compact,
                         showSubscribedLabel = false,
                         onAddNote = organize.onAddNote,
                         onManageGroups = organize.onManageGroups,
@@ -154,7 +154,7 @@ internal fun ShortsMetadataOverlay(
             style = MaterialTheme.typography.bodyMedium.copy(shadow = ShortsOverlayDefaults.TextShadow),
             color = PlayerScrimContent,
             maxLines = 2,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clickable(onClick = onDescriptionClick),
         )
 
@@ -235,7 +235,7 @@ private fun ShortsLinkedVideoChip(linkedVideo: ShortLinkedVideo) {
             Text(
                 text = linkedVideo.title ?: stringResource(R.string.shorts_linked_video),
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         },
         leadingIcon = {
@@ -274,7 +274,7 @@ private fun ShortsSoundPill(
             style = MaterialTheme.typography.labelMedium.copy(shadow = ShortsOverlayDefaults.TextShadow),
             color = PlayerScrimContent,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

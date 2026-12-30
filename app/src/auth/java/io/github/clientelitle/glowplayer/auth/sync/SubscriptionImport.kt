@@ -9,7 +9,7 @@ import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.innertube.pages.renderer.FeedItem
 import io.github.clientelitle.glowplayer.innertube.pages.renderer.FeedItemOwner
 import io.github.clientelitle.glowplayer.innertube.pages.renderer.toFeedItem
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -31,7 +31,7 @@ sealed interface ImportResult {
 }
 
 /**
- * Copies the account's subscriptions into GlowPlayer's when the viewer asks. It only ever adds channels GlowPlayer does not follow
+ * Copies the account's subscriptions into Flow's when the viewer asks. It only ever adds channels Flow does not follow
  * yet, and never sends anything back to the account; [SubscriptionSync] keeps them in step from then on.
  */
 @Singleton
@@ -163,7 +163,7 @@ internal fun subscribedChannels(response: JsonObject): ChannelsPage {
     return ChannelsPage(channels, continuation, bells)
 }
 
-/** An official artist channel: YouTube marks it with the verified-artist badge, and GlowPlayer lists its follow under music. */
+/** An official artist channel: YouTube marks it with the verified-artist badge, and Flow lists its follow under music. */
 internal fun isArtistChannel(renderer: JsonElement?): Boolean =
     ((renderer as? JsonObject)?.get("ownerBadges") as? JsonArray).orEmpty().any { badge ->
         val style = ((badge as? JsonObject)?.get("metadataBadgeRenderer") as? JsonObject)?.get("style") as? JsonPrimitive

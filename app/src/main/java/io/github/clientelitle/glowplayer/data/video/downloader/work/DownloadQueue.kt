@@ -9,10 +9,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import javax.inject.Inject
@@ -34,7 +34,7 @@ class DownloadQueue
         private val waits: DownloadWaits,
     ) {
         /** How many downloads are transferring right now, for the queue's foreground notification. */
-        val active = MutableStateGlowPlayer(0)
+        val active = MutableStateFlow(0)
 
         // Two hosts can run the queue (the user-initiated job and the worker); only one drains it.
         private val draining = Mutex()
@@ -52,9 +52,9 @@ class DownloadQueue
             downloadDao.requeueInterrupted()
             coroutineScope {
                 val running = mutableMapOf<String, Job>()
-                val finished = MutableStateGlowPlayer(0)
+                val finished = MutableStateFlow(0)
                 var wake: Job? = null
-                val limit = MutableStateGlowPlayer(preferences.concurrentDownloads.first().coerceIn(MIN_PARALLEL, MAX_PARALLEL))
+                val limit = MutableStateFlow(preferences.concurrentDownloads.first().coerceIn(MIN_PARALLEL, MAX_PARALLEL))
                 val limitWatch =
                     launch { preferences.concurrentDownloads.collect { limit.value = it.coerceIn(MIN_PARALLEL, MAX_PARALLEL) } }
                 try {

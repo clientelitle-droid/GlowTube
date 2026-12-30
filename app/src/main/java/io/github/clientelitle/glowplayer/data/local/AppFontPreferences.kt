@@ -12,11 +12,11 @@ import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import io.github.clientelitle.glowplayer.ui.theme.AppFont
 import io.github.clientelitle.glowplayer.ui.theme.appFontFamily
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /** The font as Settings shows it. [customName] is set only while the custom font file is present. */
@@ -45,10 +45,10 @@ class AppFontPreferences
         private val appContext = context.applicationContext
         val customFonts = CustomFontStore(appContext)
 
-        val font: GlowPlayer<AppFont> = appContext.appFontDataStore.data.map { AppFont.fromStorage(it[FONT]) }
+        val font: Flow<AppFont> = appContext.appFontDataStore.data.map { AppFont.fromStorage(it[FONT]) }
 
         /** A custom choice whose file is gone, such as after restoring a backup, reads as the system font. */
-        val selection: GlowPlayer<AppFontSelection> =
+        val selection: Flow<AppFontSelection> =
             appContext.appFontDataStore.data
                 .map { prefs ->
                     val hasFile = customFonts.file() != null
@@ -60,7 +60,7 @@ class AppFontPreferences
                 }.flowOn(Dispatchers.IO)
 
         /** What the app draws with, resolved off the main thread. A missing or broken custom file is the system font. */
-        val fontFamily: GlowPlayer<FontFamily> =
+        val fontFamily: Flow<FontFamily> =
             appContext.appFontDataStore.data
                 .map { AppFont.fromStorage(it[FONT]) to it[CUSTOM_IMPORTED_AT] }
                 .distinctUntilChanged()
@@ -68,7 +68,7 @@ class AppFontPreferences
                 .flowOn(Dispatchers.IO)
 
         /** The imported font whichever font the app draws with, for captions that pick it; null when there is none. */
-        val importedFont: GlowPlayer<ImportedFont?> =
+        val importedFont: Flow<ImportedFont?> =
             appContext.appFontDataStore.data
                 .map { it[CUSTOM_NAME] to it[CUSTOM_IMPORTED_AT] }
                 .distinctUntilChanged()

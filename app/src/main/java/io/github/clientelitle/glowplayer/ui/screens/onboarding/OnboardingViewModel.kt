@@ -24,14 +24,14 @@ import io.github.clientelitle.glowplayer.data.recommendation.music.FavouriteArti
 import io.github.clientelitle.glowplayer.data.recommendation.music.FavouriteArtistsStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
-import kotlinx.coroutines.glowplayer.updateAndGet
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -64,15 +64,15 @@ class OnboardingViewModel
         @ApplicationContext context: Context,
         profiles: ProfileRepository,
     ) : ViewModel() {
-        private val _state = MutableStateGlowPlayer(restore())
-        val state: StateGlowPlayer<OnboardingUiState> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow(restore())
+        val state: StateFlow<OnboardingUiState> = _state.asStateFlow()
 
-        val importOperation: StateGlowPlayer<BackupOperation> = backup.operation
+        val importOperation: StateFlow<BackupOperation> = backup.operation
 
         /** Picks are saved as they are made, the same as in Settings, so nothing waits for Done. */
         val artists = FavouriteArtistPicker(viewModelScope, favouriteArtists, artistCatalog)
 
-        val newVideoAlerts: StateGlowPlayer<Boolean> =
+        val newVideoAlerts: StateFlow<Boolean> =
             preferences.notifNewVideosEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
         private var searchJob: Job? = null

@@ -43,14 +43,14 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.profile.Profile
 import io.github.clientelitle.glowplayer.data.profile.ProfileRegistry
 import io.github.clientelitle.glowplayer.data.profile.displayName
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerSnackbarHostState
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowSnackbarHostState
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsDestination
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTarget
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsGroup
@@ -64,7 +64,7 @@ private val GroupSpacing = 16.dp
 @Composable
 fun SwitchRefusals(viewModel: ProfileSwitchViewModel) {
     val refused by viewModel.refused.collectAsStateWithLifecycle()
-    val snackbarHostState = LocalGlowPlayerSnackbarHostState.current
+    val snackbarHostState = LocalFlowSnackbarHostState.current
     val refusedText = refused?.let { stringResource(switchRefusalText(it.reason)) }
     LaunchedEffect(refused) {
         if (refusedText == null) return@LaunchedEffect
@@ -139,7 +139,7 @@ internal fun ProfileSwitchSheet(
     val context = LocalContext.current
     val atLimit = profiles.size >= ProfileRegistry.MAX_PROFILES
     QuickActionsSheet(onDismiss = onDismiss) { sheet ->
-        GlowPlayerSectionHeader(text = stringResource(R.string.profiles_title))
+        FlowSectionHeader(text = stringResource(R.string.profiles_title))
         ProfileDropdown(
             profiles = profiles,
             runningId = runningId,
@@ -155,7 +155,7 @@ internal fun ProfileSwitchSheet(
                 listOfNotNull(
                     entry?.let { QuickActionRow("profiles.entry") { shape -> it.Row(shape, closeSheet = sheet::close) } },
                     QuickActionRow("profiles.add") { shape ->
-                        GlowPlayerNavRow(
+                        FlowNavRow(
                             title = stringResource(R.string.profiles_add),
                             supportingText = stringResource(R.string.profiles_limit, ProfileRegistry.MAX_PROFILES).takeIf { atLimit },
                             onClick = {
@@ -169,7 +169,7 @@ internal fun ProfileSwitchSheet(
                         )
                     },
                     QuickActionRow("profiles.manage") { shape ->
-                        GlowPlayerNavRow(
+                        FlowNavRow(
                             title = stringResource(R.string.profiles_manage),
                             onClick = {
                                 sheet.close()
@@ -188,7 +188,7 @@ internal fun ProfileSwitchSheet(
                 rows =
                     listOf(
                         QuickActionRow("profiles.settings") { shape ->
-                            GlowPlayerNavRow(
+                            FlowNavRow(
                                 title = stringResource(R.string.settings),
                                 onClick = {
                                     sheet.close()
@@ -231,9 +231,9 @@ private fun ProfileDropdown(
     val sizeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<IntSize>()
     val fadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
-    GlowPlayerRowGroup {
+    FlowRowGroup {
         Column {
-            GlowPlayerNavRow(
+            FlowNavRow(
                 title = running.displayName(context),
                 supportingText = stringResource(R.string.profiles_in_use),
                 onClick = { if (others.isNotEmpty()) expanded = !expanded },
@@ -262,11 +262,11 @@ private fun ProfileDropdown(
                 exit = shrinkVertically(sizeSpec) + fadeOut(fadeSpec),
             ) {
                 Column(
-                    modifier = Modifier.padding(top = GlowPlayerSegmentedGap),
-                    verticalArrangement = Arrangement.spacedBy(GlowPlayerSegmentedGap),
+                    modifier = Modifier.padding(top = FlowSegmentedGap),
+                    verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap),
                 ) {
                     others.forEachIndexed { index, profile ->
-                        GlowPlayerNavRow(
+                        FlowNavRow(
                             title = profile.displayName(context),
                             onClick = { onSwitch(profile.id) },
                             showChevron = false,

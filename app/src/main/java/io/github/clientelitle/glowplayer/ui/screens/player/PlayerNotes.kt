@@ -8,11 +8,11 @@ import io.github.clientelitle.glowplayer.data.notes.toNoteSubject
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -26,12 +26,12 @@ internal class PlayerNotes(
     playerPreferences: PlayerPreferences,
     private val scope: CoroutineScope,
 ) {
-    val enabled: StateGlowPlayer<Boolean> =
+    val enabled: StateFlow<Boolean> =
         playerPreferences.effectiveVideoNotesEnabled
             .stateIn(scope, SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS), false)
 
-    private val _note = MutableStateGlowPlayer<String?>(null)
-    val note: StateGlowPlayer<String?> = _note.asStateGlowPlayer()
+    private val _note = MutableStateFlow<String?>(null)
+    val note: StateFlow<String?> = _note.asStateFlow()
 
     private var job: Job? = null
 

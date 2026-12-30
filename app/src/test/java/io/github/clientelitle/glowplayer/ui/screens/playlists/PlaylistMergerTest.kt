@@ -15,7 +15,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -41,7 +41,7 @@ class PlaylistMergerTest {
     private fun stored(
         id: String,
         vararg videoIds: String,
-    ) = every { library.getPlaylistVideosGlowPlayer(id) } returns flowOf(videoIds.map(::video))
+    ) = every { library.getPlaylistVideosFlow(id) } returns flowOf(videoIds.map(::video))
 
     private fun video(id: String) =
         Video(

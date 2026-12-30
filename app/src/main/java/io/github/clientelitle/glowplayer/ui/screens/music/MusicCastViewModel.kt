@@ -7,8 +7,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.player.dlna.DlnaCastManager
 import io.github.clientelitle.glowplayer.player.dlna.DlnaDevice
 import io.github.clientelitle.glowplayer.player.dlna.DlnaMusicDriver
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
 /** Casting the music queue to a TV or speaker from the music player: the picker and the renderer it plays on. */
@@ -19,10 +19,10 @@ class MusicCastViewModel
         @ApplicationContext private val context: Context,
         private val driver: DlnaMusicDriver,
     ) : ViewModel() {
-        val device: StateGlowPlayer<DlnaDevice?> = driver.device
-        val pickerOpen: MutableStateGlowPlayer<Boolean> = driver.pickerOpen
-        val devices: StateGlowPlayer<List<DlnaDevice>> = DlnaCastManager.devices
-        val discovering: StateGlowPlayer<Boolean> = DlnaCastManager.isDiscovering
+        val device: StateFlow<DlnaDevice?> = driver.device
+        val pickerOpen: MutableStateFlow<Boolean> = driver.pickerOpen
+        val devices: StateFlow<List<DlnaDevice>> = DlnaCastManager.devices
+        val discovering: StateFlow<Boolean> = DlnaCastManager.isDiscovering
 
         fun openPicker() {
             if (driver.device.value == null) DlnaCastManager.startDiscovery(context)

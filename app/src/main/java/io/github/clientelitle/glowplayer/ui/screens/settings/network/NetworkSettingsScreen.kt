@@ -47,7 +47,7 @@ import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.notice
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.NetworkIndex
 import kotlinx.coroutines.launch
 
@@ -72,8 +72,8 @@ internal fun NetworkSettingsScreen(
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
     val types =
         listOf(
-            GlowPlayerToggleOption(AppProxyType.HTTP, stringResource(R.string.proxy_type_http)),
-            GlowPlayerToggleOption(AppProxyType.SOCKS5, stringResource(R.string.proxy_type_socks5)),
+            FlowToggleOption(AppProxyType.HTTP, stringResource(R.string.proxy_type_http)),
+            FlowToggleOption(AppProxyType.SOCKS5, stringResource(R.string.proxy_type_socks5)),
         )
     val hostError = stringResource(R.string.proxy_settings_invalid_host)
     val portError = stringResource(R.string.proxy_settings_invalid_port)

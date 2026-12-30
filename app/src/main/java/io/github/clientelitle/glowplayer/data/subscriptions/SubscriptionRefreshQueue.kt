@@ -1,9 +1,9 @@
 package io.github.clientelitle.glowplayer.data.subscriptions
 
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.transformWhile
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.transformWhile
 
 /**
  * Lets one subscription refresh run at a time. The screen, the startup pass and the worker can all
@@ -14,10 +14,10 @@ internal class SubscriptionRefreshQueue {
     private class Running(
         val channelIds: Set<String>,
     ) {
-        val progress = MutableStateGlowPlayer<SubscriptionFeedRefreshProgress?>(null)
+        val progress = MutableStateFlow<SubscriptionFeedRefreshProgress?>(null)
     }
 
-    private val running = MutableStateGlowPlayer<Running?>(null)
+    private val running = MutableStateFlow<Running?>(null)
 
     val isRunning: Boolean get() = running.value != null
 

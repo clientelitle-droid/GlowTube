@@ -11,9 +11,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -33,7 +33,7 @@ import java.util.concurrent.TimeUnit
  *  3. **SOAP control** — sends SetAVTransportURI, Play, Pause, and Stop actions to the
  *     control URL; no external library required.
  *
- * All network calls are made on [Dispatchers.IO]; state is exposed as [StateGlowPlayer]s so
+ * All network calls are made on [Dispatchers.IO]; state is exposed as [StateFlow]s so
  * Compose can collect them directly.
  */
 object DlnaCastManager {
@@ -49,14 +49,14 @@ object DlnaCastManager {
             .readTimeout(8, TimeUnit.SECONDS)
             .build()
 
-    private val _devices = MutableStateGlowPlayer<List<DlnaDevice>>(emptyList())
-    val devices: StateGlowPlayer<List<DlnaDevice>> = _devices.asStateGlowPlayer()
+    private val _devices = MutableStateFlow<List<DlnaDevice>>(emptyList())
+    val devices: StateFlow<List<DlnaDevice>> = _devices.asStateFlow()
 
-    private val _currentDevice = MutableStateGlowPlayer<DlnaDevice?>(null)
-    val currentDevice: StateGlowPlayer<DlnaDevice?> = _currentDevice.asStateGlowPlayer()
+    private val _currentDevice = MutableStateFlow<DlnaDevice?>(null)
+    val currentDevice: StateFlow<DlnaDevice?> = _currentDevice.asStateFlow()
 
-    private val _isDiscovering = MutableStateGlowPlayer(false)
-    val isDiscovering: StateGlowPlayer<Boolean> = _isDiscovering.asStateGlowPlayer()
+    private val _isDiscovering = MutableStateFlow(false)
+    val isDiscovering: StateFlow<Boolean> = _isDiscovering.asStateFlow()
 
     val isCasting: Boolean get() = _currentDevice.value != null
 
@@ -66,10 +66,10 @@ object DlnaCastManager {
 
     private val proxy = StreamProxyServer.getInstance()
 
-    private val _castsSong = MutableStateGlowPlayer(false)
+    private val _castsSong = MutableStateFlow(false)
 
     /** Whether the current cast is the music queue's song, which [DlnaMusicDriver] follows itself. */
-    val castsSong: StateGlowPlayer<Boolean> = _castsSong.asStateGlowPlayer()
+    val castsSong: StateFlow<Boolean> = _castsSong.asStateFlow()
 
     // In memory only: the first cast to a renderer after an app start probes the ladder again.
     private val failedCastModes = ConcurrentHashMap<String, MutableSet<CastMode>>()

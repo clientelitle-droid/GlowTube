@@ -12,16 +12,16 @@ import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaSettings
 import io.github.clientelitle.glowplayer.data.localmedia.hiddenReason
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -80,11 +80,11 @@ class LocalMediaViewModel
         private val preferences: LocalMediaPreferences,
         viewHistory: ViewHistory,
     ) : ViewModel() {
-        private val selection = MutableStateGlowPlayer(LocalMediaSelection())
+        private val selection = MutableStateFlow(LocalMediaSelection())
 
         private val playback =
             viewHistory
-                .getLocalHistoryGlowPlayer()
+                .getLocalHistoryFlow()
                 .map { entries ->
                     LocalPlayback(
                         fraction = entries.filter { it.duration > 0 }.associate { it.videoId to (it.position.toFloat() / it.duration) },
@@ -92,13 +92,13 @@ class LocalMediaViewModel
                     )
                 }.distinctUntilChanged()
 
-        val uiState: StateGlowPlayer<LocalMediaUiState> =
+        val uiState: StateFlow<LocalMediaUiState> =
             combine(repository.library, preferences.settings, playback, selection) { library, settings, played, chosen ->
                 buildState(library, settings, played, chosen, stateClockMs())
             }.flowOn(Dispatchers.Default)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), LocalMediaUiState())
 
-        val isRefreshing: StateGlowPlayer<Boolean> = repository.refreshing
+        val isRefreshing: StateFlow<Boolean> = repository.refreshing
 
         init {
             viewModelScope.launch {

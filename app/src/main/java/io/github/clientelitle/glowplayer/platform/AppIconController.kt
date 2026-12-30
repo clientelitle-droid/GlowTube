@@ -9,7 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.util.AppIcons
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,7 +27,7 @@ class AppIconController
         private val playerPreferences: PlayerPreferences,
     ) {
         /** Saved alias selection; emits on switch. */
-        val selected: GlowPlayer<String?> = playerPreferences.selectedAppIcon
+        val selected: Flow<String?> = playerPreferences.selectedAppIcon
 
         /** The alias the launcher currently shows. Reads the package manager, so it runs off the main thread. */
         suspend fun activeSuffix(): String =

@@ -45,9 +45,9 @@ fun MediaPlaybackSpeedPicker(
         remember(customSpeedsEnabled, customSpeedPresetsRaw) {
             playbackSpeedOptions(customSpeedsEnabled, customSpeedPresetsRaw)
         }
-    GlowPlayerRowGroup(modifier = modifier.fillMaxWidth()) {
+    FlowRowGroup(modifier = modifier.fillMaxWidth()) {
         speeds.forEachIndexed { index, speed ->
-            GlowPlayerSelectionRow(
+            FlowSelectionRow(
                 title = playbackSpeedLabel(speed),
                 selected = speed == currentSpeed,
                 shape = flowRowGroupShape(index, speeds.size),

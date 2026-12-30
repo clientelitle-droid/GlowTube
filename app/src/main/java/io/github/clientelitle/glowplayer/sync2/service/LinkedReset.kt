@@ -14,9 +14,9 @@ import io.github.clientelitle.glowplayer.sync2.roster.Role
 import io.github.clientelitle.glowplayer.sync2.store.LocalStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,13 +36,13 @@ class LinkedReset
         private val sync: dagger.Lazy<LinkedSync>,
         private val lan: dagger.Lazy<LanSync>,
     ) {
-        private val unannounced = MutableStateGlowPlayer<LinkedError?>(null)
+        private val unannounced = MutableStateFlow<LinkedError?>(null)
 
         /**
          * Why the last leave couldn't tell the other devices, while the user decides whether to
          * forget the group here anyway. Nothing syncs until then.
          */
-        val leaveFailed: StateGlowPlayer<LinkedError?> = unannounced.asStateGlowPlayer()
+        val leaveFailed: StateFlow<LinkedError?> = unannounced.asStateFlow()
 
         /**
          * Leaves the group (spec/protocol.md, Leaving): appends `leave` while other devices remain, so

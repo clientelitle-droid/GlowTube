@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.music.section
@@ -24,7 +24,7 @@ import io.github.clientelitle.glowplayer.innertube.pages.HomePage
 import io.github.clientelitle.glowplayer.innertube.pages.MoodAndGenres
 import io.github.clientelitle.glowplayer.ui.components.music.sheet.MusicCollectionActionItem
 import io.github.clientelitle.glowplayer.ui.components.music.sheet.toCollectionActionItem
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFeedProgress
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFeedProgress
 import io.github.clientelitle.glowplayer.ui.screens.music.MusicUiState
 
 /**
@@ -336,7 +336,7 @@ fun LazyListScope.musicHomeFeed(
     if (uiState.homeContinuation != null) {
         item(key = "home_continuation", contentType = MusicShelfContentType.Continuation) {
             LaunchedEffect(Unit) { onLoadMore() }
-            if (uiState.isMoreLoading) GlowPlayerFeedProgress() else Box(modifier = Modifier.height(0.dp))
+            if (uiState.isMoreLoading) FlowFeedProgress() else Box(modifier = Modifier.height(0.dp))
         }
     }
 }

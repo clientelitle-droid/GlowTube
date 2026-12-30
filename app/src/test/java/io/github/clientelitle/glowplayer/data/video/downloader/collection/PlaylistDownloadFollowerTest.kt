@@ -26,8 +26,8 @@ import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -38,11 +38,11 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlaylistDownloadFollowerTest {
-    private val enabled = MutableStateGlowPlayer(true)
-    private val collections = MutableStateGlowPlayer<List<DownloadCollectionEntity>>(emptyList())
-    private val refs = MutableStateGlowPlayer<List<PlaylistVideoCrossRef>>(emptyList())
+    private val enabled = MutableStateFlow(true)
+    private val collections = MutableStateFlow<List<DownloadCollectionEntity>>(emptyList())
+    private val refs = MutableStateFlow<List<PlaylistVideoCrossRef>>(emptyList())
     private val items = mutableMapOf<String, List<DownloadCollectionItemEntity>>()
-    private val batchState = MutableStateGlowPlayer<Map<String, DownloadBatch>>(emptyMap())
+    private val batchState = MutableStateFlow<Map<String, DownloadBatch>>(emptyMap())
     private val musicIds = mutableSetOf<String>()
 
     private val preferences: PlayerPreferences = mockk { every { autoDownloadPlaylistAdditions } returns enabled }

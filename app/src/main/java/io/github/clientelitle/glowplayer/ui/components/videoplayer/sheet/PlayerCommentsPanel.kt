@@ -21,8 +21,8 @@ import io.github.clientelitle.glowplayer.ui.components.shared.CommentSortFilter
 import io.github.clientelitle.glowplayer.ui.components.shared.CommentThreadState
 import io.github.clientelitle.glowplayer.ui.components.shared.CommentsTimedFollow
 import io.github.clientelitle.glowplayer.ui.components.shared.CommentsTimedFollowRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerCommentsList
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowCommentsList
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberMediaArtworkTint
 import io.github.clientelitle.glowplayer.ui.components.shared.savedcomments.CommentSaves
 
@@ -61,7 +61,7 @@ fun PlayerCommentsPanel(
     val tint = rememberMediaArtworkTint(artworkUrl)
 
     Column(modifier.fillMaxSize()) {
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = stringResource(R.string.comments),
             onClose = onClose,
             subtitle = totalText?.takeIf { it.isNotBlank() },
@@ -83,7 +83,7 @@ fun PlayerCommentsPanel(
             CommentsTimedFollowRow(timedFollow)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-        GlowPlayerCommentsList(
+        FlowCommentsList(
             comments = comments,
             isLoading = isLoading,
             listState = listState,

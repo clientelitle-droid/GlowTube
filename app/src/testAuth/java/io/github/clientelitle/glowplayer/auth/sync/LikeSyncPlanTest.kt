@@ -44,7 +44,7 @@ class LikeSyncPlanTest {
 
     @Test
     fun `a like the account never had stays, and a short read drops nothing`() {
-        val local = mapOf("made in GlowPlayer" to LocalRating.LIKED, "a" to LocalRating.LIKED)
+        val local = mapOf("made in Flow" to LocalRating.LIKED, "a" to LocalRating.LIKED)
         val record = LikeSyncRecord(seen = setOf("a"), absentOnce = setOf("a"))
 
         assertThat(plan(emptyList(), local, record).drop).containsExactly("a")
@@ -52,7 +52,7 @@ class LikeSyncPlanTest {
     }
 
     @Test
-    fun `a like GlowPlayer made that the account does not show yet is sent again and kept`() {
+    fun `a like Flow made that the account does not show yet is sent again and kept`() {
         val vote = PendingVote(VideoRating.LIKE, music = true, atMs = now - 1_000)
         val record = LikeSyncRecord(seen = setOf("x"), absentOnce = setOf("x"), pending = mapOf("x" to vote))
         val result = plan(emptyList(), mapOf("x" to LocalRating.LIKED), record)
@@ -63,7 +63,7 @@ class LikeSyncPlanTest {
     }
 
     @Test
-    fun `an unlike made in GlowPlayer is not undone by a read that still lists the like`() {
+    fun `an unlike made in Flow is not undone by a read that still lists the like`() {
         val vote = PendingVote(VideoRating.NONE, music = false, atMs = now - 1_000)
         val result = plan(listOf(like("x")), emptyMap(), LikeSyncRecord(pending = mapOf("x" to vote)))
 
@@ -84,7 +84,7 @@ class LikeSyncPlanTest {
     }
 
     @Test
-    fun `a video disliked in GlowPlayer before it was liked in the official apps becomes liked`() {
+    fun `a video disliked in Flow before it was liked in the official apps becomes liked`() {
         val result = plan(listOf(like("x")), mapOf("x" to LocalRating.DISLIKED))
 
         assertThat(result.like.map { it.video.id }).containsExactly("x")
@@ -108,7 +108,7 @@ class LikeSyncPlanTest {
     }
 
     @Test
-    fun `an unlike seen on the first page twice leaves GlowPlayer without a full read`() {
+    fun `an unlike seen on the first page twice leaves Flow without a full read`() {
         val local = mapOf("a" to LocalRating.LIKED, "b" to LocalRating.LIKED, "c" to LocalRating.LIKED)
         val lastRead = LikeSyncRecord(seen = setOf("a", "b", "c"), scanAtMs = 1L, top = listOf("a", "b", "c"))
         val firstPage = listOf(like("a"), like("c"))
@@ -123,7 +123,7 @@ class LikeSyncPlanTest {
     }
 
     @Test
-    fun `a song YouTube Music lists as liked but GlowPlayer keeps as a video like becomes a song like`() {
+    fun `a song YouTube Music lists as liked but Flow keeps as a video like becomes a song like`() {
         val asVideo = LikedVideoInfo("s", "s", "", "", likedAt = 5L, isMusic = false)
         val video = LikedVideoInfo("v", "v", "", "", likedAt = 4L, isMusic = false)
 
@@ -156,14 +156,14 @@ class LikeSyncPlanTest {
 
     @Test
     fun `an old like made again in the official apps does not age the ones below it`() {
-        val known = mapOf("liked in GlowPlayer long ago" to 10L, "c" to 800L)
-        val dates = likeDates(listOf("liked in GlowPlayer long ago", "new", "c").map { like(it) }, known, now, fixOrder = false)
+        val known = mapOf("liked in Flow long ago" to 10L, "c" to 800L)
+        val dates = likeDates(listOf("liked in Flow long ago", "new", "c").map { like(it) }, known, now, fixOrder = false)
 
         assertThat(dates.getValue("new")).isEqualTo(801L)
     }
 
     @Test
-    fun `likes imported in two goes are put in the account's order, keeping the dates of those made in GlowPlayer`() {
+    fun `likes imported in two goes are put in the account's order, keeping the dates of those made in Flow`() {
         val account = listOf("flow", "first go 1", "first go 2", "second go 1", "second go 2").map { like(it) } + like("song", music = true)
         val known =
             mapOf("flow" to 100L, "first go 1" to 500L, "first go 2" to 499L, "second go 1" to 900L, "second go 2" to 899L, "song" to 700L)

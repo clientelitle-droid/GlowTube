@@ -8,13 +8,13 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import io.github.clientelitle.glowplayer.data.profile.ProfileFiles
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import java.io.File
 import java.io.IOException
 
 /**
  * Settings that belong to the device rather than to a profile: downloads, language, region, player controls,
- * storage and update checks. They used to live in player_preferences and glowplayer_preferences; [DeviceKeysCopy] copies
+ * storage and update checks. They used to live in player_preferences and flow_preferences; [DeviceKeysCopy] copies
  * them here once.
  */
 internal val Context.devicePreferencesDataStore: DataStore<Preferences> by safePreferencesDataStore(
@@ -32,7 +32,7 @@ internal val Context.devicePreferencesDataStore: DataStore<Preferences> by safeP
                     DeviceKeysCopy.Source(
                         store = context.dataStore,
                         names = LocalDataManager.DEVICE_KEY_NAMES,
-                        file = ProfileFiles.preferences(context, StoreScope.PROFILE_SETTINGS, "glowplayer_preferences"),
+                        file = ProfileFiles.preferences(context, StoreScope.PROFILE_SETTINGS, "flow_preferences"),
                     ),
                 ),
             ),

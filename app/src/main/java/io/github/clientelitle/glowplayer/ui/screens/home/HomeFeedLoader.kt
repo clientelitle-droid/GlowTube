@@ -8,7 +8,7 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.local.SubscriptionRepository
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.ChannelMemoryRepository
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.LiveTitlePlay
 import io.github.clientelitle.glowplayer.data.recommendation.NeighbourChannelsRepository
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroLengthBand
@@ -24,16 +24,16 @@ import io.github.clientelitle.glowplayer.utils.traced
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.GlowPlayerPreview
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.glowplayer.debounce
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.update
-import kotlinx.coroutines.glowplayer.updateAndGet
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeoutOrNull
@@ -90,7 +90,7 @@ internal class HomeFeedLoader(
             if (cachedCards.isEmpty()) return@launch
             val cached = cachedCards.map { it.video }
             // Cards the viewer already had on screen are old news; only the rest come back (#1447), unless offline.
-            val feedHistory = runCatching { GlowPlayerNeuroEngine.getBrainSnapshot().feedHistory }.getOrDefault(emptyMap())
+            val feedHistory = runCatching { FlowNeuroEngine.getBrainSnapshot().feedHistory }.getOrDefault(emptyMap())
             val launchCards =
                 cachedCardsAtLaunch(
                     cached = cached.filterWatched(session.watchedVideoIds.value),
@@ -109,7 +109,7 @@ internal class HomeFeedLoader(
                 state.copy(
                     videos = videos,
                     origins = state.origins + originsOfSaved(cachedCards),
-                    isGlowPlayerFeed = true,
+                    isFlowFeed = true,
                     error = null,
                     lastRefreshTime = System.currentTimeMillis(),
                 )
@@ -139,7 +139,7 @@ internal class HomeFeedLoader(
         uiState.update { it.copy(pendingFeed = null) }
     }
 
-    fun loadGlowPlayerFeed(forceRefresh: Boolean = false) {
+    fun loadFlowFeed(forceRefresh: Boolean = false) {
         if (uiState.value.isLoading && !forceRefresh) return
 
         wave2.cancel()
@@ -157,9 +157,9 @@ internal class HomeFeedLoader(
                     session.searchPages.reset()
                     // A refresh restarts the discovery tree at its roots (broad pass);
                     // load-more regenerations then dig deeper per cluster.
-                    GlowPlayerNeuroEngine.allowLive(laneYield.liveStrength())
-                    GlowPlayerNeuroEngine.backfillLivePlays(recentPlays)
-                    GlowPlayerNeuroEngine.syncLengthBand(recentLengths)
+                    FlowNeuroEngine.allowLive(laneYield.liveStrength())
+                    FlowNeuroEngine.backfillLivePlays(recentPlays)
+                    FlowNeuroEngine.syncLengthBand(recentLengths)
                     val laneMix = laneYield.mix()
                     val (firstSearches, firstSeeds) = laneMix.fetches(firstRound.queryCount, firstRound.seedsAsked)
                     // Making the queries holds the brain for as long as it takes: the seeds are picked beside it.
@@ -175,7 +175,7 @@ internal class HomeFeedLoader(
                                 null
                             }
                         }
-                    session.discoveryQueries.addAll(GlowPlayerNeuroEngine.generateDiscoveryQueries(resetDepth = true))
+                    session.discoveryQueries.addAll(FlowNeuroEngine.generateDiscoveryQueries(resetDepth = true))
                     session.currentQueryIndex = 0
 
                     val userSubs = session.subscriptionScope().boosted
@@ -262,10 +262,10 @@ internal class HomeFeedLoader(
                                 }.associate { it.channelId to it.channelThumbnail }
                         }.getOrElse { emptyMap() }
 
-                    // Extract shorts from all sources for the shelf, ranked by GlowPlayerNeuro
+                    // Extract shorts from all sources for the shelf, ranked by FlowNeuro
                     val now = System.currentTimeMillis()
-                    val brain = GlowPlayerNeuroEngine.getBrainSnapshot()
-                    val taste = feedTasteProfile(brain, GlowPlayerNeuroEngine.getPersona(brain))
+                    val brain = FlowNeuroEngine.getBrainSnapshot()
+                    val taste = feedTasteProfile(brain, FlowNeuroEngine.getPersona(brain))
 
                     val exclusions = session.feedExclusions()
                     // Subscriptions come from the store, which is local: the network top-up runs
@@ -286,7 +286,7 @@ internal class HomeFeedLoader(
                     if (feedShorts.isNotEmpty() && playerPreferences.effectiveHomeShortsShelfEnabled.first()) {
                         // A refresh replaces the shelf; appending kept the same reels at its front.
                         val ranked =
-                            GlowPlayerNeuroEngine
+                            FlowNeuroEngine
                                 .rank(feedShorts, userSubs)
                                 .recentlyShownLast { NeuroScoring.isRecentlySeen(brain.feedHistory[it], now) }
                         rankedShorts = ranked
@@ -310,7 +310,7 @@ internal class HomeFeedLoader(
                     val trace = if (snapshotRecorder.isRecording()) RankTrace() else null
                     session.snapshotTrace = trace
                     if (trace == null) snapshotFeedJob?.cancel()
-                    val cooled = GlowPlayerNeuroEngine.cooledSubjects()
+                    val cooled = FlowNeuroEngine.cooledSubjects()
                     val lanes =
                         buildHomeFeedLanes(
                             rawSubs = storedFeed.storedSubscriptionVideos(now),
@@ -326,21 +326,21 @@ internal class HomeFeedLoader(
                             now = now,
                             freshSlotTarget = dynamicFreshSubSlots(userSubs.size),
                             subAvatarMap = subAvatarMap,
-                            rank = { pool -> GlowPlayerNeuroEngine.rank(pool, userSubs, trace = trace).restingLast(cooled) },
+                            rank = { pool -> FlowNeuroEngine.rank(pool, userSubs, trace = trace).restingLast(cooled) },
                             rankRelevant = { pool ->
-                                GlowPlayerNeuroEngine.rank(pool, userSubs, NeuroScoring.LANE_RELEVANCE_FLOOR, trace)
+                                FlowNeuroEngine.rank(pool, userSubs, NeuroScoring.LANE_RELEVANCE_FLOOR, trace)
                             },
-                            share = GlowPlayerNeuroEngine::shareByInterest,
+                            share = FlowNeuroEngine::shareByInterest,
                             rawNeighbours = rawNeighbours,
                             searchOf = queriesById(discoveryPairs)::get,
                             laneMix = laneMix,
-                            rareLength = GlowPlayerNeuroEngine::isRareLength,
-                            live = GlowPlayerNeuroEngine::splitLive,
+                            rareLength = FlowNeuroEngine::isRareLength,
+                            live = FlowNeuroEngine::splitLive,
                         )
 
                     Log.d(
                         HOME_LOG_TAG,
-                        "GlowPlayer candidates: subs=${lanes.subsPoolSize}, discovery=${lanes.discoveryPoolSize}, " +
+                        "Flow candidates: subs=${lanes.subsPoolSize}, discovery=${lanes.discoveryPoolSize}, " +
                             "memory=${lanes.memoryPoolSize}, related=${rawRelated.size}, subCount=${userSubs.size}",
                     )
 
@@ -383,7 +383,7 @@ internal class HomeFeedLoader(
 
                     Log.d(
                         HOME_LOG_TAG,
-                        "GlowPlayer mix: freshLane=${mix.freshAdded}, final=${finalMix.size}, " +
+                        "Flow mix: freshLane=${mix.freshAdded}, final=${finalMix.size}, " +
                             "quotas=${mix.quotas}, selected=${mix.sourceMix.sourceCounts}",
                     )
 
@@ -400,8 +400,8 @@ internal class HomeFeedLoader(
                             minSize = FIRST_PAGE_MIN_SIZE,
                         )
                     val subjectOrigins = pageOrigins(laidOut, sourceById::get, seedTitles, searches, userSubs)
-                    val topics = GlowPlayerNeuroEngine.primaryTopics(laidOut)
-                    val onBlockedTopics = GlowPlayerNeuroEngine.shownDespiteBlockedTopics(laidOut, userSubs)
+                    val topics = FlowNeuroEngine.primaryTopics(laidOut)
+                    val onBlockedTopics = FlowNeuroEngine.shownDespiteBlockedTopics(laidOut, userSubs)
                     val spacedMix =
                         repository.enrichLikelyCollabAvatarStacks(
                             notInFirstPlaces(
@@ -439,7 +439,7 @@ internal class HomeFeedLoader(
                                 isRefreshing = false,
                                 hasMorePages = true,
                                 loadMoreFailed = false,
-                                isGlowPlayerFeed = true,
+                                isFlowFeed = true,
                                 lastRefreshTime = now,
                             )
                         if (holdBack) {
@@ -494,7 +494,7 @@ internal class HomeFeedLoader(
     }
 
     /** Keeps the recorded snapshot's shown feed current as wave 2, late uploads and load-more add to it. */
-    @OptIn(GlowPlayerPreview::class)
+    @OptIn(FlowPreview::class)
     private fun recordShownFeed(trace: RankTrace) {
         snapshotFeedJob?.cancel()
         snapshotFeedJob =

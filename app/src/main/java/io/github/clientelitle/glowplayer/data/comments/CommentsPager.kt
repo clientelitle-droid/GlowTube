@@ -9,13 +9,13 @@ import io.github.clientelitle.glowplayer.player.PlaybackStartupPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -68,37 +68,37 @@ internal data class CommentsPlaybackState(
 internal class CommentsPager(
     private val source: CommentsSource,
     private val scope: CoroutineScope,
-    private val playbackState: GlowPlayer<CommentsPlaybackState> = flowOf(CommentsPlaybackState.READY),
+    private val playbackState: Flow<CommentsPlaybackState> = flowOf(CommentsPlaybackState.READY),
     private val isCurrentVideo: (String) -> Boolean = { true },
     private val fetchTimeoutMs: Long? = null,
 ) {
-    private val _comments = MutableStateGlowPlayer<List<Comment>>(emptyList())
-    val comments: StateGlowPlayer<List<Comment>> = _comments.asStateGlowPlayer()
+    private val _comments = MutableStateFlow<List<Comment>>(emptyList())
+    val comments: StateFlow<List<Comment>> = _comments.asStateFlow()
 
-    private val _isLoading = MutableStateGlowPlayer(false)
-    val isLoading: StateGlowPlayer<Boolean> = _isLoading.asStateGlowPlayer()
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    private val _hasMore = MutableStateGlowPlayer(false)
-    val hasMore: StateGlowPlayer<Boolean> = _hasMore.asStateGlowPlayer()
+    private val _hasMore = MutableStateFlow(false)
+    val hasMore: StateFlow<Boolean> = _hasMore.asStateFlow()
 
-    private val _isLoadingMore = MutableStateGlowPlayer(false)
-    val isLoadingMore: StateGlowPlayer<Boolean> = _isLoadingMore.asStateGlowPlayer()
+    private val _isLoadingMore = MutableStateFlow(false)
+    val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
 
-    private val _sortOptions = MutableStateGlowPlayer<List<VideoCommentSort>>(emptyList())
-    val sortOptions: StateGlowPlayer<List<VideoCommentSort>> = _sortOptions.asStateGlowPlayer()
+    private val _sortOptions = MutableStateFlow<List<VideoCommentSort>>(emptyList())
+    val sortOptions: StateFlow<List<VideoCommentSort>> = _sortOptions.asStateFlow()
 
-    private val _totalText = MutableStateGlowPlayer<String?>(null)
-    val totalText: StateGlowPlayer<String?> = _totalText.asStateGlowPlayer()
+    private val _totalText = MutableStateFlow<String?>(null)
+    val totalText: StateFlow<String?> = _totalText.asStateFlow()
 
-    private val _totalCount = MutableStateGlowPlayer<Long?>(null)
-    val totalCount: StateGlowPlayer<Long?> = _totalCount.asStateGlowPlayer()
+    private val _totalCount = MutableStateFlow<Long?>(null)
+    val totalCount: StateFlow<Long?> = _totalCount.asStateFlow()
 
-    private val _isDisabled = MutableStateGlowPlayer(false)
-    val isDisabled: StateGlowPlayer<Boolean> = _isDisabled.asStateGlowPlayer()
+    private val _isDisabled = MutableStateFlow(false)
+    val isDisabled: StateFlow<Boolean> = _isDisabled.asStateFlow()
 
     /** True when Oldest stopped at [OLDEST_PAGE_LIMIT] with older comments left unread. */
-    private val _oldestCapped = MutableStateGlowPlayer(false)
-    val oldestCapped: StateGlowPlayer<Boolean> = _oldestCapped.asStateGlowPlayer()
+    private val _oldestCapped = MutableStateFlow(false)
+    val oldestCapped: StateFlow<Boolean> = _oldestCapped.asStateFlow()
 
     private var next: CommentsPageResult = CommentsPageResult.EMPTY
     private var loadJob: Job? = null

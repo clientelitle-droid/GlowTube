@@ -11,17 +11,17 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Whether GlowPlayer must ask for the phone's unlock before showing anything. It locks at the first start
- * of the process and after GlowPlayer has been away from the screen for the chosen time. PiP is not away:
+ * Whether Flow must ask for the phone's unlock before showing anything. It locks at the first start
+ * of the process and after Flow has been away from the screen for the chosen time. PiP is not away:
  * the wait starts there, but only opening the full app can lock. Main thread only.
  */
 @Singleton
@@ -36,13 +36,13 @@ class AppLock
         private var authenticating = false
         private var checkAfterAuthentication = false
 
-        private val _settings = MutableStateGlowPlayer<AppLockSettings?>(null)
-        val settings: StateGlowPlayer<AppLockSettings?> = _settings.asStateGlowPlayer()
+        private val _settings = MutableStateFlow<AppLockSettings?>(null)
+        val settings: StateFlow<AppLockSettings?> = _settings.asStateFlow()
 
-        private val _locked = MutableStateGlowPlayer<Boolean?>(null)
+        private val _locked = MutableStateFlow<Boolean?>(null)
 
         /** Null until the setting is first read, so nothing is shown or opened before then. */
-        val locked: StateGlowPlayer<Boolean?> = _locked.asStateGlowPlayer()
+        val locked: StateFlow<Boolean?> = _locked.asStateFlow()
 
         fun install() {
             ProcessLifecycleOwner.get().lifecycle.addObserver(this)
@@ -65,7 +65,7 @@ class AppLock
             locked.first { it == false }
         }
 
-        /** The phone's credential screen can be an activity of its own, and leaving for it is not leaving GlowPlayer. */
+        /** The phone's credential screen can be an activity of its own, and leaving for it is not leaving Flow. */
         fun beginAuthentication() {
             authenticating = true
         }

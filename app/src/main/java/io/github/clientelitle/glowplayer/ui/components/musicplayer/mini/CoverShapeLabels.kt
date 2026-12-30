@@ -35,7 +35,7 @@ internal fun coverShapeLabel(shape: CoverShape): Int =
         CoverShape.SOFT_BURST -> R.string.cover_shape_soft_burst
         CoverShape.BOOM -> R.string.cover_shape_boom
         CoverShape.SOFT_BOOM -> R.string.cover_shape_soft_boom
-        CoverShape.GLOWPLAYERER -> R.string.cover_shape_flower
+        CoverShape.FLOWER -> R.string.cover_shape_flower
         CoverShape.PUFFY -> R.string.cover_shape_puffy
         CoverShape.PUFFY_DIAMOND -> R.string.cover_shape_puffy_diamond
         CoverShape.PIXEL_CIRCLE -> R.string.cover_shape_pixel_circle

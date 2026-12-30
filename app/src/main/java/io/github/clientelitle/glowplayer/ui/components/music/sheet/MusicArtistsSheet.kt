@@ -15,7 +15,7 @@ import io.github.clientelitle.glowplayer.data.newmusic.MusicArtistLookup
 import io.github.clientelitle.glowplayer.player.EnhancedMusicPlayerManager
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarStack
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsDefaults
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsGroup
@@ -93,7 +93,7 @@ private fun artistRow(
     val navigator = LocalMediaNavigator.current
     val ringColor = MaterialTheme.colorScheme.surfaceContainerHigh
     return QuickActionRow(artist.id.orEmpty()) { shape ->
-        GlowPlayerNavRow(
+        FlowNavRow(
             title = artist.name,
             onClick = {
                 navigator.openArtist(artist.id.orEmpty())

@@ -11,10 +11,10 @@ import io.github.clientelitle.glowplayer.data.comments.SavedComment
 import io.github.clientelitle.glowplayer.data.comments.SavedCommentTarget
 import io.github.clientelitle.glowplayer.data.comments.SavedCommentsRepository
 import io.github.clientelitle.glowplayer.data.model.Comment
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -25,10 +25,10 @@ class CommentSavesViewModel
     constructor(
         private val savedComments: SavedCommentsRepository,
     ) : ViewModel() {
-        private val _openTarget = MutableStateGlowPlayer<String?>(null)
+        private val _openTarget = MutableStateFlow<String?>(null)
 
         /** The video, Short or post whose comments should open on Saved once it is on screen. */
-        val openTarget: StateGlowPlayer<String?> = _openTarget.asStateGlowPlayer()
+        val openTarget: StateFlow<String?> = _openTarget.asStateFlow()
 
         fun openOnSaved(targetId: String) {
             _openTarget.value = targetId
@@ -38,7 +38,7 @@ class CommentSavesViewModel
             _openTarget.value = null
         }
 
-        fun savedFor(targetId: String): GlowPlayer<List<SavedComment>> = savedComments.observeFor(targetId)
+        fun savedFor(targetId: String): Flow<List<SavedComment>> = savedComments.observeFor(targetId)
 
         fun toggle(
             comment: Comment,

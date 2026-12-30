@@ -30,7 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -54,7 +54,7 @@ import io.github.clientelitle.glowplayer.ui.utils.fadingEdge
 import io.github.clientelitle.glowplayer.ui.utils.rememberAnimationsEnabled
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
@@ -323,7 +323,7 @@ internal fun InlineLyricsPanel(
         LaunchedEffect(lines, mergedLyricsList.size, activeListIndex) {
             if (mergedLyricsList.isNotEmpty()) {
                 isInitialLayout = true
-                snapshotGlowPlayer {
+                snapshotFlow {
                     val h = itemHeights.toMap()
                     val windowStart = (activeListIndex - 8).coerceAtLeast(0)
                     val windowEnd = (activeListIndex + 12).coerceAtMost(mergedLyricsList.size - 1)

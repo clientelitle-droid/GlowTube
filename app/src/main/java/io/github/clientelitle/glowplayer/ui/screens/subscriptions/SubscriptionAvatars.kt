@@ -41,7 +41,7 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelGroupBadge
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNewBadge
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNewBadge
 import io.github.clientelitle.glowplayer.ui.components.shared.flowArtistShape
 import io.github.clientelitle.glowplayer.ui.components.shared.focusLift
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberChannelOrganizeActions
@@ -142,7 +142,7 @@ internal fun ChannelAvatarItem(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f, fill = false).titleMarquee(),
             )
-            if (hasNewUploads) GlowPlayerNewBadge()
+            if (hasNewUploads) FlowNewBadge()
         }
     }
 }
@@ -184,7 +184,7 @@ internal fun AllSubscriptionsAvatarItem(
             text = stringResource(R.string.view_all_button_label),
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
         )
     }

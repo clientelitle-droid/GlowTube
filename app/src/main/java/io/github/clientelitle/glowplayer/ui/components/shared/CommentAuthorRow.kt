@@ -85,7 +85,7 @@ private fun CommentAuthorHandle(
             style = MaterialTheme.typography.labelMedium,
             color = color,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
         if (comment.isVerified || comment.isArtist) {

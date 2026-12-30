@@ -24,9 +24,9 @@ import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -40,10 +40,10 @@ import java.util.Optional
 @OptIn(ExperimentalCoroutinesApi::class)
 class MusicCollectionLikedSearchTest {
     private val context = mockk<Context>(relaxed = true).also { every { it.getString(any()) } returns "text" }
-    private val liked = MutableStateGlowPlayer(listOf(like("a"), like("c")))
-    private val onAccount = MutableStateGlowPlayer(AccountListRead(listOf(video("a"), video("b")), total = 4, hasMore = true))
+    private val liked = MutableStateFlow(listOf(like("a"), like("c")))
+    private val onAccount = MutableStateFlow(AccountListRead(listOf(video("a"), video("b")), total = 4, hasMore = true))
     private val account = mockk<AccountLibrary>(relaxed = true).also { every { it.read(AccountList.LIKED_MUSIC) } returns onAccount }
-    private val likes = mockk<LikedVideosRepository>(relaxed = true).also { every { it.getLikedMusicGlowPlayer() } returns liked }
+    private val likes = mockk<LikedVideosRepository>(relaxed = true).also { every { it.getLikedMusicFlow() } returns liked }
     private val viewModels = ViewModelStore()
 
     @Before
@@ -79,8 +79,8 @@ class MusicCollectionLikedSearchTest {
 
     private fun page(): MusicCollectionViewModel {
         val musicLibrary = mockk<io.github.clientelitle.glowplayer.data.music.PlaylistRepository>(relaxed = true)
-        every { musicLibrary.favorites } returns MutableStateGlowPlayer(emptyList())
-        val downloads = mockk<BackgroundDownloadQueuer>(relaxed = true).also { every { it.batches } returns MutableStateGlowPlayer(emptyMap()) }
+        every { musicLibrary.favorites } returns MutableStateFlow(emptyList())
+        val downloads = mockk<BackgroundDownloadQueuer>(relaxed = true).also { every { it.batches } returns MutableStateFlow(emptyMap()) }
         val collections = mockk<DownloadedCollections>(relaxed = true).also { every { it.observe(any()) } returns flowOf(null) }
         return MusicCollectionViewModel(
             context,

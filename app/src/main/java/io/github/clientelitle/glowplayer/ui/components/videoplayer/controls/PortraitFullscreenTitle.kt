@@ -54,7 +54,7 @@ internal fun PortraitFullscreenTitle(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
-            overflow = TextOverglowplayer.Clip,
+            overflow = TextOverflow.Clip,
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -67,7 +67,7 @@ internal fun PortraitFullscreenTitle(
                 color = PlayerScrimContentSecondary,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

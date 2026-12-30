@@ -17,7 +17,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -35,8 +35,8 @@ import io.github.clientelitle.glowplayer.utils.formatDuration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.drop
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 
 private const val NO_ANCHOR = -1
 private const val DRAG_PAUSE_MS = 5_000L
@@ -60,7 +60,7 @@ fun CommentsTimedFollowRow(
     follow: CommentsTimedFollow,
     modifier: Modifier = Modifier,
 ) {
-    GlowPlayerSwitchRow(
+    FlowSwitchRow(
         title = stringResource(R.string.comments_timed_follow),
         checked = follow.enabled,
         onCheckedChange = follow.onEnabledChange,
@@ -127,7 +127,7 @@ internal fun FollowTimedReveal(
         }
     }
     LaunchedEffect(listState, anchor, pause) {
-        snapshotGlowPlayer { anchor.value }.drop(1).collectLatest {
+        snapshotFlow { anchor.value }.drop(1).collectLatest {
             if (pause.isPaused) return@collectLatest
             try {
                 listState.animateScrollToItem(0)

@@ -1,11 +1,11 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
- * This recommendation algorithm (GlowPlayerNeuroEngine) is the intellectual property
- * of the GlowPlayer project. Any use of this code in other projects must
- * explicitly credit "GlowPlayer Android Client" and link back to the original repository.
+ * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
+ * of the Flow project. Any use of this code in other projects must
+ * explicitly credit "Flow Android Client" and link back to the original repository.
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -13,7 +13,7 @@ package io.github.clientelitle.glowplayer.data.recommendation
 /**
  * The word lists [NeuroTitleReader] reads English titles by, from `resources/neuro/title/rules.txt`:
  * one `[name]` block per list, one entry per line, maps as `key=value`. They live in a data file so
- * GlowPlayer Desktop can read the same ones. Read once per process.
+ * Flow Desktop can read the same ones. Read once per process.
  */
 internal class NeuroTitleRules private constructor(
     private val blocks: Map<String, List<String>>,

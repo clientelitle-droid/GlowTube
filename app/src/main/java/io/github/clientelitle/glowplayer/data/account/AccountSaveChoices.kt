@@ -3,23 +3,23 @@ package io.github.clientelitle.glowplayer.data.account
 import androidx.annotation.StringRes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The account's YouTube playlists for one video, or several, in a Save sheet, listed with GlowPlayer's own, and saving to them.
- * Empty without an account, so the sheet shows only GlowPlayer's playlists.
+ * The account's YouTube playlists for one video, or several, in a Save sheet, listed with Flow's own, and saving to them.
+ * Empty without an account, so the sheet shows only Flow's playlists.
  */
 class AccountSaveChoices(
     private val account: AccountPlaylists?,
     private val scope: CoroutineScope,
     private val music: Boolean = false,
 ) {
-    private val _choices = MutableStateGlowPlayer<List<AccountPlaylistChoice>>(emptyList())
-    val choices: StateGlowPlayer<List<AccountPlaylistChoice>> = _choices.asStateGlowPlayer()
+    private val _choices = MutableStateFlow<List<AccountPlaylistChoice>>(emptyList())
+    val choices: StateFlow<List<AccountPlaylistChoice>> = _choices.asStateFlow()
 
     private var loadedFor: String? = null
     private var loading: Job? = null
@@ -50,7 +50,7 @@ class AccountSaveChoices(
             }
     }
 
-    /** Whether new playlists are made on the account rather than in GlowPlayer. */
+    /** Whether new playlists are made on the account rather than in Flow. */
     val createsOnAccount: Boolean get() = account != null
 
     /** Makes a playlist on the account holding [videoIds], listed at once; false when there is no account or YouTube refused. */
@@ -102,7 +102,7 @@ class AccountSaveChoices(
     ) = _choices.update { choices -> choices.map { if (it.id == playlistId) it.copy(containsVideo = saved) else it } }
 
     companion object {
-        /** YouTube's id for the account's Watch later, which GlowPlayer shows as its own Watch later. */
+        /** YouTube's id for the account's Watch later, which Flow shows as its own Watch later. */
         const val WATCH_LATER_ID = "WL"
 
         /** YouTube's id for Episodes for Later, which takes podcast episodes only. */

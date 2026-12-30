@@ -29,8 +29,8 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -51,7 +51,7 @@ class LinkedProfilesTest {
     private val kids = "kids-profile"
     private val other = "other-link"
     private val registry =
-        MutableStateGlowPlayer(ProfileRegistryState(listOf(Profile(default), Profile(kids, "Kids")), defaultId = default, activeId = default))
+        MutableStateFlow(ProfileRegistryState(listOf(Profile(default), Profile(kids, "Kids")), defaultId = default, activeId = default))
     private val repository =
         mockk<ProfileRepository>(relaxed = true) {
             every { state } returns registry

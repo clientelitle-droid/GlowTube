@@ -58,39 +58,39 @@ class DownloadTagsTest {
 
     @Test
     fun `field codec round trips everything except lyrics`() {
-        val fields = GlowPlayerTagFields.encode(full)
+        val fields = FlowTagFields.encode(full)
         assertThat(fields).doesNotContainKey("lyrics")
-        assertThat(GlowPlayerTagFields.decode(fields)).isEqualTo(full.copy(lyrics = null))
+        assertThat(FlowTagFields.decode(fields)).isEqualTo(full.copy(lyrics = null))
     }
 
     @Test
     fun `a broken chapters field still decodes the rest of the tags`() {
-        val fields = GlowPlayerTagFields.encode(full) + ("chapters" to "{broken")
-        assertThat(GlowPlayerTagFields.decode(fields)).isEqualTo(full.copy(lyrics = null, chapters = emptyList()))
+        val fields = FlowTagFields.encode(full) + ("chapters" to "{broken")
+        assertThat(FlowTagFields.decode(fields)).isEqualTo(full.copy(lyrics = null, chapters = emptyList()))
     }
 
     @Test
     fun `field codec omits absent values and needs id kind and title`() {
         val minimal = DownloadTags(kind = DownloadKind.MUSIC, videoId = "id", title = "t")
-        val fields = GlowPlayerTagFields.encode(minimal)
+        val fields = FlowTagFields.encode(minimal)
         assertThat(fields.keys).containsExactly("schema", "kind", "videoId", "title")
-        assertThat(GlowPlayerTagFields.decode(fields - "videoId")).isNull()
-        assertThat(GlowPlayerTagFields.decode(fields - "title")).isNull()
-        assertThat(GlowPlayerTagFields.decode(fields + ("kind" to "PODCAST"))).isNull()
+        assertThat(FlowTagFields.decode(fields - "videoId")).isNull()
+        assertThat(FlowTagFields.decode(fields - "title")).isNull()
+        assertThat(FlowTagFields.decode(fields + ("kind" to "PODCAST"))).isNull()
     }
 
     @Test
     fun `mdta keys are namespaced`() {
-        assertThat(GlowPlayerTagFields.mdtaKey("videoId")).isEqualTo("io.github.clientelitle.glowplayer.videoId")
-        assertThat(GlowPlayerTagFields.fieldFromMdtaKey("io.github.clientelitle.glowplayer.videoId")).isEqualTo("videoId")
-        assertThat(GlowPlayerTagFields.fieldFromMdtaKey("com.android.capture.fps")).isNull()
+        assertThat(FlowTagFields.mdtaKey("videoId")).isEqualTo("io.github.clientelitle.glowplayer.videoId")
+        assertThat(FlowTagFields.fieldFromMdtaKey("io.github.clientelitle.glowplayer.videoId")).isEqualTo("videoId")
+        assertThat(FlowTagFields.fieldFromMdtaKey("com.android.capture.fps")).isNull()
     }
 
     @Test
     fun `truncate never splits a surrogate pair`() {
         val text = "ab🎵cd"
-        assertThat(GlowPlayerTagFields.truncate(text, 3)).isEqualTo("ab")
-        assertThat(GlowPlayerTagFields.truncate(text, 4)).isEqualTo("ab🎵")
-        assertThat(GlowPlayerTagFields.truncate(text, 100)).isEqualTo(text)
+        assertThat(FlowTagFields.truncate(text, 3)).isEqualTo("ab")
+        assertThat(FlowTagFields.truncate(text, 4)).isEqualTo("ab🎵")
+        assertThat(FlowTagFields.truncate(text, 100)).isEqualTo(text)
     }
 }

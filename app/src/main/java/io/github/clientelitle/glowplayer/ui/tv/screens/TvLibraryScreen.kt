@@ -21,7 +21,7 @@ import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.data.video.DownloadedVideo
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
 import io.github.clientelitle.glowplayer.ui.components.library.LibrarySection
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import io.github.clientelitle.glowplayer.ui.screens.library.LibraryViewModel
 import io.github.clientelitle.glowplayer.ui.screens.library.libraryShelves
@@ -65,7 +65,7 @@ fun TvLibraryScreen(
             val hidden = hiddenSections ?: return@LazyColumn
             if (isLibraryEmpty) {
                 item(key = "library-empty", contentType = "empty") {
-                    GlowPlayerEmptyState(
+                    FlowEmptyState(
                         title = stringResource(R.string.library_empty_title),
                         subtitle = stringResource(R.string.library_empty_body),
                         icon = Icons.Outlined.VideoLibrary,

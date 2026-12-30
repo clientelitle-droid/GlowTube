@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -109,7 +109,7 @@ class NeuroTasteHorizonsTest {
             )
         val discovery = NeuroDiscovery(NeuroTopicCatalog.TOPIC_CATEGORIES, NeuroTokenizer())
 
-        val queries = (0..2).flatMap { depth -> discovery.generateQueries(brain, depth = depth) { GlowPlayerPersona.INITIATE } }
+        val queries = (0..2).flatMap { depth -> discovery.generateQueries(brain, depth = depth) { FlowPersona.INITIATE } }
 
         assertThat(queries.map { it.query.lowercase() }).containsNoneOf("ops", "modern")
         assertThat(brain.interests.topics.keys).containsExactly("call of duty", "lofi")

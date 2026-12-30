@@ -88,7 +88,7 @@ class DownloadQueueWorker(
         }
 
     companion object {
-        const val UNIQUE_NAME = "glowplayer_download_queue"
+        const val UNIQUE_NAME = "flow_download_queue"
         const val TAG = "DownloadQueueWorker"
     }
 }

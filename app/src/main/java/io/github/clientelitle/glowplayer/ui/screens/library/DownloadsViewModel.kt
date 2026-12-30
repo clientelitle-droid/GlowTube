@@ -31,21 +31,21 @@ import io.github.clientelitle.glowplayer.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.mapNotNull
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -65,35 +65,35 @@ class DownloadsViewModel
         private val preferences: PlayerPreferences,
         @param:ApplicationScope private val applicationScope: CoroutineScope,
     ) : ViewModel() {
-        private val _uiState = MutableStateGlowPlayer(DownloadsUiState())
-        val uiState: StateGlowPlayer<DownloadsUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(DownloadsUiState())
+        val uiState: StateFlow<DownloadsUiState> = _uiState.asStateFlow()
 
         // Hidden from the lists while their deletion runs; each id drops out once the row is gone.
-        private val pendingDeleteIds = MutableStateGlowPlayer<Set<String>>(emptySet())
+        private val pendingDeleteIds = MutableStateFlow<Set<String>>(emptySet())
 
         // Off the lists but still on disk while the Undo snackbar shows, each id marked true for a song.
-        private val awaitingUndo = MutableStateGlowPlayer<Map<String, Boolean>>(emptyMap())
+        private val awaitingUndo = MutableStateFlow<Map<String, Boolean>>(emptyMap())
         private val hiddenIds = combine(pendingDeleteIds, awaitingUndo) { pending, undoable -> pending + undoable.keys }
-        private val _deleted = MutableSharedGlowPlayer<Int>(extraBufferCapacity = 1)
+        private val _deleted = MutableSharedFlow<Int>(extraBufferCapacity = 1)
 
         /** How many downloads a delete just took off the lists, for the screen to offer Undo. */
-        val deleted: SharedGlowPlayer<Int> = _deleted.asSharedGlowPlayer()
+        val deleted: SharedFlow<Int> = _deleted.asSharedFlow()
 
-        val showStorageCard: StateGlowPlayer<Boolean> =
+        val showStorageCard: StateFlow<Boolean> =
             preferences.downloadsStorageCard.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
-        val confirmDelete: StateGlowPlayer<Boolean> =
+        val confirmDelete: StateFlow<Boolean> =
             preferences.downloadsConfirmDelete.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
-        private val allVideos = MutableStateGlowPlayer<List<DownloadedVideo>>(emptyList())
-        private val allTracks = MutableStateGlowPlayer<List<DownloadedTrack>>(emptyList())
-        private val query = MutableStateGlowPlayer("")
-        private val sort = MutableStateGlowPlayer(DownloadSort.NEWEST)
+        private val allVideos = MutableStateFlow<List<DownloadedVideo>>(emptyList())
+        private val allTracks = MutableStateFlow<List<DownloadedTrack>>(emptyList())
+        private val query = MutableStateFlow("")
+        private val sort = MutableStateFlow(DownloadSort.NEWEST)
 
-        // Each pull to refresh reads the lists again, so a file deleted outside GlowPlayer drops out and
+        // Each pull to refresh reads the lists again, so a file deleted outside Flow drops out and
         // the free space is measured again, not only when the database changes.
-        private val refreshTick = MutableStateGlowPlayer(0)
+        private val refreshTick = MutableStateFlow(0)
 
         // Bumped on return to the screen, since a folder grant can change outside the app.
-        private val accessTick = MutableStateGlowPlayer(0)
+        private val accessTick = MutableStateFlow(0)
 
         init {
             observeDownloads()
@@ -282,13 +282,13 @@ class DownloadsViewModel
             viewModelScope.launch { collections.remove(id, deleteFiles) }
         }
 
-        /** The system's delete prompt for files an earlier install owns, which GlowPlayer can't remove itself. */
-        val deleteConsent: GlowPlayer<IntentSender> =
+        /** The system's delete prompt for files an earlier install owns, which Flow can't remove itself. */
+        val deleteConsent: Flow<IntentSender> =
             videoDownloadManager.undeletable.mapNotNull { context.deleteRequestFor(it) }.flowOn(Dispatchers.IO)
 
         /** How many earlier downloads a scan brought back; sent when there were some, or when the viewer asked. */
-        private val _recovered = MutableSharedGlowPlayer<Int>(extraBufferCapacity = 1)
-        val recovered: SharedGlowPlayer<Int> = _recovered.asSharedGlowPlayer()
+        private val _recovered = MutableSharedFlow<Int>(extraBufferCapacity = 1)
+        val recovered: SharedFlow<Int> = _recovered.asSharedFlow()
 
         fun rescan() = scan(reportNone = false)
 
@@ -301,8 +301,8 @@ class DownloadsViewModel
             if (recoveryScanner.needsScan()) scan(reportNone = false)
         }
 
-        /** A picked download folder GlowPlayer can no longer open, to be picked again; null when there is none. */
-        val lostFolder: StateGlowPlayer<String?> =
+        /** A picked download folder Flow can no longer open, to be picked again; null when there is none. */
+        val lostFolder: StateFlow<String?> =
             combine(
                 preferences.downloadLocation,
                 preferences.musicDownloadLocation,

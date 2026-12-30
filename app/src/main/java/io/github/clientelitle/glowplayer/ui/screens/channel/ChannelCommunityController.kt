@@ -5,10 +5,10 @@ import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.innertube.pages.renderer.CommunityPost
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal data class ChannelCommunityUiState(
@@ -30,8 +30,8 @@ internal class ChannelCommunityController(
         val postsParams: String?,
     )
 
-    private val _state = MutableStateGlowPlayer(ChannelCommunityUiState())
-    val state: StateGlowPlayer<ChannelCommunityUiState> = _state.asStateGlowPlayer()
+    private val _state = MutableStateFlow(ChannelCommunityUiState())
+    val state: StateFlow<ChannelCommunityUiState> = _state.asStateFlow()
 
     private var channel: ChannelContext? = null
 

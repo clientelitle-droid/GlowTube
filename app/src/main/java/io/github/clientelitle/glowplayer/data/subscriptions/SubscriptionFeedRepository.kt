@@ -17,10 +17,10 @@ import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionFeedMerg
 import io.github.clientelitle.glowplayer.di.ProfileDb
 import io.github.clientelitle.glowplayer.notification.SubscriptionInbox
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -71,7 +71,7 @@ class SubscriptionFeedRepository
          * The stored feed. With a group's [scope], that group's rows are read on their own as well,
          * so its older uploads are not cut off by the newest rows of every other channel.
          */
-        fun observeFeed(scope: Set<String>? = null): GlowPlayer<List<Video>> {
+        fun observeFeed(scope: Set<String>? = null): Flow<List<Video>> {
             val all = cacheDao.getSubscriptionFeed()
             val rows =
                 if (scope.isNullOrEmpty() || scope.size > SCOPED_READ_MAX_CHANNELS) {
@@ -132,7 +132,7 @@ class SubscriptionFeedRepository
          * Emits nothing when the plan is empty. When another refresh is already running, follows that
          * one's progress, then fetches the channels it did not cover.
          */
-        fun refresh(plan: SubscriptionRefreshPlan): GlowPlayer<SubscriptionFeedRefreshProgress> =
+        fun refresh(plan: SubscriptionRefreshPlan): Flow<SubscriptionFeedRefreshProgress> =
             flow {
                 val done =
                     refreshes.run(plan, emit = { emit(it) }) { left, publish ->

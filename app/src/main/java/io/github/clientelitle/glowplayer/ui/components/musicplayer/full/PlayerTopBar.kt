@@ -27,8 +27,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.screens.music.MusicCastViewModel
 import io.github.clientelitle.glowplayer.ui.screens.playon.LocalPlayOn
 import io.github.clientelitle.glowplayer.ui.screens.playon.PlayOnButton
@@ -90,7 +90,7 @@ fun PlayerTopBar(
                         style = MaterialTheme.typography.bodyMedium,
                         color = contentColor.copy(alpha = 0.7f),
                         maxLines = 1,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -139,11 +139,11 @@ internal fun PlayerModeSwitch(
         }
         return
     }
-    GlowPlayerConnectedToggleGroup(
+    FlowConnectedToggleGroup(
         options =
             listOf(
-                GlowPlayerToggleOption(false, stringResource(R.string.music_player_mode_song)),
-                GlowPlayerToggleOption(true, stringResource(R.string.music_player_mode_video)),
+                FlowToggleOption(false, stringResource(R.string.music_player_mode_song)),
+                FlowToggleOption(true, stringResource(R.string.music_player_mode_video)),
             ),
         selected = showsVideo,
         onSelected = onSelect,

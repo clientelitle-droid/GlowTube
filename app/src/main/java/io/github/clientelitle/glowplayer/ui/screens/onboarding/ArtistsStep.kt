@@ -23,10 +23,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.recommendation.music.FavouriteArtist
 import io.github.clientelitle.glowplayer.data.recommendation.music.FavouriteArtistPicker
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaArtistToggleRow
 import io.github.clientelitle.glowplayer.ui.components.shared.dismissKeyboardOnPress
 import io.github.clientelitle.glowplayer.ui.components.shared.flowSegmentShape
@@ -51,7 +51,7 @@ internal fun ArtistsStep(
     ) {
         header()
         item(key = "search") {
-            GlowPlayerSearchField(
+            FlowSearchField(
                 query = query,
                 onQueryChange = picker::onQueryChange,
                 placeholder = stringResource(R.string.onboarding_artists_search_placeholder),
@@ -65,7 +65,7 @@ internal fun ArtistsStep(
         val candidates = state.candidates
         if (candidates == null) {
             item(key = "loading") {
-                Box(Modifier.fillMaxWidth().padding(top = SectionTopPadding), contentAlignment = Alignment.Center) { GlowPlayerSpinner() }
+                Box(Modifier.fillMaxWidth().padding(top = SectionTopPadding), contentAlignment = Alignment.Center) { FlowSpinner() }
             }
         } else {
             artistSection(
@@ -88,7 +88,7 @@ private fun LazyListScope.artistSection(
 ) {
     if (artists.isEmpty()) return
     item(key = "$key-header") {
-        GlowPlayerSectionHeader(stringResource(header), modifier = Modifier.padding(top = SectionTopPadding))
+        FlowSectionHeader(stringResource(header), modifier = Modifier.padding(top = SectionTopPadding))
     }
     itemsIndexed(artists, key = { _, artist -> "$key:${artist.id}" }) { index, artist ->
         MediaArtistToggleRow(
@@ -97,7 +97,7 @@ private fun LazyListScope.artistSection(
             picked = artist.id in pickedIds,
             shape = flowSegmentShape(index, artists.size),
             onToggle = { onToggle(artist, it) },
-            modifier = Modifier.animateItem().padding(bottom = GlowPlayerSegmentedGap),
+            modifier = Modifier.animateItem().padding(bottom = FlowSegmentedGap),
         )
     }
 }

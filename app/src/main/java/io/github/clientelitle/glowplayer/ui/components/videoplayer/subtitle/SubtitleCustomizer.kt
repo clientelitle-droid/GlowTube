@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,11 +33,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.text.Cue
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerColorPickerDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowColorPickerDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitch
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.theme.SubtitleBackgroundSwatches
 import io.github.clientelitle.glowplayer.ui.theme.SubtitleEdgeSwatches
 import io.github.clientelitle.glowplayer.ui.theme.SubtitleTextSwatches
@@ -109,11 +109,11 @@ fun SubtitleCustomizer(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val fullscreenPosition =
                 if (editingVertical) currentStyle.verticalFullscreenBottomPadding else currentStyle.fullscreenBottomPadding
-            GlowPlayerConnectedToggleGroup(
+            FlowConnectedToggleGroup(
                 options =
                     listOf(
-                        GlowPlayerToggleOption(value = false, label = stringResource(R.string.subtitle_fullscreen_landscape)),
-                        GlowPlayerToggleOption(value = true, label = stringResource(R.string.subtitle_fullscreen_vertical)),
+                        FlowToggleOption(value = false, label = stringResource(R.string.subtitle_fullscreen_landscape)),
+                        FlowToggleOption(value = true, label = stringResource(R.string.subtitle_fullscreen_vertical)),
                     ),
                 selected = editingVertical,
                 onSelected = { editingVertical = it },
@@ -196,9 +196,9 @@ fun SubtitleCustomizer(
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.subtitle_edge_style), style = MaterialTheme.typography.labelLarge)
-            GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SubtitleEdgeType.entries.forEach { type ->
-                    GlowPlayerFilterChip(
+                    FlowFilterChip(
                         label = stringResource(type.labelRes),
                         selected = currentStyle.edgeType == type,
                         onClick = { onStyleChange(currentStyle.copy(edgeType = type)) },
@@ -222,7 +222,7 @@ fun SubtitleCustomizer(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.subtitle_bold_text), style = MaterialTheme.typography.labelLarge)
-            GlowPlayerSwitch(
+            FlowSwitch(
                 checked = currentStyle.isBold,
                 onCheckedChange = { onStyleChange(currentStyle.copy(isBold = it)) },
             )
@@ -263,7 +263,7 @@ private fun CustomColorDialog(
             ColorTarget.EDGE -> R.string.subtitle_edge_color to style.edgeColor
             ColorTarget.BORDER -> R.string.subtitle_border_color to style.borderColor
         }
-    GlowPlayerColorPickerDialog(
+    FlowColorPickerDialog(
         title = stringResource(titleRes),
         initialArgb = current.copy(alpha = 1f).toArgb().toLong() and ARGB_MASK,
         allowAlpha = false,

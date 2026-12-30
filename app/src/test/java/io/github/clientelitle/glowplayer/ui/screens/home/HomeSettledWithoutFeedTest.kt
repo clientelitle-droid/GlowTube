@@ -19,7 +19,7 @@ class HomeSettledWithoutFeedTest {
 
     @Test
     fun `a feed on screen stays, without an error, and can still load more`() {
-        val shown = HomeUiState(videos = listOf(video), isGlowPlayerFeed = true, isLoading = true, isRefreshing = true)
+        val shown = HomeUiState(videos = listOf(video), isFlowFeed = true, isLoading = true, isRefreshing = true)
 
         assertThat(shown.settledWithoutFeed("failed")).isEqualTo(shown.copy(isLoading = false, isRefreshing = false))
     }

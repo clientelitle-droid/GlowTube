@@ -8,15 +8,15 @@ import io.github.clientelitle.glowplayer.data.repository.SponsorBlockRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** A skip that happened. [firstInVideo] is false when this segment was already skipped in this video. */
@@ -41,20 +41,20 @@ class SponsorBlockHandler(
 
     private val sponsorBlockRepository = SponsorBlockRepository()
 
-    private val _sponsorSegments = MutableStateGlowPlayer<List<SponsorBlockSegment>>(emptyList())
-    val sponsorSegments: StateGlowPlayer<List<SponsorBlockSegment>> = _sponsorSegments.asStateGlowPlayer()
+    private val _sponsorSegments = MutableStateFlow<List<SponsorBlockSegment>>(emptyList())
+    val sponsorSegments: StateFlow<List<SponsorBlockSegment>> = _sponsorSegments.asStateFlow()
 
     /** Emitted when a segment should be skipped (seeked past). */
-    private val _skipEvent = MutableSharedGlowPlayer<SponsorBlockSkip>(extraBufferCapacity = 1)
-    val skipEvent: SharedGlowPlayer<SponsorBlockSkip> = _skipEvent.asSharedGlowPlayer()
+    private val _skipEvent = MutableSharedFlow<SponsorBlockSkip>(extraBufferCapacity = 1)
+    val skipEvent: SharedFlow<SponsorBlockSkip> = _skipEvent.asSharedFlow()
 
     /** Emitted when entering a MUTE segment (true) or leaving one (false). */
-    private val _muteEvent = MutableSharedGlowPlayer<Boolean>(extraBufferCapacity = 1)
-    val muteEvent: SharedGlowPlayer<Boolean> = _muteEvent.asSharedGlowPlayer()
+    private val _muteEvent = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
+    val muteEvent: SharedFlow<Boolean> = _muteEvent.asSharedFlow()
 
     /** Emitted when a SHOW_TOAST segment is encountered. */
-    private val _toastEvent = MutableSharedGlowPlayer<SponsorBlockSegment>(extraBufferCapacity = 1)
-    val toastEvent: SharedGlowPlayer<SponsorBlockSegment> = _toastEvent.asSharedGlowPlayer()
+    private val _toastEvent = MutableSharedFlow<SponsorBlockSegment>(extraBufferCapacity = 1)
+    val toastEvent: SharedFlow<SponsorBlockSegment> = _toastEvent.asSharedFlow()
 
     private var loadJob: Job? = null
 
@@ -74,13 +74,13 @@ class SponsorBlockHandler(
      * again keeps the choice, and any other video starts as [startsOff] says. */
     private var choiceVideoId: String? = null
     private var choiceOff = false
-    private val _disabledForCurrentVideo = MutableStateGlowPlayer(false)
-    val disabledForCurrentVideo: StateGlowPlayer<Boolean> = _disabledForCurrentVideo.asStateGlowPlayer()
+    private val _disabledForCurrentVideo = MutableStateFlow(false)
+    val disabledForCurrentVideo: StateFlow<Boolean> = _disabledForCurrentVideo.asStateFlow()
 
     var isEnabled: Boolean = false
         private set
 
-    private val _categoryActions = MutableStateGlowPlayer<Map<String, SponsorBlockAction>>(emptyMap())
+    private val _categoryActions = MutableStateFlow<Map<String, SponsorBlockAction>>(emptyMap())
 
     /** Category id to action; a category missing here takes [SponsorBlockCategories.defaultAction]. */
     var categoryActions: Map<String, SponsorBlockAction>
@@ -90,17 +90,17 @@ class SponsorBlockHandler(
         }
 
     /** The segments the seek bar and the skip button show: every category but the disabled ones. */
-    val visibleSegments: StateGlowPlayer<List<SponsorBlockSegment>> =
+    val visibleSegments: StateFlow<List<SponsorBlockSegment>> =
         combine(_sponsorSegments, _categoryActions, SponsorBlockActionPolicy::visibleSegments)
             .stateIn(scope, SharingStarted.WhileSubscribed(VISIBLE_SEGMENTS_STOP_MS), emptyList())
 
-    private val _skippedOnce = MutableStateGlowPlayer<Set<String>>(emptySet())
+    private val _skippedOnce = MutableStateFlow<Set<String>>(emptySet())
 
     /** Kept by id like [choiceVideoId], so preparing the same video again does not skip a second time. */
     private var skippedOnceVideoId: String? = null
 
     /** Segments of the current video a "skip once" category has already skipped. */
-    val skippedOnce: StateGlowPlayer<Set<String>> = _skippedOnce.asStateGlowPlayer()
+    val skippedOnce: StateFlow<Set<String>> = _skippedOnce.asStateFlow()
 
     private val skippedInVideo = mutableSetOf<String>()
 

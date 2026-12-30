@@ -47,9 +47,9 @@ import io.github.clientelitle.glowplayer.data.local.PlaylistRepository
 import io.github.clientelitle.glowplayer.data.model.PlaylistInfo
 import io.github.clientelitle.glowplayer.data.playlist.PlaylistImport
 import io.github.clientelitle.glowplayer.data.playlist.PlaylistListOrder
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
 import io.github.clientelitle.glowplayer.ui.components.layout.floatAboveBottomChrome
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.library.PlaylistCreationFabMenu
 import io.github.clientelitle.glowplayer.ui.components.library.PlaylistCreationTarget
 import io.github.clientelitle.glowplayer.ui.components.library.PlaylistLibraryFilterRow
@@ -208,7 +208,7 @@ fun PlaylistsScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title =
                     if (selection.active) {
                         pluralStringResource(R.plurals.selected_count_template, selectedPlaylists.size, selectedPlaylists.size)
@@ -353,7 +353,7 @@ fun PlaylistsScreen(
                     modifier =
                         Modifier
                             .align(Alignment.BottomEnd)
-                            .floatAboveBottomChrome(LocalGlowPlayerBottomInsets.current)
+                            .floatAboveBottomChrome(LocalFlowBottomInsets.current)
                             .padding(FabMenuPadding),
                 )
             }

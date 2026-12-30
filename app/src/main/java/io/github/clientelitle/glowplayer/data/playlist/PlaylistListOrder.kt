@@ -1,8 +1,8 @@
 package io.github.clientelitle.glowplayer.data.playlist
 
 import io.github.clientelitle.glowplayer.data.model.PlaylistInfo
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import java.text.Collator
 
 /** How a list of playlists is ordered; [CUSTOM] follows the order the viewer dragged them into. */
@@ -41,5 +41,5 @@ fun List<PlaylistInfo>.sortedFor(order: PlaylistListOrder): List<PlaylistInfo> =
     }
 
 /** These playlists in the order the Library shows them, following it when it changes. */
-fun GlowPlayer<List<PlaylistInfo>>.inListOrder(order: GlowPlayer<PlaylistListOrder>): GlowPlayer<List<PlaylistInfo>> =
+fun Flow<List<PlaylistInfo>>.inListOrder(order: Flow<PlaylistListOrder>): Flow<List<PlaylistInfo>> =
     combine(this, order) { playlists, current -> playlists.sortedFor(current) }

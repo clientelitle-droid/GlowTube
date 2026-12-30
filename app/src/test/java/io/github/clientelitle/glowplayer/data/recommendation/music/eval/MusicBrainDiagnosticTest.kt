@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  * Test-source-set only — never shipped in the APK.
  */
 
@@ -21,14 +21,14 @@ import java.io.File
  * Offline diagnostic over a REAL exported music brain. Pull it from a debug
  * device with:
  *
- *   adb shell run-as io.github.clientelitle.glowplayer.debug cat files/datastore/glowplayer_music_brain_v1.json > diagnostics/music-brain.json
+ *   adb shell run-as io.github.clientelitle.glowplayer.debug cat files/datastore/flow_music_brain_v1.json > diagnostics/music-brain.json
  *
- * then run this test (or pass -Dglowplayer.musicBrainPath=...). Skips when no file
+ * then run this test (or pass -Dflow.musicBrainPath=...). Skips when no file
  * exists so CI stays green. Reports go to build/reports/music-brain-diagnostic/.
  */
 class MusicBrainDiagnosticTest {
     private fun locateBrainFile(): File? {
-        System.getProperty("glowplayer.musicBrainPath")?.let { p ->
+        System.getProperty("flow.musicBrainPath")?.let { p ->
             File(p).takeIf { it.isFile }?.let { return it }
         }
         // Unit tests run with the app module as the working directory.

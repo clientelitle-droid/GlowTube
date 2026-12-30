@@ -21,7 +21,7 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.option
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberDateLabels
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DateTimeIndex
 import io.github.clientelitle.glowplayer.utils.DateContext
@@ -37,7 +37,7 @@ private const val SAMPLE_AGE_DAYS = 215L
 private val PreviewPadding = 16.dp
 private val PreviewSpacing = 4.dp
 
-/** How upload dates read across GlowPlayer, with a live preview of each place they appear. */
+/** How upload dates read across Flow, with a live preview of each place they appear. */
 @Composable
 internal fun DateTimeScreen(
     onBack: (() -> Unit)?,
@@ -84,10 +84,10 @@ internal fun DateTimeScreen(
         }
     val overrideOptions =
         listOf(
-            GlowPlayerToggleOption(DateContextMode.DEFAULT, stringResource(R.string.datetime_override_default)),
-            GlowPlayerToggleOption(DateContextMode.RELATIVE, stringResource(R.string.datetime_override_relative)),
-            GlowPlayerToggleOption(DateContextMode.EXACT, stringResource(R.string.datetime_override_exact)),
-            GlowPlayerToggleOption(DateContextMode.BOTH, stringResource(R.string.datetime_override_both)),
+            FlowToggleOption(DateContextMode.DEFAULT, stringResource(R.string.datetime_override_default)),
+            FlowToggleOption(DateContextMode.RELATIVE, stringResource(R.string.datetime_override_relative)),
+            FlowToggleOption(DateContextMode.EXACT, stringResource(R.string.datetime_override_exact)),
+            FlowToggleOption(DateContextMode.BOTH, stringResource(R.string.datetime_override_both)),
         )
 
     SettingsPage(

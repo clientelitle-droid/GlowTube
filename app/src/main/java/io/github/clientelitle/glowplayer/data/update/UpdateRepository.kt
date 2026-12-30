@@ -4,10 +4,10 @@ import android.os.Build
 import io.github.clientelitle.glowplayer.BuildConfig
 import io.github.clientelitle.glowplayer.data.local.LocalDataManager
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -19,8 +19,8 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private const val STABLE_RELEASE_API = "https://api.github.com/repos/clientelitle-droid/GlowTube/releases/latest"
-private const val NIGHTLY_RELEASE_API = "https://api.github.com/repos/clientelitle-droid/GlowTube/releases/tags/nightly"
+private const val STABLE_RELEASE_API = "https://api.github.com/repos/clientelitle-droid/Flow/releases/latest"
+private const val NIGHTLY_RELEASE_API = "https://api.github.com/repos/clientelitle-droid/Flow/releases/tags/nightly"
 private const val NIGHTLY_CHANNEL = "nightly"
 private const val GITHUB_JSON = "application/vnd.github+json"
 
@@ -88,11 +88,11 @@ class UpdateRepository
     ) {
         private val mutex = Mutex()
         private val isNightly = BuildConfig.UPDATE_CHANNEL == NIGHTLY_CHANNEL
-        private val _latest = MutableStateGlowPlayer<AppRelease?>(null)
+        private val _latest = MutableStateFlow<AppRelease?>(null)
         private var fetchedThisProcess = false
 
         /** The newest release found this process, or null when none is known or this build is current. */
-        val latest: StateGlowPlayer<AppRelease?> = _latest.asStateGlowPlayer()
+        val latest: StateFlow<AppRelease?> = _latest.asStateFlow()
 
         /** Asks GitHub now. Throws when the request fails, so a check the user started can say so. */
         suspend fun fetch(): AppRelease? = mutex.withLock { fetchLocked() }

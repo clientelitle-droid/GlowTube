@@ -10,8 +10,8 @@ import io.github.clientelitle.glowplayer.data.subscriptions.withPlayerMetadata
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel.Factory.CONFLATED
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.Channel as RenderRequests
 
@@ -22,7 +22,7 @@ import kotlinx.coroutines.channels.Channel as RenderRequests
  */
 internal class SubscriptionFeedPresenter(
     scope: CoroutineScope,
-    private val uiState: MutableStateGlowPlayer<SubscriptionsUiState>,
+    private val uiState: MutableStateFlow<SubscriptionsUiState>,
     private val exclusions: suspend () -> FeedExclusions,
 ) {
     @Volatile var latestFeedVideos: List<Video> = emptyList()

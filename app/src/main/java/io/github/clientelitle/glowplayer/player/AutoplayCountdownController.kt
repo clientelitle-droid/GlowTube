@@ -4,9 +4,9 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class AutoplayCountdownController(
@@ -17,8 +17,8 @@ class AutoplayCountdownController(
     private var job: Job? = null
     private var held = false
 
-    private val _state = MutableStateGlowPlayer(AutoplayCountdownState())
-    val state: StateGlowPlayer<AutoplayCountdownState> = _state.asStateGlowPlayer()
+    private val _state = MutableStateFlow(AutoplayCountdownState())
+    val state: StateFlow<AutoplayCountdownState> = _state.asStateFlow()
 
     val isActive: Boolean
         get() = _state.value.isActive

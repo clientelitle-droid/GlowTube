@@ -1,7 +1,7 @@
 package io.github.clientelitle.glowplayer.data.account
 
 import io.github.clientelitle.glowplayer.player.stream.InnerTubeVideoStreamExtractor.VideoExtractionResult
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 /** Better streams of a song that the signed-in account pays for. Every other build binds none. */
 interface AccountAudio {
@@ -18,7 +18,7 @@ interface AccountAudio {
     ): AccountAnswer
 
     /** On while songs cached before the account's streams were known should be fetched again. */
-    val wantsFreshSongs: GlowPlayer<Boolean>
+    val wantsFreshSongs: Flow<Boolean>
 
     suspend fun onSongsRefreshed()
 }

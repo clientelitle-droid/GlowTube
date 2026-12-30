@@ -7,9 +7,9 @@ import io.github.clientelitle.glowplayer.data.local.AppFontSelection
 import io.github.clientelitle.glowplayer.data.local.FontImportResult
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
 import io.github.clientelitle.glowplayer.ui.theme.AppFont
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
 @HiltViewModel
@@ -20,10 +20,10 @@ class FontViewModel
     ) : SettingsViewModel() {
         val selection = preferences.selection.asState(AppFontSelection())
 
-        private val _importResult = MutableStateGlowPlayer<FontImportResult?>(null)
+        private val _importResult = MutableStateFlow<FontImportResult?>(null)
 
         /** What the last file pick did, until the page has said so. */
-        val importResult: StateGlowPlayer<FontImportResult?> = _importResult.asStateGlowPlayer()
+        val importResult: StateFlow<FontImportResult?> = _importResult.asStateFlow()
 
         fun select(font: AppFont) = write { preferences.setFont(font) }
 

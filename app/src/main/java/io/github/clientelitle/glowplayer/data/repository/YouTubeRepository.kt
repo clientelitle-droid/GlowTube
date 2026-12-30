@@ -43,7 +43,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -462,7 +462,7 @@ class YouTubeRepository
             val info = getChannelInfo(channelId) ?: return
             val tags = info.keywords
             if (tags.isEmpty() && info.description.isNullOrBlank()) return
-            io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+            io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
                 .onChannelTagsLearned(context, channelId, tags, info.description)
         }
 

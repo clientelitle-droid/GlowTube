@@ -18,7 +18,7 @@ internal fun JsonObject.heartToolbarAction(unheart: Boolean): String? =
         }?.value
         ?.performCommentAction()
 
-/** The menu YouTube attaches to a comment, keeping only entries GlowPlayer can carry out with one comment action. */
+/** The menu YouTube attaches to a comment, keeping only entries Flow can carry out with one comment action. */
 internal fun JsonElement?.commentMenuActions(): List<CommentMenuAction> {
     val items =
         this

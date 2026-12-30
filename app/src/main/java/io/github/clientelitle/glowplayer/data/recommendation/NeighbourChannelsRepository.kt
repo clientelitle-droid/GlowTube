@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -49,8 +49,8 @@ class NeighbourChannelsRepository
             now: Long = System.currentTimeMillis(),
         ): List<NeighbourChannel> {
             val dropped = store.entries().filterValues { it.dropped }.keys
-            val names = GlowPlayerNeuroEngine.coWatchChannelNames() + subscribed
-            return GlowPlayerNeuroEngine
+            val names = FlowNeuroEngine.coWatchChannelNames() + subscribed
+            return FlowNeuroEngine
                 .neighbourChannels(subscribed.keys)
                 .filter { it.channelId !in dropped }
                 .map { neighbour ->

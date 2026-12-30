@@ -8,17 +8,17 @@ class WatchProgressPlanTest {
     private val firstRead = WatchProgressRecord(scanAtMs = 1_000L, marks = mapOf("v" to WatchMark(60, 1_000L, 0L)))
 
     @Test
-    fun `a video GlowPlayer never played goes on from the account's place`() {
+    fun `a video Flow never played goes on from the account's place`() {
         assertThat(WatchMark(60, 1_000L, 0L).resumeOver(ownPositionMs = 0L, ownAtMs = null)).isEqualTo(60_000L)
     }
 
     @Test
-    fun `a place already there at the first read never replaces GlowPlayer's own`() {
+    fun `a place already there at the first read never replaces Flow's own`() {
         assertThat(WatchMark(600, 1_000L, 0L).resumeOver(ownPositionMs = 10_000L, ownAtMs = 2_000L)).isNull()
     }
 
     @Test
-    fun `a watch made elsewhere after GlowPlayer's wins, even one further back`() {
+    fun `a watch made elsewhere after Flow's wins, even one further back`() {
         val mark = firstRead.after(mapOf("v" to WatchedTo.Seconds(30)), nowMs = 9_000L).marks.getValue("v")
 
         assertThat(mark).isEqualTo(WatchMark(30, seenAtMs = 9_000L, notBeforeMs = 1_000L))
@@ -26,7 +26,7 @@ class WatchProgressPlanTest {
     }
 
     @Test
-    fun `started in GlowPlayer and watched on elsewhere before the next read goes on from the later place`() {
+    fun `started in Flow and watched on elsewhere before the next read goes on from the later place`() {
         val mark = WatchMark(900, seenAtMs = 9_000L, notBeforeMs = 1_000L)
 
         assertThat(mark.resumeOver(ownPositionMs = 600_000L, ownAtMs = 5_000L)).isEqualTo(900_000L)
@@ -34,12 +34,12 @@ class WatchProgressPlanTest {
     }
 
     @Test
-    fun `the place GlowPlayer itself reported, a little behind, leaves GlowPlayer's own`() {
+    fun `the place Flow itself reported, a little behind, leaves Flow's own`() {
         assertThat(WatchMark(590, 9_000L, 1_000L).resumeOver(ownPositionMs = 600_000L, ownAtMs = 5_000L)).isNull()
     }
 
     @Test
-    fun `a place seen before GlowPlayer went back in the video leaves GlowPlayer's own`() {
+    fun `a place seen before Flow went back in the video leaves Flow's own`() {
         assertThat(WatchMark(900, 9_000L, 1_000L).resumeOver(ownPositionMs = 100_000L, ownAtMs = 20_000L)).isNull()
     }
 

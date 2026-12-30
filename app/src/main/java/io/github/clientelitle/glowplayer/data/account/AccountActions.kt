@@ -22,7 +22,7 @@ enum class VideoRating {
  * bulk. Every other build binds none.
  */
 interface AccountActions {
-    /** [music] is a song rated in GlowPlayer's music player, which goes to the account's YouTube Music. */
+    /** [music] is a song rated in Flow's music player, which goes to the account's YouTube Music. */
     fun onVideoRated(
         videoId: String,
         rating: VideoRating,
@@ -30,8 +30,8 @@ interface AccountActions {
     )
 
     /**
-     * [music] is an artist followed from GlowPlayer's music pages, which goes to the account's YouTube Music. [flowChannelId] is
-     * the channel GlowPlayer keeps the follow under, when the artist page names another one ([channelId]) to subscribe to.
+     * [music] is an artist followed from Flow's music pages, which goes to the account's YouTube Music. [flowChannelId] is
+     * the channel Flow keeps the follow under, when the artist page names another one ([channelId]) to subscribe to.
      */
     fun onSubscriptionChanged(
         channelId: String,

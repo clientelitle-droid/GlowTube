@@ -12,9 +12,9 @@ import io.github.clientelitle.glowplayer.data.music.podcast.MusicPodcastLibrary
 import io.github.clientelitle.glowplayer.ui.components.music.sheet.MusicCollectionActionItem
 import io.github.clientelitle.glowplayer.ui.screens.music.collection.withEveryPage
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -35,8 +35,8 @@ class MusicCollectionActionsViewModel
         private val playlistRepository: PlaylistRepository,
         private val podcasts: MusicPodcastLibrary,
     ) : ViewModel() {
-        private val _isSaved = MutableStateGlowPlayer(false)
-        val isSaved: StateGlowPlayer<Boolean> = _isSaved.asStateGlowPlayer()
+        private val _isSaved = MutableStateFlow(false)
+        val isSaved: StateFlow<Boolean> = _isSaved.asStateFlow()
 
         fun loadSaved(collectionId: String) {
             _isSaved.value = false

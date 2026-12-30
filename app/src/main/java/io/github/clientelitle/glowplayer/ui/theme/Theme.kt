@@ -23,7 +23,7 @@ import androidx.compose.ui.text.font.FontFamily
  * or [SYSTEM] to follow the device's light and dark setting.
  *
  * Stored by name, so a name is never reused or renamed; retired palettes are mapped in [fromStored].
- * [LIGHT] and [OLED] are older spellings of GlowPlayer Default's light and AMOLED styles.
+ * [LIGHT] and [OLED] are older spellings of Flow Default's light and AMOLED styles.
  */
 enum class ThemeMode {
     SYSTEM,
@@ -61,7 +61,7 @@ enum class ThemeMode {
 
     companion object {
         /**
-         * Palettes retired when the catalogue moved to GlowPlayer Desktop's, and the palette and style each
+         * Palettes retired when the catalogue moved to Flow Desktop's, and the palette and style each
          * one lands on. Stored preferences and old backups still carry these names.
          */
         private val retired: Map<String, Pair<ThemeMode, ThemeVariant>> =
@@ -156,18 +156,18 @@ val LocalExtendedColors =
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun GlowPlayerTheme(
+fun FlowTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     themeVariant: ThemeVariant = ThemeVariant.DARK,
     customTheme: CustomTheme? = null,
     systemLightThemeMode: ThemeMode = ThemeMode.DARK,
     systemDarkThemeMode: ThemeMode = ThemeMode.DARK,
     systemDarkThemeVariant: ThemeVariant = ThemeVariant.DARK,
-    fontFamily: FontFamily = GlowPlayerFontFamily,
+    fontFamily: FontFamily = FlowFontFamily,
     content: @Composable () -> Unit,
 ) {
     val colorScheme =
-        resolveGlowPlayerColorScheme(
+        resolveFlowColorScheme(
             context = LocalContext.current,
             isSystemDark = isSystemInDarkTheme(),
             themeMode = themeMode,
@@ -201,10 +201,10 @@ fun GlowPlayerTheme(
 
 /**
  * Non-composable resolution of the app's active color scheme. Single source of truth
- * shared by [GlowPlayerTheme] and the home-screen widgets, so widgets always render in the
+ * shared by [FlowTheme] and the home-screen widgets, so widgets always render in the
  * exact palette the user selected in-app (including custom and Material You themes).
  */
-fun resolveGlowPlayerColorScheme(
+fun resolveFlowColorScheme(
     context: Context,
     isSystemDark: Boolean,
     themeMode: ThemeMode,
@@ -215,7 +215,7 @@ fun resolveGlowPlayerColorScheme(
     systemDarkThemeVariant: ThemeVariant,
 ): ColorScheme {
     val (effectiveThemeMode, effectiveVariant) =
-        resolveGlowPlayerThemeSlot(isSystemDark, themeMode, themeVariant, systemLightThemeMode, systemDarkThemeMode, systemDarkThemeVariant)
+        resolveFlowThemeSlot(isSystemDark, themeMode, themeVariant, systemLightThemeMode, systemDarkThemeMode, systemDarkThemeVariant)
     return when {
         effectiveThemeMode == ThemeMode.MATERIAL_YOU && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             when (effectiveVariant) {
@@ -230,26 +230,26 @@ fun resolveGlowPlayerColorScheme(
         }
 
         else -> {
-            GlowPlayerPalettes.forMode(effectiveThemeMode).colorsFor(effectiveVariant).toColorScheme(effectiveVariant)
+            FlowPalettes.forMode(effectiveThemeMode).colorsFor(effectiveVariant).toColorScheme(effectiveVariant)
         }
     }
 }
 
 /** The palette and variant the app shows while the system is in one night mode. */
-data class GlowPlayerThemeSlot(
+data class FlowThemeSlot(
     val mode: ThemeMode,
     val variant: ThemeVariant,
 )
 
-fun resolveGlowPlayerThemeSlot(
+fun resolveFlowThemeSlot(
     isSystemDark: Boolean,
     themeMode: ThemeMode,
     themeVariant: ThemeVariant,
     systemLightThemeMode: ThemeMode,
     systemDarkThemeMode: ThemeMode,
     systemDarkThemeVariant: ThemeVariant,
-): GlowPlayerThemeSlot =
-    GlowPlayerThemeSlot(
+): FlowThemeSlot =
+    FlowThemeSlot(
         mode = themeMode.resolveSystemDefault(isSystemDark, systemLightThemeMode, systemDarkThemeMode),
         variant =
             if (themeMode == ThemeMode.SYSTEM) {

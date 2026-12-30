@@ -15,7 +15,7 @@ import io.github.clientelitle.glowplayer.sync2.roster.Op
 import io.github.clientelitle.glowplayer.sync2.roster.Role
 import io.github.clientelitle.glowplayer.sync2.roster.buildEntry
 import io.github.clientelitle.glowplayer.sync2.roster.memberSubject
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -8,8 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSortChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSortChip
 
 /**
  * The chips under the search field: All, Folders, and on the Music tab Albums and Artists, then sort and the filters that apply to this
@@ -30,14 +30,14 @@ internal fun LocalMediaFilterBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "all") {
-            GlowPlayerFilterChip(
+            FlowFilterChip(
                 stringResource(R.string.local_view_all),
                 selected = view == LocalView.ALL,
                 onClick = { onViewChange(LocalView.ALL) },
             )
         }
         item(key = "folders") {
-            GlowPlayerFilterChip(
+            FlowFilterChip(
                 stringResource(R.string.local_view_folders),
                 selected = view == LocalView.FOLDERS,
                 onClick = { onViewChange(LocalView.FOLDERS) },
@@ -45,14 +45,14 @@ internal fun LocalMediaFilterBar(
         }
         if (!isVideos) {
             item(key = "albums") {
-                GlowPlayerFilterChip(
+                FlowFilterChip(
                     stringResource(R.string.local_view_albums),
                     selected = view == LocalView.ALBUMS,
                     onClick = { onViewChange(LocalView.ALBUMS) },
                 )
             }
             item(key = "artists") {
-                GlowPlayerFilterChip(
+                FlowFilterChip(
                     stringResource(R.string.local_view_artists),
                     selected = view == LocalView.ARTISTS,
                     onClick = { onViewChange(LocalView.ARTISTS) },
@@ -60,14 +60,14 @@ internal fun LocalMediaFilterBar(
             }
         }
         item(key = "favourites") {
-            GlowPlayerFilterChip(
+            FlowFilterChip(
                 stringResource(R.string.local_filter_favourites),
                 selected = filters.favouritesOnly,
                 onClick = { onFiltersChange { it.copy(favouritesOnly = !it.favouritesOnly) } },
             )
         }
         item(key = "sort") {
-            GlowPlayerSortChip(
+            FlowSortChip(
                 options = LocalSort.offered(isVideos),
                 selected = filters.sort.on(isVideos),
                 default = LocalSort.DATE_ADDED,
@@ -76,7 +76,7 @@ internal fun LocalMediaFilterBar(
             )
         }
         item(key = "length") {
-            GlowPlayerSortChip(
+            FlowSortChip(
                 options = LengthFilter.entries,
                 selected = filters.length,
                 default = LengthFilter.ANY,
@@ -86,7 +86,7 @@ internal fun LocalMediaFilterBar(
         }
         if (isVideos) {
             item(key = "quality") {
-                GlowPlayerSortChip(
+                FlowSortChip(
                     options = QualityFilter.entries,
                     selected = filters.quality,
                     default = QualityFilter.ANY,
@@ -95,14 +95,14 @@ internal fun LocalMediaFilterBar(
                 )
             }
             item(key = "unwatched") {
-                GlowPlayerFilterChip(
+                FlowFilterChip(
                     stringResource(R.string.local_filter_unwatched),
                     selected = filters.unwatchedOnly,
                     onClick = { onFiltersChange { it.copy(unwatchedOnly = !it.unwatchedOnly) } },
                 )
             }
             item(key = "portrait") {
-                GlowPlayerFilterChip(
+                FlowFilterChip(
                     stringResource(R.string.local_filter_portrait),
                     selected = filters.portraitOnly,
                     onClick = { onFiltersChange { it.copy(portraitOnly = !it.portraitOnly) } },

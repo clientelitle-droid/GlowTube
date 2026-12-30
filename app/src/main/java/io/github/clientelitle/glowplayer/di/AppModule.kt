@@ -22,7 +22,7 @@ import io.github.clientelitle.glowplayer.BuildConfig
 import io.github.clientelitle.glowplayer.data.images.DrawnSizeImageInterceptor
 import io.github.clientelitle.glowplayer.data.localmedia.MediaRetrieverDecoderFactory
 import io.github.clientelitle.glowplayer.data.localmedia.MediaStoreThumbnailFetcher
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.player.cache.PlayerCacheManager
 import okhttp3.OkHttpClient
@@ -44,9 +44,9 @@ object AppModule {
     /** Delegates to the legacy singleton so injected consumers share the one engine the app already runs. */
     @Provides
     @Singleton
-    fun provideGlowPlayerNeuroEngine(
+    fun provideFlowNeuroEngine(
         @ApplicationContext context: Context,
-    ): GlowPlayerNeuroEngine = GlowPlayerNeuroEngine.getInstance(context)
+    ): FlowNeuroEngine = FlowNeuroEngine.getInstance(context)
 
     @Provides
     @Singleton

@@ -19,8 +19,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.innertube.pages.renderer.CommunityPost
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFeedProgress
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFeedProgress
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPostCard
 import io.github.clientelitle.glowplayer.ui.screens.channel.ChannelRequestErrorState
 
@@ -48,7 +48,7 @@ internal fun ChannelCommunityPosts(
         when {
             isLoading && posts.isEmpty() -> {
                 item(key = "posts_loading") {
-                    GlowPlayerLoadingIndicator(modifier = Modifier.fillParentMaxSize())
+                    FlowLoadingIndicator(modifier = Modifier.fillParentMaxSize())
                 }
             }
 
@@ -103,7 +103,7 @@ internal fun ChannelCommunityPosts(
                     item(key = "posts_load_more") {
                         LaunchedEffect(posts.size) { onLoadMore() }
                         if (isLoadingMore) {
-                            GlowPlayerFeedProgress()
+                            FlowFeedProgress()
                         } else {
                             Spacer(Modifier.height(16.dp))
                         }

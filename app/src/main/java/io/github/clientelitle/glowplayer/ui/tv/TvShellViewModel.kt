@@ -7,10 +7,10 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.NavigationVisibility
 import io.github.clientelitle.glowplayer.ui.tv.navigation.TvNavigation
 import io.github.clientelitle.glowplayer.ui.tv.navigation.tvNavigation
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /** The TV shell's tabs, read from the same navigation settings the phone's bar uses. */
@@ -20,7 +20,7 @@ class TvShellViewModel
     constructor(
         preferences: PlayerPreferences,
     ) : ViewModel() {
-        val navigation: StateGlowPlayer<TvNavigation?> =
+        val navigation: StateFlow<TvNavigation?> =
             combine(
                 preferences.navTabOrder,
                 preferences.defaultNavTabIndex,

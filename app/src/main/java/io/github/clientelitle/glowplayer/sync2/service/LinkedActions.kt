@@ -60,10 +60,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -125,14 +125,14 @@ class LinkedActions
         private val profiles: LinkedProfiles,
         @ApplicationScope private val scope: CoroutineScope,
     ) {
-        private val phase = MutableStateGlowPlayer<LinkPhase>(LinkPhase.Idle)
+        private val phase = MutableStateFlow<LinkPhase>(LinkPhase.Idle)
         private var answer: CompletableDeferred<Boolean>? = null
         private var task: Job? = null
 
-        val group: GlowPlayer<GroupRecord?> = db.groups().observeGroup()
-        val lastSync: StateGlowPlayer<LastSync?> = sync.lastSync
-        val link: StateGlowPlayer<LinkPhase> = phase.asStateGlowPlayer()
-        val nearby: StateGlowPlayer<Map<String, Long>> = lan.nearby
+        val group: Flow<GroupRecord?> = db.groups().observeGroup()
+        val lastSync: StateFlow<LastSync?> = sync.lastSync
+        val link: StateFlow<LinkPhase> = phase.asStateFlow()
+        val nearby: StateFlow<Map<String, Long>> = lan.nearby
 
         private suspend fun meta() = DeviceMeta(identity.deviceId(), identity.deviceName(), PLATFORM)
 
@@ -345,7 +345,7 @@ class LinkedActions
         suspend fun leave() = reset.leave()
 
         /** Why the last leave couldn't tell the other devices, while the user decides. */
-        val leaveFailed: StateGlowPlayer<LinkedError?> = reset.leaveFailed
+        val leaveFailed: StateFlow<LinkedError?> = reset.leaveFailed
 
         fun keepGroup() = reset.keepGroup()
 
@@ -366,9 +366,9 @@ class LinkedActions
         /** Forgets the group and this device's keys without telling the others, as after being removed. */
         suspend fun forget() = reset.forget()
 
-        val syncing: StateGlowPlayer<Boolean> = sync.syncing
+        val syncing: StateFlow<Boolean> = sync.syncing
 
-        val replacedWords: StateGlowPlayer<String?> = sync.replacedWords
+        val replacedWords: StateFlow<String?> = sync.replacedWords
 
         fun syncNow() {
             lan.reachNow()

@@ -20,8 +20,8 @@ import io.github.clientelitle.glowplayer.player.stream.Solver
 import io.github.clientelitle.glowplayer.player.stream.StreamUrlSolver
 import io.github.clientelitle.glowplayer.player.stream.TizenDecodePlan
 import io.github.clientelitle.glowplayer.utils.cipher.CipherDeobfuscator
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -47,7 +47,7 @@ class PremiumAudio
 
         override fun session(): Any? = accounts.current?.accountKey
 
-        override val wantsFreshSongs: GlowPlayer<Boolean> get() = plan.wantsFreshSongs
+        override val wantsFreshSongs: Flow<Boolean> get() = plan.wantsFreshSongs
 
         override suspend fun onSongsRefreshed() = settings.setSongsRefreshed()
 

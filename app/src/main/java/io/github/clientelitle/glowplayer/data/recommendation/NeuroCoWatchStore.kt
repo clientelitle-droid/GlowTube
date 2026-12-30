@@ -1,11 +1,11 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  *
- * This recommendation algorithm (GlowPlayerNeuroEngine) is the intellectual property
- * of the GlowPlayer project. Any use of this code in other projects must
- * explicitly credit "GlowPlayer Android Client" and link back to the original repository.
+ * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
+ * of the Flow project. Any use of this code in other projects must
+ * explicitly credit "Flow Android Client" and link back to the original repository.
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -19,7 +19,7 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.profile.ProfileFiles
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -37,7 +37,7 @@ internal class NeuroCoWatchStore(
     private val appContext: Context,
 ) {
     companion object {
-        private const val TAG = "GlowPlayerNeuroEngine"
+        private const val TAG = "FlowNeuroEngine"
         const val MAX_SOURCES = 200
         const val CHANNELS_PER_SOURCE = 10
         const val HALF_LIFE_MS = 45L * 24L * 60L * 60L * 1000L
@@ -127,7 +127,7 @@ internal class NeuroCoWatchStore(
     private val coWatchDataStore: DataStore<CoWatchIndex> by lazy {
         DataStoreFactory.create(
             serializer = CoWatchSerializer,
-            produceFile = { ProfileFiles.dataStore(appContext, StoreScope.PROFILE_PRIVATE, "glowplayer_neuro_cowatch_v1.json") },
+            produceFile = { ProfileFiles.dataStore(appContext, StoreScope.PROFILE_PRIVATE, "flow_neuro_cowatch_v1.json") },
         )
     }
 

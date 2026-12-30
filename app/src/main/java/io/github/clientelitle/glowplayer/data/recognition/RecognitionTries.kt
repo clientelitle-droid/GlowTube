@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.data.recognition
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 
@@ -33,7 +33,7 @@ internal sealed interface TryOutcome {
  * [onListeningDone] runs once the microphone has stopped without a match.
  */
 internal suspend fun recognizeWhileListening(
-    chunks: GlowPlayer<ByteArray>,
+    chunks: Flow<ByteArray>,
     bytesPerSecond: Int,
     scheduleMs: List<Long> = RECOGNITION_TRY_SCHEDULE_MS,
     onListeningDone: () -> Unit = {},

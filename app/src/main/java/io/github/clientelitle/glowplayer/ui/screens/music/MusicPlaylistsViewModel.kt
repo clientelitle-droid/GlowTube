@@ -26,13 +26,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -51,8 +51,8 @@ class MusicPlaylistsViewModel
         private val downloadQueuer: BackgroundDownloadQueuer,
         private val youTubeRepository: YouTubeRepository,
     ) : ViewModel() {
-        private val _uiState = MutableStateGlowPlayer(MusicPlaylistsUiState())
-        val uiState: StateGlowPlayer<MusicPlaylistsUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(MusicPlaylistsUiState())
+        val uiState: StateFlow<MusicPlaylistsUiState> = _uiState.asStateFlow()
 
         private val isEnrichingMusic = AtomicBoolean(false)
 
@@ -121,12 +121,12 @@ class MusicPlaylistsViewModel
             viewModelScope.launch {
                 _uiState.update { it.copy(isLoading = true) }
                 launch {
-                    playlistRepository.getUserCreatedMusicPlaylistsGlowPlayer().collect { playlists ->
+                    playlistRepository.getUserCreatedMusicPlaylistsFlow().collect { playlists ->
                         _uiState.update { it.copy(playlists = playlists, isLoading = false) }
                     }
                 }
                 launch {
-                    playlistRepository.getSavedMusicPlaylistsGlowPlayer().collect { saved ->
+                    playlistRepository.getSavedMusicPlaylistsFlow().collect { saved ->
                         _uiState.update { it.copy(savedPlaylists = saved) }
                     }
                 }
@@ -172,7 +172,7 @@ class MusicPlaylistsViewModel
          */
         fun downloadPlaylist(playlist: PlaylistInfo) {
             viewModelScope.launch {
-                val videos = playlistRepository.getPlaylistVideosGlowPlayer(playlist.id).first()
+                val videos = playlistRepository.getPlaylistVideosFlow(playlist.id).first()
                 if (videos.isEmpty()) {
                     Toast.makeText(context, context.getString(R.string.ui_playlist_empty), Toast.LENGTH_SHORT).show()
                     return@launch

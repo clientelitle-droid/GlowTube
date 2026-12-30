@@ -13,12 +13,12 @@ import io.github.clientelitle.glowplayer.sync2.live.NowPlaying
 import io.github.clientelitle.glowplayer.sync2.live.RemoteDriver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -43,7 +43,7 @@ class LinkedForeground
         private val autoSync: AutoSync,
         @ApplicationScope private val scope: CoroutineScope,
     ) : DefaultLifecycleObserver {
-        private val foreground = MutableStateGlowPlayer(false)
+        private val foreground = MutableStateFlow(false)
 
         fun install() {
             ProcessLifecycleOwner.get().lifecycle.addObserver(this)
@@ -94,7 +94,7 @@ class LinkedForeground
  * and every song would still cost a snapshot of the players each second.
  */
 internal fun liveWanted(
-    foreground: GlowPlayer<Boolean>,
-    playing: GlowPlayer<Boolean>,
-    linked: GlowPlayer<Boolean>,
-): GlowPlayer<Boolean> = combine(foreground, playing, linked) { shown, plays, inGroup -> inGroup && (shown || plays) }.distinctUntilChanged()
+    foreground: Flow<Boolean>,
+    playing: Flow<Boolean>,
+    linked: Flow<Boolean>,
+): Flow<Boolean> = combine(foreground, playing, linked) { shown, plays, inGroup -> inGroup && (shown || plays) }.distinctUntilChanged()

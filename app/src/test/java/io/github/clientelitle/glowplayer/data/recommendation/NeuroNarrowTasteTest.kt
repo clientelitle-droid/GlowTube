@@ -82,7 +82,7 @@ class NeuroNarrowTasteTest {
 
         fun strategies(explore: Boolean) =
             (0..5).flatMap { depth ->
-                discovery.generateQueries(brain, NeuroEval.FIXED_NOW, depth, explore = explore) { GlowPlayerPersona.EXPLORER }.map { it.strategy }
+                discovery.generateQueries(brain, NeuroEval.FIXED_NOW, depth, explore = explore) { FlowPersona.EXPLORER }.map { it.strategy }
             }
 
         assertThat(strategies(explore = true)).contains(QueryStrategy.ADJACENT_EXPLORATION)

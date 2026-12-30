@@ -35,9 +35,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitch
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitch
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -84,10 +84,10 @@ internal fun <T : Enum<T>> PlayerButtonsSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberGlowPlayerSheetState(),
+        sheetState = rememberFlowSheetState(),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = title,
             subtitle = subtitle,
             onClose = onDismiss,
@@ -171,6 +171,6 @@ private fun ButtonRow(
             color = if (enabled || checked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        GlowPlayerSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        FlowSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
 }

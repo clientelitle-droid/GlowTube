@@ -31,7 +31,7 @@ import io.github.clientelitle.glowplayer.auth.ui.AccountWindow
 import io.github.clientelitle.glowplayer.auth.ui.edgeToEdgeLikeMain
 import io.github.clientelitle.glowplayer.data.local.AppFontPreferences
 import io.github.clientelitle.glowplayer.data.local.LocalDataManager
-import io.github.clientelitle.glowplayer.ui.startup.GlowPlayerTheme
+import io.github.clientelitle.glowplayer.ui.startup.FlowTheme
 import io.github.clientelitle.glowplayer.ui.startup.themeSettings
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -55,7 +55,7 @@ class GoogleLoginActivity : ComponentActivity() {
         val theme = LocalDataManager(applicationContext).themeSettings(appFontPreferences)
         setContent {
             val settings = theme.collectAsState(initial = null).value ?: return@setContent
-            GlowPlayerTheme(settings) {
+            FlowTheme(settings) {
                 AccountWindow {
                     var accepted by rememberSaveable { mutableStateOf(false) }
                     if (accepted) {

@@ -59,7 +59,7 @@ internal fun CommentMenuButton(
     }
     confirming?.let { action ->
         val confirm = action.confirm
-        GlowPlayerAlertDialog(
+        FlowAlertDialog(
             onDismissRequest = { confirming = null },
             title = { Text(confirm?.title ?: action.label) },
             text = confirm?.message?.let { message -> { Text(message) } },

@@ -14,26 +14,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.BuildConfig
 import io.github.clientelitle.glowplayer.data.local.HomeFeedColumns
 import io.github.clientelitle.glowplayer.data.local.SearchHistoryItem
 import io.github.clientelitle.glowplayer.innertube.pages.search.SearchSuggestion
-import io.github.clientelitle.glowplayer.player.DeepGlowPlayerManager
+import io.github.clientelitle.glowplayer.player.DeepFlowManager
 import io.github.clientelitle.glowplayer.ui.components.search.SUGGESTION_DEBOUNCE_MS
 import io.github.clientelitle.glowplayer.ui.components.search.SUGGESTION_TIMEOUT_MS
 import io.github.clientelitle.glowplayer.ui.components.search.collectLatestSuggestions
 import io.github.clientelitle.glowplayer.ui.components.search.recentOrMatching
 import io.github.clientelitle.glowplayer.ui.components.search.rememberSearchHistoryRemoval
-import io.github.clientelitle.glowplayer.ui.components.shared.DeepGlowPlayerState
+import io.github.clientelitle.glowplayer.ui.components.shared.DeepFlowState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.filterNotNull
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -54,8 +54,8 @@ class SearchScreenState(
     private val gridModeState: State<Boolean>,
     private val shortsChipState: State<Boolean>,
     private val feedColumnsState: State<HomeFeedColumns>,
-    private val deepGlowPlayerState: State<DeepGlowPlayerState>,
-    private val setDeepGlowPlayer: suspend (Boolean) -> Unit,
+    private val deepFlowState: State<DeepFlowState>,
+    private val setDeepFlow: suspend (Boolean) -> Unit,
     private val fetchSuggestions: suspend (String) -> List<SearchSuggestion>?,
     private val onDeleteHistoryItem: (SearchHistoryItem) -> Unit = {},
     private val onClearHistory: () -> Unit = {},
@@ -71,7 +71,7 @@ class SearchScreenState(
     val isGridMode: Boolean get() = gridModeState.value
     val shortsChipEnabled: Boolean get() = shortsChipState.value
     val feedColumns: HomeFeedColumns get() = feedColumnsState.value
-    val deepGlowPlayer: DeepGlowPlayerState get() = deepGlowPlayerState.value
+    val deepFlow: DeepFlowState get() = deepFlowState.value
 
     val query: String
         get() = textFieldState.text.toString()
@@ -110,8 +110,8 @@ class SearchScreenState(
     fun clearHistory() = onClearHistory()
 
     /** The same switch as Home's long-press: the snackbar, the timer and the video pause come with it. */
-    fun setDeepGlowPlayerEnabled(enabled: Boolean) {
-        scope.launch { setDeepGlowPlayer(enabled) }
+    fun setDeepFlowEnabled(enabled: Boolean) {
+        scope.launch { setDeepFlow(enabled) }
     }
 
     fun toggleGridMode() = onGridModeChange(!isGridMode)
@@ -153,7 +153,7 @@ fun rememberSearchState(
     val gridMode = viewModel.gridMode.collectAsStateWithLifecycle(false)
     val shortsChip = viewModel.shortsChipEnabled.collectAsStateWithLifecycle(true)
     val feedColumns = viewModel.feedColumns.collectAsStateWithLifecycle(HomeFeedColumns.AUTO)
-    val deepGlowPlayer = viewModel.deepGlowPlayer.collectAsStateWithLifecycle(DeepGlowPlayerState())
+    val deepFlow = viewModel.deepFlow.collectAsStateWithLifecycle(DeepFlowState())
     val active by rememberUpdatedState(suggestionsActive)
     val removeHistoryItem = rememberSearchHistoryRemoval(viewModel::deleteHistoryItem, viewModel::restoreHistoryItem)
 
@@ -175,8 +175,8 @@ fun rememberSearchState(
                 gridModeState = gridMode,
                 shortsChipState = shortsChip,
                 feedColumnsState = feedColumns,
-                deepGlowPlayerState = deepGlowPlayer,
-                setDeepGlowPlayer = { DeepGlowPlayerManager.setEnabled(context, it) },
+                deepFlowState = deepFlow,
+                setDeepFlow = { DeepFlowManager.setEnabled(context, it) },
                 fetchSuggestions = viewModel::getSearchSuggestions,
                 onDeleteHistoryItem = removeHistoryItem,
                 onClearHistory = viewModel::clearSearchHistory,
@@ -185,14 +185,14 @@ fun rememberSearchState(
         }
 
     LaunchedEffect(state) {
-        snapshotGlowPlayer { state.textFieldState.text.toString() }
+        snapshotFlow { state.textFieldState.text.toString() }
             .distinctUntilChanged()
             .collect(state::onTextChanged)
     }
 
     LaunchedEffect(state) {
         if (state.query.isBlank()) viewModel.warmSearchSuggestions()
-        snapshotGlowPlayer {
+        snapshotFlow {
             state.textFieldState.text
                 .toString()
                 .takeIf { active() }
@@ -213,7 +213,7 @@ fun rememberSearchState(
     return state
 }
 
-// Debug builds only, beside GlowPlayerRequestLog's network lines: the length, never the text, of what was typed.
+// Debug builds only, beside FlowRequestLog's network lines: the length, never the text, of what was typed.
 private fun logSuggestTiming(
     outcome: String,
     typed: String,
@@ -221,7 +221,7 @@ private fun logSuggestTiming(
 ) {
     if (!BuildConfig.DEBUG) return
     val waited = SystemClock.elapsedRealtime() - startedAt + SUGGESTION_DEBOUNCE_MS
-    Log.d("GlowPlayerRequests", "suggest len=${typed.trim().length} $outcome ${waited}ms after keystroke")
+    Log.d("FlowRequests", "suggest len=${typed.trim().length} $outcome ${waited}ms after keystroke")
 }
 
 internal enum class SearchTabReselect { EDIT_QUERY, SHOW_KEYBOARD, SCROLL_TO_TOP }

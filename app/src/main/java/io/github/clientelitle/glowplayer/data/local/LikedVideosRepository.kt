@@ -7,9 +7,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -98,7 +98,7 @@ class LikedVideosRepository private constructor(
     /**
      * Get like state for a video (LIKED, DISLIKED, or null)
      */
-    fun getLikeState(videoId: String): GlowPlayer<String?> =
+    fun getLikeState(videoId: String): Flow<String?> =
         dataStore.data.map { preferences ->
             preferences[likeStateKey(videoId)]
         }
@@ -149,7 +149,7 @@ class LikedVideosRepository private constructor(
     }
 
     /**
-     * Adds likes brought from another app, each placed by the date it was liked. A video GlowPlayer already
+     * Adds likes brought from another app, each placed by the date it was liked. A video Flow already
      * holds a like or dislike for is left as it is. Returns the likes that were added.
      */
     suspend fun importLikes(likes: List<LikedVideoInfo>): List<LikedVideoInfo> {
@@ -179,7 +179,7 @@ class LikedVideosRepository private constructor(
      * Every liked video, newest like first. Read by like date rather than the stored order, which
      * older backup restores wrote back to front.
      */
-    fun getAllLikedVideos(): GlowPlayer<List<LikedVideoInfo>> =
+    fun getAllLikedVideos(): Flow<List<LikedVideoInfo>> =
         dataStore.data.map { preferences ->
             val orderString = preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] ?: ""
             if (orderString.isEmpty()) {
@@ -192,9 +192,9 @@ class LikedVideosRepository private constructor(
             }
         }
 
-    fun getLikedVideosGlowPlayer(): GlowPlayer<List<LikedVideoInfo>> = getAllLikedVideos().map { list -> list.filter { !it.isMusic } }
+    fun getLikedVideosFlow(): Flow<List<LikedVideoInfo>> = getAllLikedVideos().map { list -> list.filter { !it.isMusic } }
 
-    fun getLikedMusicGlowPlayer(): GlowPlayer<List<LikedVideoInfo>> = getAllLikedVideos().map { list -> list.filter { it.isMusic } }
+    fun getLikedMusicFlow(): Flow<List<LikedVideoInfo>> = getAllLikedVideos().map { list -> list.filter { it.isMusic } }
 
     private fun serializeVideo(video: LikedVideoInfo): String = LikeJson.encodeToString(LikedVideoInfo.serializer(), video)
 }

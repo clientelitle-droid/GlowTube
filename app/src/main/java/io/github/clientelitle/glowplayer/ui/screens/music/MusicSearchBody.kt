@@ -41,10 +41,10 @@ import io.github.clientelitle.glowplayer.ui.components.search.rememberSearchHist
 import io.github.clientelitle.glowplayer.ui.components.search.searchHistoryItems
 import io.github.clientelitle.glowplayer.ui.components.search.shownHistory
 import io.github.clientelitle.glowplayer.ui.components.search.withoutShownHistory
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSuggestionRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSuggestionRow
 import kotlinx.coroutines.launch
 
 private const val RECOMMENDED_SOURCE = "Recommended"
@@ -203,7 +203,7 @@ internal fun MusicSearchBody(
                 )
             }
             items(uiState.suggestions.withoutShownHistory(history.shownHistory(showAllHistory)) { it }, key = { it }) { suggestion ->
-                GlowPlayerSuggestionRow(
+                FlowSuggestionRow(
                     text = suggestion,
                     leadingIcon = Icons.Rounded.Search,
                     onClick = {
@@ -260,9 +260,9 @@ internal fun MusicSearchBody(
 
         val error = uiState.error
         if (uiState.isLoading) {
-            GlowPlayerLoadingIndicator()
+            FlowLoadingIndicator()
         } else if (!hasResults && error != null) {
-            GlowPlayerErrorState(
+            FlowErrorState(
                 error = error,
                 onRetry = {
                     val filter = uiState.activeFilter
@@ -270,7 +270,7 @@ internal fun MusicSearchBody(
                 },
             )
         } else if (!hasResults) {
-            GlowPlayerEmptyState(
+            FlowEmptyState(
                 title = stringResource(R.string.music_search_no_results, uiState.submittedQuery),
                 icon = Icons.Rounded.SearchOff,
             )

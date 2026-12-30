@@ -24,7 +24,7 @@ class LibraryAccountMergeTest {
     }
 
     @Test
-    fun `without an account the list and its count are GlowPlayer's own`() {
+    fun `without an account the list and its count are Flow's own`() {
         val list = mergedVideos(listOf(video("a"), video("b")), AccountListRead())
 
         assertThat(list.items.map { it.id }).containsExactly("a", "b").inOrder()

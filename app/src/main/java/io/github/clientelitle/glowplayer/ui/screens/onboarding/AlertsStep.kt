@@ -36,9 +36,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.notification.BackgroundWorkPolicy
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
 
 private val FootnotePadding = 16.dp
@@ -71,9 +71,9 @@ internal fun AlertsStep(
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
         header()
         item(key = "rows") {
-            Column(verticalArrangement = Arrangement.spacedBy(GlowPlayerSegmentedGap)) {
+            Column(verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap)) {
                 if (asksPermission) {
-                    GlowPlayerNavRow(
+                    FlowNavRow(
                         title = stringResource(R.string.onboarding_alerts_allow),
                         supportingText =
                             if (notificationsAllowed) {
@@ -95,7 +95,7 @@ internal fun AlertsStep(
                         },
                     )
                 }
-                GlowPlayerSwitchRow(
+                FlowSwitchRow(
                     title = stringResource(R.string.onboarding_alerts_new_videos),
                     supportingText = stringResource(R.string.onboarding_alerts_new_videos_summary),
                     leadingIcon = Icons.Outlined.NewReleases,
@@ -103,7 +103,7 @@ internal fun AlertsStep(
                     onCheckedChange = onNewVideoAlertsChange,
                     shape = flowRowGroupShape(offset, rowCount),
                 )
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.onboarding_alerts_background),
                     supportingText = if (backgroundAllowed) allowedText else stringResource(R.string.onboarding_alerts_background_summary),
                     leadingIcon = Icons.Outlined.BatterySaver,

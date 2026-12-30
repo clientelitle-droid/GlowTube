@@ -10,26 +10,26 @@ import io.github.clientelitle.glowplayer.data.local.notifyingIds
 import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.data.paging.ChannelSearch
 import io.github.clientelitle.glowplayer.data.recommendation.ChannelMemoryRepository
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.NeighbourChannel
 import io.github.clientelitle.glowplayer.data.recommendation.NeighbourChannelsRepository
 import io.github.clientelitle.glowplayer.data.recommendation.RememberedChannel
 import io.github.clientelitle.glowplayer.data.repository.ChannelAvatarRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.GlowPlayerPreview
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.debounce
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.onStart
-import kotlinx.coroutines.glowplayer.shareIn
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -64,7 +64,7 @@ internal data class DiscoverChannelsState(
  * The channel search onboarding offers, kept in Settings. Suggestions come from local data; the
  * network is used once per settled query and for suggestion avatars the device does not have.
  */
-@OptIn(GlowPlayerPreview::class, ExperimentalCoroutinesApi::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 internal class DiscoverChannelsViewModel
     @Inject
@@ -75,19 +75,19 @@ internal class DiscoverChannelsViewModel
         private val neighbourChannels: NeighbourChannelsRepository,
         private val avatars: ChannelAvatarRepository,
     ) : ViewModel() {
-        private val _query = MutableStateGlowPlayer("")
-        val query: StateGlowPlayer<String> = _query.asStateGlowPlayer()
+        private val _query = MutableStateFlow("")
+        val query: StateFlow<String> = _query.asStateFlow()
 
         private val local =
             flow {
-                val brain = GlowPlayerNeuroEngine.getBrainSnapshot()
+                val brain = FlowNeuroEngine.getBrainSnapshot()
                 val topics =
                     (
                         brain.preferredTopics +
                             brain.globalVector.topics.entries
                                 .sortedByDescending { it.value }
                                 .map { it.key }
-                    ).filterNot { it in brain.blockedTopics || GlowPlayerNeuroEngine.specificity(it) < QUICK_SEARCH_MIN_SPECIFICITY }
+                    ).filterNot { it in brain.blockedTopics || FlowNeuroEngine.specificity(it) < QUICK_SEARCH_MIN_SPECIFICITY }
                         .distinct()
                         .take(MAX_QUICK_SEARCHES)
                 val followed = subscriptions.getAllSubscriptions().first().associate { it.channelId to it.channelName }
@@ -123,7 +123,7 @@ internal class DiscoverChannelsViewModel
                     }
                 }
 
-        val state: StateGlowPlayer<DiscoverChannelsState> =
+        val state: StateFlow<DiscoverChannelsState> =
             combine(local, suggestionAvatars.onStart { emit(emptyMap()) }, results, subscriptions.getAllSubscriptions()) {
                 local,
                 avatarsById,

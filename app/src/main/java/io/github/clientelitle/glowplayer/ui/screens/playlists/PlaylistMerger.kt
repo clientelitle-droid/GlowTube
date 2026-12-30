@@ -10,7 +10,7 @@ import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.Quick
 import io.github.clientelitle.glowplayer.ui.screens.music.collection.toStoredVideo
 import io.github.clientelitle.glowplayer.ui.screens.music.collection.withEveryPage
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 private const val TAG = "PlaylistMerger"
@@ -89,7 +89,7 @@ class PlaylistMerger
             id: String,
             isMusic: Boolean,
         ): List<Video>? {
-            val stored = library.getPlaylistVideosGlowPlayer(id).first()
+            val stored = library.getPlaylistVideosFlow(id).first()
             if (stored.isNotEmpty()) return stored
             if (library.getPlaylistInfo(id) != null && !library.isExternalPlaylistSaved(id)) return stored
             if (!isMusic) return remote.complete(id)?.videos

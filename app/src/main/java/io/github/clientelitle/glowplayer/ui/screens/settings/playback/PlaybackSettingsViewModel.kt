@@ -32,9 +32,9 @@ import io.github.clientelitle.glowplayer.service.HeadphoneResume
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.info.WatchAction
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.info.WatchActionOrder
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /** A lyrics provider as the provider sheet lists it: in the user's order, with its switch. */

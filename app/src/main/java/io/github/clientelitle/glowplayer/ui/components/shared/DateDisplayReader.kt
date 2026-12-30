@@ -14,8 +14,8 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.utils.CardTextFormatter
 import io.github.clientelitle.glowplayer.utils.DateDisplaySettings
 import io.github.clientelitle.glowplayer.utils.DateLabels
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
  * Static because the five date preferences change only when the user edits a setting: reads cost
@@ -35,7 +35,7 @@ val LocalDateDisplaySettings = staticCompositionLocalOf { DateDisplaySettings() 
 @Composable
 fun ProvideDateDisplaySettings(content: @Composable () -> Unit) {
     val context = LocalContext.current
-    val settingsGlowPlayer =
+    val settingsFlow =
         remember(context) {
             val preferences = PlayerPreferences(context)
             combine(
@@ -48,7 +48,7 @@ fun ProvideDateDisplaySettings(content: @Composable () -> Unit) {
                 DateDisplaySettings(globalMode, formatStyle, lists, watch, description)
             }.distinctUntilChanged()
         }
-    val settings by settingsGlowPlayer.collectAsStateWithLifecycle(DateDisplaySettings())
+    val settings by settingsFlow.collectAsStateWithLifecycle(DateDisplaySettings())
 
     CompositionLocalProvider(LocalDateDisplaySettings provides settings, content = content)
 }

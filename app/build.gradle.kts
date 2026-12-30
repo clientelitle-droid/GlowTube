@@ -51,7 +51,7 @@ fun translatedLocaleTags(): List<String> =
         .sorted()
 
 android {
-    namespace = "io.github.clientelitle.glowplayer"
+    namespace = "io.github.clientelitle.glowplayer" // Keep source namespace stable; the installed app has its own independent ID.
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
@@ -164,8 +164,8 @@ android {
             isDebuggable = true
             isMinifyEnabled = false
             isShrinkResources = false
-            // `-Pglowplayer.unitTestCoverage` turns on JaCoCo for the unit tests (createGithubDebugUnitTestCoverageReport).
-            enableUnitTestCoverage = providers.gradleProperty("glowplayer.unitTestCoverage").isPresent
+            // `-Pflow.unitTestCoverage` turns on JaCoCo for the unit tests (createGithubDebugUnitTestCoverageReport).
+            enableUnitTestCoverage = providers.gradleProperty("flow.unitTestCoverage").isPresent
         }
         release {
             buildConfigField("String", "UPDATE_CHANNEL", "\"stable\"")
@@ -197,7 +197,7 @@ android {
             initWith(getByName("release"))
             // PR runs carry the nightly key too, so their own id keeps a test build from installing over a
             // tester's nightly, which the next nightly would then open with an older schema (#1854).
-            applicationIdSuffix = if (providers.gradleProperty("glowplayer.prBuild").isPresent) ".nightly.pr" else ".nightly"
+            applicationIdSuffix = if (providers.gradleProperty("flow.prBuild").isPresent) ".nightly.pr" else ".nightly"
             versionNameSuffix = "-nightly"
             matchingFallbacks += "release"
             buildConfigField("String", "UPDATE_CHANNEL", "\"nightly\"")
@@ -273,8 +273,8 @@ tasks.withType<Test>().configureEach {
     // MockK keeps every mock and the arguments it recorded until the process ends, so hundreds of test
     // classes outgrow Gradle's default of 512 MB.
     maxHeapSize = "1g"
-    // `-Dglowplayer.fuzz.cases=N` and `-Dglowplayer.fuzz.seed=S` reach the property tests.
-    for (name in listOf("glowplayer.fuzz.cases", "glowplayer.fuzz.seed")) providers.systemProperty(name).orNull?.let { systemProperty(name, it) }
+    // `-Dflow.fuzz.cases=N` and `-Dflow.fuzz.seed=S` reach the property tests.
+    for (name in listOf("flow.fuzz.cases", "flow.fuzz.seed")) providers.systemProperty(name).orNull?.let { systemProperty(name, it) }
     // A failure's cause, e.g. what an earlier test leaked into runTest, otherwise only reaches the HTML report.
     testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
@@ -297,7 +297,7 @@ androidComponents {
     onVariants(selector().withBuildType("nightly")) { variant ->
         val run = providers.environmentVariable("GITHUB_RUN_NUMBER").map(String::toInt)
         val sha = providers.environmentVariable("GITHUB_SHA").map { it.take(7) }
-        val base = providers.gradleProperty("glowplayer.nightlyBaseVersion")
+        val base = providers.gradleProperty("flow.nightlyBaseVersion")
         variant.outputs.forEach { output ->
             val localCode = output.versionCode.get()
             val localName = output.versionName.get()
@@ -396,7 +396,7 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.client.encoding)
 
-    // --- Device Sync (GLOWPLAYER-SYNC/1) ---
+    // --- Device Sync (FLOW-SYNC/1) ---
     implementation(libs.ktor.server.core) {
         exclude(group = "org.fusesource.jansi", module = "jansi")
     }

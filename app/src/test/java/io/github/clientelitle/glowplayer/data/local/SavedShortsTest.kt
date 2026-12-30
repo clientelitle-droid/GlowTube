@@ -9,8 +9,8 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -21,7 +21,7 @@ class SavedShortsTest {
 
     private val playlists: PlaylistRepository =
         mockk(relaxed = true) {
-            every { getSavedShortsGlowPlayer() } returns flowOf(listOf(short("mine"), short("both")))
+            every { getSavedShortsFlow() } returns flowOf(listOf(short("mine"), short("both")))
             coEvery { takeVideosFromPlaylist(any(), any()) } returns emptyList()
         }
     private val library: AccountLibrary =
@@ -31,14 +31,14 @@ class SavedShortsTest {
         }
 
     @Test
-    fun `the account's saved Shorts follow GlowPlayer's own`() =
+    fun `the account's saved Shorts follow Flow's own`() =
         runTest(UnconfinedTestDispatcher()) {
             val saved = SavedShorts(playlists, Optional.of(library), backgroundScope)
             assertThat(saved.videos.first().map { it.id }).containsExactly("mine", "both", "theirs").inOrder()
         }
 
     @Test
-    fun `a Short only the account saved is taken out there, and a new one is saved in GlowPlayer`() =
+    fun `a Short only the account saved is taken out there, and a new one is saved in Flow`() =
         runTest(UnconfinedTestDispatcher()) {
             val saved = SavedShorts(playlists, Optional.of(library), backgroundScope)
 

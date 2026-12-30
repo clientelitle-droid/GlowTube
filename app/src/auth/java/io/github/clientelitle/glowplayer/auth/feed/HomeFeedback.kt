@@ -32,7 +32,7 @@ internal data class CardFeedback(
 
 /**
  * The feedback tokens of the cards on the account's Home, the only place YouTube hands them out: a video met anywhere
- * else has none, and saying "Not interested" there stays in GlowPlayer.
+ * else has none, and saying "Not interested" there stays in Flow.
  */
 @Singleton
 class HomeFeedback

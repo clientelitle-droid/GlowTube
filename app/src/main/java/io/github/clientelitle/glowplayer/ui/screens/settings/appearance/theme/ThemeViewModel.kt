@@ -14,13 +14,13 @@ import io.github.clientelitle.glowplayer.ui.theme.ThemeCatalog
 import io.github.clientelitle.glowplayer.ui.theme.ThemeCatalogEntry
 import io.github.clientelitle.glowplayer.ui.theme.ThemeMode
 import io.github.clientelitle.glowplayer.ui.theme.ThemeVariant
-import io.github.clientelitle.glowplayer.ui.theme.resolveGlowPlayerColorScheme
+import io.github.clientelitle.glowplayer.ui.theme.resolveFlowColorScheme
 import io.github.clientelitle.glowplayer.ui.theme.toColorScheme
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /** The three colours a theme card shows, taken from the theme's resolved scheme. */
@@ -61,7 +61,7 @@ class ThemeViewModel
         @ApplicationContext private val context: Context,
         private val dataManager: LocalDataManager,
     ) : SettingsViewModel() {
-        val settings: StateGlowPlayer<ThemeSettings> =
+        val settings: StateFlow<ThemeSettings> =
             combine(
                 combine(dataManager.themeMode, dataManager.themeVariant, ::Pair),
                 combine(dataManager.customThemes, dataManager.activeCustomTheme, ::Pair),
@@ -76,7 +76,7 @@ class ThemeViewModel
             ThemeCatalog.palettes.filter { it.mode != ThemeMode.MATERIAL_YOU || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
 
         /** Every theme's swatch in every style, so switching style or slot never waits on a recompute. */
-        val swatches: StateGlowPlayer<Map<ThemeVariant, Map<String, ThemeSwatch>>> =
+        val swatches: StateFlow<Map<ThemeVariant, Map<String, ThemeSwatch>>> =
             dataManager.customThemes
                 .map { custom ->
                     ThemeVariant.entries.associateWith { variant ->
@@ -90,7 +90,7 @@ class ThemeViewModel
             mode: ThemeMode,
             variant: ThemeVariant,
         ): ThemeSwatch =
-            resolveGlowPlayerColorScheme(
+            resolveFlowColorScheme(
                 context = context,
                 isSystemDark = variant != ThemeVariant.LIGHT,
                 themeMode = mode,

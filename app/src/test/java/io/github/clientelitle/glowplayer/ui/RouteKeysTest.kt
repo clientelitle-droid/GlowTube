@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.ui
 
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.DOWNLOADS_ROUTE
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.DOWNLOADS_TAB_ROUTE
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LOCAL_MEDIA_ROUTE
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LOCAL_MEDIA_TAB_ROUTE
 import io.github.clientelitle.glowplayer.ui.screens.recap.RecapRoutes
@@ -15,7 +15,7 @@ import org.junit.Test
 class RouteKeysTest {
     @Test
     fun everyTabRootIsItsOwnKey() {
-        GlowPlayerTab.entries.filter { it != GlowPlayerTab.Shorts && it != GlowPlayerTab.Search }.forEach { tab ->
+        FlowTab.entries.filter { it != FlowTab.Shorts && it != FlowTab.Search }.forEach { tab ->
             assertEquals(tab.route, routeKeyFor(tab.route))
         }
     }

@@ -1,19 +1,19 @@
 package io.github.clientelitle.glowplayer.discord
 
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.collect
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 
 class DiscordPresenceCoordinator(
-    private val enabled: GlowPlayer<Boolean>,
-    private val playback: GlowPlayer<PlaybackSnapshot?>,
+    private val enabled: Flow<Boolean>,
+    private val playback: Flow<PlaybackSnapshot?>,
     private val transport: DiscordPresenceTransport,
     private val mapper: DiscordPresenceMapper,
     private val policy: DiscordPresencePolicy = DiscordPresencePolicy(),
     private val nowEpochSeconds: () -> Long = { System.currentTimeMillis() / 1_000L },
     private val nowElapsedMs: () -> Long,
-    private val customization: GlowPlayer<DiscordCustomization> = flowOf(DiscordCustomization.DEFAULT),
+    private val customization: Flow<DiscordCustomization> = flowOf(DiscordCustomization.DEFAULT),
 ) {
     private var lastSent: SentPresence? = null
 

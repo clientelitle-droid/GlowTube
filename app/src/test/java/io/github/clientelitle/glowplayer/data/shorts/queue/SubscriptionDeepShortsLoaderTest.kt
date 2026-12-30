@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionFeedRepo
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionWatchedVideos
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest

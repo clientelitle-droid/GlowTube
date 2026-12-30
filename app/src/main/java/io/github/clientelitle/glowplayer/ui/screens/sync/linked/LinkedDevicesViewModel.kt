@@ -25,13 +25,13 @@ import io.github.clientelitle.glowplayer.sync2.service.linkedError
 import io.github.clientelitle.glowplayer.sync2.store.JoinRequest
 import io.github.clientelitle.glowplayer.sync2.store.StoreException
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.filterNotNull
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -106,7 +106,7 @@ internal class LinkedDevicesViewModel
         private val ownKind = deviceKind(context)
 
         /** Which devices may play here and control playback (spec/live.md, Consent). */
-        val consent: StateGlowPlayer<Map<String, Boolean>> =
+        val consent: StateFlow<Map<String, Boolean>> =
             liveConsent.remembered.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
         fun setConsent(
@@ -116,7 +116,7 @@ internal class LinkedDevicesViewModel
             viewModelScope.launch { if (allowed == null) liveConsent.forget(id) else liveConsent.remember(id, allowed) }
         }
 
-        private val local = MutableStateGlowPlayer(Local())
+        private val local = MutableStateFlow(Local())
 
         init {
             viewModelScope.launch {
@@ -124,7 +124,7 @@ internal class LinkedDevicesViewModel
             }
         }
 
-        val state: StateGlowPlayer<LinkedUiState> =
+        val state: StateFlow<LinkedUiState> =
             combine(
                 actions.group,
                 actions.lastSync,
@@ -159,24 +159,24 @@ internal class LinkedDevicesViewModel
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LinkedUiState())
 
-        val link: StateGlowPlayer<LinkPhase> = actions.link
+        val link: StateFlow<LinkPhase> = actions.link
 
         /** Whether this device syncs on its own. */
-        val autoSyncOn: StateGlowPlayer<Boolean> = autoSync.enabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+        val autoSyncOn: StateFlow<Boolean> = autoSync.enabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
         fun setAutoSync(on: Boolean) {
             viewModelScope.launch { autoSync.set(on) }
         }
 
         /** The collections this device leaves out of its links. */
-        val leftOutCollections: StateGlowPlayer<Set<String>> =
+        val leftOutCollections: StateFlow<Set<String>> =
             leftOut.collections.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
         fun setLeftOut(collections: Set<String>) {
             viewModelScope.launch { leftOut.set(collections) }
         }
 
-        val profiles: StateGlowPlayer<ProfileChoices> =
+        val profiles: StateFlow<ProfileChoices> =
             linkedProfiles.choices.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileChoices())
 
         /** A change to which profiles sync, followed by a sync so it takes effect. */
@@ -335,7 +335,7 @@ internal class LinkedDevicesViewModel
                 local.value = Local()
             }
 
-        val leaveFailed: StateGlowPlayer<LinkedError?> = actions.leaveFailed
+        val leaveFailed: StateFlow<LinkedError?> = actions.leaveFailed
 
         fun keepGroup() = actions.keepGroup()
 

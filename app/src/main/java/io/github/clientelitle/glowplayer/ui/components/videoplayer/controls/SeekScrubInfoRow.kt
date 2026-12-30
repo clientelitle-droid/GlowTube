@@ -107,7 +107,7 @@ private fun RowScope.ScrubChip(
                 color = PlayerScrimContent,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.data.update.NoteSpan
 import io.github.clientelitle.glowplayer.data.update.NoteText
 import io.github.clientelitle.glowplayer.data.update.ReleaseNotes
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
 import io.github.clientelitle.glowplayer.ui.components.shared.flowSegmentShape
 
 private val LinePadding = 16.dp
@@ -42,15 +42,15 @@ private val BadgeIconSize = 16.dp
 /** The release notes as list items: the intro paragraphs, then one segmented group per section. */
 internal fun LazyListScope.releaseNotes(notes: ReleaseNotes) {
     itemsIndexed(notes.intro, key = { index, _ -> "intro-$index" }) { _, text ->
-        NoteParagraph(text, Modifier.padding(vertical = GlowPlayerSegmentedGap * 2))
+        NoteParagraph(text, Modifier.padding(vertical = FlowSegmentedGap * 2))
     }
     notes.sections.forEachIndexed { sectionIndex, section ->
-        item(key = "section-$sectionIndex") { GlowPlayerSectionHeader(section.title) }
+        item(key = "section-$sectionIndex") { FlowSectionHeader(section.title) }
         itemsIndexed(section.items, key = { index, _ -> "section-$sectionIndex-$index" }) { index, text ->
             Surface(
                 shape = flowSegmentShape(index, section.items.size),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth().padding(bottom = GlowPlayerSegmentedGap),
+                modifier = Modifier.fillMaxWidth().padding(bottom = FlowSegmentedGap),
             ) {
                 NoteParagraph(text, Modifier.padding(horizontal = LinePadding, vertical = LineVerticalPadding))
             }

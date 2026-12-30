@@ -26,7 +26,7 @@ import io.github.clientelitle.glowplayer.data.scrobble.AudioscrobblerKeys
 import io.github.clientelitle.glowplayer.data.scrobble.ScrobbleService
 import io.github.clientelitle.glowplayer.data.scrobble.ScrobbleWebhook
 import io.github.clientelitle.glowplayer.data.scrobble.isWebhookAddress
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
 
 private val FieldSpacing = 8.dp
 
@@ -55,7 +55,7 @@ internal fun SignInDialog(
     var secret by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(state) { if (state == SignInState.Done) onDismiss() }
     val working = state == SignInState.Working
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scrobbling_sign_in_title, service.label())) },
         text = {
@@ -108,7 +108,7 @@ internal fun SignOutDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scrobbling_sign_out_title, service.label())) },
         text = { Text(stringResource(R.string.scrobbling_sign_out_body)) },
@@ -129,7 +129,7 @@ internal fun ImportOfferDialog(
     onImport: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scrobbling_import_offer_title, service.label())) },
         text = { Text(stringResource(R.string.scrobbling_import_offer_body)) },
@@ -151,7 +151,7 @@ internal fun OwnKeyDialog(
 ) {
     var apiKey by rememberSaveable { mutableStateOf(current.apiKey) }
     var secret by rememberSaveable { mutableStateOf(current.secret) }
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scrobbling_own_key_dialog_title)) },
         text = {
@@ -192,7 +192,7 @@ internal fun WebhookDialog(
 ) {
     var name by rememberSaveable { mutableStateOf(current?.name.orEmpty()) }
     var url by rememberSaveable { mutableStateOf(current?.url.orEmpty()) }
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scrobbling_webhook_title)) },
         text = {

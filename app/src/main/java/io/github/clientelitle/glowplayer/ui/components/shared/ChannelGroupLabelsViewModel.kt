@@ -14,13 +14,13 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.local.dao.SubscriptionGroupDao
 import io.github.clientelitle.glowplayer.data.model.toUiModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 private const val LABELS_SUBSCRIPTION_TIMEOUT_MS = 5_000L
@@ -33,7 +33,7 @@ class ChannelGroupLabelsViewModel
         subscriptionGroupDao: SubscriptionGroupDao,
     ) : ViewModel() {
         @OptIn(ExperimentalCoroutinesApi::class)
-        val labels: StateGlowPlayer<ChannelGroupLabels> =
+        val labels: StateFlow<ChannelGroupLabels> =
             playerPreferences.showChannelGroupBadges
                 .distinctUntilChanged()
                 .flatMapLatest { enabled ->

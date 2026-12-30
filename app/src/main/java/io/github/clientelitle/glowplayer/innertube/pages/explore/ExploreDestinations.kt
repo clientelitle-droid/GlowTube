@@ -39,7 +39,7 @@ enum class ExploreDestination(
     /**
      * The Gaming destination's landing page is a game-card carousel rather than videos, so its
      * Trending tab is browsed directly. Podcasts answers 400 without the token YouTube's own guide
-     * link carries. Those are the two tokens not present in a response GlowPlayer reads.
+     * link carries. Those are the two tokens not present in a response Flow reads.
      */
     val params: String?
         get() =

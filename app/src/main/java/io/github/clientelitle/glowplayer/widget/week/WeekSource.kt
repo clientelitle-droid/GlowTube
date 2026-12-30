@@ -9,7 +9,7 @@ import io.github.clientelitle.glowplayer.data.stats.VideoStatsRecorder
 import io.github.clientelitle.glowplayer.data.stats.withImages
 import io.github.clientelitle.glowplayer.widget.core.refresh.WidgetContentKey
 import io.github.clientelitle.glowplayer.widget.core.refresh.WidgetContentSource
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
@@ -41,7 +41,7 @@ class WeekSource
         override val key = WidgetContentKey.WEEK
         override val widget: GlanceAppWidget get() = WeekWidget()
 
-        override fun changes(): GlowPlayer<Unit> = videoStats.changes
+        override fun changes(): Flow<Unit> = videoStats.changes
 
         suspend fun load(today: LocalDate = LocalDate.now()): WidgetWeek {
             val video = videoStats.snapshot()

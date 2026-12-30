@@ -7,11 +7,11 @@ import io.github.clientelitle.glowplayer.data.local.HomeFeedColumns
 import io.github.clientelitle.glowplayer.innertube.pages.search.SearchSuggestion
 import io.github.clientelitle.glowplayer.ui.components.search.SUGGESTION_TIMEOUT_MS
 import io.github.clientelitle.glowplayer.ui.components.search.collectLatestSuggestions
-import io.github.clientelitle.glowplayer.ui.components.shared.DeepGlowPlayerState
+import io.github.clientelitle.glowplayer.ui.components.shared.DeepFlowState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -33,8 +33,8 @@ class SearchScreenStateTest {
         gridModeState = mutableStateOf(false),
         shortsChipState = mutableStateOf(true),
         feedColumnsState = mutableStateOf(HomeFeedColumns.AUTO),
-        deepGlowPlayerState = mutableStateOf(DeepGlowPlayerState()),
-        setDeepGlowPlayer = {},
+        deepFlowState = mutableStateOf(DeepFlowState()),
+        setDeepFlow = {},
         fetchSuggestions = fetch,
     )
 
@@ -56,7 +56,7 @@ class SearchScreenStateTest {
                         rows("lofi girl", "lofi girl radio")
                     }
                 }
-            val typed = MutableSharedGlowPlayer<String>()
+            val typed = MutableSharedFlow<String>()
             val job = launch { typed.collectLatestSuggestions(debounceMs = 150) { state.refreshSuggestions(it) } }
             runCurrent()
 
@@ -80,7 +80,7 @@ class SearchScreenStateTest {
                     asked += it
                     rows(it)
                 }
-            val typed = MutableSharedGlowPlayer<String>()
+            val typed = MutableSharedFlow<String>()
             val job = launch { typed.collectLatestSuggestions(debounceMs = 150) { state.refreshSuggestions(it) } }
             runCurrent()
 
@@ -105,7 +105,7 @@ class SearchScreenStateTest {
                     asked += it
                     rows(it)
                 }
-            val typed = MutableSharedGlowPlayer<String>()
+            val typed = MutableSharedFlow<String>()
             val job = launch { typed.collectLatestSuggestions(debounceMs = 150) { state.refreshSuggestions(it) } }
             runCurrent()
 

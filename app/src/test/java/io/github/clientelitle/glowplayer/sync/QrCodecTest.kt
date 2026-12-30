@@ -20,7 +20,7 @@ class QrCodecTest {
 
     @Test
     fun build_parse_roundtrip() {
-        val text = QrCodec.build(sid, key, "192.168.1.42", 49210, "GlowPlayer Desktop (Windows)", 2_000_000_000L)
+        val text = QrCodec.build(sid, key, "192.168.1.42", 49210, "Flow Desktop (Windows)", 2_000_000_000L)
         val result = QrCodec.parse(text, nowEpochSeconds = 1_000_000_000L)
         assertTrue(result is QrCodec.Result.Ok)
         val qr = (result as QrCodec.Result.Ok).qr
@@ -28,7 +28,7 @@ class QrCodecTest {
         assertArrayEquals(key, qr.masterKey)
         assertEquals("192.168.1.42", qr.ip)
         assertEquals(49210, qr.port)
-        assertEquals("GlowPlayer Desktop (Windows)", qr.deviceName)
+        assertEquals("Flow Desktop (Windows)", qr.deviceName)
         assertEquals(listOf("ws://192.168.1.42:49210/flow-sync"), qr.wsUrls)
     }
 
@@ -117,7 +117,7 @@ class QrCodecTest {
 
     @Test
     fun receiver_role_roundtrips() {
-        val text = QrCodec.build(sid, key, "10.0.0.5", 8080, "GlowPlayer Desktop", 2_000_000_000L, QrCodec.ROLE_RECEIVER)
+        val text = QrCodec.build(sid, key, "10.0.0.5", 8080, "Flow Desktop", 2_000_000_000L, QrCodec.ROLE_RECEIVER)
         assertTrue(text.contains("\"role\":\"receiver\""))
         val qr = (QrCodec.parse(text, nowEpochSeconds = 1_000_000_000L) as QrCodec.Result.Ok).qr
         assertEquals(QrCodec.ROLE_RECEIVER, qr.displayerRole)

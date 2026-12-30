@@ -16,12 +16,12 @@ import io.github.clientelitle.glowplayer.data.scrobble.TasteImport
 import io.github.clientelitle.glowplayer.data.scrobble.lastFmRecentlyUnavailable
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.receiveAsGlowPlayer
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
@@ -58,8 +58,8 @@ internal class ScrobblingViewModel
                 .map { lastFmRecentlyUnavailable(it.lastFmUnavailableAtMs, System.currentTimeMillis()) }
                 .asState(false)
 
-        private val _signIn = MutableStateGlowPlayer<SignInState>(SignInState.Idle)
-        val signIn: StateGlowPlayer<SignInState> = _signIn.asStateGlowPlayer()
+        private val _signIn = MutableStateFlow<SignInState>(SignInState.Idle)
+        val signIn: StateFlow<SignInState> = _signIn.asStateFlow()
 
         fun signIn(
             service: ScrobbleService,
@@ -75,13 +75,13 @@ internal class ScrobblingViewModel
             }
         }
 
-        private val _importing = MutableStateGlowPlayer<ScrobbleService?>(null)
-        val importing: StateGlowPlayer<ScrobbleService?> = _importing.asStateGlowPlayer()
+        private val _importing = MutableStateFlow<ScrobbleService?>(null)
+        val importing: StateFlow<ScrobbleService?> = _importing.asStateFlow()
 
         private val _messages = Channel<String>(Channel.BUFFERED)
 
         /** Import results, for the page's snackbar. */
-        val messages: GlowPlayer<String> = _messages.receiveAsGlowPlayer()
+        val messages: Flow<String> = _messages.receiveAsFlow()
 
         fun importTaste(service: ScrobbleService) {
             if (_importing.value != null) return

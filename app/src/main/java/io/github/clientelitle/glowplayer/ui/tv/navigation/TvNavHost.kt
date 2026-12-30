@@ -21,7 +21,7 @@ import io.github.clientelitle.glowplayer.data.music.model.toVideo
 import io.github.clientelitle.glowplayer.data.shorts.queue.openAtVideoId
 import io.github.clientelitle.glowplayer.data.video.DownloadedVideo
 import io.github.clientelitle.glowplayer.player.queue.QueuePageSource
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import io.github.clientelitle.glowplayer.ui.screens.channel.ChannelScreen
 import io.github.clientelitle.glowplayer.ui.screens.history.HistoryScreen
@@ -72,17 +72,17 @@ fun TvNavHost(
         startDestination = startRoute,
         modifier = modifier,
     ) {
-        composable(GlowPlayerTab.Home.route) {
+        composable(FlowTab.Home.route) {
             TvHomeScreen(
                 viewModel = homeViewModel,
                 onVideoClick = onPlayVideo,
                 onContinueWatchingClick = onPlayFromHistory,
                 onPlayPlaylist = { videos, title -> onPlayPlaylist(videos, 0, title, false, null) },
-                onOpenLibrary = { onSelectRoot(GlowPlayerTab.Library.route) },
+                onOpenLibrary = { onSelectRoot(FlowTab.Library.route) },
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        composable(GlowPlayerTab.Subscriptions.route) {
+        composable(FlowTab.Subscriptions.route) {
             TvSubscriptionsScreen(
                 viewModel = hiltViewModel<SubscriptionsViewModel>(activity),
                 onVideoClick = onPlayVideo,
@@ -90,7 +90,7 @@ fun TvNavHost(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        composable(GlowPlayerTab.Search.route) {
+        composable(FlowTab.Search.route) {
             TvSearchScreen(
                 viewModel = hiltViewModel<SearchViewModel>(activity),
                 onVideoClick = onPlayVideo,
@@ -109,7 +109,7 @@ fun TvNavHost(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        composable(GlowPlayerTab.Library.route) {
+        composable(FlowTab.Library.route) {
             TvLibraryScreen(
                 onVideoClick = onPlayVideo,
                 onHistoryVideoClick = onPlayFromHistory,

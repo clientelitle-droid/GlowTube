@@ -45,11 +45,11 @@ import io.github.clientelitle.glowplayer.ui.components.videoplayer.info.WatchAct
 import io.github.clientelitle.glowplayer.ui.screens.player.state.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.GlowPlayerPreview
-import kotlinx.coroutines.glowplayer.*
-import kotlinx.coroutines.glowplayer.debounce
-import kotlinx.coroutines.glowplayer.drop
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -64,7 +64,7 @@ private const val QUEUE_SAVE_DEBOUNCE_MS = 1_000L
  * point and the player's own state changes land on, [PlaybackSessionApplier] writes what a resolved
  * load lands on. Both hold the one flow constructed here and gate on the same load token.
  */
-@OptIn(GlowPlayerPreview::class)
+@OptIn(FlowPreview::class)
 @HiltViewModel
 class VideoPlayerViewModel
     @Inject
@@ -104,15 +104,15 @@ class VideoPlayerViewModel
     ) : ViewModel() {
         internal val accountReports = PlayerAccountReports(accountActions.orElse(null), playerManager, viewModelScope)
 
-        private val _uiState = MutableStateGlowPlayer(VideoPlayerUiState())
-        val uiState: StateGlowPlayer<VideoPlayerUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(VideoPlayerUiState())
+        val uiState: StateFlow<VideoPlayerUiState> = _uiState.asStateFlow()
 
         private val notes = PlayerNotes(notesRepository, playerPreferences, viewModelScope)
 
-        val videoNote: StateGlowPlayer<String?> = notes.note
-        val videoNotesEnabled: StateGlowPlayer<Boolean> = notes.enabled
+        val videoNote: StateFlow<String?> = notes.note
+        val videoNotesEnabled: StateFlow<Boolean> = notes.enabled
 
-        val aiReportEnabled: StateGlowPlayer<Boolean> =
+        val aiReportEnabled: StateFlow<Boolean> =
             playerPreferences.aiListReportEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
         fun saveVideoNote(
@@ -166,19 +166,19 @@ class VideoPlayerViewModel
         private val presence = collaborators.presence
         private val loads = collaborators.loads
 
-        val commentsState: StateGlowPlayer<List<Comment>> = comments.comments
-        val isLoadingComments: StateGlowPlayer<Boolean> = comments.isLoading
-        val hasMoreComments: StateGlowPlayer<Boolean> = comments.hasMore
-        val isLoadingMoreComments: StateGlowPlayer<Boolean> = comments.isLoadingMore
-        val commentSortOptions: StateGlowPlayer<List<VideoCommentSort>> = comments.sortOptions
-        val commentTotalText: StateGlowPlayer<String?> = comments.totalText
-        val commentsDisabled: StateGlowPlayer<Boolean> = comments.isDisabled
+        val commentsState: StateFlow<List<Comment>> = comments.comments
+        val isLoadingComments: StateFlow<Boolean> = comments.isLoading
+        val hasMoreComments: StateFlow<Boolean> = comments.hasMore
+        val isLoadingMoreComments: StateFlow<Boolean> = comments.isLoadingMore
+        val commentSortOptions: StateFlow<List<VideoCommentSort>> = comments.sortOptions
+        val commentTotalText: StateFlow<String?> = comments.totalText
+        val commentsDisabled: StateFlow<Boolean> = comments.isDisabled
 
-        val oldestCommentsCapped: StateGlowPlayer<Boolean> = comments.oldestCapped
-        val descriptionState: StateGlowPlayer<VideoDescriptionPage?> = descriptions.description
-        val transcriptState: StateGlowPlayer<TranscriptState> = transcripts.state
+        val oldestCommentsCapped: StateFlow<Boolean> = comments.oldestCapped
+        val descriptionState: StateFlow<VideoDescriptionPage?> = descriptions.description
+        val transcriptState: StateFlow<TranscriptState> = transcripts.state
 
-        val canGoPrevious: StateGlowPlayer<Boolean> = loads.canGoPrevious
+        val canGoPrevious: StateFlow<Boolean> = loads.canGoPrevious
 
         private val requests =
             PlaybackRequestController(
@@ -196,8 +196,8 @@ class VideoPlayerViewModel
                 scope = viewModelScope,
             )
 
-        val expandPlayerRequest: SharedGlowPlayer<Unit> = requests.expandPlayerRequest
-        val fullscreenOpen: StateGlowPlayer<String?> = presence.fullscreenOpen
+        val expandPlayerRequest: SharedFlow<Unit> = requests.expandPlayerRequest
+        val fullscreenOpen: StateFlow<String?> = presence.fullscreenOpen
 
         fun consumeFullscreenOpen(videoId: String) = presence.consumeFullscreenOpen(videoId)
 
@@ -229,19 +229,19 @@ class VideoPlayerViewModel
                 .map { list -> list.map { it.video.id }.toSet() }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
-        val videoTitleMaxLines: StateGlowPlayer<Int> =
+        val videoTitleMaxLines: StateFlow<Int> =
             playerPreferences.videoTitleMaxLines.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1)
 
-        val hashtagsAboveTitle: StateGlowPlayer<Boolean> =
+        val hashtagsAboveTitle: StateFlow<Boolean> =
             playerPreferences.videoHashtagsAboveTitle.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
-        val combineShareActions: StateGlowPlayer<Boolean> =
+        val combineShareActions: StateFlow<Boolean> =
             playerPreferences.combineShareActions.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-        val iconOnlyActions: StateGlowPlayer<Boolean> =
+        val iconOnlyActions: StateFlow<Boolean> =
             playerPreferences.iconOnlyWatchActions.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-        internal val watchActions: StateGlowPlayer<List<WatchAction>> =
+        internal val watchActions: StateFlow<List<WatchAction>> =
             combine(
                 playerPreferences.watchActionOrder,
                 playerPreferences.hiddenWatchActions,
@@ -250,7 +250,7 @@ class VideoPlayerViewModel
                 WatchActionOrder.withShare(WatchActionOrder.resolve(order, hidden), combineShare)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WatchActionOrder.DEFAULT)
 
-        fun isVideoSavedToAnyPlaylist(videoId: String): GlowPlayer<Boolean> = playlistRepository.isVideoSavedToAnyPlaylistGlowPlayer(videoId)
+        fun isVideoSavedToAnyPlaylist(videoId: String): Flow<Boolean> = playlistRepository.isVideoSavedToAnyPlaylistFlow(videoId)
 
         init {
             loads.start()
@@ -495,7 +495,7 @@ class VideoPlayerViewModel
             }
         }
 
-        /** Live streams keep no history row in GlowPlayer; their watching time goes to the recap. */
+        /** Live streams keep no history row in Flow; their watching time goes to the recap. */
         fun trackLivePlayback(
             video: Video,
             position: Long,
@@ -608,7 +608,7 @@ class VideoPlayerViewModel
             newest: VideoCommentSort,
         ) = comments.selectOldest(videoId, newest)
 
-        val timedCommentsFollow: StateGlowPlayer<Boolean> =
+        val timedCommentsFollow: StateFlow<Boolean> =
             playerPreferences.timedCommentsFollow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
         fun setTimedCommentsFollow(enabled: Boolean) {

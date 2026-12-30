@@ -1,9 +1,9 @@
 package io.github.clientelitle.glowplayer.ui.tv.player.state
 
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * What the TV player shows over the video. [SEEK] is the seek bar alone, while Left or Right seek with
@@ -25,8 +25,8 @@ data class TvOverlayState(
 class TvPlayerOverlayController(
     private val nowMs: () -> Long,
 ) {
-    private val _state = MutableStateGlowPlayer(TvOverlayState())
-    val state: StateGlowPlayer<TvOverlayState> = _state.asStateGlowPlayer()
+    private val _state = MutableStateFlow(TvOverlayState())
+    val state: StateFlow<TvOverlayState> = _state.asStateFlow()
 
     fun onUserInteraction() {
         _state.update { it.copy(lastInteractionAtMs = nowMs()) }

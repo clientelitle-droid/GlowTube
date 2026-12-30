@@ -15,13 +15,13 @@ import io.github.clientelitle.glowplayer.sync2.linking.deviceNames
 import io.github.clientelitle.glowplayer.sync2.store.GroupStore
 import io.github.clientelitle.glowplayer.sync2.store.LocalStore
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -48,19 +48,19 @@ class LiveChannel
         private val local: LocalStore,
     ) {
         private val lock = Mutex()
-        private val transports = MutableStateGlowPlayer<Set<LiveTransport>>(emptySet())
-        private val arrivals = MutableSharedGlowPlayer<LiveReceived>(extraBufferCapacity = 64)
-        private val sealed = MutableSharedGlowPlayer<ByteArray>(extraBufferCapacity = 16)
+        private val transports = MutableStateFlow<Set<LiveTransport>>(emptySet())
+        private val arrivals = MutableSharedFlow<LiveReceived>(extraBufferCapacity = 64)
+        private val sealed = MutableSharedFlow<ByteArray>(extraBufferCapacity = 16)
         private var cached: Pair<Pair<GroupRecord, List<RosterRow>>, Session>? = null
 
         /** Whether any device can be reached now, through the server or the LAN. */
-        val connected: StateGlowPlayer<Set<LiveTransport>> = transports.asStateGlowPlayer()
+        val connected: StateFlow<Set<LiveTransport>> = transports.asStateFlow()
 
         /** What other current devices send, in the order it arrives. */
-        val messages: SharedGlowPlayer<LiveReceived> = arrivals.asSharedGlowPlayer()
+        val messages: SharedFlow<LiveReceived> = arrivals.asSharedFlow()
 
         /** Every envelope this device sends, for LAN peers it has no session with right now. */
-        val envelopes: SharedGlowPlayer<ByteArray> = sealed.asSharedGlowPlayer()
+        val envelopes: SharedFlow<ByteArray> = sealed.asSharedFlow()
 
         /** Starts sending on [transport] and tells the devices there that this one is online; returns how to stop. */
         suspend fun attach(transport: LiveTransport): () -> Unit {

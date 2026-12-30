@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.data.update
 
 import java.time.Instant
 
-/** A published GlowPlayer release that is newer than the running build. */
+/** A published Flow release that is newer than the running build. */
 data class AppRelease(
     val version: String,
     val tag: String,

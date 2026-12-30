@@ -60,8 +60,8 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.images.MusicArtwork
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalSharedArtworkImages
 import io.github.clientelitle.glowplayer.ui.components.shared.connectedButtonShapes
 import io.github.clientelitle.glowplayer.ui.components.shared.flowHeroArtworkSize
@@ -146,7 +146,7 @@ internal fun MusicCollectionHeaderPane(
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = MaterialTheme.shapes.extraLarge,
-        modifier = modifier.fillMaxSize().padding(start = 16.dp, bottom = 16.dp + LocalGlowPlayerBottomInsets.current.navigationBottom),
+        modifier = modifier.fillMaxSize().padding(start = 16.dp, bottom = 16.dp + LocalFlowBottomInsets.current.navigationBottom),
     ) {
         Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // The cover gives way when the pane is short, as on a TV, so the actions under it stay on screen.
@@ -205,7 +205,7 @@ internal fun MusicCollectionLoadingHero(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         CollectionArtwork(url = "", artworkKey = artworkKey, modifier = Modifier.size(flowHeroArtworkSize()))
-        GlowPlayerLoadingIndicator()
+        FlowLoadingIndicator()
     }
 }
 
@@ -227,7 +227,7 @@ private fun ColumnScope.CollectionTitleBlock(
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = align,
         maxLines = 2,
-        overflow = TextOverglowplayer.Ellipsis,
+        overflow = TextOverflow.Ellipsis,
     )
     val authorId = state.authorId
     if (state.author.isNotBlank()) {
@@ -237,7 +237,7 @@ private fun ColumnScope.CollectionTitleBlock(
             color = if (authorId != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = align,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             modifier =
                 Modifier
                     .clip(MaterialTheme.shapes.small)
@@ -261,7 +261,7 @@ private fun ColumnScope.CollectionTitleBlock(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = align,
             maxLines = if (expanded) Int.MAX_VALUE else DESCRIPTION_COLLAPSED_LINES,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clip(MaterialTheme.shapes.small).clickable { expanded = !expanded },
         )
     }

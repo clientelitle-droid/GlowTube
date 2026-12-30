@@ -34,7 +34,7 @@ class AccountHistoryDaysTest {
     private fun ms(day: LocalDate) = day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
     @Test
-    fun `videos watched elsewhere today stay on today above an old GlowPlayer entry`() {
+    fun `videos watched elsewhere today stay on today above an old Flow entry`() {
         val now = ms(today) + 20 * 3_600_000L
         val oldShared = entry("old", ms(LocalDate.of(2026, 11, 1)) + 1_000)
         val days = mapOf("new1" to today, "old" to LocalDate.of(2026, 11, 1))

@@ -22,8 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.innertube.pages.explore.ExploreDestination
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerDropdownFilterChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowDropdownFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
 import io.github.clientelitle.glowplayer.ui.screens.categories.CATEGORY_TABS
 import io.github.clientelitle.glowplayer.ui.screens.categories.CategorySubTab
 
@@ -52,7 +52,7 @@ internal fun CategoryTabBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         items(CATEGORY_TABS, key = { it.destination.name }) { tab ->
-            GlowPlayerFilterChip(
+            FlowFilterChip(
                 label = stringResource(tab.labelRes),
                 selected = selected == tab.destination,
                 onClick = { onSelect(tab.destination) },
@@ -80,7 +80,7 @@ internal fun CategorySubTabMenu(
     val current = subTabs.firstOrNull { it.title == selected } ?: subTabs.first()
 
     Box(modifier = modifier.padding(horizontal = RowHorizontalPadding)) {
-        GlowPlayerDropdownFilterChip(
+        FlowDropdownFilterChip(
             label = current.title,
             selected = current.title != subTabs.first().title,
             onClick = { expanded = true },

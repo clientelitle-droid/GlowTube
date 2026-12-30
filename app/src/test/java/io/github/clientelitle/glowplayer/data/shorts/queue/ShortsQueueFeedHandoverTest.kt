@@ -4,7 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 

@@ -7,10 +7,10 @@ import io.github.clientelitle.glowplayer.data.music.DownloadManager
 import io.github.clientelitle.glowplayer.data.video.VideoDownloadManager
 import io.github.clientelitle.glowplayer.widget.core.refresh.WidgetContentKey
 import io.github.clientelitle.glowplayer.widget.core.refresh.WidgetContentSource
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -70,7 +70,7 @@ class DownloadsSource
         }
 
         // Rows are written on every progress tick; only a finished, removed or started download counts.
-        override fun changes(): GlowPlayer<Unit> =
+        override fun changes(): Flow<Unit> =
             videoDownloads.allDownloads
                 .map { downloads ->
                     val finished = downloads.filter { it.overallStatus == DownloadItemStatus.COMPLETED }.map { it.download.videoId }

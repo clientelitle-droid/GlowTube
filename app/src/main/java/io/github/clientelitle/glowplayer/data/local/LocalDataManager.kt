@@ -17,12 +17,12 @@ import io.github.clientelitle.glowplayer.ui.theme.ThemeMode
 import io.github.clientelitle.glowplayer.ui.theme.ThemeVariant
 import io.github.clientelitle.glowplayer.ui.theme.canonicalFamily
 import io.github.clientelitle.glowplayer.ui.theme.defaultVariant
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-val Context.dataStore: DataStore<Preferences> by safePreferencesDataStore(name = "glowplayer_preferences", scope = StoreScope.PROFILE_SETTINGS)
+val Context.dataStore: DataStore<Preferences> by safePreferencesDataStore(name = "flow_preferences", scope = StoreScope.PROFILE_SETTINGS)
 
 class LocalDataManager
     @Inject
@@ -148,7 +148,7 @@ class LocalDataManager
         enum class AutoBackupType { APP_DATA, BRAIN, MASTER }
 
         // Update Settings
-        val lastUpdateCheck: GlowPlayer<Long> =
+        val lastUpdateCheck: Flow<Long> =
             context.devicePreferencesDataStore.data.map { prefs ->
                 prefs[LAST_UPDATE_CHECK]?.toLongOrNull() ?: 0L
             }
@@ -159,20 +159,20 @@ class LocalDataManager
             }
         }
 
-        val skippedUpdateVersion: GlowPlayer<String?> = context.devicePreferencesDataStore.data.map { it[UPDATE_SKIPPED_VERSION] }
+        val skippedUpdateVersion: Flow<String?> = context.devicePreferencesDataStore.data.map { it[UPDATE_SKIPPED_VERSION] }
 
         suspend fun setSkippedUpdateVersion(version: String) {
             context.devicePreferencesDataStore.edit { it[UPDATE_SKIPPED_VERSION] = version }
         }
 
-        val notifiedUpdateVersion: GlowPlayer<String?> = context.devicePreferencesDataStore.data.map { it[UPDATE_NOTIFIED_VERSION] }
+        val notifiedUpdateVersion: Flow<String?> = context.devicePreferencesDataStore.data.map { it[UPDATE_NOTIFIED_VERSION] }
 
         suspend fun setNotifiedUpdateVersion(version: String) {
             context.devicePreferencesDataStore.edit { it[UPDATE_NOTIFIED_VERSION] = version }
         }
 
         // Theme Settings
-        val themeMode: GlowPlayer<ThemeMode> =
+        val themeMode: Flow<ThemeMode> =
             context.dataStore.data.map { prefs ->
                 parseThemeMode(prefs[THEME_MODE], ThemeMode.SYSTEM)
             }
@@ -183,9 +183,9 @@ class LocalDataManager
             }
         }
 
-        val skeletonGradient: GlowPlayer<Boolean> = context.dataStore.data.map { prefs -> prefs[SKELETON_GRADIENT] ?: false }
+        val skeletonGradient: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs[SKELETON_GRADIENT] ?: false }
 
-        val loadingAnimation: GlowPlayer<LoadingAnimation> =
+        val loadingAnimation: Flow<LoadingAnimation> =
             context.dataStore.data.map { prefs ->
                 LoadingAnimation.entries.firstOrNull { it.name == prefs[LOADING_ANIMATION] } ?: LoadingAnimation.PULSE
             }
@@ -194,7 +194,7 @@ class LocalDataManager
             context.dataStore.edit { prefs -> prefs[LOADING_ANIMATION] = animation.name }
         }
 
-        val marqueeEnabled: GlowPlayer<Boolean> = context.dataStore.data.map { prefs -> prefs[MARQUEE_ENABLED] ?: true }
+        val marqueeEnabled: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs[MARQUEE_ENABLED] ?: true }
 
         suspend fun setMarqueeEnabled(enabled: Boolean) {
             context.dataStore.edit { prefs -> prefs[MARQUEE_ENABLED] = enabled }
@@ -204,13 +204,13 @@ class LocalDataManager
             context.dataStore.edit { prefs -> prefs[SKELETON_GRADIENT] = enabled }
         }
 
-        val classicLoadingIndicator: GlowPlayer<Boolean> = context.dataStore.data.map { prefs -> prefs[CLASSIC_LOADING_INDICATOR] ?: false }
+        val classicLoadingIndicator: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs[CLASSIC_LOADING_INDICATOR] ?: false }
 
         suspend fun setClassicLoadingIndicator(enabled: Boolean) {
             context.dataStore.edit { prefs -> prefs[CLASSIC_LOADING_INDICATOR] = enabled }
         }
 
-        val themeVariant: GlowPlayer<ThemeVariant> =
+        val themeVariant: Flow<ThemeVariant> =
             context.dataStore.data.map { prefs ->
                 parseThemeVariant(
                     raw = prefs[THEME_VARIANT],
@@ -222,7 +222,7 @@ class LocalDataManager
             context.dataStore.edit { prefs -> prefs[THEME_VARIANT] = variant.name }
         }
 
-        val systemLightThemeMode: GlowPlayer<ThemeMode> =
+        val systemLightThemeMode: Flow<ThemeMode> =
             context.dataStore.data.map { prefs ->
                 parseThemeMode(prefs[SYSTEM_LIGHT_THEME_MODE], ThemeMode.DARK)
             }
@@ -233,7 +233,7 @@ class LocalDataManager
             }
         }
 
-        val systemDarkThemeMode: GlowPlayer<ThemeMode> =
+        val systemDarkThemeMode: Flow<ThemeMode> =
             context.dataStore.data.map { prefs ->
                 parseThemeMode(prefs[SYSTEM_DARK_THEME_MODE], ThemeMode.DARK)
             }
@@ -244,7 +244,7 @@ class LocalDataManager
             }
         }
 
-        val systemDarkThemeVariant: GlowPlayer<ThemeVariant> =
+        val systemDarkThemeVariant: Flow<ThemeVariant> =
             context.dataStore.data.map { prefs ->
                 parseThemeVariant(
                     prefs[SYSTEM_DARK_THEME_VARIANT],
@@ -278,11 +278,11 @@ class LocalDataManager
          * The user's custom themes. Before this list existed there was one custom palette per style;
          * it is read once as a theme named "My theme" until the list is first written.
          */
-        val customThemes: GlowPlayer<List<CustomTheme>> =
+        val customThemes: Flow<List<CustomTheme>> =
             context.dataStore.data.map { prefs -> readCustomThemes(prefs) }
 
         /** The custom theme the CUSTOM mode shows: the selected one, or the first when none is selected. */
-        val activeCustomTheme: GlowPlayer<CustomTheme?> =
+        val activeCustomTheme: Flow<CustomTheme?> =
             context.dataStore.data.map { prefs ->
                 val themes = readCustomThemes(prefs)
                 themes.firstOrNull { it.id == prefs[ACTIVE_CUSTOM_THEME] } ?: themes.firstOrNull()
@@ -355,7 +355,7 @@ class LocalDataManager
         }
 
         // Subscriptions
-        val subscriptions: GlowPlayer<List<Channel>> =
+        val subscriptions: Flow<List<Channel>> =
             context.dataStore.data.map { prefs ->
                 val json = prefs[SUBSCRIPTIONS] ?: "[]"
                 gson.fromJson(json, object : TypeToken<List<Channel>>() {}.type)
@@ -389,14 +389,14 @@ class LocalDataManager
         }
 
         // Watch History
-        val watchHistory: GlowPlayer<List<Video>> =
+        val watchHistory: Flow<List<Video>> =
             context.dataStore.data.map { prefs ->
                 val json = prefs[WATCH_HISTORY] ?: "[]"
                 gson.fromJson(json, object : TypeToken<List<Video>>() {}.type)
             }
 
         suspend fun addToWatchHistory(video: Video) {
-            if (PlayerPreferences(context).isDeepGlowPlayerCurrentlyActive()) return
+            if (PlayerPreferences(context).isDeepFlowCurrentlyActive()) return
 
             context.dataStore.edit { prefs ->
                 val current: List<Video> =
@@ -421,7 +421,7 @@ class LocalDataManager
         }
 
         // Liked Videos
-        val likedVideos: GlowPlayer<List<Video>> =
+        val likedVideos: Flow<List<Video>> =
             context.dataStore.data.map { prefs ->
                 val json = prefs[LIKED_VIDEOS] ?: "[]"
                 gson.fromJson(json, object : TypeToken<List<Video>>() {}.type)
@@ -445,7 +445,7 @@ class LocalDataManager
         }
 
         // Playlists
-        val playlists: GlowPlayer<List<Playlist>> =
+        val playlists: Flow<List<Playlist>> =
             context.dataStore.data.map { prefs ->
                 val json = prefs[PLAYLISTS] ?: "[]"
                 gson.fromJson(json, object : TypeToken<List<Playlist>>() {}.type)
@@ -504,7 +504,7 @@ class LocalDataManager
         }
 
         // Search History
-        val searchHistory: GlowPlayer<List<String>> =
+        val searchHistory: Flow<List<String>> =
             context.dataStore.data.map { prefs ->
                 prefs[SEARCH_HISTORY]?.toList() ?: emptyList()
             }
@@ -527,7 +527,7 @@ class LocalDataManager
         }
 
         // Settings
-        val trendingRegion: GlowPlayer<String> =
+        val trendingRegion: Flow<String> =
             context.dataStore.data.map { prefs ->
                 prefs[TRENDING_REGION] ?: "US"
             }
@@ -538,12 +538,12 @@ class LocalDataManager
             }
         }
 
-        val bedtimeReminder: GlowPlayer<Boolean> =
+        val bedtimeReminder: Flow<Boolean> =
             context.dataStore.data.map { prefs ->
                 prefs[BEDTIME_REMINDER] ?: false
             }
 
-        val breakReminder: GlowPlayer<Boolean> =
+        val breakReminder: Flow<Boolean> =
             context.dataStore.data.map { prefs ->
                 prefs[BREAK_REMINDER] ?: false
             }
@@ -554,10 +554,10 @@ class LocalDataManager
             }
         }
 
-        val bedtimeStartHour: GlowPlayer<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_START_HOUR] ?: 23 } // Default 11 PM
-        val bedtimeStartMinute: GlowPlayer<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_START_MINUTE] ?: 0 }
-        val bedtimeEndHour: GlowPlayer<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_END_HOUR] ?: 7 } // Default 7 AM
-        val bedtimeEndMinute: GlowPlayer<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_END_MINUTE] ?: 0 }
+        val bedtimeStartHour: Flow<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_START_HOUR] ?: 23 } // Default 11 PM
+        val bedtimeStartMinute: Flow<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_START_MINUTE] ?: 0 }
+        val bedtimeEndHour: Flow<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_END_HOUR] ?: 7 } // Default 7 AM
+        val bedtimeEndMinute: Flow<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_END_MINUTE] ?: 0 }
 
         suspend fun setBedtimeSchedule(
             startHour: Int,
@@ -579,7 +579,7 @@ class LocalDataManager
             }
         }
 
-        val breakFrequency: GlowPlayer<Int> = context.dataStore.data.map { prefs -> prefs[BREAK_FREQUENCY] ?: 30 } // Default 30 min
+        val breakFrequency: Flow<Int> = context.dataStore.data.map { prefs -> prefs[BREAK_FREQUENCY] ?: 30 } // Default 30 min
 
         suspend fun setBreakFrequency(minutes: Int) {
             context.dataStore.edit { prefs ->
@@ -666,7 +666,7 @@ class LocalDataManager
             return listOf(legacyCustomTheme(legacy, LEGACY_CUSTOM_THEME_ID, context.getString(R.string.settings_custom_theme_default_name)))
         }
 
-        val autoBackupLastRun: GlowPlayer<Long> =
+        val autoBackupLastRun: Flow<Long> =
             context.devicePreferencesDataStore.data.map { prefs ->
                 prefs[AUTO_BACKUP_LAST_RUN] ?: 0L
             }

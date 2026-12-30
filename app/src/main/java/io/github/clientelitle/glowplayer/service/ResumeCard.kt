@@ -8,9 +8,9 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionCommands
 import io.github.clientelitle.glowplayer.player.GlobalPlayerState
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -31,7 +31,7 @@ internal class ResumeCard(
 
     fun attach(
         scope: CoroutineScope,
-        setting: GlowPlayer<Boolean>,
+        setting: Flow<Boolean>,
     ) {
         scope.launch {
             setting.distinctUntilChanged().collect {

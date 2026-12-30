@@ -34,12 +34,12 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.widget.core.action.WidgetDeepLink
 import io.github.clientelitle.glowplayer.widget.core.image.ShapeDecor
 import io.github.clientelitle.glowplayer.widget.core.image.WidgetShape
-import io.github.clientelitle.glowplayer.widget.core.theme.GlowPlayerGlanceTheme
+import io.github.clientelitle.glowplayer.widget.core.theme.FlowGlanceTheme
 import io.github.clientelitle.glowplayer.widget.core.theme.WidgetDimens
 import io.github.clientelitle.glowplayer.widget.core.theme.WidgetText
-import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsGlowPlayer
+import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsFlow
 import io.github.clientelitle.glowplayer.widget.core.theme.widgetSurface
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 
 /** One tap to identify a song: the whole tile is the button, labelled once it is wide enough. */
 class RecognizeWidget : GlanceAppWidget() {
@@ -49,19 +49,19 @@ class RecognizeWidget : GlanceAppWidget() {
         context: Context,
         widgetCategory: Int,
     ) {
-        val colors = widgetColorsGlowPlayer(context).first()
-        provideContent { GlowPlayerGlanceTheme(colors) { RecognizeContent() } }
+        val colors = widgetColorsFlow(context).first()
+        provideContent { FlowGlanceTheme(colors) { RecognizeContent() } }
     }
 
     override suspend fun provideGlance(
         context: Context,
         id: GlanceId,
     ) {
-        val colorsGlowPlayer = widgetColorsGlowPlayer(context)
-        val initialColors = colorsGlowPlayer.first()
+        val colorsFlow = widgetColorsFlow(context)
+        val initialColors = colorsFlow.first()
         provideContent {
-            val colors by colorsGlowPlayer.collectAsState(initialColors)
-            GlowPlayerGlanceTheme(colors) {
+            val colors by colorsFlow.collectAsState(initialColors)
+            FlowGlanceTheme(colors) {
                 RecognizeContent()
             }
         }

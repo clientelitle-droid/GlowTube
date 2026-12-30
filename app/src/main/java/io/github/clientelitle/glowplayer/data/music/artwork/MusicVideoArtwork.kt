@@ -13,7 +13,7 @@ import io.github.clientelitle.glowplayer.player.stream.PlaybackLoadResolver
 import io.github.clientelitle.glowplayer.player.stream.durationMs
 import io.github.clientelitle.glowplayer.player.stream.playableVideoFormats
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext

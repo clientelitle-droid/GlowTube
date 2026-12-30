@@ -3,11 +3,11 @@ package io.github.clientelitle.glowplayer.data.shorts.queue
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.local.SavedShorts
 import io.github.clientelitle.glowplayer.data.local.SubscriptionRepository
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.shorts.ShortsFeedRepository
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionFeedRepository
 import io.github.clientelitle.glowplayer.data.subscriptions.SubscriptionWatchedVideos
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -22,7 +22,7 @@ class ShortsQueueLoaderFactory
         private val subscriptionWatchedVideos: SubscriptionWatchedVideos,
         private val playerPreferences: PlayerPreferences,
         private val handoff: ShortsQueueHandoff,
-        private val neuroEngine: GlowPlayerNeuroEngine,
+        private val neuroEngine: FlowNeuroEngine,
     ) {
         fun create(source: ShortsQueueSource): ShortsQueueController {
             val resolved = resolve(source)

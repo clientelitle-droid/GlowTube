@@ -14,7 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -24,7 +24,7 @@ import io.github.clientelitle.glowplayer.data.model.ShortVideo
 import io.github.clientelitle.glowplayer.player.shorts.ShortsPlayerPool
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalNetworkOnline
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private const val TAG = "ShortsPagerEffects"
@@ -91,7 +91,7 @@ internal fun ShortsPagerPlaybackEffects(
 
         // Only while the app is visible: a reel found later would start playing in the background.
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            val online = snapshotGlowPlayer { networkOnline.value }
+            val online = snapshotFlow { networkOnline.value }
             if (!prepared) {
                 prepared =
                     retryReelLookup(online, isRefused = { viewModel.isReelRefused(current.id) }) {
@@ -117,7 +117,7 @@ internal fun ShortsPagerPlaybackEffects(
         val settled = playPage
         // Each resolve mints a BotGuard PoToken, and those serialise on one process-wide WebView, so
         // the neighbours wait for the short the user is looking at rather than queue ahead of it.
-        snapshotGlowPlayer { preparedShortId.value }.first { it == currentId }
+        snapshotFlow { preparedShortId.value }.first { it == currentId }
         val preferredLang = playerPreferences.preferredAudioLanguage.first()
 
         shorts.getOrNull(settled + 1)?.let { next ->

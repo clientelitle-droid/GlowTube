@@ -8,13 +8,13 @@ import androidx.room.Transaction
 import io.github.clientelitle.glowplayer.data.local.entity.MusicHomeCacheEntity
 import io.github.clientelitle.glowplayer.data.local.entity.MusicHomeChipEntity
 import io.github.clientelitle.glowplayer.data.local.entity.SubscriptionFeedEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CacheDao {
     // Subscriptions
     @Query("SELECT * FROM subscription_feed_cache ORDER BY timestamp DESC LIMIT 1500")
-    fun getSubscriptionFeed(): GlowPlayer<List<SubscriptionFeedEntity>>
+    fun getSubscriptionFeed(): Flow<List<SubscriptionFeedEntity>>
 
     /** Returns how many rows are currently in the cache. */
     @Query("SELECT COUNT(*) FROM subscription_feed_cache")
@@ -32,7 +32,7 @@ interface CacheDao {
         "SELECT * FROM subscription_feed_cache WHERE channelId IN (:channelIds) OR feedChannelId IN (:channelIds) " +
             "ORDER BY timestamp DESC",
     )
-    fun observeSubscriptionFeedForChannels(channelIds: List<String>): GlowPlayer<List<SubscriptionFeedEntity>>
+    fun observeSubscriptionFeedForChannels(channelIds: List<String>): Flow<List<SubscriptionFeedEntity>>
 
     /** Every channel with uploads stored, so a full refresh can drop the ones no longer followed. */
     @Query("SELECT DISTINCT channelId FROM subscription_feed_cache WHERE feedChannelId = ''")
@@ -149,7 +149,7 @@ interface CacheDao {
 
     // Music
     @Query("SELECT * FROM music_home_cache ORDER BY orderBy ASC")
-    fun getMusicHomeSections(): GlowPlayer<List<MusicHomeCacheEntity>>
+    fun getMusicHomeSections(): Flow<List<MusicHomeCacheEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMusicHomeSections(sections: List<MusicHomeCacheEntity>)
@@ -159,7 +159,7 @@ interface CacheDao {
 
     // Music Chips
     @Query("SELECT * FROM music_home_chips_cache ORDER BY orderBy ASC")
-    fun getMusicHomeChips(): GlowPlayer<List<MusicHomeChipEntity>>
+    fun getMusicHomeChips(): Flow<List<MusicHomeChipEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMusicHomeChips(chips: List<MusicHomeChipEntity>)

@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.music.section
@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.ui.components.music.card.MusicHeroCaptionHeight
 import io.github.clientelitle.glowplayer.ui.components.music.header.MusicSectionAction
 import io.github.clientelitle.glowplayer.ui.components.music.header.MusicSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
 import io.github.clientelitle.glowplayer.ui.components.shared.LoadMoreNearEnd
 import io.github.clientelitle.glowplayer.ui.components.shared.flowLaneItemWidth
 import io.github.clientelitle.glowplayer.ui.components.shared.flowSegmentShape
@@ -172,10 +172,10 @@ fun <T> MusicTrackShelf(
             state = state,
             contentPadding = PaddingValues(horizontal = Dimensions.ContentPaddingHorizontal),
             horizontalArrangement = Arrangement.spacedBy(TrackShelfColumnSpacing),
-            verticalArrangement = Arrangement.spacedBy(GlowPlayerSegmentedGap),
+            verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap),
             modifier =
                 Modifier
-                    .height(rowHeight * rows + GlowPlayerSegmentedGap * (rows - 1))
+                    .height(rowHeight * rows + FlowSegmentedGap * (rows - 1))
                     .fillMaxWidth(),
         ) {
             itemsIndexed(items = uniqueItems, key = { _, item -> key(item) }) { index, item ->

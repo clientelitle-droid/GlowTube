@@ -6,12 +6,12 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import io.github.clientelitle.glowplayer.data.local.entity.NoteEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface NoteDao {
     @Query("SELECT * FROM notes WHERE id = :id LIMIT 1")
-    fun observe(id: String): GlowPlayer<NoteEntity?>
+    fun observe(id: String): Flow<NoteEntity?>
 
     @Query("SELECT * FROM notes WHERE id = :id LIMIT 1")
     suspend fun get(id: String): NoteEntity?
@@ -20,10 +20,10 @@ interface NoteDao {
     suspend fun getAll(): List<NoteEntity>
 
     @Query("SELECT * FROM notes ORDER BY updatedAt DESC")
-    fun observeAll(): GlowPlayer<List<NoteEntity>>
+    fun observeAll(): Flow<List<NoteEntity>>
 
     @Query("SELECT COUNT(*) FROM notes")
-    fun observeCount(): GlowPlayer<Int>
+    fun observeCount(): Flow<Int>
 
     /** Fills in what a note is about without touching its text or edit time. */
     @Query(

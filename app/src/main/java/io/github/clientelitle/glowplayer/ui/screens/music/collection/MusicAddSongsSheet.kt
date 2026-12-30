@@ -28,9 +28,9 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicItemDensity
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicTrackItem
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.flowSegmentShape
 import io.github.clientelitle.glowplayer.ui.theme.Dimensions
 
@@ -56,7 +56,7 @@ internal fun MusicAddSongsSheet(
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
-        GlowPlayerSearchField(
+        FlowSearchField(
             query = search.query,
             onQueryChange = onQueryChange,
             placeholder = stringResource(R.string.ui_search_songs_to_add),
@@ -68,7 +68,7 @@ internal fun MusicAddSongsSheet(
         Box(modifier = Modifier.fillMaxWidth().heightIn(min = ResultsMinHeight), contentAlignment = Alignment.TopCenter) {
             when {
                 search.isSearching && search.results.isEmpty() -> {
-                    GlowPlayerSpinner(modifier = Modifier.padding(top = 32.dp))
+                    FlowSpinner(modifier = Modifier.padding(top = 32.dp))
                 }
 
                 search.query.isNotBlank() && search.results.isEmpty() -> {
@@ -81,7 +81,7 @@ internal fun MusicAddSongsSheet(
                 }
 
                 else -> {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(GlowPlayerSegmentedGap)) {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap)) {
                         itemsIndexed(search.results, key = { index, track -> "${track.videoId}#$index" }) { index, track ->
                             val added = track.videoId in inPlaylist
                             val tint = if (added) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant

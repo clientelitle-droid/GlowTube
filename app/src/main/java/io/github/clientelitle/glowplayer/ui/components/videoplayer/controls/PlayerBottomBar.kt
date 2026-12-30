@@ -202,7 +202,7 @@ internal fun PlayerBottomBar(
                                 color = PlayerScrimContent,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1,
-                                overflow = TextOverglowplayer.Ellipsis,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.widthIn(max = metrics.chapterMaxWidth),
                             )
                             Spacer(modifier = Modifier.width(4.dp))

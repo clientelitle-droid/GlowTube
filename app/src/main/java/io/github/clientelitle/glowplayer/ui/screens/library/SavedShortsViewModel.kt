@@ -5,11 +5,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.data.local.SavedShorts
 import io.github.clientelitle.glowplayer.data.model.Video
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 private const val SHARING_TIMEOUT_MS = 5_000L
@@ -20,7 +20,7 @@ class SavedShortsViewModel
     constructor(
         private val saved: SavedShorts,
     ) : ViewModel() {
-        val savedShorts: StateGlowPlayer<List<Video>> =
+        val savedShorts: StateFlow<List<Video>> =
             saved.videos
                 .map { shorts -> shorts.filterNot { it.isMusic } }
                 .distinctUntilChanged()

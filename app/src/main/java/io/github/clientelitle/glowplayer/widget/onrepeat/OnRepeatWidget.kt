@@ -34,15 +34,15 @@ import io.github.clientelitle.glowplayer.widget.core.component.coverSizeFor
 import io.github.clientelitle.glowplayer.widget.core.image.WidgetImageSpec
 import io.github.clientelitle.glowplayer.widget.core.image.preloadWidgetImages
 import io.github.clientelitle.glowplayer.widget.core.image.rememberWidgetImages
-import io.github.clientelitle.glowplayer.widget.core.theme.GlowPlayerGlanceTheme
+import io.github.clientelitle.glowplayer.widget.core.theme.FlowGlanceTheme
 import io.github.clientelitle.glowplayer.widget.core.theme.WidgetDimens
 import io.github.clientelitle.glowplayer.widget.core.theme.bakedCornerRadiusPx
 import io.github.clientelitle.glowplayer.widget.core.theme.dpToPx
-import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsGlowPlayer
+import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsFlow
 import io.github.clientelitle.glowplayer.widget.core.theme.widgetSurface
 import io.github.clientelitle.glowplayer.widget.core.widgetEntryPoint
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /** The Music page's On Repeat shelf as square covers; each plays its song, Shuffle plays them all. */
@@ -57,8 +57,8 @@ class OnRepeatWidget : GlanceAppWidget() {
         widgetCategory: Int,
     ) {
         val tracks = withContext(Dispatchers.IO) { widgetEntryPoint(context).onRepeatSource().tracks() }
-        val colors = widgetColorsGlowPlayer(context).first()
-        provideContent { GlowPlayerGlanceTheme(colors) { OnRepeatContent(tracks.map { it.toItem(context, emptyMap()) }) } }
+        val colors = widgetColorsFlow(context).first()
+        provideContent { FlowGlanceTheme(colors) { OnRepeatContent(tracks.map { it.toItem(context, emptyMap()) }) } }
     }
 
     override suspend fun provideGlance(
@@ -74,13 +74,13 @@ class OnRepeatWidget : GlanceAppWidget() {
         val corner = bakedCornerRadiusPx(context)
         val specs = tracks.map { WidgetImageSpec(it.videoId, it.listThumbnailUrl, context.dpToPx(coverDp), cornerRadiusPx = corner) }
         val preloaded = preloadWidgetImages(context, specs)
-        val colorsGlowPlayer = widgetColorsGlowPlayer(context)
-        val initialColors = colorsGlowPlayer.first()
+        val colorsFlow = widgetColorsFlow(context)
+        val initialColors = colorsFlow.first()
 
         provideContent {
-            val colors by colorsGlowPlayer.collectAsState(initialColors)
+            val colors by colorsFlow.collectAsState(initialColors)
             val images by rememberWidgetImages(context, specs, preloaded)
-            GlowPlayerGlanceTheme(colors) {
+            FlowGlanceTheme(colors) {
                 OnRepeatContent(tracks.map { it.toItem(context, images) })
             }
         }

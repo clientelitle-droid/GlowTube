@@ -18,8 +18,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -41,7 +41,7 @@ class RelatedPagesLoaderTest {
         }
     private var shortsEnabled = true
     private val uiState =
-        MutableStateGlowPlayer(
+        MutableStateFlow(
             VideoPlayerUiState(
                 cachedVideo = video("playing"),
                 relatedVideos = listOf(video("a"), video("b")),

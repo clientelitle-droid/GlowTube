@@ -47,7 +47,7 @@ import io.github.clientelitle.glowplayer.data.model.toVideo
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
 import io.github.clientelitle.glowplayer.ui.components.shared.FastScrollbar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
 import io.github.clientelitle.glowplayer.ui.components.shared.LoadMoreNearEnd
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaRowAction
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaShortCard
@@ -95,7 +95,7 @@ internal fun HistoryFilterRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(items = visibleFilters, key = { it.name }) { filter ->
-            GlowPlayerFilterChip(
+            FlowFilterChip(
                 label = filter.label(),
                 selected = selectedFilter == filter,
                 onClick = { onFilterSelected(filter) },
@@ -104,7 +104,7 @@ internal fun HistoryFilterRow(
 
         item(key = "sort") {
             Box {
-                GlowPlayerFilterChip(
+                FlowFilterChip(
                     label = selectedSort.label(),
                     selected = selectedSort != HistorySort.Newest,
                     onClick = { sortExpanded = true },
@@ -128,7 +128,7 @@ internal fun HistoryFilterRow(
 
         item(key = "year") {
             Box {
-                GlowPlayerFilterChip(
+                FlowFilterChip(
                     label = selectedYear?.toString() ?: stringResource(R.string.history_filter_all_years),
                     selected = selectedYear != null,
                     onClick = { yearExpanded = true },

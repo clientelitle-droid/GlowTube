@@ -82,7 +82,7 @@ class SocksProxyAuthTest {
 
     private fun fetch(client: OkHttpClient): String =
         client
-            .newCall(Request.Builder().url("http://video.glowplayer.test/").build())
+            .newCall(Request.Builder().url("http://video.flow.test/").build())
             .execute()
             .use { it.body.string() }
 

@@ -1,18 +1,18 @@
 package io.github.clientelitle.glowplayer.data.shorts
 
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class ShortsContentFilter(
-    val enabled: GlowPlayer<Boolean>,
+    val enabled: Flow<Boolean>,
     /** The search Shorts chip stays while [enabled] is off. */
-    val keptInSearch: GlowPlayer<Boolean> = flowOf(false),
+    val keptInSearch: Flow<Boolean> = flowOf(false),
 ) {
     @Inject
     constructor(preferences: PlayerPreferences) : this(

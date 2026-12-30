@@ -180,7 +180,7 @@ internal class VideoSessionButtons(
             .setDisplayName(context.getString(R.string.repeat))
             .setCustomIconResId(repeatIconRes)
             .setSessionCommand(REPEAT)
-            .setSlots(CommandButton.SLOT_OVERGLOWPLAYER)
+            .setSlots(CommandButton.SLOT_OVERFLOW)
             .build()
     }
 
@@ -190,7 +190,7 @@ internal class VideoSessionButtons(
             .setDisplayName(context.getString(R.string.shuffle))
             .setCustomIconResId(if (state.queueShuffled) R.drawable.ic_shuffle_on else R.drawable.ic_shuffle)
             .setSessionCommand(SHUFFLE)
-            .setSlots(CommandButton.SLOT_OVERGLOWPLAYER)
+            .setSlots(CommandButton.SLOT_OVERFLOW)
             .build()
 
     private fun closeButton(): CommandButton =
@@ -199,7 +199,7 @@ internal class VideoSessionButtons(
             .setDisplayName(context.getString(R.string.close))
             .setCustomIconResId(R.drawable.ic_close)
             .setSessionCommand(CLOSE)
-            .setSlots(CommandButton.SLOT_OVERGLOWPLAYER)
+            .setSlots(CommandButton.SLOT_OVERFLOW)
             .build()
 
     private fun seekButtons(seconds: Int): List<CommandButton> {
@@ -222,8 +222,8 @@ internal class VideoSessionButtons(
     }
 
     private companion object {
-        val REPEAT = SessionCommand("glowplayer.video.REPEAT", Bundle.EMPTY)
-        val SHUFFLE = SessionCommand("glowplayer.video.SHUFFLE", Bundle.EMPTY)
-        val CLOSE = SessionCommand("glowplayer.video.CLOSE", Bundle.EMPTY)
+        val REPEAT = SessionCommand("flow.video.REPEAT", Bundle.EMPTY)
+        val SHUFFLE = SessionCommand("flow.video.SHUFFLE", Bundle.EMPTY)
+        val CLOSE = SessionCommand("flow.video.CLOSE", Bundle.EMPTY)
     }
 }

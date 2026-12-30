@@ -34,7 +34,7 @@ class ScrobbleWorker(
     }
 
     companion object {
-        private const val UNIQUE_NAME = "glowplayer_scrobble_flush"
+        private const val UNIQUE_NAME = "flow_scrobble_flush"
         private const val BACKOFF_MINUTES = 5L
 
         fun enqueue(context: Context) {

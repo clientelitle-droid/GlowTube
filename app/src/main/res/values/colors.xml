@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#4A3028</color>
-    <color name="glowplayer_primary">#7A4B35</color>
-    <color name="glowplayer_primary_variant">#4A3028</color>
-    <color name="glowplayer_secondary">#E7A86B</color>
-    <color name="glowplayer_red">#C77B45</color>
+    <color name="flow_primary">#7A4B35</color>
+    <color name="flow_primary_variant">#4A3028</color>
+    <color name="flow_secondary">#E7A86B</color>
+    <color name="flow_red">#C77B45</color>
 
     <!-- App icon variant backgrounds -->
     <color name="icon_bg_amoled">#000000</color>
     <color name="icon_bg_monochrome">#FFFFFF</color>
     <color name="icon_bg_ghost">#121212</color>
     <color name="icon_bg_dynamic">#4A3028</color>
-    <color name="icon_bg_glowplayer_light">#FFF0D8</color>
-    <color name="icon_bg_glowplayer_play">#FFF0D8</color>
+    <color name="icon_bg_flow_light">#FFF0D8</color>
+    <color name="icon_bg_flow_play">#FFF0D8</color>
     <color name="icon_bg_material_sky">#D7E3FF</color>
     <color name="icon_bg_material_mint">#C7E8D4</color>
     <color name="icon_bg_expressive_scallop">#FFDAD4</color>

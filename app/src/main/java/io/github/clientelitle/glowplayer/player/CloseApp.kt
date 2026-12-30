@@ -27,7 +27,7 @@ interface CloseAppSteps : ShutdownSteps {
 }
 
 /**
- * The sleep timer's Close app. Stopping the music service is not enough to end GlowPlayer: a process with a bound
+ * The sleep timer's Close app. Stopping the music service is not enough to end Flow: a process with a bound
  * controller or a running service stays listed as running, so it shuts down like a profile switch and then ends
  * the process.
  */

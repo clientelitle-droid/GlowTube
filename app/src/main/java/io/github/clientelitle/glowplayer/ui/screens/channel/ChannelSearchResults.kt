@@ -25,8 +25,8 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.ui.components.PlaylistCard
 import io.github.clientelitle.glowplayer.ui.components.PlaylistCardLayout
 import io.github.clientelitle.glowplayer.ui.components.rememberFeedGridLayout
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.card.MediaVideoCard
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberFeedGridPlan
 
@@ -50,7 +50,7 @@ internal fun ChannelSearchResults(
                         .fillMaxSize()
                         .padding(top = topInset),
                 contentAlignment = Alignment.Center,
-            ) { GlowPlayerLoadingIndicator() }
+            ) { FlowLoadingIndicator() }
         }
 
         uiState.searchErrorLog != null -> {
@@ -77,7 +77,7 @@ internal fun ChannelSearchResults(
                         .padding(top = topInset),
                 contentAlignment = Alignment.Center,
             ) {
-                GlowPlayerEmptyState(title = stringResource(R.string.channel_search_no_results, uiState.searchQuery))
+                FlowEmptyState(title = stringResource(R.string.channel_search_no_results, uiState.searchQuery))
             }
         }
 

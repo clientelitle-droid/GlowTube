@@ -8,8 +8,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.clientelitle.glowplayer.data.local.safePreferencesDataStore
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 private val Context.discordDataStore: DataStore<Preferences> by safePreferencesDataStore(
     name = "discord_presence",
@@ -21,17 +21,17 @@ class DiscordPreferences(
 ) {
     constructor(context: Context) : this(context.applicationContext.discordDataStore)
 
-    val enabled: GlowPlayer<Boolean> =
+    val enabled: Flow<Boolean> =
         dataStore.data.map { preferences ->
             preferences[ENABLED] ?: false
         }
 
-    val linkedAccountLabel: GlowPlayer<String?> =
+    val linkedAccountLabel: Flow<String?> =
         dataStore.data.map { preferences ->
             preferences[LINKED_ACCOUNT_LABEL]?.takeIf(String::isNotBlank)
         }
 
-    val customization: GlowPlayer<DiscordCustomization> = dataStore.data.map { it.customization() }
+    val customization: Flow<DiscordCustomization> = dataStore.data.map { it.customization() }
 
     /** Applies [transform] to the stored value inside one edit, so quick changes in a row never undo each other. */
     suspend fun updateCustomization(transform: (DiscordCustomization) -> DiscordCustomization) {

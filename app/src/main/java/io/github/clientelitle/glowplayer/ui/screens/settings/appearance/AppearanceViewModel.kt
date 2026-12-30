@@ -27,11 +27,11 @@ import io.github.clientelitle.glowplayer.ui.theme.GridItemSize
 import io.github.clientelitle.glowplayer.ui.theme.ThemeMode
 import io.github.clientelitle.glowplayer.ui.theme.ThemeVariant
 import io.github.clientelitle.glowplayer.util.AppIcons
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /** The Appearance page and its Navigation bar sub-page. */
@@ -74,7 +74,7 @@ class AppearanceViewModel
         val cardWatchProgress = preferences.showWatchProgress.asState(true)
 
         val shortsContent = preferences.shortsContentEnabled.asState(true)
-        val navigationVisibility: StateGlowPlayer<NavigationVisibility> =
+        val navigationVisibility: StateFlow<NavigationVisibility> =
             combine(
                 preferences.homeNavigationEnabled,
                 preferences.shortsNavigationEnabled,
@@ -101,8 +101,8 @@ class AppearanceViewModel
         val navTabOrder = preferences.navTabOrder.asState(DEFAULT_NAV_TAB_ORDER)
         val defaultNavTabIndex = preferences.defaultNavTabIndex.asState(0)
 
-        private val _appIcon = MutableStateGlowPlayer(AppIcons.DEFAULT_SUFFIX)
-        val appIcon: StateGlowPlayer<String> = _appIcon.asStateGlowPlayer()
+        private val _appIcon = MutableStateFlow(AppIcons.DEFAULT_SUFFIX)
+        val appIcon: StateFlow<String> = _appIcon.asStateFlow()
 
         init {
             write { _appIcon.value = appIconController.activeSuffix() }

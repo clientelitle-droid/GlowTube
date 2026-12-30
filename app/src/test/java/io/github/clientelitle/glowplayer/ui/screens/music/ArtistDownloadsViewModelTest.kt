@@ -12,8 +12,8 @@ import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -24,7 +24,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ArtistDownloadsViewModelTest {
-    private val batches = MutableStateGlowPlayer<Map<String, DownloadBatch>>(emptyMap())
+    private val batches = MutableStateFlow<Map<String, DownloadBatch>>(emptyMap())
     private val queuer = mockk<BackgroundDownloadQueuer>(relaxed = true).also { every { it.batches } returns batches }
     private val viewModels = ViewModelStore()
 

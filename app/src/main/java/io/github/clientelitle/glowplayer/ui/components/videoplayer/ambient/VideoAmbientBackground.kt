@@ -15,7 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -47,10 +47,10 @@ import io.github.clientelitle.glowplayer.ui.theme.PlayerScrim
 import io.github.clientelitle.glowplayer.ui.utils.rememberThermalThrottling
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.callbackGlowPlayer
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -102,7 +102,7 @@ class AmbientFrameHolder {
 fun rememberAmbientFrame(
     playerView: PlayerView,
     active: Boolean,
-    isPlaying: GlowPlayer<Boolean>,
+    isPlaying: Flow<Boolean>,
 ): AmbientFrameHolder {
     val holder = remember { AmbientFrameHolder() }
     AmbientFrameCaptureEffect(playerView, active, holder, isPlaying)
@@ -110,8 +110,8 @@ fun rememberAmbientFrame(
 }
 
 /** Whether [this] is playing, from its own callbacks. Collect on the application thread. */
-fun Player.isPlayingGlowPlayer(): GlowPlayer<Boolean> =
-    callbackGlowPlayer {
+fun Player.isPlayingFlow(): Flow<Boolean> =
+    callbackFlow {
         trySend(isPlaying)
         val listener =
             object : Player.Listener {
@@ -135,7 +135,7 @@ fun AmbientFrameCaptureEffect(
     playerView: PlayerView,
     active: Boolean,
     holder: AmbientFrameHolder,
-    isPlaying: GlowPlayer<Boolean> = mainPlayerIsPlaying(),
+    isPlaying: Flow<Boolean> = mainPlayerIsPlaying(),
     storyboard: List<StoryboardLevel> = emptyList(),
     thumbnailUrl: String? = null,
     paused: Boolean = false,
@@ -169,7 +169,7 @@ fun AmbientFrameCaptureEffect(
             coroutineScope {
                 launch { pipeline.runSources(playerView, isPlaying, frames, thumbnail) { currentHot } }
                 launch { pipeline.runPresenter(emit = { holder.state = it }, progress = { holder.fade = it }) }
-                launch { snapshotGlowPlayer { holder.pageStyle }.collect { pipeline.requestPublish() } }
+                launch { snapshotFlow { holder.pageStyle }.collect { pipeline.requestPublish() } }
             }
         }
     }
@@ -184,7 +184,7 @@ private fun stillOf(
 }
 
 @Composable
-private fun mainPlayerIsPlaying(): GlowPlayer<Boolean> =
+private fun mainPlayerIsPlaying(): Flow<Boolean> =
     remember {
         EnhancedPlayerManager
             .getInstance()

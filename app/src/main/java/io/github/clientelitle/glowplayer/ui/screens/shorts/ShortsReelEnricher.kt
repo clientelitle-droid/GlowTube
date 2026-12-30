@@ -15,10 +15,10 @@ import io.github.clientelitle.glowplayer.innertube.pages.reel.ReelOverlay
 import io.github.clientelitle.glowplayer.utils.OriginalTextPolicy
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -36,10 +36,10 @@ internal class ShortsReelEnricher(
     private val queue: () -> ShortsQueueController?,
     private val publishQueue: () -> Unit,
 ) {
-    private val _descriptionPages = MutableStateGlowPlayer<Map<String, VideoDescriptionPage>>(emptyMap())
+    private val _descriptionPages = MutableStateFlow<Map<String, VideoDescriptionPage>>(emptyMap())
 
     /** The description panel of the reel whose sheet was opened last, by reel id. */
-    val descriptionPages: StateGlowPlayer<Map<String, VideoDescriptionPage>> = _descriptionPages.asStateGlowPlayer()
+    val descriptionPages: StateFlow<Map<String, VideoDescriptionPage>> = _descriptionPages.asStateFlow()
 
     /** Counts, avatar, timestamp and sound for the reel on screen — one overlay request, cached. */
     fun loadDetails(videoId: String) {

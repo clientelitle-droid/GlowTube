@@ -24,10 +24,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -126,9 +126,9 @@ class DownloadController
         /** Queues the one pass that tags older downloads, unless it has already run. */
         fun scheduleRetagOnce(): Job = scope.launch { DownloadRetagWorker.scheduleOnce(context, preferences) }
 
-        val retagStatus: GlowPlayer<RetagStatus> by lazy {
+        val retagStatus: Flow<RetagStatus> by lazy {
             combine(
-                WorkManager.getInstance(context).getWorkInfosForUniqueWorkGlowPlayer(DownloadRetagWorker.UNIQUE_NAME).map { it.firstOrNull() },
+                WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(DownloadRetagWorker.UNIQUE_NAME).map { it.firstOrNull() },
                 preferences.downloadRetagResult,
                 RetagStatus::of,
             )

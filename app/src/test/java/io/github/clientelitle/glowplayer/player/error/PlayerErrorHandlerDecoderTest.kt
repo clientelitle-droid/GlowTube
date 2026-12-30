@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.player.stream.model.AudioTrackType
 import io.github.clientelitle.glowplayer.player.stream.model.MediaFormat
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
 import java.util.Locale
 
@@ -26,7 +26,7 @@ class PlayerErrorHandlerDecoderTest {
     private val handler =
         PlayerErrorHandler(
             appContext = mockk<Context>(relaxed = true),
-            stateGlowPlayer = MutableStateGlowPlayer(EnhancedPlayerState()),
+            stateFlow = MutableStateFlow(EnhancedPlayerState()),
             onReloadStream = { _, _ -> },
             onQualityDowngrade = {},
             onPlaybackShutdown = { events += "shutdown" },

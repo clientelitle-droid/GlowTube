@@ -10,8 +10,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.screens.sync.COLLECTION_KEYS
 import io.github.clientelitle.glowplayer.ui.screens.sync.SyncRowGroup
 import io.github.clientelitle.glowplayer.ui.screens.sync.SyncSection
@@ -30,7 +30,7 @@ internal fun LinkedThisDeviceRows(
     SyncSection(stringResource(R.string.linked_this_device)) {
         SyncRowGroup(count = 2) { index, shape ->
             if (index == 0) {
-                GlowPlayerSwitchRow(
+                FlowSwitchRow(
                     title = stringResource(R.string.linked_auto_sync),
                     checked = autoSync,
                     onCheckedChange = onAutoSync,
@@ -40,7 +40,7 @@ internal fun LinkedThisDeviceRows(
                     shape = shape,
                 )
             } else {
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.linked_sync_choice),
                     onClick = { choosing = true },
                     supportingText = choiceSummary(leftOut),

@@ -6,10 +6,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** [inFront]: the app is on screen. [panelVisible]: so is the chat itself. */
@@ -39,14 +39,14 @@ internal class LiveChatController(
     private val replay: ChatReplayController? = null,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    private val _messages = MutableStateGlowPlayer<List<LiveChatMessage>>(emptyList())
-    val messages: StateGlowPlayer<List<LiveChatMessage>> = _messages.asStateGlowPlayer()
+    private val _messages = MutableStateFlow<List<LiveChatMessage>>(emptyList())
+    val messages: StateFlow<List<LiveChatMessage>> = _messages.asStateFlow()
 
-    private val _isLoading = MutableStateGlowPlayer(false)
-    val isLoading: StateGlowPlayer<Boolean> = _isLoading.asStateGlowPlayer()
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    private val _isAvailable = MutableStateGlowPlayer(false)
-    val isAvailable: StateGlowPlayer<Boolean> = _isAvailable.asStateGlowPlayer()
+    private val _isAvailable = MutableStateFlow(false)
+    val isAvailable: StateFlow<Boolean> = _isAvailable.asStateFlow()
 
     private var videoId: String? = null
     private var enabled = true

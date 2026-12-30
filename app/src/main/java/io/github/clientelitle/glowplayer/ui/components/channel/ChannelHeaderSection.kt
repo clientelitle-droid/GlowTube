@@ -40,9 +40,9 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.contentfilter.aislist.AiVerdict
 import io.github.clientelitle.glowplayer.innertube.pages.channel.ChannelHeader
 import io.github.clientelitle.glowplayer.ui.components.shared.ChannelAvatarImage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNoteCard
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNoticeBanner
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNoteCard
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNoticeBanner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButton
 import io.github.clientelitle.glowplayer.ui.components.shared.FullSizeImageDialog
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaStudioButton
 import io.github.clientelitle.glowplayer.ui.components.shared.StudioLinks
@@ -116,7 +116,7 @@ internal fun ChannelHeaderSection(
                     url = StudioLinks.channelVideos(header.id),
                 )
             } else {
-                GlowPlayerSubscribeButton(
+                FlowSubscribeButton(
                     isSubscribed = isSubscribed,
                     isNotificationsEnabled = isNotificationsEnabled,
                     onSubscribeClick = onSubscribeClick,
@@ -157,7 +157,7 @@ internal fun ChannelHeaderSection(
             }
 
             if (aiVerdict != AiVerdict.NONE) {
-                GlowPlayerNoticeBanner(
+                FlowNoticeBanner(
                     icon = ImageVector.vectorResource(R.drawable.ic_ai_content),
                     message =
                         stringResource(
@@ -170,7 +170,7 @@ internal fun ChannelHeaderSection(
             }
 
             if (!note.isNullOrBlank() && onEditNote != null) {
-                GlowPlayerNoteCard(
+                FlowNoteCard(
                     text = note,
                     onEdit = onEditNote,
                     modifier = Modifier.padding(top = 8.dp),
@@ -207,7 +207,7 @@ private fun ChannelName(title: String) {
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.Bold,
         maxLines = 2,
-        overflow = TextOverglowplayer.Ellipsis,
+        overflow = TextOverflow.Ellipsis,
         modifier =
             Modifier
                 .pointerInput(title) { detectTapGestures(onLongPress = { copy() }) }

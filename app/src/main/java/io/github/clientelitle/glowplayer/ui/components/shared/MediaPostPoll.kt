@@ -71,7 +71,7 @@ private fun TextPollChoice(choice: PollChoice) {
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f, fill = false),
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             choice.voteCountText?.takeIf { it.isNotBlank() }?.let { votes ->
                 Spacer(Modifier.width(12.dp))
@@ -106,7 +106,7 @@ private fun ImagePollChoice(
                 text = choice.text,
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             choice.voteCountText?.takeIf { it.isNotBlank() }?.let { VoteCount(it) }
             ChoiceRatio(choice)

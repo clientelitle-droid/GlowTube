@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.sync2.live.ConsentAnswer
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsSheet
 
 private val SheetPadding = 16.dp
@@ -37,7 +37,7 @@ private val SheetPadding = 16.dp
 val LocalPlayOn = staticCompositionLocalOf<PlayOnViewModel?> { null }
 
 /**
- * Opens "Play on" (GlowPlayer-Tube/GlowPlayer#1412), when the group can reach another device. Tinted while
+ * Opens "Play on" (Flow-Tube/Flow#1412), when the group can reach another device. Tinted while
  * the players drive another device, so they show that it isn't playing here. A host with its own
  * button size passes [buttonSize] and [iconSize].
  */
@@ -128,7 +128,7 @@ internal fun PlayOnContent(
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     // Reads the players while the sheet shows, on each change rather than on a timer.
     LaunchedEffect(viewModel) { viewModel.watch() }
-    GlowPlayerSheetHeader(
+    FlowSheetHeader(
         title = stringResource(R.string.play_on_title),
         onClose = null,
         showDragHandle = false,

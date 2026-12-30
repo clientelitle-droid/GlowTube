@@ -1,7 +1,7 @@
 package io.github.clientelitle.glowplayer.player.shorts
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -15,12 +15,12 @@ class ShortsPreferenceObserversTest {
     @Test
     fun restartAndStopKeepOnlyCurrentCollectorsActive() =
         runTest {
-            val firstLanguage = MutableStateGlowPlayer("original")
-            val firstMode = MutableStateGlowPlayer("loop")
-            val firstSpeed = MutableStateGlowPlayer(1f)
-            val secondLanguage = MutableStateGlowPlayer("en")
-            val secondMode = MutableStateGlowPlayer("swipe")
-            val secondSpeed = MutableStateGlowPlayer(1.25f)
+            val firstLanguage = MutableStateFlow("original")
+            val firstMode = MutableStateFlow("loop")
+            val firstSpeed = MutableStateFlow(1f)
+            val secondLanguage = MutableStateFlow("en")
+            val secondMode = MutableStateFlow("swipe")
+            val secondSpeed = MutableStateFlow(1.25f)
             val languages = mutableListOf<String>()
             val modes = mutableListOf<String>()
             val speeds = mutableListOf<Float>()
@@ -81,14 +81,14 @@ class ShortsPreferenceObserversTest {
     @Test
     fun normalizationFollowsItsSwitch() =
         runTest {
-            val normalize = MutableStateGlowPlayer(true)
+            val normalize = MutableStateFlow(true)
             val seen = mutableListOf<Boolean>()
             val observers = ShortsPreferenceObservers(dispatcher = StandardTestDispatcher(testScheduler))
 
             observers.start(
-                preferredAudioLanguage = MutableStateGlowPlayer("original"),
-                playbackMode = MutableStateGlowPlayer("loop"),
-                playbackSpeed = MutableStateGlowPlayer(1f),
+                preferredAudioLanguage = MutableStateFlow("original"),
+                playbackMode = MutableStateFlow("loop"),
+                playbackSpeed = MutableStateFlow(1f),
                 onPreferredAudioLanguage = {},
                 onPlaybackMode = {},
                 onPlaybackSpeed = {},

@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 
 @Composable
-internal fun GlowPlayerFeedFooter(
+internal fun FlowFeedFooter(
     videoCount: Int,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,

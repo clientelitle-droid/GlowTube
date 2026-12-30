@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation
@@ -44,7 +44,7 @@ class NeuroTitleWitnessSwitchTest {
         }
 
     private fun engine() =
-        GlowPlayerNeuroEngine(
+        FlowNeuroEngine(
             mockk(relaxed = true),
             storage,
             store,
@@ -80,7 +80,7 @@ class NeuroTitleWitnessSwitchTest {
                 entry("world", "The World's Best Sandwich", "Workbench", 1),
         )
 
-    private suspend fun rebuilt(): GlowPlayerNeuroEngine {
+    private suspend fun rebuilt(): FlowNeuroEngine {
         val engine = engine().apply { initialize() }
         on = true
         engine.syncTitleInterests { history() }

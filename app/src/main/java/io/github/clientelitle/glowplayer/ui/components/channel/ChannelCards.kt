@@ -27,8 +27,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButton
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSubscribeButtonSize
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSubscribeButtonSize
 import io.github.clientelitle.glowplayer.ui.components.shared.ShortWatchedIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberChannelOrganizeActions
 import io.github.clientelitle.glowplayer.ui.components.shared.toOrganizeTarget
@@ -72,7 +72,7 @@ internal fun ChannelRow(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             if (channel.subscriberCount > 0L) {
                 Text(
@@ -88,13 +88,13 @@ internal fun ChannelRow(
                     target = remember(channel) { channel.toOrganizeTarget() },
                     isSubscribed = isSubscribed,
                 )
-            GlowPlayerSubscribeButton(
+            FlowSubscribeButton(
                 isSubscribed = isSubscribed,
                 onSubscribeClick = onSubscribeClick,
                 onUnsubscribeClick = onUnsubscribeClick,
                 isNotificationsEnabled = isNotificationsEnabled,
                 onNotificationChange = onNotificationChange,
-                size = GlowPlayerSubscribeButtonSize.Compact,
+                size = FlowSubscribeButtonSize.Compact,
                 onAddNote = organize.onAddNote,
                 onManageGroups = organize.onManageGroups,
             )

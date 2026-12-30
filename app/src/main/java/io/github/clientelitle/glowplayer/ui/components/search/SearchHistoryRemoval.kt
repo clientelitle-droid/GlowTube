@@ -10,7 +10,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.SearchHistoryItem
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerSnackbarHostState
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowSnackbarHostState
 import kotlinx.coroutines.launch
 
 /**
@@ -22,7 +22,7 @@ fun rememberSearchHistoryRemoval(
     onDelete: (SearchHistoryItem) -> Unit,
     onRestore: (SearchHistoryItem) -> Unit,
 ): (SearchHistoryItem) -> Unit {
-    val snackbar = LocalGlowPlayerSnackbarHostState.current
+    val snackbar = LocalFlowSnackbarHostState.current
     val scope = rememberCoroutineScope()
     val message by rememberUpdatedState(stringResource(R.string.search_history_removed))
     val undo by rememberUpdatedState(stringResource(R.string.undo))

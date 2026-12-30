@@ -13,14 +13,14 @@ import io.github.clientelitle.glowplayer.player.webArtworkUrl
 import io.github.clientelitle.glowplayer.widget.core.state.NowPlayingSnapshot
 import io.github.clientelitle.glowplayer.widget.core.state.clearNowPlayingSnapshot
 import io.github.clientelitle.glowplayer.widget.core.state.markNowPlayingStopped
-import io.github.clientelitle.glowplayer.widget.core.state.nowPlayingSnapshotGlowPlayer
+import io.github.clientelitle.glowplayer.widget.core.state.nowPlayingSnapshotFlow
 import io.github.clientelitle.glowplayer.widget.core.state.writeNowPlayingSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -104,7 +104,7 @@ class NowPlayingWidgetPublisher
          */
         fun repairStalePlayback() {
             scope.launch {
-                val stored = context.nowPlayingSnapshotGlowPlayer { true }.first() ?: return@launch
+                val stored = context.nowPlayingSnapshotFlow { true }.first() ?: return@launch
                 if (!stored.isPlaying || hasPublished) return@launch
                 context.markNowPlayingStopped()
                 updatePlayerWidgets()

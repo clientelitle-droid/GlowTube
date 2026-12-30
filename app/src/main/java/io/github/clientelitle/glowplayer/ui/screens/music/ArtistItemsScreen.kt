@@ -40,7 +40,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -56,14 +56,14 @@ import io.github.clientelitle.glowplayer.innertube.models.PlaylistItem
 import io.github.clientelitle.glowplayer.innertube.models.SongItem
 import io.github.clientelitle.glowplayer.innertube.models.YTItem
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicCardOverflowButton
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicCollectionCard
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicTrackItem
 import io.github.clientelitle.glowplayer.ui.components.music.sheet.LocalMusicMenus
 import io.github.clientelitle.glowplayer.ui.components.music.sheet.toCollectionActionItem
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFeedProgress
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFeedProgress
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.flowArtistShape
 
 private val GridCellMinWidth = 150.dp
@@ -103,7 +103,7 @@ fun ArtistItemsScreen(
     }
 
     LaunchedEffect(lazyListState) {
-        snapshotGlowPlayer {
+        snapshotFlow {
             lazyListState.layoutInfo.visibleItemsInfo
                 .lastOrNull()
                 ?.index
@@ -111,7 +111,7 @@ fun ArtistItemsScreen(
     }
 
     LaunchedEffect(lazyGridState) {
-        snapshotGlowPlayer {
+        snapshotFlow {
             lazyGridState.layoutInfo.visibleItemsInfo
                 .lastOrNull()
                 ?.index
@@ -121,7 +121,7 @@ fun ArtistItemsScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title = artistItemsPage?.title ?: "",
                 onBack = onBackClick,
             )
@@ -134,7 +134,7 @@ fun ArtistItemsScreen(
                     .fillMaxSize(),
         ) {
             if (isLoading) {
-                GlowPlayerLoadingIndicator()
+                FlowLoadingIndicator()
             } else if (artistItemsPage != null) {
                 val tracks =
                     remember(artistItemsPage.items) { artistItemsPage.items.filterIsInstance<SongItem>().map(::convertSongToMusicTrack) }
@@ -160,7 +160,7 @@ fun ArtistItemsScreen(
                             )
                         }
                         if (isMoreLoading) {
-                            item(key = "more_loading") { GlowPlayerFeedProgress() }
+                            item(key = "more_loading") { FlowFeedProgress() }
                         }
                     }
                 } else {
@@ -198,7 +198,7 @@ fun ArtistItemsScreen(
                             )
                         }
                         if (isMoreLoading) {
-                            item(key = "more_loading") { GlowPlayerFeedProgress() }
+                            item(key = "more_loading") { FlowFeedProgress() }
                         }
                     }
                 }

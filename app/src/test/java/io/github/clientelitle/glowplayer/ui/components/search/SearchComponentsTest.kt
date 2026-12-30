@@ -31,7 +31,7 @@ import io.github.clientelitle.glowplayer.data.local.UploadDate
 import io.github.clientelitle.glowplayer.data.local.WatchState
 import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.ui.components.shared.FeedPagingFooter
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSuggestionRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSuggestionRow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -253,7 +253,7 @@ class SearchComponentsTest {
         var submitted = false
         var filled = false
         show {
-            GlowPlayerSuggestionRow(
+            FlowSuggestionRow(
                 text = "sam sulek bulking",
                 leadingIcon = Icons.Rounded.History,
                 onClick = { submitted = true },

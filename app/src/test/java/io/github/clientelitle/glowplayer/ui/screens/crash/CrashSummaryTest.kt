@@ -1,17 +1,17 @@
 package io.github.clientelitle.glowplayer.ui.screens.crash
 
 import com.google.common.truth.Truth.assertThat
-import io.github.clientelitle.glowplayer.utils.GlowPlayerCrashBreadcrumb
-import io.github.clientelitle.glowplayer.utils.GlowPlayerCrashReportFormatter
-import io.github.clientelitle.glowplayer.utils.GlowPlayerCrashReportSnapshot
+import io.github.clientelitle.glowplayer.utils.FlowCrashBreadcrumb
+import io.github.clientelitle.glowplayer.utils.FlowCrashReportFormatter
+import io.github.clientelitle.glowplayer.utils.FlowCrashReportSnapshot
 import org.junit.Test
 import java.net.URLDecoder
 import java.time.LocalDateTime
 
 class CrashSummaryTest {
     private val report =
-        GlowPlayerCrashReportFormatter.build(
-            GlowPlayerCrashReportSnapshot(
+        FlowCrashReportFormatter.build(
+            FlowCrashReportSnapshot(
                 timestampMs = 0,
                 threadName = "main",
                 threadId = 2,
@@ -30,7 +30,7 @@ class CrashSummaryTest {
         )
 
     @Test
-    fun `the summary points at the first frame in GlowPlayer's own code`() {
+    fun `the summary points at the first frame in Flow's own code`() {
         val summary = parseCrashSummary(report)
 
         assertThat(summary.exception).isEqualTo("IllegalArgumentException")
@@ -47,7 +47,7 @@ class CrashSummaryTest {
 
         assertThat(
             url,
-        ).startsWith("https://github.com/GlowPlayer-Tube/GlowPlayer/issues/new?template=bug_report.yml&title=%5BBug%5D%3A%20IllegalArgumentException")
+        ).startsWith("https://github.com/Flow-Tube/Flow/issues/new?template=bug_report.yml&title=%5BBug%5D%3A%20IllegalArgumentException")
         assertThat(url).contains("&app-version=2.2.5&")
         assertThat(url).contains("&android-version=16%20%28SDK%2036%29&")
         assertThat(url).contains("&device=Xiaomi%2023049PCD8G&")
@@ -66,8 +66,8 @@ class CrashSummaryTest {
         val url = parseCrashSummary(report).issueUrl()
 
         assertThat(url).contains("&steps=Not%20known.")
-        assertThat(url).contains("&expected=GlowPlayer%20keeps%20running.")
-        assertThat(url).contains("&actual=GlowPlayer%20crashed%20with%20IllegalArgumentException%3A%20Padding%20must%20be%20non-negative&")
+        assertThat(url).contains("&expected=Flow%20keeps%20running.")
+        assertThat(url).contains("&actual=Flow%20crashed%20with%20IllegalArgumentException%3A%20Padding%20must%20be%20non-negative&")
     }
 
     @Test
@@ -81,8 +81,8 @@ class CrashSummaryTest {
     @Test
     fun `a wrapped cause names the title, as with a saved state too large to send (1338)`() {
         val wrapped =
-            GlowPlayerCrashReportFormatter.build(
-                GlowPlayerCrashReportSnapshot(
+            FlowCrashReportFormatter.build(
+                FlowCrashReportSnapshot(
                     timestampMs = 0,
                     threadName = "main",
                     threadId = 2,
@@ -110,8 +110,8 @@ class CrashSummaryTest {
     @Test
     fun `a crash Android wraps twice is named and logged by its innermost cause (1871)`() {
         val wrapped =
-            GlowPlayerCrashReportFormatter.build(
-                GlowPlayerCrashReportSnapshot(
+            FlowCrashReportFormatter.build(
+                FlowCrashReportSnapshot(
                     timestampMs = 0,
                     threadName = "main",
                     threadId = 2,
@@ -153,8 +153,8 @@ class CrashSummaryTest {
     fun `a long outer trace never pushes the cause out of the logs field`() {
         val outer = (1..40).joinToString("\n") { "\tat some.Outer.frame$it(Outer.kt:$it)" }
         val report =
-            GlowPlayerCrashReportFormatter.build(
-                GlowPlayerCrashReportSnapshot(
+            FlowCrashReportFormatter.build(
+                FlowCrashReportSnapshot(
                     timestampMs = 0,
                     threadName = "main",
                     threadId = 2,
@@ -175,8 +175,8 @@ class CrashSummaryTest {
     }
 
     private fun releaseCrash(stackTrace: String) =
-        GlowPlayerCrashReportFormatter.build(
-            GlowPlayerCrashReportSnapshot(
+        FlowCrashReportFormatter.build(
+            FlowCrashReportSnapshot(
                 timestampMs = 0,
                 threadName = "main",
                 threadId = 2,
@@ -190,7 +190,7 @@ class CrashSummaryTest {
         )
 
     @Test
-    fun `a release crash outside GlowPlayer is titled by its method, not the shared throw helper (2049)`() {
+    fun `a release crash outside Flow is titled by its method, not the shared throw helper (2049)`() {
         val summary =
             parseCrashSummary(
                 releaseCrash(
@@ -215,7 +215,7 @@ class CrashSummaryTest {
     }
 
     @Test
-    fun `the logs keep GlowPlayer's first frame even when it comes after the first few (2055)`() {
+    fun `the logs keep Flow's first frame even when it comes after the first few (2055)`() {
         val framework = (1..10).joinToString("\n") { "\tat androidx.datastore.core.Frame$it.run(r8-map-id-1bc4:$it)" }
         val summary =
             parseCrashSummary(
@@ -233,7 +233,7 @@ class CrashSummaryTest {
     }
 
     @Test
-    fun `the logs keep the frame that called GlowPlayer's first frame (2378)`() {
+    fun `the logs keep the frame that called Flow's first frame (2378)`() {
         val framework = (1..10).joinToString("\n") { "\tat androidx.media3.session.Frame$it.run(r8-map-id-1bc4:$it)" }
         val summary =
             parseCrashSummary(
@@ -259,8 +259,8 @@ class CrashSummaryTest {
     @Test
     fun `the link carries the thread, the heap and the last steps for a memory crash (2258)`() {
         val oom =
-            GlowPlayerCrashReportFormatter.build(
-                GlowPlayerCrashReportSnapshot(
+            FlowCrashReportFormatter.build(
+                FlowCrashReportSnapshot(
                     timestampMs = 0,
                     threadName = "arch_disk_io_2",
                     threadId = 40,
@@ -271,7 +271,7 @@ class CrashSummaryTest {
                             "\tat androidx.room.util.DBUtil.performBlocking(DBUtil.kt:30)",
                     deviceInfo = "  App Version: 3.0.5 (20)",
                     memoryInfo = "  Used heap: 255 MB\n  Max heap: 256 MB",
-                    breadcrumbs = (1..7).map { GlowPlayerCrashBreadcrumb(it * 1_000L, "download", "step $it", heapMb = 200L + it) },
+                    breadcrumbs = (1..7).map { FlowCrashBreadcrumb(it * 1_000L, "download", "step $it", heapMb = 200L + it) },
                 ),
             )
 
@@ -287,10 +287,10 @@ class CrashSummaryTest {
 
     private fun memoryCrash(
         memoryInfo: String,
-        breadcrumbs: List<GlowPlayerCrashBreadcrumb>,
+        breadcrumbs: List<FlowCrashBreadcrumb>,
     ): String =
-        GlowPlayerCrashReportFormatter.build(
-            GlowPlayerCrashReportSnapshot(
+        FlowCrashReportFormatter.build(
+            FlowCrashReportSnapshot(
                 timestampMs = 0,
                 threadName = "main",
                 threadId = 2,
@@ -318,8 +318,8 @@ class CrashSummaryTest {
     @Test
     fun `an older heap sample leads the steps when the last five have none (2542)`() {
         val crumbs =
-            listOf(GlowPlayerCrashBreadcrumb(500L, "heap", "heap 86/128 MB, watch 1, bufferMb 6", heapMb = 86L)) +
-                (1..6).map { GlowPlayerCrashBreadcrumb(1_000L * it, "home", "step $it", heapMb = 90L + it) }
+            listOf(FlowCrashBreadcrumb(500L, "heap", "heap 86/128 MB, watch 1, bufferMb 6", heapMb = 86L)) +
+                (1..6).map { FlowCrashBreadcrumb(1_000L * it, "home", "step $it", heapMb = 90L + it) }
 
         val steps = parseCrashSummary(memoryCrash("  Used heap: 126 MB\n  Max heap: 128 MB", crumbs)).lastSteps
 
@@ -341,8 +341,8 @@ class CrashSummaryTest {
     fun `the holdings line reaches the link and the newest step survives a long context`() {
         val holdings = "  Holdings: bufferMb 31, home 120, innertube 2, progressRows 15000, sabrKb 18000, watch 1"
         val crumbs =
-            listOf(GlowPlayerCrashBreadcrumb(500L, "heap", "heap 110/128 MB, " + "x".repeat(200), heapMb = 110L)) +
-                (1..6).map { GlowPlayerCrashBreadcrumb(1_000L * it, "video-item", "load abc step $it " + "y".repeat(120), heapMb = 110L + it) }
+            listOf(FlowCrashBreadcrumb(500L, "heap", "heap 110/128 MB, " + "x".repeat(200), heapMb = 110L)) +
+                (1..6).map { FlowCrashBreadcrumb(1_000L * it, "video-item", "load abc step $it " + "y".repeat(120), heapMb = 110L + it) }
 
         val context = context(memoryCrash("  Used heap: 126 MB\n  Max heap: 128 MB\n$holdings", crumbs))
 

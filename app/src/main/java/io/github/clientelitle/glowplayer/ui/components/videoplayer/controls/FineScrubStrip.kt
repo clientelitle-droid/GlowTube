@@ -34,7 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -52,7 +52,7 @@ import io.github.clientelitle.glowplayer.ui.components.videoplayer.motion.Player
 import io.github.clientelitle.glowplayer.ui.theme.PlayerScrimContent
 import io.github.clientelitle.glowplayer.ui.theme.PlayerScrimPanel
 import io.github.clientelitle.glowplayer.utils.formatDurationMillis
-import kotlinx.coroutines.glowplayer.drop
+import kotlinx.coroutines.flow.drop
 import kotlin.math.abs
 
 private val FineScrubFrameWidth = 72.dp
@@ -223,7 +223,7 @@ private fun FineScrubStrip(
     }
     val currentOnScrub by rememberUpdatedState(onScrub)
     LaunchedEffect(listState) {
-        snapshotGlowPlayer { positionMs }.drop(1).collect { currentOnScrub(it) }
+        snapshotFlow { positionMs }.drop(1).collect { currentOnScrub(it) }
     }
     val shownSecond by remember { derivedStateOf { positionMs / 1_000L } }
     val closeVelocity = with(density) { PlayerGestureThresholds(this.density).collapseFlingVelocity }

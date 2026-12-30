@@ -9,7 +9,7 @@ class WatchLaterSyncPlanTest {
     private val now = 10 * WATCH_LATER_SETTLE_MS
 
     @Test
-    fun `a video taken out in YouTube's apps leaves GlowPlayer's list`() {
+    fun `a video taken out in YouTube's apps leaves Flow's list`() {
         val plan =
             planWatchLaterSync(
                 own = mapOf("gone" to 0L, "there" to 0L),
@@ -23,7 +23,7 @@ class WatchLaterSyncPlanTest {
     }
 
     @Test
-    fun `a video the account never held stays in GlowPlayer`() {
+    fun `a video the account never held stays in Flow`() {
         val plan = planWatchLaterSync(mapOf("flow only" to 0L), mapOf("flow only" to false), WatchLaterSyncRecord(), now)
 
         assertThat(plan.remove).isEmpty()

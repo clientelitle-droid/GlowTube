@@ -101,7 +101,7 @@ internal fun UpcomingVideoOverlay(
                 color = PlayerScrimContentSecondary,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
 
             if (releaseTimeMs != null) {

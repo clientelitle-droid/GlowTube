@@ -47,11 +47,11 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.info
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DiagnosticsIndex
 import io.github.clientelitle.glowplayer.ui.utils.rememberDocumentPickerAvailable
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
@@ -117,8 +117,8 @@ internal fun DiagnosticsScreen(
         }
     val tabs =
         listOf(
-            GlowPlayerToggleOption(DiagnosticsTab.SESSION, stringResource(R.string.diagnostics_tab_session), Icons.Outlined.BugReport),
-            GlowPlayerToggleOption(DiagnosticsTab.CRASHES, stringResource(R.string.diagnostics_tab_crashes), Icons.Outlined.Warning),
+            FlowToggleOption(DiagnosticsTab.SESSION, stringResource(R.string.diagnostics_tab_session), Icons.Outlined.BugReport),
+            FlowToggleOption(DiagnosticsTab.CRASHES, stringResource(R.string.diagnostics_tab_crashes), Icons.Outlined.Warning),
         )
 
     SettingsPage(
@@ -170,7 +170,7 @@ internal fun DiagnosticsScreen(
                     showChevron = false,
                     enabled = snapshotCount > 0,
                     value = noSnapshotText.takeIf { snapshotCount == 0 },
-                    onClick = { exportSnapshot.launch("glowplayer_home_snapshot_${LocalDate.now()}.json.gz") },
+                    onClick = { exportSnapshot.launch("flow_home_snapshot_${LocalDate.now()}.json.gz") },
                 )
                 nav(
                     DiagnosticsIndex.exportShortsLog,
@@ -178,7 +178,7 @@ internal fun DiagnosticsScreen(
                     showChevron = false,
                     enabled = hasShortsLog,
                     value = noShortsLogText.takeIf { !hasShortsLog },
-                    onClick = { exportShortsLog.launch("glowplayer_shorts_log_${LocalDate.now()}.jsonl.gz") },
+                    onClick = { exportShortsLog.launch("flow_shorts_log_${LocalDate.now()}.jsonl.gz") },
                 )
             }
             switch(
@@ -200,7 +200,7 @@ internal fun DiagnosticsScreen(
             )
         }
         item("diagnostics.tabs") {
-            GlowPlayerConnectedToggleGroup(options = tabs, selected = tab, onSelected = { tab = it })
+            FlowConnectedToggleGroup(options = tabs, selected = tab, onSelected = { tab = it })
         }
         when (tab) {
             DiagnosticsTab.SESSION -> {
@@ -277,14 +277,14 @@ private fun SettingsListScope.logSection(
     when (state) {
         LogState.Loading -> {
             item("$key.loading") {
-                Box(Modifier.fillMaxWidth().height(StateHeight), contentAlignment = Alignment.Center) { GlowPlayerLoadingIndicator() }
+                Box(Modifier.fillMaxWidth().height(StateHeight), contentAlignment = Alignment.Center) { FlowLoadingIndicator() }
             }
         }
 
         LogState.Empty -> {
             item("$key.empty") {
                 Box(Modifier.fillMaxWidth().height(StateHeight)) {
-                    GlowPlayerEmptyState(title = stringResource(emptyMessage), icon = Icons.Outlined.CheckCircle)
+                    FlowEmptyState(title = stringResource(emptyMessage), icon = Icons.Outlined.CheckCircle)
                 }
             }
         }
@@ -308,7 +308,7 @@ private fun DiagnosticsConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(body) },

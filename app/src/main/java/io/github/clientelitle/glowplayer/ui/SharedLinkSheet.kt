@@ -17,10 +17,10 @@ import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.Quick
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.VideoQuickActionsBottomSheet
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.sharedQuickActionsViewModel
 import io.github.clientelitle.glowplayer.utils.ThumbnailUrlResolver
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** Whether a video shared to GlowPlayer opens its menu instead of playing; links tapped elsewhere never ask. */
+/** Whether a video shared to Flow opens its menu instead of playing; links tapped elsewhere never ask. */
 internal fun sharedLinkAsks(
     action: SharedLinkAction,
     mediaLoaded: Boolean,
@@ -35,7 +35,7 @@ internal fun sharedLinkAsks(
 internal fun mediaLoaded(): Boolean = GlobalPlayerState.currentVideo.value != null || EnhancedMusicPlayerManager.currentTrack.value != null
 
 /**
- * Plays a video or short handed in from outside, except that a video shared to GlowPlayer may first open
+ * Plays a video or short handed in from outside, except that a video shared to Flow may first open
  * [SharedLinkSheet], as the Shared links setting says. The sheet survives a recreation; Play now waits
  * for the navigation graph, which a cold start may not have yet.
  */
@@ -101,7 +101,7 @@ internal fun SharedLinkSheet(
     )
 }
 
-/** Opens the download menu for a video shared to Download with GlowPlayer, as the menu's Download does. */
+/** Opens the download menu for a video shared to Download with Flow, as the menu's Download does. */
 @Composable
 internal fun HandleIncomingDownload(
     videoId: String?,

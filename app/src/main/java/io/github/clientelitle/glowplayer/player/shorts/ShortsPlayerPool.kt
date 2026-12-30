@@ -21,10 +21,10 @@ import io.github.clientelitle.glowplayer.player.datasource.ServerFallbackDataSou
 import io.github.clientelitle.glowplayer.player.datasource.YouTubeHttpDataSource
 import io.github.clientelitle.glowplayer.player.renderer.SpeedHold
 import io.github.clientelitle.glowplayer.player.stream.ResolvedCaption
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 
 /**
  * Three pooled ExoPlayers for the Shorts pager. A page maps to slot `index % 3`, so the reel on
@@ -71,11 +71,11 @@ class ShortsPlayerPool private constructor() {
     private var activeIndex: Int = -1
     private var activeVideoId: String? = null
 
-    private val _ownershipGeneration = MutableStateGlowPlayer(0)
-    val ownershipGeneration: StateGlowPlayer<Int> = _ownershipGeneration.asStateGlowPlayer()
+    private val _ownershipGeneration = MutableStateFlow(0)
+    val ownershipGeneration: StateFlow<Int> = _ownershipGeneration.asStateFlow()
 
-    private val _trimGeneration = MutableStateGlowPlayer(0)
-    val trimGeneration: StateGlowPlayer<Int> = _trimGeneration.asStateGlowPlayer()
+    private val _trimGeneration = MutableStateFlow(0)
+    val trimGeneration: StateFlow<Int> = _trimGeneration.asStateFlow()
     private var memoryTrim: ShortsMemoryTrim? = null
 
     private fun bumpOwnership() {
@@ -103,20 +103,20 @@ class ShortsPlayerPool private constructor() {
     private val firstFrames = ShortsFirstFrames()
 
     /** Reels whose first frame is on a surface; see [ShortsFirstFrames]. */
-    val renderedVideoIds: StateGlowPlayer<Set<String>> = firstFrames.renderedVideoIds
+    val renderedVideoIds: StateFlow<Set<String>> = firstFrames.renderedVideoIds
 
-    private val _currentVideoId = MutableStateGlowPlayer<String?>(null)
-    val currentVideoId: StateGlowPlayer<String?> = _currentVideoId.asStateGlowPlayer()
+    private val _currentVideoId = MutableStateFlow<String?>(null)
+    val currentVideoId: StateFlow<String?> = _currentVideoId.asStateFlow()
 
-    private val _anyPlaying = MutableStateGlowPlayer(false)
+    private val _anyPlaying = MutableStateFlow(false)
 
     /** Whether any pooled player is playing, from the players' own callbacks. */
-    val anyPlaying: StateGlowPlayer<Boolean> = _anyPlaying.asStateGlowPlayer()
+    val anyPlaying: StateFlow<Boolean> = _anyPlaying.asStateFlow()
 
     private val captions = ShortsCaptions()
 
     /** The captions of the reel on screen, for its overlay and the settings sheet. */
-    val captionState: StateGlowPlayer<ShortsCaptionState> = captions.state
+    val captionState: StateFlow<ShortsCaptionState> = captions.state
 
     private val poolListener =
         object : Player.Listener {
@@ -132,8 +132,8 @@ class ShortsPlayerPool private constructor() {
             }
         }
 
-    private val _currentVideo = MutableStateGlowPlayer<ShortVideo?>(null)
-    val currentVideo: StateGlowPlayer<ShortVideo?> = _currentVideo.asStateGlowPlayer()
+    private val _currentVideo = MutableStateFlow<ShortVideo?>(null)
+    val currentVideo: StateFlow<ShortVideo?> = _currentVideo.asStateFlow()
 
     fun setCurrentVideo(video: ShortVideo?) {
         _currentVideo.value = video

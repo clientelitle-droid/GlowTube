@@ -14,12 +14,12 @@ import io.github.clientelitle.glowplayer.data.recognition.RecognitionStatus
 import io.github.clientelitle.glowplayer.data.recognition.RecognizedTrackResolver
 import io.github.clientelitle.glowplayer.data.recognition.toRecognitionResult
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.measureTimedValue
@@ -61,9 +61,9 @@ class RecognitionViewModel
         private val historyRepository: RecognitionHistoryRepository,
         private val resolver: RecognizedTrackResolver,
     ) : ViewModel() {
-        private val resolution = MutableStateGlowPlayer<Resolution?>(null)
+        private val resolution = MutableStateFlow<Resolution?>(null)
 
-        val screenState: StateGlowPlayer<RecognitionScreenState> =
+        val screenState: StateFlow<RecognitionScreenState> =
             combine(recognitionRepository.status, resolution) { status, resolved -> screenStateOf(status, resolved) }
                 .stateIn(
                     viewModelScope,
@@ -72,14 +72,14 @@ class RecognitionViewModel
                 )
 
         /** The newest match, read by the screen to start its lookup. */
-        val status: StateGlowPlayer<RecognitionStatus> = recognitionRepository.status
+        val status: StateFlow<RecognitionStatus> = recognitionRepository.status
 
-        val micLevel: StateGlowPlayer<Float> = recognitionRepository.micLevel
+        val micLevel: StateFlow<Float> = recognitionRepository.micLevel
 
-        private val searchQuery = MutableStateGlowPlayer("")
-        val query: StateGlowPlayer<String> = searchQuery
+        private val searchQuery = MutableStateFlow("")
+        val query: StateFlow<String> = searchQuery
 
-        val history: StateGlowPlayer<List<RecognitionHistoryEntity>> =
+        val history: StateFlow<List<RecognitionHistoryEntity>> =
             searchQuery
                 .flatMapLatest { historyRepository.search(it) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

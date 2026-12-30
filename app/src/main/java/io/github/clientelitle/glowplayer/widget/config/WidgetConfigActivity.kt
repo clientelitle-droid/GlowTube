@@ -13,7 +13,7 @@ import io.github.clientelitle.glowplayer.data.local.AppFontPreferences
 import io.github.clientelitle.glowplayer.data.local.LocalDataManager
 import io.github.clientelitle.glowplayer.ui.screens.widgets.PlaylistConfigScreen
 import io.github.clientelitle.glowplayer.ui.screens.widgets.QuickActionsConfigScreen
-import io.github.clientelitle.glowplayer.ui.startup.GlowPlayerTheme
+import io.github.clientelitle.glowplayer.ui.startup.FlowTheme
 import io.github.clientelitle.glowplayer.ui.startup.themeSettings
 import io.github.clientelitle.glowplayer.ui.utils.AppMotionScale
 import io.github.clientelitle.glowplayer.widget.playlist.PlaylistWidgetReceiver
@@ -55,7 +55,7 @@ class WidgetConfigActivity : ComponentActivity() {
         motionScale.install(this)
         setContent {
             val settings = theme.collectAsState(initial = null).value ?: return@setContent
-            GlowPlayerTheme(settings) {
+            FlowTheme(settings) {
                 when (provider) {
                     QuickActionsWidgetReceiver::class.java.name -> QuickActionsConfigScreen(glanceId, onDone = ::done)
                     PlaylistWidgetReceiver::class.java.name -> PlaylistConfigScreen(glanceId, onDone = ::done)

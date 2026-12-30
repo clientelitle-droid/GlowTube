@@ -26,7 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -46,9 +46,9 @@ import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.data.shorts.queue.openAtVideoId
 import io.github.clientelitle.glowplayer.innertube.pages.MoodAndGenres
 import io.github.clientelitle.glowplayer.ui.components.search.SearchSuggestionsPanel
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.sharedQuickActionsViewModel
 import io.github.clientelitle.glowplayer.ui.screens.music.MusicSearchBody
@@ -61,8 +61,8 @@ import io.github.clientelitle.glowplayer.ui.tv.components.TvScreenFrame
 import io.github.clientelitle.glowplayer.ui.tv.theme.LocalTvDimens
 import io.github.clientelitle.glowplayer.utils.canVoiceSearch
 import io.github.clientelitle.glowplayer.utils.launchVoiceSearch
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.filterNotNull
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 
 private val KindSelectorWidth = 320.dp
 
@@ -101,7 +101,7 @@ fun TvSearchScreen(
     val pagingItems = viewModel.searchResults.collectAsLazyPagingItems()
     val gridState = rememberLazyGridState()
     val text = state.textFieldState
-    val kinds = MediaKind.entries.map { GlowPlayerToggleOption(it, stringResource(it.labelRes), it.icon) }
+    val kinds = MediaKind.entries.map { FlowToggleOption(it, stringResource(it.labelRes), it.icon) }
 
     // As on the phone: a query edited over finished results goes back to those results first.
     BackHandler(enabled = kind != MediaKind.Music && state.isTyping && uiState.query.isNotBlank()) { state.stopTyping() }
@@ -120,7 +120,7 @@ fun TvSearchScreen(
 
     // Only the kind on screen asks for suggestions; switching to music hands it what was typed.
     LaunchedEffect(state) {
-        snapshotGlowPlayer { text.text.toString().takeIf { kind == MediaKind.Music } }
+        snapshotFlow { text.text.toString().takeIf { kind == MediaKind.Music } }
             .distinctUntilChanged()
             .filterNotNull()
             .collect(musicViewModel::onQueryChange)
@@ -147,19 +147,19 @@ fun TvSearchScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                GlowPlayerSearchField(
+                FlowSearchField(
                     state = text,
                     placeholder = stringResource(R.string.search_videos_channels_placeholder),
                     onSearch = { submit() },
                     modifier = Modifier.weight(1f),
-                    privateKeyboard = state.deepGlowPlayer.active,
+                    privateKeyboard = state.deepFlow.active,
                 )
                 if (voiceSearchAvailable) {
                     IconButton(onClick = { launchVoiceSearch(context.getString(R.string.search_voice_prompt), voiceLauncher::launch) }) {
                         Icon(imageVector = Icons.Rounded.Mic, contentDescription = stringResource(R.string.voice_search_cd))
                     }
                 }
-                GlowPlayerConnectedToggleGroup(
+                FlowConnectedToggleGroup(
                     options = kinds,
                     selected = kind,
                     onSelected = { kind = it },

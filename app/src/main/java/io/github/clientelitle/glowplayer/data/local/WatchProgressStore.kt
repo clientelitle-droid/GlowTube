@@ -5,16 +5,16 @@ import io.github.clientelitle.glowplayer.data.local.dao.WatchProgressFingerprint
 import io.github.clientelitle.glowplayer.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlowPlayerPreview
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.debounce
-import kotlinx.coroutines.glowplayer.filterNotNull
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.merge
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -52,21 +52,21 @@ class WatchProgressStore
         var heldRows: Int = 0
             private set
 
-        val entries: GlowPlayer<Map<String, WatchProgress>> =
+        val entries: Flow<Map<String, WatchProgress>> =
             observeRows()
                 .flowOn(Dispatchers.IO)
                 .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
                 .filterNotNull()
 
         /** Rows for YouTube videos only, as watched checks read them: no music, no device files. Filtered once for every reader. */
-        val videoProgress: GlowPlayer<List<WatchProgress>> =
+        val videoProgress: Flow<List<WatchProgress>> =
             entries
                 .map { rows -> rows.values.filter { !it.isMusic && !it.isLocal } }
                 .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
                 .filterNotNull()
 
-        @OptIn(GlowPlayerPreview::class)
-        private fun observeRows(): GlowPlayer<Map<String, WatchProgress>?> =
+        @OptIn(FlowPreview::class)
+        private fun observeRows(): Flow<Map<String, WatchProgress>?> =
             flow {
                 val table = WatchProgressTable()
                 val checks = StrangerChecks(MAX_UNCHECKED_MS)

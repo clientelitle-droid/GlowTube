@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.player.audio
 import androidx.media3.common.Player
 import io.github.clientelitle.glowplayer.player.MutePausePolicy
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 /** Pauses a video when the device is muted and resumes it when sound comes back, as music does (#2087). */
@@ -45,7 +45,7 @@ internal class VideoMutePause(
         /** Listens on [player] for as long as it lives, following [enabled] while [scope] is open. */
         fun attach(
             player: Player,
-            enabled: GlowPlayer<Boolean>,
+            enabled: Flow<Boolean>,
             scope: CoroutineScope,
             onPausedForMute: () -> Unit = {},
         ): VideoMutePause =

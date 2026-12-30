@@ -12,14 +12,14 @@ import io.github.clientelitle.glowplayer.utils.NetworkState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The subtitle files of a device file or download: the ones stored or beside it, and the ones picked for it. */
 internal class PlayerSubtitleFiles(
     private val context: Context,
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     private val playerManager: EnhancedPlayerManager,
     private val localSubtitles: LocalSubtitles,
     private val offlineSubtitleStore: OfflineSubtitleStore,
@@ -28,7 +28,7 @@ internal class PlayerSubtitleFiles(
 ) {
     /**
      * Adds the subtitle file at [uri] to the device file or download that is playing and remembers
-     * it for that video; false when it is not a subtitle file GlowPlayer can read.
+     * it for that video; false when it is not a subtitle file Flow can read.
      */
     suspend fun add(uri: Uri): Boolean {
         val videoId = playerManager.playerState.value.currentVideoId ?: return false

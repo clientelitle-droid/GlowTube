@@ -31,15 +31,15 @@ import io.github.clientelitle.glowplayer.data.local.NavBarColours
 import io.github.clientelitle.glowplayer.data.local.NavBarLabels
 import io.github.clientelitle.glowplayer.data.local.NavBarScroll
 import io.github.clientelitle.glowplayer.data.local.NavBarStyle
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.resolveDefaultGlowPlayerTab
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.visibleGlowPlayerTabs
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.resolveDefaultFlowTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.visibleFlowTabs
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.NavigationBarIndex
 
-/** Which tabs the navigation bar shows, in what order, and which one GlowPlayer opens on. */
+/** Which tabs the navigation bar shows, in what order, and which one Flow opens on. */
 @Composable
 internal fun NavigationBarScreen(
     onBack: (() -> Unit)?,
@@ -64,29 +64,29 @@ internal fun NavigationBarScreen(
     val defaultIndex by viewModel.defaultNavTabIndex.collectAsStateWithLifecycle()
 
     val effectiveVisibility = visibility.copy(shorts = visibility.shorts && shortsContent)
-    val visibleTabs = visibleGlowPlayerTabs(order, effectiveVisibility)
-    val defaultTab = resolveDefaultGlowPlayerTab(defaultIndex, order, effectiveVisibility)
+    val visibleTabs = visibleFlowTabs(order, effectiveVisibility)
+    val defaultTab = resolveDefaultFlowTab(defaultIndex, order, effectiveVisibility)
     val shortsHiddenSummary = stringResource(R.string.settings_shorts_tab_disabled_summary)
     val styleOptions =
         listOf(
-            GlowPlayerToggleOption(NavBarStyle.STANDARD, stringResource(R.string.settings_nav_style_standard)),
-            GlowPlayerToggleOption(NavBarStyle.FLOATING, stringResource(R.string.settings_nav_style_floating)),
+            FlowToggleOption(NavBarStyle.STANDARD, stringResource(R.string.settings_nav_style_standard)),
+            FlowToggleOption(NavBarStyle.FLOATING, stringResource(R.string.settings_nav_style_floating)),
         )
     val labelOptions =
         listOf(
-            GlowPlayerToggleOption(NavBarLabels.ALWAYS, stringResource(R.string.settings_nav_labels_always)),
-            GlowPlayerToggleOption(NavBarLabels.SELECTED, stringResource(R.string.settings_nav_labels_selected)),
-            GlowPlayerToggleOption(NavBarLabels.NEVER, stringResource(R.string.settings_nav_labels_never)),
+            FlowToggleOption(NavBarLabels.ALWAYS, stringResource(R.string.settings_nav_labels_always)),
+            FlowToggleOption(NavBarLabels.SELECTED, stringResource(R.string.settings_nav_labels_selected)),
+            FlowToggleOption(NavBarLabels.NEVER, stringResource(R.string.settings_nav_labels_never)),
         )
     val colourOptions =
         listOf(
-            GlowPlayerToggleOption(NavBarColours.ACTIVE_THEME, stringResource(R.string.settings_nav_colours_theme)),
-            GlowPlayerToggleOption(NavBarColours.MUSIC_PLAYER, stringResource(R.string.settings_nav_colours_music)),
+            FlowToggleOption(NavBarColours.ACTIVE_THEME, stringResource(R.string.settings_nav_colours_theme)),
+            FlowToggleOption(NavBarColours.MUSIC_PLAYER, stringResource(R.string.settings_nav_colours_music)),
         )
     val scrollOptions =
         listOf(
-            GlowPlayerToggleOption(NavBarScroll.HIDE, stringResource(R.string.settings_nav_scroll_hide)),
-            GlowPlayerToggleOption(NavBarScroll.SHRINK, stringResource(R.string.settings_nav_scroll_shrink)),
+            FlowToggleOption(NavBarScroll.HIDE, stringResource(R.string.settings_nav_scroll_hide)),
+            FlowToggleOption(NavBarScroll.SHRINK, stringResource(R.string.settings_nav_scroll_shrink)),
         )
 
     SettingsPage(

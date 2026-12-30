@@ -19,12 +19,12 @@ import io.github.clientelitle.glowplayer.data.notes.NoteKind
 import io.github.clientelitle.glowplayer.data.notes.NoteSubject
 import io.github.clientelitle.glowplayer.data.notes.NotesRepository
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -61,14 +61,14 @@ class ChannelOrganizeViewModel
         private val notesRepository: NotesRepository,
         playerPreferences: PlayerPreferences,
     ) : ViewModel() {
-        private val pending = MutableStateGlowPlayer<ChannelOrganizeRequest?>(null)
-        internal val request: StateGlowPlayer<ChannelOrganizeRequest?> = pending.asStateGlowPlayer()
+        private val pending = MutableStateFlow<ChannelOrganizeRequest?>(null)
+        internal val request: StateFlow<ChannelOrganizeRequest?> = pending.asStateFlow()
 
-        val notesEnabled: StateGlowPlayer<Boolean> =
+        val notesEnabled: StateFlow<Boolean> =
             playerPreferences.effectiveChannelNotesEnabled
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(ORGANIZE_SUBSCRIPTION_TIMEOUT_MS), false)
 
-        val groups: StateGlowPlayer<List<SubscriptionGroup>> =
+        val groups: StateFlow<List<SubscriptionGroup>> =
             subscriptionGroupDao
                 .getAllGroups()
                 .map { entities -> entities.map { it.toUiModel() } }

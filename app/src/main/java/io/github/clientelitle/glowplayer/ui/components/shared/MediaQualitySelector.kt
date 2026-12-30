@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.ui.components.shared
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,9 +37,9 @@ fun <T> MediaQualitySelectorContent(
 ) {
     if (!groupedByResolution) {
         val sorted = options.sortedByDescending { it.height }
-        GlowPlayerRowGroup {
+        FlowRowGroup {
             sorted.forEachIndexed { index, option ->
-                GlowPlayerSelectionRow(
+                FlowSelectionRow(
                     title = option.label,
                     supportingText = option.supportingText,
                     selected = option.selected,
@@ -60,9 +60,9 @@ fun <T> MediaQualitySelectorContent(
             .sortedByDescending { it.key }
             .map { it.value }
     val rowCount = resolutions.size + if (auto == null) 0 else 1
-    GlowPlayerRowGroup {
+    FlowRowGroup {
         if (auto != null) {
-            GlowPlayerSelectionRow(
+            FlowSelectionRow(
                 title = auto.label,
                 selected = auto.selected,
                 shape = flowRowGroupShape(0, rowCount),
@@ -74,7 +74,7 @@ fun <T> MediaQualitySelectorContent(
             val codecOptions = group.filter { it.codecKey.isNotBlank() || it.codecLabel.isNotBlank() }
             if (codecOptions.isEmpty()) {
                 val option = group.first()
-                GlowPlayerSelectionRow(
+                FlowSelectionRow(
                     title = option.label,
                     supportingText = option.supportingText,
                     selected = option.selected,
@@ -120,13 +120,13 @@ private fun <T> MediaQualitySelectorCodecRow(
             modifier = Modifier.width(84.dp),
         )
         Spacer(Modifier.width(12.dp))
-        GlowPlayerRow(
+        FlowRow(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             codecOptions.forEach { option ->
-                GlowPlayerFilterChip(
+                FlowFilterChip(
                     label = listOfNotNull(option.codecLabel.ifBlank { option.label }, option.supportingText).joinToString(" · "),
                     selected = option.selected,
                     onClick = { onOptionSelected(option.item) },

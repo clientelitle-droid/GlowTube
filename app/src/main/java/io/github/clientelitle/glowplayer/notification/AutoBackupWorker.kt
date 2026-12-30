@@ -23,9 +23,9 @@ import io.github.clientelitle.glowplayer.data.local.LocalDataManager
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.profile.ActiveProfile
 import io.github.clientelitle.glowplayer.data.profile.ProfileSlices
-import io.github.clientelitle.glowplayer.utils.GlowPlayerCrashHandler
+import io.github.clientelitle.glowplayer.utils.FlowCrashHandler
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
@@ -131,7 +131,7 @@ class AutoBackupWorker(
             val dependencies = EntryPointAccessors.fromApplication(appContext, AutoBackupEntryPoint::class.java)
             val backupRepo = dependencies.backupRepository()
 
-            GlowPlayerCrashHandler.recordPhase("backup", "auto $type start")
+            FlowCrashHandler.recordPhase("backup", "auto $type start")
             val result =
                 when (type) {
                     LocalDataManager.AutoBackupType.APP_DATA -> {
@@ -147,7 +147,7 @@ class AutoBackupWorker(
                     }
                 }
 
-            GlowPlayerCrashHandler.recordPhase("backup", "auto $type ${if (result.isSuccess) "done" else "failed"}")
+            FlowCrashHandler.recordPhase("backup", "auto $type ${if (result.isSuccess) "done" else "failed"}")
             return@withContext if (result.isSuccess) {
                 ldm.setAutoBackupLastRun(System.currentTimeMillis())
                 showNotification(appContext, success = true)

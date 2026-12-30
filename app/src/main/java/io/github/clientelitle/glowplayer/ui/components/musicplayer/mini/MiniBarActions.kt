@@ -49,8 +49,8 @@ import io.github.clientelitle.glowplayer.ui.components.shared.MediaPlayPauseButt
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaSleepTimerSheet
 import io.github.clientelitle.glowplayer.ui.screens.music.MusicPlayerViewModel
 import io.github.clientelitle.glowplayer.ui.screens.music.sharedMusicPlayerViewModel
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 private const val SKIP_MS = 10_000L
 

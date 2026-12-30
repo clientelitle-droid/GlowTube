@@ -4,7 +4,7 @@ import android.util.Log
 import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheRepository
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.recommendation.ChannelMemoryRepository
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.GraphSeedInput
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroScoring
 import io.github.clientelitle.glowplayer.data.recommendation.UserBrain
@@ -40,7 +40,7 @@ internal class HomeLoadMoreSources(
         userSubs: Set<String>,
         now: Long,
     ): String? {
-        val brain = GlowPlayerNeuroEngine.getBrainSnapshot()
+        val brain = FlowNeuroEngine.getBrainSnapshot()
         val exclusions = session.feedExclusions()
         val candidates =
             runCatching { channelMemory.storedUploads(now) }
@@ -51,7 +51,7 @@ internal class HomeLoadMoreSources(
         if (candidates.isEmpty()) return null
         val pick =
             channelMemoryPicks(
-                ranked = GlowPlayerNeuroEngine.rank(candidates, userSubs),
+                ranked = FlowNeuroEngine.rank(candidates, userSubs),
                 onScreenIds = pageIds,
                 onScreenMemoryChannels = page.mapTo(HashSet()) { it.channelId },
                 room = 1,
@@ -91,13 +91,13 @@ internal class HomeLoadMoreSources(
                 .filter { it.source == HomeFeedCacheRepository.SOURCE_RELATED }
                 .mapTo(HashSet()) { it.video.id }
         val passedSearchIds =
-            GlowPlayerNeuroEngine
+            FlowNeuroEngine
                 .splitLive(reserveRows.map { it.video }.filterNot { it.id in relatedIds })
                 .passed
                 .mapTo(HashSet()) { it.id }
         val reserveVideos =
-            GlowPlayerNeuroEngine.shareByInterest(
-                GlowPlayerNeuroEngine.rank(
+            FlowNeuroEngine.shareByInterest(
+                FlowNeuroEngine.rank(
                     reserveRows
                         .map { it.video }
                         .filterNot { it.id in passedSearchIds }
@@ -150,7 +150,7 @@ internal class HomeLoadMoreSources(
     ): Int {
         val seedInputs = loadMoreSeedInputs()
         val longTermInputs = feedSources.longTermSeedInputs()
-        val seedIds = GlowPlayerNeuroEngine.selectRelatedSeeds(seedInputs, LOAD_MORE_GRAPH_SEEDS, longTermInputs)
+        val seedIds = FlowNeuroEngine.selectRelatedSeeds(seedInputs, LOAD_MORE_GRAPH_SEEDS, longTermInputs)
         if (seedIds.isEmpty()) return 0
 
         val graphFetch =
@@ -169,10 +169,10 @@ internal class HomeLoadMoreSources(
         val graphMetadata = graphCandidates.associateBy { it.video.id }
         val graphRanked =
             seedsInTurn(
-                GlowPlayerNeuroEngine.shareByInterest(
+                FlowNeuroEngine.shareByInterest(
                     demoteByFit(
                         applyGraphBoost(
-                            GlowPlayerNeuroEngine.rank(
+                            FlowNeuroEngine.rank(
                                 graphCandidates.map { it.video },
                                 userSubs,
                                 NeuroScoring.LANE_RELEVANCE_FLOOR,
@@ -233,7 +233,7 @@ internal class HomeLoadMoreSources(
         val fallbackInputs = loadMoreSeedInputs()
         val fallbackLongTerm = feedSources.longTermSeedInputs()
         val fallbackSeeds =
-            GlowPlayerNeuroEngine.selectRelatedSeeds(fallbackInputs, LOAD_MORE_FALLBACK_SEEDS, fallbackLongTerm)
+            FlowNeuroEngine.selectRelatedSeeds(fallbackInputs, LOAD_MORE_FALLBACK_SEEDS, fallbackLongTerm)
         if (fallbackSeeds.isNotEmpty() && isCurrent()) {
             val fallbackFetch =
                 feedSources.fetchRelatedGraph(
@@ -251,10 +251,10 @@ internal class HomeLoadMoreSources(
             val fallbackMetadata = fallbackCandidates.associateBy { it.video.id }
             val fallbackRanked =
                 seedsInTurn(
-                    GlowPlayerNeuroEngine.shareByInterest(
+                    FlowNeuroEngine.shareByInterest(
                         demoteByFit(
                             applyGraphBoost(
-                                GlowPlayerNeuroEngine.rank(
+                                FlowNeuroEngine.rank(
                                     fallbackCandidates.map { it.video },
                                     userSubs,
                                     NeuroScoring.LANE_RELEVANCE_FLOOR,

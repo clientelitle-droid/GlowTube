@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.music.sheet
@@ -21,14 +21,14 @@ import org.junit.Test
 class MusicCollectionActionItemMappingTest {
     @Test
     fun aPlaylistModelKeepsItsIdentityAndKind() {
-        val playlist = MusicPlaylist(id = "PL1", title = "Mix", thumbnailUrl = "thumb", author = "GlowPlayer", trackCount = 12)
+        val playlist = MusicPlaylist(id = "PL1", title = "Mix", thumbnailUrl = "thumb", author = "Flow", trackCount = 12)
 
         val album = playlist.toCollectionActionItem(isAlbum = true)
         val list = playlist.toCollectionActionItem(isAlbum = false)
 
         assertThat(album.id).isEqualTo("PL1")
         assertThat(album.title).isEqualTo("Mix")
-        assertThat(album.subtitle).isEqualTo("GlowPlayer")
+        assertThat(album.subtitle).isEqualTo("Flow")
         assertThat(album.thumbnailUrl).isEqualTo("thumb")
         assertThat(album.isAlbum).isTrue()
         assertThat(list.isAlbum).isFalse()

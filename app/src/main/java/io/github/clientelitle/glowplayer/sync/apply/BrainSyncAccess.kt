@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.sync.apply
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroKeySpec
 import io.github.clientelitle.glowplayer.data.recommendation.music.MusicBrainEngine
 import io.github.clientelitle.glowplayer.data.recommendation.music.MusicBrainStorage
@@ -43,9 +43,9 @@ class BrainSyncAccess
         private val musicBrainCrdtStore: MusicBrainCrdtStore,
         private val musicBrainEngine: MusicBrainEngine,
     ) {
-        private val neuroEngine: GlowPlayerNeuroEngine by lazy { GlowPlayerNeuroEngine.getInstance(context) }
+        private val neuroEngine: FlowNeuroEngine by lazy { FlowNeuroEngine.getInstance(context) }
 
-        // --- GlowPlayerNeuro ---
+        // --- FlowNeuro ---
 
         /** This device's snapshot, carrying the shared CRDT state, then one vector snapshot per peer. */
         suspend fun exportBrain(
@@ -134,13 +134,13 @@ class BrainSyncAccess
                     exported = neuroEngine.exportBrainToStream(bos)
                     bos.toByteArray()
                 }
-            if (!exported) throw IllegalStateException("could not read the local GlowPlayerNeuro brain")
+            if (!exported) throw IllegalStateException("could not read the local FlowNeuro brain")
             return bytes
         }
 
         private fun parseLocalBrain(bytes: ByteArray): BrainMapper.SBrain =
             runCatching { BrainMapper.parse(bytes) }
-                .getOrElse { throw IllegalStateException("the local GlowPlayerNeuro brain could not be parsed", it) }
+                .getOrElse { throw IllegalStateException("the local FlowNeuro brain could not be parsed", it) }
 
         /**
          * Fold everything that changed locally since the last sync into the sidecar: counter growth

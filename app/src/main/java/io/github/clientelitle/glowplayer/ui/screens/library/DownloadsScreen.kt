@@ -57,8 +57,8 @@ import io.github.clientelitle.glowplayer.data.local.dao.DownloadCollectionSummar
 import io.github.clientelitle.glowplayer.data.music.DownloadedTrack
 import io.github.clientelitle.glowplayer.data.video.DownloadedVideo
 import io.github.clientelitle.glowplayer.data.video.storage.StorageAccess
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerSnackbarHostState
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowSnackbarHostState
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
 import io.github.clientelitle.glowplayer.ui.components.library.ActiveDownloadActions
 import io.github.clientelitle.glowplayer.ui.components.library.DownloadCollectionsShelf
 import io.github.clientelitle.glowplayer.ui.components.library.DownloadsRecoveryCard
@@ -69,16 +69,16 @@ import io.github.clientelitle.glowplayer.ui.components.library.MusicDownloadsLis
 import io.github.clientelitle.glowplayer.ui.components.library.RemoveDownloadCollectionDialog
 import io.github.clientelitle.glowplayer.ui.components.library.VideosDownloadsList
 import io.github.clientelitle.glowplayer.ui.components.library.libraryHeaderIsOneRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionAction
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionToolbar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSortChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionAction
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionToolbar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSortChip
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import io.github.clientelitle.glowplayer.ui.components.shared.dismissKeyboardOnPress
 import io.github.clientelitle.glowplayer.ui.components.shared.flowGridColumns
 import io.github.clientelitle.glowplayer.ui.utils.rememberDocumentPickerAvailable
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
-import kotlinx.coroutines.glowplayer.collectLatest
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun DownloadsScreen(
@@ -94,7 +94,7 @@ fun DownloadsScreen(
     val showStorageCard by viewModel.showStorageCard.collectAsStateWithLifecycle()
     val confirmDelete by viewModel.confirmDelete.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val shellSnackbar = LocalGlowPlayerSnackbarHostState.current
+    val shellSnackbar = LocalFlowSnackbarHostState.current
     val snackbarHostState = shellSnackbar ?: remember { SnackbarHostState() }
     var access by remember { mutableStateOf(StorageAccess.read(context)) }
     var recoveryDismissed by rememberSaveable { mutableStateOf(false) }
@@ -176,7 +176,7 @@ fun DownloadsScreen(
             onCancelAll = { removeIncompleteOf = selectedKind },
         )
     val sortChip: @Composable () -> Unit = {
-        GlowPlayerSortChip(
+        FlowSortChip(
             options = DownloadSort.entries,
             selected = uiState.sort,
             default = DownloadSort.NEWEST,
@@ -204,7 +204,7 @@ fun DownloadsScreen(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
-            GlowPlayerTopBar(
+            FlowTopBar(
                 title =
                     if (selectionMode) {
                         pluralStringResource(R.plurals.selected_count_template, selectedIds.size, selectedIds.size)
@@ -319,12 +319,12 @@ fun DownloadsScreen(
                     }
                 }
             }
-            GlowPlayerSelectionToolbar(
+            FlowSelectionToolbar(
                 visible = selectionMode && selectedIds.isNotEmpty(),
                 summary = pluralStringResource(R.plurals.selected_count_template, selectedIds.size, selectedIds.size),
                 actions =
                     listOf(
-                        GlowPlayerSelectionAction(Icons.Outlined.Delete, stringResource(R.string.action_delete)) {
+                        FlowSelectionAction(Icons.Outlined.Delete, stringResource(R.string.action_delete)) {
                             delete(PendingDeletion(selectedIds, title = null))
                         },
                     ),
@@ -361,7 +361,7 @@ fun DownloadsScreen(
 
     removeIncompleteOf?.let { kind ->
         val count = if (kind == MediaKind.Videos) uiState.incompleteVideoDownloads.size else uiState.incompleteMusicDownloads.size
-        GlowPlayerAlertDialog(
+        FlowAlertDialog(
             onDismissRequest = { removeIncompleteOf = null },
             title = { Text(stringResource(R.string.remove_incomplete_downloads)) },
             text = { Text(pluralStringResource(R.plurals.remove_incomplete_downloads_message, count, count)) },

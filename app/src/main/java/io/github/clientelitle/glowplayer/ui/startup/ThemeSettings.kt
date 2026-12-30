@@ -12,12 +12,12 @@ import io.github.clientelitle.glowplayer.ui.components.shared.LocalLoadingAnimat
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalMarqueeEnabled
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalSkeletonGradientEnabled
 import io.github.clientelitle.glowplayer.ui.theme.CustomTheme
-import io.github.clientelitle.glowplayer.ui.theme.GlowPlayerFontFamily
-import io.github.clientelitle.glowplayer.ui.theme.GlowPlayerTheme
+import io.github.clientelitle.glowplayer.ui.theme.FlowFontFamily
+import io.github.clientelitle.glowplayer.ui.theme.FlowTheme
 import io.github.clientelitle.glowplayer.ui.theme.ThemeMode
 import io.github.clientelitle.glowplayer.ui.theme.ThemeVariant
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 /** Every stored theme choice the root theme needs, read as one value so the first frame has all of them. */
 @Immutable
@@ -28,14 +28,14 @@ data class ThemeSettings(
     val systemLightThemeMode: ThemeMode = ThemeMode.DARK,
     val systemDarkThemeMode: ThemeMode = ThemeMode.DARK,
     val systemDarkThemeVariant: ThemeVariant = ThemeVariant.DARK,
-    val fontFamily: FontFamily = GlowPlayerFontFamily,
+    val fontFamily: FontFamily = FlowFontFamily,
     val skeletonGradient: Boolean = false,
     val loadingAnimation: LoadingAnimation = LoadingAnimation.PULSE,
     val marqueeEnabled: Boolean = true,
     val classicLoadingIndicator: Boolean = false,
 )
 
-fun LocalDataManager.themeSettings(fonts: AppFontPreferences): GlowPlayer<ThemeSettings> =
+fun LocalDataManager.themeSettings(fonts: AppFontPreferences): Flow<ThemeSettings> =
     combine(themeMode, themeVariant, activeCustomTheme, systemLightThemeMode, systemDarkThemeMode) { mode, variant, custom, light, dark ->
         ThemeSettings(mode, variant, custom, light, dark)
     }.combine(systemDarkThemeVariant) { settings, darkVariant -> settings.copy(systemDarkThemeVariant = darkVariant) }
@@ -46,10 +46,10 @@ fun LocalDataManager.themeSettings(fonts: AppFontPreferences): GlowPlayer<ThemeS
         .combine(classicLoadingIndicator) { settings, classic -> settings.copy(classicLoadingIndicator = classic) }
 
 @Composable
-fun GlowPlayerTheme(
+fun FlowTheme(
     settings: ThemeSettings,
     content: @Composable () -> Unit,
-) = GlowPlayerTheme(
+) = FlowTheme(
     themeMode = settings.themeMode,
     themeVariant = settings.themeVariant,
     customTheme = settings.customTheme,

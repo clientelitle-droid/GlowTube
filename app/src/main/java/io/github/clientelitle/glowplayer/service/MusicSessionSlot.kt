@@ -1,7 +1,7 @@
 package io.github.clientelitle.glowplayer.service
 
 import android.util.Log
-import io.github.clientelitle.glowplayer.utils.GlowPlayerCrashHandler
+import io.github.clientelitle.glowplayer.utils.FlowCrashHandler
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -48,7 +48,7 @@ class MusicSessionSlot internal constructor(
     }
 
     companion object {
-        const val SESSION_ID = "glowplayer_music_session"
+        const val SESSION_ID = "flow_music_session"
         private const val TAG = "MusicSessionSlot"
         private const val PHASE = "music-service"
 
@@ -57,7 +57,7 @@ class MusicSessionSlot internal constructor(
             detail: String,
         ) {
             Log.w(TAG, detail)
-            GlowPlayerCrashHandler.recordPhase(phase, detail)
+            FlowCrashHandler.recordPhase(phase, detail)
         }
     }
 }

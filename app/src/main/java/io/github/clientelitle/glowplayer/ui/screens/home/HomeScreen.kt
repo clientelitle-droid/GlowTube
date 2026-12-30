@@ -46,21 +46,21 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.local.VideoHistoryEntry
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.shorts.queue.ShortsQueueSource
-import io.github.clientelitle.glowplayer.player.DeepGlowPlayerManager
+import io.github.clientelitle.glowplayer.player.DeepFlowManager
 import io.github.clientelitle.glowplayer.ui.OnTabReselected
 import io.github.clientelitle.glowplayer.ui.TabScrollEventBus
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
 import io.github.clientelitle.glowplayer.ui.components.layout.floatAboveBottomChrome
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerScrollAwayLayout
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.rememberGlowPlayerScrollAwayState
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowScrollAwayLayout
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.rememberFlowScrollAwayState
 import io.github.clientelitle.glowplayer.ui.components.rememberFeedGridLayout
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPullToRefreshBox
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPullToRefreshBox
 import io.github.clientelitle.glowplayer.ui.components.shared.card.LocalVideoCardThumbnailOverlay
 import io.github.clientelitle.glowplayer.ui.screens.home.chips.HomeChipRow
 import io.github.clientelitle.glowplayer.ui.utils.reachUnderStatusBar
-import kotlinx.coroutines.glowplayer.collectLatest
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 private const val MILLIS_PER_SECOND = 1000L
@@ -93,12 +93,12 @@ fun HomeScreen(
     val homeFeedEnabled by preferences.homeFeedEnabled.collectAsStateWithLifecycle(initialValue = true)
     val refreshHomeOnReselect by preferences.refreshHomeOnReselect.collectAsStateWithLifecycle(initialValue = true)
     val showAppLogoIcon by preferences.showAppLogoIcon.collectAsStateWithLifecycle(initialValue = true)
-    val deepGlowPlayerActive by preferences.deepGlowPlayerActive.collectAsStateWithLifecycle(initialValue = false)
+    val deepFlowActive by preferences.deepFlowActive.collectAsStateWithLifecycle(initialValue = false)
 
     val gridStates = rememberHomeGridStates()
     val coroutineScope = rememberCoroutineScope()
     val chips by viewModel.chips.collectAsStateWithLifecycle()
-    val headerState = rememberGlowPlayerScrollAwayState()
+    val headerState = rememberFlowScrollAwayState()
     val headerSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val snackbarHostState = remember { SnackbarHostState() }
     val refreshFailed = stringResource(R.string.home_refresh_failed)
@@ -145,28 +145,28 @@ fun HomeScreen(
 
     val haptic = LocalHapticFeedback.current
     val homeLabel = stringResource(R.string.nav_home)
-    val deepGlowPlayerLabel = stringResource(R.string.deep_glowplayer_mode_title)
-    val reselectHome: () -> Unit = { TabScrollEventBus.emitScrollToTop(GlowPlayerTab.Home.route) }
-    val toggleDeepGlowPlayer: () -> Unit = {
+    val deepFlowLabel = stringResource(R.string.deep_flow_mode_title)
+    val reselectHome: () -> Unit = { TabScrollEventBus.emitScrollToTop(FlowTab.Home.route) }
+    val toggleDeepFlow: () -> Unit = {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        coroutineScope.launch { DeepGlowPlayerManager.toggle(context) }
+        coroutineScope.launch { DeepFlowManager.toggle(context) }
     }
-    val logoClicks = Modifier.homeLogoClicks(homeLabel, deepGlowPlayerLabel, onClick = reselectHome, onLongClick = toggleDeepGlowPlayer)
-    OnTabReselected(GlowPlayerTab.Home.route) { headerState.show(headerSpec) }
+    val logoClicks = Modifier.homeLogoClicks(homeLabel, deepFlowLabel, onClick = reselectHome, onLongClick = toggleDeepFlow)
+    OnTabReselected(FlowTab.Home.route) { headerState.show(headerSpec) }
 
     Scaffold(
         modifier = modifier.fillMaxSize().reachUnderStatusBar(),
         contentWindowInsets = WindowInsets(0.dp),
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalGlowPlayerBottomInsets.current))
+            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
         },
     ) { padding ->
-        GlowPlayerScrollAwayLayout(
+        FlowScrollAwayLayout(
             modifier = Modifier.padding(padding),
             state = headerState,
             hideOnScroll = topBarHideOnScroll,
             header = {
-                GlowPlayerTopBar(
+                FlowTopBar(
                     title = {
                         Text(
                             stringResource(R.string.app_name_uppercase),
@@ -181,8 +181,8 @@ fun HomeScreen(
                     leading =
                         if (showAppLogoIcon) {
                             {
-                                GlowPlayerHeaderLogoIcon(
-                                    isDeepGlowPlayerActive = deepGlowPlayerActive,
+                                FlowHeaderLogoIcon(
+                                    isDeepFlowActive = deepFlowActive,
                                     modifier = Modifier.size(32.dp).then(logoClicks),
                                 )
                             }
@@ -274,7 +274,7 @@ private fun ResettableHomePullToRefreshBox(
     content: @Composable BoxScope.() -> Unit,
 ) {
     key(resetKey) {
-        GlowPlayerPullToRefreshBox(
+        FlowPullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = onRefresh,
             indicatorTopPadding = indicatorTopPadding,

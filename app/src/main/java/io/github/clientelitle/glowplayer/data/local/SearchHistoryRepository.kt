@@ -5,9 +5,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -107,8 +107,8 @@ class SearchHistoryRepository
             }
         }
 
-        // Get search history as GlowPlayer
-        fun getSearchHistoryGlowPlayer(scope: SearchHistoryScope = SearchHistoryScope.VIDEO): GlowPlayer<List<SearchHistoryItem>> =
+        // Get search history as Flow
+        fun getSearchHistoryFlow(scope: SearchHistoryScope = SearchHistoryScope.VIDEO): Flow<List<SearchHistoryItem>> =
             context.searchDataStore.data.map { preferences ->
                 if (preferences[SEARCH_HISTORY_ENABLED_KEY] != false) {
                     val history = getSearchHistoryList(preferences, scope)
@@ -119,7 +119,7 @@ class SearchHistoryRepository
             }
 
         // Get recent searches (limit)
-        suspend fun getRecentSearches(limit: Int = 10): List<SearchHistoryItem> = getSearchHistoryGlowPlayer().first().take(limit)
+        suspend fun getRecentSearches(limit: Int = 10): List<SearchHistoryItem> = getSearchHistoryFlow().first().take(limit)
 
         // Delete specific search item
         suspend fun deleteSearchItem(
@@ -193,12 +193,12 @@ class SearchHistoryRepository
             }
         }
 
-        fun isSearchHistoryEnabledGlowPlayer(): GlowPlayer<Boolean> =
+        fun isSearchHistoryEnabledFlow(): Flow<Boolean> =
             context.searchDataStore.data.map { preferences ->
                 preferences[SEARCH_HISTORY_ENABLED_KEY] ?: true
             }
 
-        suspend fun isSearchHistoryEnabled(): Boolean = isSearchHistoryEnabledGlowPlayer().first()
+        suspend fun isSearchHistoryEnabled(): Boolean = isSearchHistoryEnabledFlow().first()
 
         // Settings: Enable/disable search suggestions
         suspend fun setSearchSuggestionsEnabled(enabled: Boolean) {
@@ -207,12 +207,12 @@ class SearchHistoryRepository
             }
         }
 
-        fun isSearchSuggestionsEnabledGlowPlayer(): GlowPlayer<Boolean> =
+        fun isSearchSuggestionsEnabledFlow(): Flow<Boolean> =
             context.searchDataStore.data.map { preferences ->
                 preferences[SEARCH_SUGGESTIONS_ENABLED_KEY] ?: true
             }
 
-        suspend fun isSearchSuggestionsEnabled(): Boolean = isSearchSuggestionsEnabledGlowPlayer().first()
+        suspend fun isSearchSuggestionsEnabled(): Boolean = isSearchSuggestionsEnabledFlow().first()
 
         // Settings: Max history size
         suspend fun setMaxHistorySize(size: Int) {
@@ -228,7 +228,7 @@ class SearchHistoryRepository
             }
         }
 
-        fun getMaxHistorySizeGlowPlayer(): GlowPlayer<Int> =
+        fun getMaxHistorySizeFlow(): Flow<Int> =
             context.searchDataStore.data.map { preferences ->
                 preferences[MAX_HISTORY_SIZE_KEY] ?: DEFAULT_MAX_HISTORY_SIZE
             }
@@ -240,7 +240,7 @@ class SearchHistoryRepository
             }
         }
 
-        fun isAutoDeleteHistoryEnabledGlowPlayer(): GlowPlayer<Boolean> =
+        fun isAutoDeleteHistoryEnabledFlow(): Flow<Boolean> =
             context.searchDataStore.data.map { preferences ->
                 preferences[AUTO_DELETE_HISTORY_KEY] ?: false
             }
@@ -252,7 +252,7 @@ class SearchHistoryRepository
             }
         }
 
-        fun getHistoryRetentionDaysGlowPlayer(): GlowPlayer<Int> =
+        fun getHistoryRetentionDaysFlow(): Flow<Int> =
             context.searchDataStore.data.map { preferences ->
                 preferences[HISTORY_RETENTION_DAYS_KEY] ?: DEFAULT_RETENTION_DAYS
             }

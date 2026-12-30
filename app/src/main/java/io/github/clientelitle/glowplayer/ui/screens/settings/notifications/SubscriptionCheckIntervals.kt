@@ -3,8 +3,8 @@ package io.github.clientelitle.glowplayer.ui.screens.settings.notifications
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 
 private val IntervalOptions =
     listOf(
@@ -31,10 +31,10 @@ internal fun SubscriptionCheckIntervalDialog(
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerChoiceDialog(
+    FlowChoiceDialog(
         title = stringResource(R.string.notif_check_interval_dialog_title),
         description = stringResource(R.string.notif_check_interval_dialog_body),
-        options = IntervalOptions.map { (minutes, label) -> GlowPlayerChoice(minutes, stringResource(label)) },
+        options = IntervalOptions.map { (minutes, label) -> FlowChoice(minutes, stringResource(label)) },
         selected = selected,
         onSelect = onSelect,
         onDismiss = onDismiss,

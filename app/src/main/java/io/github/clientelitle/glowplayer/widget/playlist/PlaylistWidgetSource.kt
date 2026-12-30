@@ -11,11 +11,11 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.repository.YouTubePlaylistRepository
 import io.github.clientelitle.glowplayer.widget.core.refresh.WidgetContentKey
 import io.github.clientelitle.glowplayer.widget.core.refresh.WidgetContentSource
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -46,18 +46,18 @@ class PlaylistWidgetSource
         override val widget: GlanceAppWidget get() = PlaylistWidget()
 
         /** Every playlist the widget can show, Watch later first, then videos and music, as the picker lists them. */
-        fun options(): GlowPlayer<List<WidgetPlaylist>> =
+        fun options(): Flow<List<WidgetPlaylist>> =
             combine(
-                playlists.getWatchLaterVideosGlowPlayer(),
-                playlists.getAllPlaylistsGlowPlayer(),
-                playlists.getMusicPlaylistsGlowPlayer(),
+                playlists.getWatchLaterVideosFlow(),
+                playlists.getAllPlaylistsFlow(),
+                playlists.getMusicPlaylistsFlow(),
             ) { watchLater, videos, music ->
                 listOf(watchLaterOf(watchLater)) + videos.map { it.toWidget(isMusic = false) } + music.map { it.toWidget(isMusic = true) }
             }
 
         /** One playlist and its first rows, re-emitted whenever either changes. */
-        fun content(id: String): GlowPlayer<WidgetPlaylistContent> =
-            combine(options(), playlists.getPlaylistVideosGlowPlayer(id)) { options, videos ->
+        fun content(id: String): Flow<WidgetPlaylistContent> =
+            combine(options(), playlists.getPlaylistVideosFlow(id)) { options, videos ->
                 val option = options.firstOrNull { it.id == id }
                 WidgetPlaylistContent(
                     playlist =
@@ -76,7 +76,7 @@ class PlaylistWidgetSource
 
         /**
          * Re-reads a saved YouTube playlist from YouTube into its local copy, the same sync its page runs
-         * when opened. Playlists that live only in GlowPlayer have nothing newer anywhere else.
+         * when opened. Playlists that live only in Flow have nothing newer anywhere else.
          */
         suspend fun refresh(id: String) {
             val entity = playlists.getPlaylistEntity(id) ?: return
@@ -87,7 +87,7 @@ class PlaylistWidgetSource
 
         // Room re-emits the playlist lists on any playlist or entry write; only a change to a placed
         // widget's own playlist gets past the signature.
-        override fun changes(): GlowPlayer<Unit> =
+        override fun changes(): Flow<Unit> =
             options()
                 .map { signature() }
                 .distinctUntilChanged()

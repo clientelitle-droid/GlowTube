@@ -11,7 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -24,7 +24,7 @@ class MusicVideoSwitchTest {
     private class FakeQueue(
         tracks: List<MusicTrack>,
     ) : MusicVideoQueue {
-        override val entries = MutableStateGlowPlayer(0 to tracks)
+        override val entries = MutableStateFlow(0 to tracks)
         val withPicture = mutableSetOf<String>()
 
         val tracks get() = entries.value.second
@@ -65,7 +65,7 @@ class MusicVideoSwitchTest {
 
     private fun TestScope.attached(
         queue: FakeQueue,
-        enabled: MutableStateGlowPlayer<Boolean> = MutableStateGlowPlayer(true),
+        enabled: MutableStateFlow<Boolean> = MutableStateFlow(true),
     ): Pair<MusicVideoSwitch, CoroutineScope> {
         val versions =
             MusicVideoVersions { query ->
@@ -182,7 +182,7 @@ class MusicVideoSwitchTest {
     @Test
     fun `turning the switch off in Settings returns to Song`() =
         runTest(UnconfinedTestDispatcher()) {
-            val enabled = MutableStateGlowPlayer(true)
+            val enabled = MutableStateFlow(true)
             val queue = FakeQueue(listOf(first))
             val (switch, scope) = attached(queue, enabled)
             switch.select(video = true)

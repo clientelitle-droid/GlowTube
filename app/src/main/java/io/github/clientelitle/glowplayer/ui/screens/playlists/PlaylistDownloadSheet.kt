@@ -20,7 +20,7 @@ import io.github.clientelitle.glowplayer.ui.components.shared.DownloadSheetButto
 import io.github.clientelitle.glowplayer.ui.components.shared.DownloadSheetFrame
 import io.github.clientelitle.glowplayer.ui.components.shared.DownloadSheetPadding
 import io.github.clientelitle.glowplayer.ui.components.shared.DownloadTileGrid
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
 import io.github.clientelitle.glowplayer.ui.components.shared.resolutionBadge
 
 private val VideoChoices =
@@ -59,7 +59,7 @@ internal fun PlaylistDownloadSheet(
             )
         },
     ) {
-        GlowPlayerSectionHeader(text = stringResource(R.string.video))
+        FlowSectionHeader(text = stringResource(R.string.video))
         DownloadTileGrid(items = VideoChoices, columns = COLUMNS) { quality, modifier ->
             DownloadChoiceTile(
                 title = videoChoiceTitle(quality),
@@ -70,7 +70,7 @@ internal fun PlaylistDownloadSheet(
                 modifier = modifier,
             )
         }
-        GlowPlayerSectionHeader(text = stringResource(R.string.download_audio))
+        FlowSectionHeader(text = stringResource(R.string.download_audio))
         DownloadTileGrid(items = AudioChoices, columns = COLUMNS) { quality, modifier ->
             DownloadChoiceTile(
                 title = stringResource(R.string.ui_audio_only),

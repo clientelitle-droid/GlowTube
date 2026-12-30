@@ -32,16 +32,16 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingEntry
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsDestination
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTarget
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSearchField
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSearchField
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.SettingsSearch
 
 private val SearchFieldBottomPadding = 8.dp
 
 /**
- * The settings list: search, the persona card, Deep GlowPlayer, and one row per settings page grouped
+ * The settings list: search, the persona card, Deep Flow, and one row per settings page grouped
  * the way people look for them. Beside a detail pane, [selected] marks the page open next to it.
  */
 @Composable
@@ -55,7 +55,7 @@ internal fun SettingsHomeScreen(
     viewModel: SettingsHomeViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
-    val deepGlowPlayer by viewModel.deepGlowPlayer.collectAsStateWithLifecycle()
+    val deepFlow by viewModel.deepFlow.collectAsStateWithLifecycle()
     val persona by viewModel.persona.collectAsStateWithLifecycle()
     val updateCheck by viewModel.updateCheck.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -96,7 +96,7 @@ internal fun SettingsHomeScreen(
         highlight = highlight,
         snackbarHostState = snackbarHostState,
         header = {
-            GlowPlayerSearchField(
+            FlowSearchField(
                 query = query,
                 onQueryChange = viewModel::updateQuery,
                 placeholder = stringResource(R.string.ui_search_settings),
@@ -117,7 +117,7 @@ internal fun SettingsHomeScreen(
                     SettingsHomeState(
                         selected = selected,
                         persona = persona,
-                        deepGlowPlayer = deepGlowPlayer,
+                        deepFlow = deepFlow,
                         updateCheckingLabel = checkingLabel.takeIf { updateCheck == UpdateCheckState.Checking },
                         selectedRowFocus = selectedRowFocus,
                     ),
@@ -125,11 +125,11 @@ internal fun SettingsHomeScreen(
                     SettingsHomeActions(
                         onOpen = onOpen,
                         onOpenDonations = onOpenDonations,
-                        onDeepGlowPlayerChange = viewModel::setDeepGlowPlayerEnabled,
+                        onDeepFlowChange = viewModel::setDeepFlowEnabled,
                         onDurationClick = { showDurationDialog = true },
-                        onSaveHistoryChange = viewModel::setDeepGlowPlayerSaveToHistory,
-                        onScrobbleChange = viewModel::setDeepGlowPlayerScrobble,
-                        onShowOnSearchChange = viewModel::setDeepGlowPlayerOnSearch,
+                        onSaveHistoryChange = viewModel::setDeepFlowSaveToHistory,
+                        onScrobbleChange = viewModel::setDeepFlowScrobble,
+                        onShowOnSearchChange = viewModel::setDeepFlowOnSearch,
                         onCheckForUpdates = viewModel::checkForUpdates,
                     ),
             )
@@ -137,13 +137,13 @@ internal fun SettingsHomeScreen(
     }
 
     if (showDurationDialog) {
-        GlowPlayerChoiceDialog(
-            title = stringResource(R.string.deep_glowplayer_dialog_title),
-            description = stringResource(R.string.deep_glowplayer_dialog_body),
+        FlowChoiceDialog(
+            title = stringResource(R.string.deep_flow_dialog_title),
+            description = stringResource(R.string.deep_flow_dialog_body),
             icon = Icons.Outlined.Timer,
-            options = DeepGlowPlayerDurations.map { GlowPlayerChoice(it, deepGlowPlayerDurationLabel(it)) },
-            selected = deepGlowPlayer.expireHours,
-            onSelect = viewModel::setDeepGlowPlayerExpireHours,
+            options = DeepFlowDurations.map { FlowChoice(it, deepFlowDurationLabel(it)) },
+            selected = deepFlow.expireHours,
+            onSelect = viewModel::setDeepFlowExpireHours,
             onDismiss = { showDurationDialog = false },
         )
     }
@@ -162,7 +162,7 @@ private fun UpdateCheckFeedback(
     snackbarHostState: SnackbarHostState,
     onConsumed: () -> Unit,
 ) {
-    val upToDate = stringResource(R.string.glowplayer_is_up_to_date)
+    val upToDate = stringResource(R.string.flow_is_up_to_date)
     val failed = stringResource(R.string.update_check_failed)
     LaunchedEffect(state) {
         val message =

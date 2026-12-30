@@ -9,7 +9,7 @@ import io.github.clientelitle.glowplayer.data.scrobble.ScrobbleWorker
 import io.github.clientelitle.glowplayer.notification.UpcomingReminder
 import io.github.clientelitle.glowplayer.notification.UpcomingVideoReminderWorker
 import io.github.clientelitle.glowplayer.notification.WellbeingAlarms
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 

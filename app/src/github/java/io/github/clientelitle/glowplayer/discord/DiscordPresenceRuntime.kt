@@ -9,17 +9,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.shareIn
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import okhttp3.OkHttpClient
@@ -32,8 +32,8 @@ object DiscordPresenceRuntime {
     private var transport: DiscordPresenceTransport? = null
     private var applicationContext: Context? = null
     private var attachedActivity = WeakReference<Activity>(null)
-    private val isAppForeground = MutableStateGlowPlayer(false)
-    private val isAccountLinkInProgress = MutableStateGlowPlayer(false)
+    private val isAppForeground = MutableStateFlow(false)
+    private val isAccountLinkInProgress = MutableStateFlow(false)
     private val accountLinkMutex = Mutex()
 
     private val unavailableState =
@@ -46,10 +46,10 @@ object DiscordPresenceRuntime {
             accountName = null,
             errorMessage = null,
         )
-    private val _settingsState = MutableStateGlowPlayer(unavailableState)
-    val settingsState: StateGlowPlayer<DiscordSettingsState> = _settingsState
-    private val _customization = MutableStateGlowPlayer(DiscordCustomization.DEFAULT)
-    val customization: StateGlowPlayer<DiscordCustomization> = _customization
+    private val _settingsState = MutableStateFlow(unavailableState)
+    val settingsState: StateFlow<DiscordSettingsState> = _settingsState
+    private val _customization = MutableStateFlow(DiscordCustomization.DEFAULT)
+    val customization: StateFlow<DiscordCustomization> = _customization
 
     @Synchronized
     fun initialize(

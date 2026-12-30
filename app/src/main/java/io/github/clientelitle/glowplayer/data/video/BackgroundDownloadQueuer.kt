@@ -13,10 +13,10 @@ import io.github.clientelitle.glowplayer.data.video.downloader.work.EnqueueOutco
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -61,8 +61,8 @@ class BackgroundDownloadQueuer
         // Outlives the screen that asked, so leaving a playlist doesn't drop the rest of its videos.
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-        private val _batches = MutableStateGlowPlayer<Map<String, DownloadBatch>>(emptyMap())
-        val batches: StateGlowPlayer<Map<String, DownloadBatch>> = _batches.asStateGlowPlayer()
+        private val _batches = MutableStateFlow<Map<String, DownloadBatch>>(emptyMap())
+        val batches: StateFlow<Map<String, DownloadBatch>> = _batches.asStateFlow()
 
         /** Queues every video of a collection, skipping what is already downloaded or queued. */
         fun queueAll(

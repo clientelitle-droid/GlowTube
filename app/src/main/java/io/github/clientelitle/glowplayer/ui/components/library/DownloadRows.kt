@@ -47,7 +47,7 @@ import io.github.clientelitle.glowplayer.data.video.downloader.work.DownloadWait
 import io.github.clientelitle.glowplayer.ui.components.music.sheet.LocalMusicMenus
 import io.github.clientelitle.glowplayer.ui.components.shared.ArtworkThumbnail
 import io.github.clientelitle.glowplayer.ui.components.shared.ExplicitBadge
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaRow
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaRowAction
@@ -362,7 +362,7 @@ internal fun DownloadsEmptyState(
 ) {
     val label = stringResource(kind.labelRes)
     Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        GlowPlayerEmptyState(
+        FlowEmptyState(
             title = stringResource(R.string.empty_offline_title, label),
             subtitle = stringResource(R.string.empty_offline_body, label),
             icon = kind.icon,

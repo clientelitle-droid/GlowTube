@@ -83,7 +83,7 @@ internal fun yourPlaylists(
 }
 
 /**
- * The Liked music card for [liked], newest first, with the signed-in account's liked songs GlowPlayer does not hold: its
+ * The Liked music card for [liked], newest first, with the signed-in account's liked songs Flow does not hold: its
  * cover and song count, or null with no likes. The screen names it.
  */
 internal fun likedMusicCard(

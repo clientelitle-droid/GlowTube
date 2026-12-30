@@ -44,12 +44,12 @@ import io.github.clientelitle.glowplayer.data.audio.eq.withBassBoost
 import io.github.clientelitle.glowplayer.data.audio.eq.withManualPreamp
 import io.github.clientelitle.glowplayer.player.audio.AudioSessionRegistry
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -74,17 +74,17 @@ class EqualizerViewModel
         private val sessions: AudioSessionRegistry,
         @ApplicationContext private val context: Context,
     ) : ViewModel() {
-        val state: StateGlowPlayer<EqState> = repository.state
+        val state: StateFlow<EqState> = repository.state
 
         private val undoStack = ArrayDeque<EqState>()
-        private val _canUndo = MutableStateGlowPlayer(false)
-        val canUndo: StateGlowPlayer<Boolean> = _canUndo.asStateGlowPlayer()
+        private val _canUndo = MutableStateFlow(false)
+        val canUndo: StateFlow<Boolean> = _canUndo.asStateFlow()
 
-        private val _messages = MutableSharedGlowPlayer<EqMessage>(extraBufferCapacity = 4)
-        val messages: SharedGlowPlayer<EqMessage> = _messages.asSharedGlowPlayer()
+        private val _messages = MutableSharedFlow<EqMessage>(extraBufferCapacity = 4)
+        val messages: SharedFlow<EqMessage> = _messages.asSharedFlow()
 
-        private val _importPreview = MutableStateGlowPlayer<EqImportPreview?>(null)
-        val importPreview: StateGlowPlayer<EqImportPreview?> = _importPreview.asStateGlowPlayer()
+        private val _importPreview = MutableStateFlow<EqImportPreview?>(null)
+        val importPreview: StateFlow<EqImportPreview?> = _importPreview.asStateFlow()
 
         val builtInNames: List<String> = BuiltInEqPresets.all.map { context.getString(it.nameRes) }
 

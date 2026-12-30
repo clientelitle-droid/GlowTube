@@ -8,8 +8,8 @@ import java.text.Normalizer
 import java.util.Locale
 
 /**
- * Channel handle normalization, step for step the same as the list pipeline and GlowPlayer Desktop
- * (GlowPlayer-Tube/AIlist README, "Handle normalization"), or nothing matches. The shared vectors in
+ * Channel handle normalization, step for step the same as the list pipeline and Flow Desktop
+ * (Flow-Tube/AIlist README, "Handle normalization"), or nothing matches. The shared vectors in
  * `normalize-vectors.json` pin it.
  */
 internal object AiHandle {

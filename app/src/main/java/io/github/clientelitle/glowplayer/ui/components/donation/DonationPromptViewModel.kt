@@ -6,10 +6,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.ui.startup.LaunchPrompts
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -24,8 +24,8 @@ class DonationPromptViewModel
         private val prompts: LaunchPrompts,
     ) : ViewModel() {
         private var evaluated = false
-        private val _visible = MutableStateGlowPlayer(false)
-        val visible: StateGlowPlayer<Boolean> = _visible.asStateGlowPlayer()
+        private val _visible = MutableStateFlow(false)
+        val visible: StateFlow<Boolean> = _visible.asStateFlow()
 
         fun evaluate() {
             if (evaluated) return

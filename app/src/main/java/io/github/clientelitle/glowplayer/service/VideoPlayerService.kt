@@ -16,10 +16,10 @@ import io.github.clientelitle.glowplayer.player.EnhancedPlayerManager
 import io.github.clientelitle.glowplayer.player.GlobalPlayerState
 import io.github.clientelitle.glowplayer.player.PopupPlayerWindow
 import io.github.clientelitle.glowplayer.player.error.PlayerDiagnostics
-import io.github.clientelitle.glowplayer.utils.GlowPlayerCrashHandler
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.filter
-import kotlinx.coroutines.glowplayer.map
+import io.github.clientelitle.glowplayer.utils.FlowCrashHandler
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @UnstableApi
@@ -73,7 +73,7 @@ class VideoPlayerService : MediaSessionService() {
         setMediaNotificationProvider(notificationProvider)
         recordForegroundStartFailures("video-service")
 
-        GlowPlayerCrashHandler.recordPhase("video-service", "onCreate")
+        FlowCrashHandler.recordPhase("video-service", "onCreate")
         serviceLog("onCreate")
 
         EnhancedPlayerManager.getInstance().initialize(applicationContext)
@@ -107,7 +107,7 @@ class VideoPlayerService : MediaSessionService() {
         startId: Int,
     ): Int {
         val startResult = super.onStartCommand(intent, flags, startId)
-        GlowPlayerCrashHandler.recordPhase("video-service", "onStartCommand action=${intent?.action}")
+        FlowCrashHandler.recordPhase("video-service", "onStartCommand action=${intent?.action}")
         serviceLog("onStartCommand action=${intent?.action}")
 
         when (intent?.action) {

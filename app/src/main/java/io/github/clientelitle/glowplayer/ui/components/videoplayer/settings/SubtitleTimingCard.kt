@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
 import java.text.DecimalFormat
 import kotlin.math.abs
@@ -38,7 +38,7 @@ internal fun SubtitleTimingCard(
     modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
-    GlowPlayerRowGroup(modifier = modifier) {
+    FlowRowGroup(modifier = modifier) {
         Surface(
             shape = flowRowGroupShape(0, 1),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,

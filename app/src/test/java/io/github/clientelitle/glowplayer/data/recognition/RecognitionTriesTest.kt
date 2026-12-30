@@ -2,9 +2,9 @@ package io.github.clientelitle.glowplayer.data.recognition
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.emptyGlowPlayer
-import kotlinx.coroutines.glowplayer.flow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -17,7 +17,7 @@ class RecognitionTriesTest {
     private val clips = mutableListOf<Int>()
 
     /** One chunk of [BYTES_PER_SECOND] bytes each second, for [seconds] seconds. */
-    private fun microphone(seconds: Int = 12): GlowPlayer<ByteArray> =
+    private fun microphone(seconds: Int = 12): Flow<ByteArray> =
         flow {
             repeat(seconds) {
                 delay(1_000)
@@ -27,7 +27,7 @@ class RecognitionTriesTest {
         }
 
     private suspend fun listen(
-        chunks: GlowPlayer<ByteArray> = microphone(),
+        chunks: Flow<ByteArray> = microphone(),
         tryMatch: suspend (Int) -> TryOutcome,
     ): TryOutcome =
         recognizeWhileListening(chunks, BYTES_PER_SECOND, onListeningDone = { listeningDone = true }) { pcm ->
@@ -103,7 +103,7 @@ class RecognitionTriesTest {
     @Test
     fun `nothing heard is an error, not a no-match`() {
         assertThrows(IllegalStateException::class.java) {
-            runTest { listen(chunks = emptyGlowPlayer()) { TryOutcome.NoMatch } }
+            runTest { listen(chunks = emptyFlow()) { TryOutcome.NoMatch } }
         }
     }
 

@@ -42,19 +42,19 @@ import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import io.github.clientelitle.glowplayer.utils.ThumbnailUrlResolver
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onEach
-import kotlinx.coroutines.glowplayer.receiveAsGlowPlayer
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Optional
@@ -97,20 +97,20 @@ class MusicCollectionViewModel
         val collectionId: String = checkNotNull(savedStateHandle[MUSIC_COLLECTION_ARG])
 
         private val detailsRequest = PlaylistDetailsRequest(context)
-        private val _state = MutableStateGlowPlayer(MusicCollectionUiState())
-        val state: StateGlowPlayer<MusicCollectionUiState> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow(MusicCollectionUiState())
+        val state: StateFlow<MusicCollectionUiState> = _state.asStateFlow()
 
         private val _messages = Channel<CollectionMessage>(Channel.BUFFERED)
         private val onAccount =
             MusicCollectionAccount(accountPlaylists.orElse(null), collectionId, viewModelScope, _state) { _messages.send(it) }
 
         /** Confirmations for the snackbar. */
-        val messages: GlowPlayer<CollectionMessage> = _messages.receiveAsGlowPlayer()
+        val messages: Flow<CollectionMessage> = _messages.receiveAsFlow()
 
         /** Your music playlists, for "Add all to playlist". */
-        val mergeTargets: StateGlowPlayer<List<PlaylistInfo>> =
+        val mergeTargets: StateFlow<List<PlaylistInfo>> =
             playlists
-                .getUserCreatedMusicPlaylistsGlowPlayer()
+                .getUserCreatedMusicPlaylistsFlow()
                 .inListOrder(preferences.playlistListOrder)
                 .map { list -> list.filterNot { it.id == collectionId } }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), emptyList())
@@ -118,13 +118,13 @@ class MusicCollectionViewModel
         val songSearch = MusicSongSearch(viewModelScope)
 
         /** The unfinished episode of this show played last. */
-        val continueEpisodeId: StateGlowPlayer<String?> =
+        val continueEpisodeId: StateFlow<String?> =
             podcasts.continueListening
                 .map { episodes -> episodes.firstOrNull { it.track.podcastId == collectionId }?.track?.videoId }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), null)
 
         /** The order the songs are shown in, remembered for this collection. */
-        val sortOrder: StateGlowPlayer<MusicSortOrder> =
+        val sortOrder: StateFlow<MusicSortOrder> =
             preferences
                 .playlistSortOrder(collectionId)
                 .map { MusicSortOrder.fromStorage(it) ?: MusicSortOrder.COLLECTION }
@@ -459,7 +459,7 @@ class MusicCollectionViewModel
         private suspend fun observeLiked() {
             val title = context.getString(R.string.liked_music_playlist)
             val onAccount = account?.read(AccountList.LIKED_MUSIC) ?: flowOf(AccountListRead())
-            combine(likes.getLikedMusicGlowPlayer(), musicLibrary.favorites, onAccount) { liked, favorites, accountLikes ->
+            combine(likes.getLikedMusicFlow(), musicLibrary.favorites, onAccount) { liked, favorites, accountLikes ->
                 likedCollection(collectionId, title, likedMusicTracks(liked, favorites), accountLikes) to
                     liked.associate { it.videoId to it.likedAt }
             }.collect { (details, likedAt) ->
@@ -484,7 +484,7 @@ class MusicCollectionViewModel
         private suspend fun observeStored(kind: MusicCollectionKind) {
             combine(
                 playlists.observePlaylistEntity(collectionId),
-                playlists.getPlaylistVideosWithAddedAtGlowPlayer(collectionId).onEach { detailsRequest.onRows(collectionId, it) },
+                playlists.getPlaylistVideosWithAddedAtFlow(collectionId).onEach { detailsRequest.onRows(collectionId, it) },
             ) { entity, videos -> entity?.let { storedCollection(it, videos, context.getString(R.string.you)) } }
                 .collect { collection ->
                     if (collection == null) {
@@ -512,7 +512,7 @@ class MusicCollectionViewModel
          */
         private suspend fun loadSaved() {
             val entity = playlists.getPlaylistEntity(collectionId) ?: return loadRemote()
-            val videos = playlists.getPlaylistVideosWithAddedAtGlowPlayer(collectionId).first()
+            val videos = playlists.getPlaylistVideosWithAddedAtFlow(collectionId).first()
             val saved = storedCollection(entity, videos, author = "")
             val isShow = podcasts.isShow(collectionId)
             _state.update {

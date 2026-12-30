@@ -7,25 +7,25 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.BuildConfig
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerPersona
+import io.github.clientelitle.glowplayer.data.recommendation.FlowPersona
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsDestination
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsGroupScope
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsListScope
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTarget
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.DeepGlowPlayerState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
-import io.github.clientelitle.glowplayer.ui.components.shared.deepGlowPlayerStatus
+import io.github.clientelitle.glowplayer.ui.components.shared.DeepFlowState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.deepFlowStatus
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DestinationIndex
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.HomeIndex
 
 @Immutable
 internal data class SettingsHomeState(
     val selected: SettingsDestination?,
-    val persona: GlowPlayerPersona?,
-    val deepGlowPlayer: DeepGlowPlayerState,
+    val persona: FlowPersona?,
+    val deepFlow: DeepFlowState,
     /** Shown on the update row while a check the user started is running; null when idle. */
     val updateCheckingLabel: String?,
     /** Attached to the [selected] page's row, so a host can return focus to it. */
@@ -35,7 +35,7 @@ internal data class SettingsHomeState(
 internal class SettingsHomeActions(
     val onOpen: (SettingsTarget) -> Unit,
     val onOpenDonations: () -> Unit,
-    val onDeepGlowPlayerChange: (Boolean) -> Unit,
+    val onDeepFlowChange: (Boolean) -> Unit,
     val onDurationClick: () -> Unit,
     val onSaveHistoryChange: (Boolean) -> Unit,
     val onScrobbleChange: (Boolean) -> Unit,
@@ -68,44 +68,44 @@ internal fun SettingsListScope.homeContent(
         )
 
     // TV Home has no logo to long-press.
-    val deepGlowPlayerHint = R.string.deep_glowplayer_long_press_hint.takeUnless { onTv }
-    group(key = "home.engine", header = R.string.settings_glowplayer_engine_header, footer = deepGlowPlayerHint) {
-        row(HomeIndex.deepGlowPlayer.key) { shape ->
-            GlowPlayerSwitchRow(
-                title = stringResource(HomeIndex.deepGlowPlayer.title),
-                supportingText = deepGlowPlayerStatus(state.deepGlowPlayer) ?: stringResource(R.string.deep_glowplayer_mode_subtitle),
-                checked = state.deepGlowPlayer.active,
-                onCheckedChange = actions.onDeepGlowPlayerChange,
-                leadingIcon = HomeRowIcons.DeepGlowPlayer,
+    val deepFlowHint = R.string.deep_flow_long_press_hint.takeUnless { onTv }
+    group(key = "home.engine", header = R.string.settings_flow_engine_header, footer = deepFlowHint) {
+        row(HomeIndex.deepFlow.key) { shape ->
+            FlowSwitchRow(
+                title = stringResource(HomeIndex.deepFlow.title),
+                supportingText = deepFlowStatus(state.deepFlow) ?: stringResource(R.string.deep_flow_mode_subtitle),
+                checked = state.deepFlow.active,
+                onCheckedChange = actions.onDeepFlowChange,
+                leadingIcon = HomeRowIcons.DeepFlow,
                 shape = shape,
             )
         }
-        row(HomeIndex.deepGlowPlayerDuration.key) { shape ->
-            GlowPlayerNavRow(
-                title = stringResource(HomeIndex.deepGlowPlayerDuration.title),
-                supportingText = deepGlowPlayerDurationLabel(state.deepGlowPlayer.expireHours),
+        row(HomeIndex.deepFlowDuration.key) { shape ->
+            FlowNavRow(
+                title = stringResource(HomeIndex.deepFlowDuration.title),
+                supportingText = deepFlowDurationLabel(state.deepFlow.expireHours),
                 onClick = actions.onDurationClick,
-                leadingIcon = HomeRowIcons.DeepGlowPlayerDuration,
+                leadingIcon = HomeRowIcons.DeepFlowDuration,
                 shape = shape,
             )
         }
         switch(
-            HomeIndex.deepGlowPlayerHistory,
-            checked = state.deepGlowPlayer.saveToHistory,
+            HomeIndex.deepFlowHistory,
+            checked = state.deepFlow.saveToHistory,
             onCheckedChange = actions.onSaveHistoryChange,
-            icon = HomeRowIcons.DeepGlowPlayerHistory,
+            icon = HomeRowIcons.DeepFlowHistory,
         )
         switch(
-            HomeIndex.deepGlowPlayerScrobble,
-            checked = state.deepGlowPlayer.scrobble,
+            HomeIndex.deepFlowScrobble,
+            checked = state.deepFlow.scrobble,
             onCheckedChange = actions.onScrobbleChange,
-            icon = HomeRowIcons.DeepGlowPlayerScrobble,
+            icon = HomeRowIcons.DeepFlowScrobble,
         )
         switch(
-            HomeIndex.deepGlowPlayerOnSearch,
-            checked = state.deepGlowPlayer.showOnSearch,
+            HomeIndex.deepFlowOnSearch,
+            checked = state.deepFlow.showOnSearch,
             onCheckedChange = actions.onShowOnSearchChange,
-            icon = HomeRowIcons.DeepGlowPlayerOnSearch,
+            icon = HomeRowIcons.DeepFlowOnSearch,
         )
         page(SettingsDestination.TOPICS)
     }

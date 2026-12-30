@@ -32,7 +32,7 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** A collection as received; its [hash] is worked out on first read, since only GLOWPLAYER-SYNC/1's applied-once check needs it. */
+/** A collection as received; its [hash] is worked out on first read, since only FLOW-SYNC/1's applied-once check needs it. */
 class ReceivedCollection(
     val lines: List<String>,
     knownHash: String? = null,
@@ -140,7 +140,7 @@ class SyncApplier
                             SyncSerialization.encodeWatchTime(days.keep(c) { it.id })
                         }
 
-                        SyncCollection.GLOWPLAYER_NEURO_BRAIN -> {
+                        SyncCollection.FLOW_NEURO_BRAIN -> {
                             SyncSerialization.encodeBrain(brains.exportBrain(node, hlc))
                         }
 
@@ -160,8 +160,8 @@ class SyncApplier
         // --- receiver ---
 
         /**
-         * [onceEach] keeps GLOWPLAYER-SYNC/1's guard: a payload already applied from this peer is skipped and the
-         * applied ones are recorded. GLOWPLAYER-SYNC/2 turns it off; its stream positions already stop a re-apply,
+         * [onceEach] keeps FLOW-SYNC/1's guard: a payload already applied from this peer is skipped and the
+         * applied ones are recorded. FLOW-SYNC/2 turns it off; its stream positions already stop a re-apply,
          * and an identical payload in a new group must still apply.
          */
         suspend fun applyPayload(
@@ -284,12 +284,12 @@ class SyncApplier
                 }
 
                 // Brain: stateful CRDT merge + engine reload.
-                fresh[SyncCollection.GLOWPLAYER_NEURO_BRAIN]?.let { rc ->
-                    failedCollection = SyncCollection.GLOWPLAYER_NEURO_BRAIN
+                fresh[SyncCollection.FLOW_NEURO_BRAIN]?.let { rc ->
+                    failedCollection = SyncCollection.FLOW_NEURO_BRAIN
                     val snapshots = SyncSerialization.decodeBrainSnapshots(rc.lines)
                     if (snapshots.isNotEmpty()) {
                         brains.mergeBrain(snapshots, peer.deviceId, node, myDeviceId, hlc)
-                        stats[SyncCollection.GLOWPLAYER_NEURO_BRAIN] = ApplyStats(updated = 1)
+                        stats[SyncCollection.FLOW_NEURO_BRAIN] = ApplyStats(updated = 1)
                     }
                 }
 
@@ -375,7 +375,7 @@ internal fun rollbackParts(collections: Collection<String>): Set<RollbackPart> =
             SyncCollection.LIKES -> RollbackPart.LIKES
             SyncCollection.SUBSCRIBED_CHANNELS -> RollbackPart.SUBSCRIBED_CHANNELS
             SyncCollection.SETTINGS -> RollbackPart.SETTINGS
-            SyncCollection.GLOWPLAYER_NEURO_BRAIN -> RollbackPart.VIDEO_BRAIN
+            SyncCollection.FLOW_NEURO_BRAIN -> RollbackPart.VIDEO_BRAIN
             SyncCollection.MUSIC_BRAIN -> RollbackPart.MUSIC_BRAIN
             else -> null
         }

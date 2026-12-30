@@ -4,10 +4,10 @@ import android.content.Intent
 import io.github.clientelitle.glowplayer.data.update.AppRelease
 import io.github.clientelitle.glowplayer.data.update.InstallPhase
 import io.github.clientelitle.glowplayer.data.update.UpdateDownload
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,7 +16,7 @@ import javax.inject.Singleton
 class AppUpdateInstaller
     @Inject
     constructor() {
-        val installPhase: StateGlowPlayer<InstallPhase> = MutableStateGlowPlayer(InstallPhase.Idle)
+        val installPhase: StateFlow<InstallPhase> = MutableStateFlow(InstallPhase.Idle)
 
         val isAvailable: Boolean = false
 
@@ -24,7 +24,7 @@ class AppUpdateInstaller
 
         fun cancel() = Unit
 
-        fun state(version: String): GlowPlayer<UpdateDownload> = flowOf(UpdateDownload.Idle)
+        fun state(version: String): Flow<UpdateDownload> = flowOf(UpdateDownload.Idle)
 
         fun canInstall(): Boolean = false
 

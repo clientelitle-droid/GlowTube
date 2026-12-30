@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.data.music.podcast
 import kotlinx.serialization.Serializable
 
 /**
- * What GlowPlayer knows to be a podcast. Playlists and history rows carry no such mark, so the saved shows and the
+ * What Flow knows to be a podcast. Playlists and history rows carry no such mark, so the saved shows and the
  * episodes listened to are named here, and everything else about them stays where it is stored already.
  */
 @Serializable

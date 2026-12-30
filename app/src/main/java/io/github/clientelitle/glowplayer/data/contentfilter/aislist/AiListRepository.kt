@@ -9,19 +9,19 @@ import io.github.clientelitle.glowplayer.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -105,11 +105,11 @@ class AiListRepository
         private val directory = File(context.noBackupFilesDir, DIRECTORY)
         private val stores = AiListKind.entries.associateWith { AiListStore(directory, it.fileName) }
         private val index = ChannelHandleIndex(directory, scope)
-        private val data = AiListKind.entries.associateWith { MutableStateGlowPlayer<AiListData?>(null) }
+        private val data = AiListKind.entries.associateWith { MutableStateFlow<AiListData?>(null) }
         private val loadLock = Mutex()
         private var loadedFromDisk = false
 
-        internal val settings: GlowPlayer<AiListSettings> =
+        internal val settings: Flow<AiListSettings> =
             combine(
                 preferences.aiListBlockEnabled,
                 preferences.aiListWarnEnabled,
@@ -119,13 +119,13 @@ class AiListRepository
                 AiListSettings(block, warn, music, decodeAllowed(allowed))
             }.distinctUntilChanged()
 
-        /** Where the list is downloaded from; GlowPlayer's own mirror unless the viewer set another. */
-        val source: GlowPlayer<AiListSource> =
+        /** Where the list is downloaded from; Flow's own mirror unless the viewer set another. */
+        val source: Flow<AiListSource> =
             preferences.aiListSource
                 .map { (url, key) -> AiListSource.from(url, key) }
                 .distinctUntilChanged()
 
-        private val subscribedIds: GlowPlayer<Set<String>> =
+        private val subscribedIds: Flow<Set<String>> =
             subscriptions
                 .getAllSubscriptions()
                 .map { list -> list.mapTo(HashSet()) { it.channelId } }
@@ -135,7 +135,7 @@ class AiListRepository
          * Hot because the feed filters read it synchronously from non-UI code. While the filter is
          * off it holds [AiListMatcher.NONE] and follows only the two switches.
          */
-        val matcher: StateGlowPlayer<AiListMatcher> =
+        val matcher: StateFlow<AiListMatcher> =
             settings
                 .flatMapLatest { settings ->
                     if (!settings.isOn) {
@@ -157,16 +157,16 @@ class AiListRepository
                 }.flowOn(Dispatchers.Default)
                 .stateIn(scope, SharingStarted.Eagerly, AiListMatcher.NONE)
 
-        val blockEnabled: GlowPlayer<Boolean> = preferences.aiListBlockEnabled
+        val blockEnabled: Flow<Boolean> = preferences.aiListBlockEnabled
 
-        val warnEnabled: GlowPlayer<Boolean> = preferences.aiListWarnEnabled
+        val warnEnabled: Flow<Boolean> = preferences.aiListWarnEnabled
 
-        val musicEnabled: GlowPlayer<Boolean> = preferences.aiMusicBlockEnabled
+        val musicEnabled: Flow<Boolean> = preferences.aiMusicBlockEnabled
 
-        val allowedChannels: GlowPlayer<List<AllowedAiChannel>> = settings.map { it.allowed }.distinctUntilChanged()
+        val allowedChannels: Flow<List<AllowedAiChannel>> = settings.map { it.allowed }.distinctUntilChanged()
 
         /** Null while every switch is off or until a list in use has been downloaded on this device. */
-        val status: GlowPlayer<AiListStatus?> =
+        val status: Flow<AiListStatus?> =
             settings
                 .map { it.channelsOn to it.musicEnabled }
                 .distinctUntilChanged()
@@ -218,7 +218,7 @@ class AiListRepository
             }
 
         /**
-         * Saves a custom source, or goes back to GlowPlayer's own mirror when [url] is blank. Returns false,
+         * Saves a custom source, or goes back to Flow's own mirror when [url] is blank. Returns false,
          * saving nothing, when the URL is not https or the key is not an Ed25519 public key.
          */
         suspend fun setSource(

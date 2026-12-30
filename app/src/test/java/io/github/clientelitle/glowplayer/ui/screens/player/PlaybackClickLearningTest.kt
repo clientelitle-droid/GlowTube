@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.screens.player
@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.VideoQuality
 import io.github.clientelitle.glowplayer.data.model.SponsorBlockSegment
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.innertube.models.ResponseContext
 import io.github.clientelitle.glowplayer.innertube.models.Thumbnail
@@ -36,7 +36,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -51,7 +51,7 @@ import org.junit.Test
 class PlaybackClickLearningTest {
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var harness: VideoPlayerViewModelHarness
-    private val uiState = MutableStateGlowPlayer(VideoPlayerUiState())
+    private val uiState = MutableStateFlow(VideoPlayerUiState())
     private val playbackPreparer: PlaybackPreparer = mockk(relaxed = true)
 
     @Before
@@ -97,7 +97,7 @@ class PlaybackClickLearningTest {
             applier().apply(vodStep(), LoadContext(VIDEO_ID, TOKEN))
             advanceUntilIdle()
 
-            coVerify(exactly = 1) { GlowPlayerNeuroEngine.onVideoInteraction(any(), match { it.id == VIDEO_ID }, InteractionType.CLICK, any()) }
+            coVerify(exactly = 1) { FlowNeuroEngine.onVideoInteraction(any(), match { it.id == VIDEO_ID }, InteractionType.CLICK, any()) }
         }
 
     @Test
@@ -106,7 +106,7 @@ class PlaybackClickLearningTest {
             applier().apply(vodStep(), LoadContext(VIDEO_ID, TOKEN, viewerChose = false))
             advanceUntilIdle()
 
-            coVerify(exactly = 0) { GlowPlayerNeuroEngine.onVideoInteraction(any(), any(), InteractionType.CLICK, any()) }
+            coVerify(exactly = 0) { FlowNeuroEngine.onVideoInteraction(any(), any(), InteractionType.CLICK, any()) }
             coVerify { playbackPreparer.prepareVodStreams(VIDEO_ID, any(), any(), 0L, any(), any()) }
             assertThat(uiState.value.isLoading).isFalse()
         }

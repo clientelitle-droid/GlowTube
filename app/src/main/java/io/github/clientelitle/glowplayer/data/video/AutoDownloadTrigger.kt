@@ -11,10 +11,10 @@ import io.github.clientelitle.glowplayer.utils.NetworkState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -42,10 +42,10 @@ class AutoDownloadTrigger
         // Undone this session; the download row is gone after a cancel, so nothing else remembers it.
         private val declined = ConcurrentHashMap.newKeySet<String>()
 
-        private val _queued = MutableSharedGlowPlayer<String>(extraBufferCapacity = 4)
+        private val _queued = MutableSharedFlow<String>(extraBufferCapacity = 4)
 
         /** Ids of videos just queued, for the app snackbar and its Undo. */
-        val queued: SharedGlowPlayer<String> = _queued.asSharedGlowPlayer()
+        val queued: SharedFlow<String> = _queued.asSharedFlow()
 
         fun onOpened(
             video: Video,

@@ -130,7 +130,7 @@ fun MediaMiniBarSwipeReveal(
                 style = MaterialTheme.typography.labelLarge,
                 color = content,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 200.dp),
             )
             if (goingLeft) RevealVisual(reveal, content)

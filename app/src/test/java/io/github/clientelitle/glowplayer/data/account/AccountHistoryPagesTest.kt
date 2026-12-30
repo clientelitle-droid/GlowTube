@@ -32,9 +32,9 @@ class AccountHistoryPagesTest {
     private fun HistoryPageReader.with(
         account: AccountHistoryRows,
         query: HistoryListQuery = everything,
-        inGlowPlayer: Set<String> = emptySet(),
+        inFlow: Set<String> = emptySet(),
         onNeedMore: () -> Unit = {},
-    ) = withAccount(account, query, { ids -> ids.filterTo(HashSet()) { it in inGlowPlayer } }, onNeedMore)
+    ) = withAccount(account, query, { ids -> ids.filterTo(HashSet()) { it in inFlow } }, onNeedMore)
 
     @Test
     fun `pages hold both histories in order, each row once`() =
@@ -59,9 +59,9 @@ class AccountHistoryPagesTest {
         }
 
     @Test
-    fun `a row that reached GlowPlayer since is not listed twice`() =
+    fun `a row that reached Flow since is not listed twice`() =
         runTest {
-            val pages = reader(row("b", 200), row("a", 100)).with(AccountHistoryRows(listOf(row("b", 90))), inGlowPlayer = setOf("b"))
+            val pages = reader(row("b", 200), row("a", 100)).with(AccountHistoryRows(listOf(row("b", 90))), inFlow = setOf("b"))
 
             assertThat(pages.read(top, inclusive = false, older = true, limit = 10).map { it.videoId }).containsExactly("b", "a").inOrder()
         }
@@ -100,7 +100,7 @@ class AccountHistoryPagesTest {
         }
 
     @Test
-    fun `videos GlowPlayer has are left out, and the last day read marks how far the account goes`() {
+    fun `videos Flow has are left out, and the last day read marks how far the account goes`() {
         val day = LocalDate.of(2026, 12, 20)
         val now =
             day

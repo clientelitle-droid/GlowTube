@@ -38,12 +38,12 @@ import io.github.clientelitle.glowplayer.ui.components.music.common.rememberMusi
 import io.github.clientelitle.glowplayer.ui.components.music.sheet.LocalMusicMenus
 import io.github.clientelitle.glowplayer.ui.components.music.sheet.musicCollectionShareUrl
 import io.github.clientelitle.glowplayer.ui.components.music.sheet.toCollectionActionItem
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionToolbar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSidePanes
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSortChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionToolbar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSidePanes
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSortChip
 import io.github.clientelitle.glowplayer.ui.components.shared.LoadMoreNearEnd
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.sharedQuickActionsViewModel
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerPaneState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowPaneState
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberShareLinksWithoutText
 import io.github.clientelitle.glowplayer.ui.utils.reachUnderStatusBar
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
@@ -125,7 +125,7 @@ private fun CollectionContent(
     var selectedKeys by rememberSaveable { mutableStateOf<Set<String>?>(null) }
     val isSearching = searchQuery != null
     val listState = rememberLazyListState()
-    val panes = rememberGlowPlayerPaneState()
+    val panes = rememberFlowPaneState()
     val twoPane = panes.showsSidePane
 
     val hasMore = details.continuation != null
@@ -244,7 +244,7 @@ private fun CollectionContent(
                 ),
         )
     val sortChip: @Composable () -> Unit = {
-        GlowPlayerSortChip(
+        FlowSortChip(
             options = MusicSortOrder.availableFor(state.kind, state.addedAt.isNotEmpty(), details.tracks.any { it.album.isNotBlank() }),
             selected = sortOrder,
             default = MusicSortOrder.COLLECTION,
@@ -336,7 +336,7 @@ private fun CollectionContent(
                         onReachedEnd = { if (state.showsSuggestions && !isSearching) viewModel.requestSuggestions() },
                     )
                 }
-                GlowPlayerSidePanes(
+                FlowSidePanes(
                     panes = panes,
                     sidePaneWidth = HeaderPaneWidth,
                     sidePane = { MusicCollectionHeaderPane(headerState, headerActions) },
@@ -359,7 +359,7 @@ private fun CollectionContent(
                         }
                     },
                 )
-                GlowPlayerSelectionToolbar(
+                FlowSelectionToolbar(
                     visible = selected != null && selected.isNotEmpty(),
                     // Two songs add Start radio, and the top bar counts them already.
                     summary =

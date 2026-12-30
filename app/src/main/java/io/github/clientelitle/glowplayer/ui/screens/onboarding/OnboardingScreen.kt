@@ -36,8 +36,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.backup.BackupOperation
 import io.github.clientelitle.glowplayer.data.backup.ImportKind
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConfirmDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMaxContentWidth
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConfirmDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMaxContentWidth
 import io.github.clientelitle.glowplayer.ui.utils.LocalWindowSizeClass
 import io.github.clientelitle.glowplayer.ui.utils.isExpandedWidth
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
@@ -60,7 +60,7 @@ fun OnboardingScreen(
     BackHandler(enabled = state.step.index > 0) { viewModel.back() }
 
     (importOperation as? BackupOperation.Confirming)?.let { confirming ->
-        GlowPlayerConfirmDialog(
+        FlowConfirmDialog(
             title = stringResource(R.string.master_restore_confirm_title),
             text = confirming.message,
             confirmLabel = stringResource(R.string.master_restore_confirm),
@@ -129,7 +129,7 @@ fun OnboardingScreen(
                 val besideList = LocalWindowSizeClass.current.isExpandedWidth && state.step.showsProgress
                 Box(Modifier.fillMaxWidth(), contentAlignment = if (besideList) Alignment.CenterEnd else Alignment.Center) {
                     OnboardingBottomBar(
-                        modifier = Modifier.widthIn(max = GlowPlayerMaxContentWidth),
+                        modifier = Modifier.widthIn(max = FlowMaxContentWidth),
                         state = state,
                         onBack = { viewModel.back() },
                         onNext = {

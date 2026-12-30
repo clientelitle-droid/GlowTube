@@ -34,14 +34,14 @@ import io.github.clientelitle.glowplayer.utils.NetworkState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -62,38 +62,38 @@ class AnimatedArtworkViewModel
         private val choices: ArtworkChoiceStore,
         @MusicCache musicCache: SimpleCache,
     ) : ViewModel() {
-        val isEnabled: StateGlowPlayer<Boolean> =
+        val isEnabled: StateFlow<Boolean> =
             preferences.animatedArtwork.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
 
         /** The sources to ask, in the listener's order. */
-        val sources: StateGlowPlayer<List<ArtworkSource>> =
+        val sources: StateFlow<List<ArtworkSource>> =
             preferences.animatedArtworkSources
                 .map { it.enabledSources }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ArtworkSourceOrder.Default.enabledSources)
 
-        val musicVideoOptions: StateGlowPlayer<MusicVideoArtworkOptions> =
+        val musicVideoOptions: StateFlow<MusicVideoArtworkOptions> =
             preferences.musicVideoArtworkOptions.stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                 MusicVideoArtworkOptions(),
             )
 
-        val quality: StateGlowPlayer<ArtworkLoopQuality> =
+        val quality: StateFlow<ArtworkLoopQuality> =
             preferences.animatedArtworkQuality.stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                 ArtworkLoopQuality.AUTO,
             )
 
-        private val loaded = MutableStateGlowPlayer<LoadedLoop?>(null)
+        private val loaded = MutableStateFlow<LoadedLoop?>(null)
 
         /** The loops of the song last [load]ed, or null while there are none to show. */
-        internal val loop: StateGlowPlayer<LoadedLoop?> = loaded.asStateGlowPlayer()
+        internal val loop: StateFlow<LoadedLoop?> = loaded.asStateFlow()
 
-        private val _nothingFoundFor = MutableStateGlowPlayer<String?>(null)
+        private val _nothingFoundFor = MutableStateFlow<String?>(null)
 
         /** The song whose lookup last finished with no loop, so its menu can say so. */
-        val nothingFoundFor: StateGlowPlayer<String?> = _nothingFoundFor.asStateGlowPlayer()
+        val nothingFoundFor: StateFlow<String?> = _nothingFoundFor.asStateFlow()
 
         val dataSourceFactory: DataSource.Factory =
             CacheDataSource
@@ -164,7 +164,7 @@ class AnimatedArtworkViewModel
                 }
         }
 
-        fun choiceFor(songId: String): GlowPlayer<ArtworkChoice?> = choices.choiceFor(songId)
+        fun choiceFor(songId: String): Flow<ArtworkChoice?> = choices.choiceFor(songId)
 
         /** Sets [track]'s own artwork choice, or clears it with null, and shows the result while the song still plays. */
         fun choose(

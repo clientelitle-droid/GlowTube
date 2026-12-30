@@ -8,8 +8,8 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.toList
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -21,8 +21,8 @@ import org.junit.Test
 /** A reel whose streams were found but whose video could not be downloaded stood on its picture until the viewer swiped. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShortsReelReloadTest {
-    private val online = MutableStateGlowPlayer(true)
-    private val lost = MutableStateGlowPlayer(false)
+    private val online = MutableStateFlow(true)
+    private val lost = MutableStateFlow(false)
     private val reloads = mutableListOf<Long>()
     private var connected = false
 

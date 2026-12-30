@@ -28,12 +28,12 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DiscordPresenceIndex
 
-/** One line of the status a template can replace, with the text GlowPlayer sends when it is left empty. */
+/** One line of the status a template can replace, with the text Flow sends when it is left empty. */
 private enum class DiscordTextField(
     val entry: SettingEntry,
     val icon: ImageVector,
@@ -120,12 +120,12 @@ internal fun DiscordCustomizeScreen(
     }
 
     if (typeDialog) {
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.discord_activity_type),
             options =
                 DiscordActivityChoice.entries.map { choice ->
                     val detail = if (choice == DiscordActivityChoice.AUTO) stringResource(R.string.discord_activity_auto_detail) else null
-                    GlowPlayerChoice(choice, stringResource(activityLabel(choice)), detail)
+                    FlowChoice(choice, stringResource(activityLabel(choice)), detail)
                 },
             selected = custom.activityType,
             onSelect = { choice -> viewModel.update { it.copy(activityType = choice) } },
@@ -179,7 +179,7 @@ private fun SettingsGroupScope.buttonRows(
     )
     if (setting.enabled) {
         row("${entry.key}.edit") { shape ->
-            GlowPlayerNavRow(
+            FlowNavRow(
                 title = stringResource(R.string.discord_button_edit),
                 supportingText = setting.url.ifBlank { notSet },
                 onClick = onEdit,

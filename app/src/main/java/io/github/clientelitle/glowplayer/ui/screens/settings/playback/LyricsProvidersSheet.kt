@@ -36,13 +36,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerReorderButtons
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitch
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowReorderButtons
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitch
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.components.shared.ReorderHandle
 import io.github.clientelitle.glowplayer.ui.components.shared.lyricsSourceName
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 import sh.calvin.reorderable.ReorderableColumn
 
 private val RowPadding = 24.dp
@@ -76,10 +76,10 @@ internal fun LyricsProvidersSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberGlowPlayerSheetState(),
+        sheetState = rememberFlowSheetState(),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = stringResource(R.string.lyrics_provider_title),
             subtitle = stringResource(R.string.settings_lyrics_provider_order_description),
             onClose = onDismiss,
@@ -130,7 +130,7 @@ internal fun LyricsProvidersSheet(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (LocalDpadNavigation.current) {
-                                GlowPlayerReorderButtons(
+                                FlowReorderButtons(
                                     onMoveUp = if (index > 0) ({ move(index, index - 1) }) else null,
                                     onMoveDown = if (index < providers.lastIndex) ({ move(index, index + 1) }) else null,
                                 )
@@ -163,7 +163,7 @@ internal fun LyricsProvidersSheet(
                                     )
                                 }
                             }
-                            GlowPlayerSwitch(
+                            FlowSwitch(
                                 checked = provider.enabled,
                                 onCheckedChange = { viewModel.setLyricsProviderEnabled(provider.name, it) },
                             )

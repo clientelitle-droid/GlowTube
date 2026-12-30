@@ -11,11 +11,11 @@ import io.github.clientelitle.glowplayer.service.MusicServiceState
 import io.github.clientelitle.glowplayer.ui.screens.player.state.VideoPlayerUiState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
  * that, so the one path that begins playback stays the ViewModel's.
  */
 internal class PlaybackPresenceController(
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     private val playerManager: EnhancedPlayerManager,
     private val playerPreferences: PlayerPreferences,
     private val viewHistory: ViewHistory,
@@ -43,14 +43,14 @@ internal class PlaybackPresenceController(
     // What the restored mini player shows, so closing it hides that entry and not whatever is current by then.
     private var restoredEntry: String? = null
 
-    private val _fullscreenOpen = MutableStateGlowPlayer<String?>(null)
+    private val _fullscreenOpen = MutableStateFlow<String?>(null)
 
     /**
      * The video the viewer just opened that the player takes to fullscreen once its sheet is up. It
      * is held until the screen applies it, because the screen is not composed yet when a first
      * video is opened.
      */
-    val fullscreenOpen: StateGlowPlayer<String?> = _fullscreenOpen.asStateGlowPlayer()
+    val fullscreenOpen: StateFlow<String?> = _fullscreenOpen.asStateFlow()
 
     fun armFullscreenOpen(videoId: String?) {
         _fullscreenOpen.value = videoId
@@ -80,7 +80,7 @@ internal class PlaybackPresenceController(
     fun armNotificationFor(video: Video) =
         playerManager.startBackgroundService(
             videoId = video.id,
-            title = video.title.ifEmpty { "GlowPlayer Player" },
+            title = video.title.ifEmpty { "Flow Player" },
             channel = video.channelName,
             thumbnail = video.thumbnailUrl,
         )

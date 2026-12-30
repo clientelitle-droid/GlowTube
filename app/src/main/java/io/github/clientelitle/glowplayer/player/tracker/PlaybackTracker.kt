@@ -9,15 +9,15 @@ import io.github.clientelitle.glowplayer.player.state.EnhancedPlayerState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 @UnstableApi
 class PlaybackTracker(
     private val scope: CoroutineScope,
-    private val stateGlowPlayer: MutableStateGlowPlayer<EnhancedPlayerState>,
+    private val stateFlow: MutableStateFlow<EnhancedPlayerState>,
     private val onSponsorBlockTick: (Long) -> Unit,
     private val onBufferingDetected: () -> Unit,
     private val onSmoothPlayback: () -> Unit,
@@ -53,12 +53,12 @@ class PlaybackTracker(
                             delay(PlayerConfig.POSITION_TRACKER_INTERVAL_MS)
                         }
 
-                        stateGlowPlayer.value.isPlaying || stateGlowPlayer.value.isBuffering -> {
+                        stateFlow.value.isPlaying || stateFlow.value.isBuffering -> {
                             delay(PlayerConfig.POSITION_TRACKER_INTERVAL_MS)
                         }
 
                         else -> {
-                            withTimeoutOrNull(5000) { stateGlowPlayer.first { it.isPlaying || it.isBuffering } }
+                            withTimeoutOrNull(5000) { stateFlow.first { it.isPlaying || it.isBuffering } }
                         }
                     }
                 }
@@ -91,9 +91,9 @@ class PlaybackTracker(
                         .coerceIn(0f, 1f) * 100f
                 ).toInt() / 100f
 
-            if (stateGlowPlayer.value.bufferedPercentage != bufferedPct) {
-                stateGlowPlayer.value =
-                    stateGlowPlayer.value.copy(
+            if (stateFlow.value.bufferedPercentage != bufferedPct) {
+                stateFlow.value =
+                    stateFlow.value.copy(
                         bufferedPercentage = bufferedPct,
                     )
             }

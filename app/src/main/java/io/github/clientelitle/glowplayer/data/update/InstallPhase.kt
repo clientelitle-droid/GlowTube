@@ -33,7 +33,7 @@ sealed interface InstallEvent {
         val reason: UpdateFailure,
     ) : InstallEvent
 
-    /** GlowPlayer came back to the foreground; a busy session that no longer exists never sent its result. */
+    /** Flow came back to the foreground; a busy session that no longer exists never sent its result. */
     data class Resumed(
         val sessionExists: Boolean,
     ) : InstallEvent

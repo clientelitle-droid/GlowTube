@@ -16,9 +16,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertThrows
@@ -30,7 +30,7 @@ import kotlin.io.path.createTempDirectory
 class DeviceKeysCopyTest {
     private val dir = createTempDirectory("device-keys").toFile()
     private val playerFile = File(dir, "player_preferences.preferences_pb")
-    private val flowFile = File(dir, "glowplayer_preferences.preferences_pb")
+    private val flowFile = File(dir, "flow_preferences.preferences_pb")
     private val deviceFile = File(dir, "device_preferences.preferences_pb")
     private val jobs = mutableListOf<Job>()
 
@@ -98,7 +98,7 @@ class DeviceKeysCopyTest {
                 it[hiddenIds] = setOf("a", "b")
                 it[sponsorColor] = "red"
             }
-            glowplayer.edit {
+            flow.edit {
                 it[lastUpdateCheck] = "123"
                 it[themeMode] = "DARK"
             }
@@ -161,7 +161,7 @@ class DeviceKeysCopyTest {
         playerFile.writeBytes(byteArrayOf(1, 2, 3))
         val unreadable =
             object : DataStore<Preferences> {
-                override val data: GlowPlayer<Preferences> = flowOf(emptyPreferences())
+                override val data: Flow<Preferences> = flowOf(emptyPreferences())
 
                 override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) = error("read only")
             }

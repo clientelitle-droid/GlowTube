@@ -69,7 +69,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -419,7 +419,7 @@ class RestoreChoiceTest {
         mockk(),
         local,
         SyncIndicator(context),
-        mockk<LinkedReset> { every { leaveFailed } returns MutableStateGlowPlayer(null) },
+        mockk<LinkedReset> { every { leaveFailed } returns MutableStateFlow(null) },
         mockk<StoreCredentials> { coEvery { webDav() } returns WebDavLogin(WebDavStandIn.USER, WebDavStandIn.PASSWORD) },
         mockk(),
         mockk<LinkedProfiles> { coEvery { links(any()) } returns null },

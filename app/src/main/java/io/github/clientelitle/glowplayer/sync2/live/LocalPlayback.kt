@@ -14,10 +14,10 @@ import io.github.clientelitle.glowplayer.player.PlaybackTarget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -46,15 +46,15 @@ class LocalPlayback
         @ApplicationScope private val scope: CoroutineScope,
     ) {
         private val video = EnhancedPlayerManager.getInstance()
-        private val videos = MutableSharedGlowPlayer<String>(extraBufferCapacity = 1)
-        private val songs = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
+        private val videos = MutableSharedFlow<String>(extraBufferCapacity = 1)
+        private val songs = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
         private var filling: Job? = null
 
         /** Videos a handoff asks the app to open. */
-        val openVideo: SharedGlowPlayer<String> = videos.asSharedGlowPlayer()
+        val openVideo: SharedFlow<String> = videos.asSharedFlow()
 
         /** Music a handoff started here, which the app shows as it shows a song started on this device. */
-        val musicStarted: SharedGlowPlayer<Unit> = songs.asSharedGlowPlayer()
+        val musicStarted: SharedFlow<Unit> = songs.asSharedFlow()
 
         /**
          * Starts [play]'s session here; returns why it couldn't, or null once it started. [known] is the

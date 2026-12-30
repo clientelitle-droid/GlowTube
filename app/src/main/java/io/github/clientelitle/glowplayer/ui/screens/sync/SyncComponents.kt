@@ -29,9 +29,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
 import io.github.clientelitle.glowplayer.ui.components.shared.flowSegmentShape
 
 // The sync flow's building blocks. Every step is a header, a body of the same segmented rows the
@@ -88,7 +88,7 @@ internal fun SyncSection(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        GlowPlayerSectionHeader(text = title, modifier = Modifier.offset(x = SectionLabelShift))
+        FlowSectionHeader(text = title, modifier = Modifier.offset(x = SectionLabelShift))
         content()
     }
 }
@@ -100,7 +100,7 @@ internal fun SyncRowGroup(
     modifier: Modifier = Modifier,
     row: @Composable (index: Int, shape: Shape) -> Unit,
 ) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GlowPlayerSegmentedGap)) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap)) {
         repeat(count) { index -> row(index, flowSegmentShape(index = index, count = count)) }
     }
 }
@@ -118,7 +118,7 @@ internal class SyncOption(
 internal fun SyncOptions(options: List<SyncOption>) {
     SyncRowGroup(count = options.size) { index, shape ->
         val option = options[index]
-        GlowPlayerNavRow(
+        FlowNavRow(
             title = option.title,
             supportingText = option.body,
             leadingIcon = option.icon,
@@ -128,7 +128,7 @@ internal fun SyncOptions(options: List<SyncOption>) {
     }
 }
 
-// The same padding and icon size as the GlowPlayerNavRows it sits among.
+// The same padding and icon size as the FlowNavRows it sits among.
 private val InfoItemPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
 private val InfoItemIconSize = 22.dp
 

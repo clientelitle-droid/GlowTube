@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.InboxSource
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 
 private fun InboxSource.labelRes(): Int =
     when (this) {
@@ -24,10 +24,10 @@ internal fun InboxSourceDialog(
     onSelect: (InboxSource) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerChoiceDialog(
+    FlowChoiceDialog(
         title = stringResource(R.string.notif_inbox_title),
         description = stringResource(R.string.notif_inbox_dialog_body),
-        options = InboxSource.entries.map { GlowPlayerChoice(it, stringResource(it.labelRes())) },
+        options = InboxSource.entries.map { FlowChoice(it, stringResource(it.labelRes())) },
         selected = selected,
         onSelect = onSelect,
         onDismiss = onDismiss,

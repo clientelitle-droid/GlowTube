@@ -7,11 +7,11 @@ import io.github.clientelitle.glowplayer.data.local.isWatched
 import io.github.clientelitle.glowplayer.data.shorts.finishedShortIds
 import io.github.clientelitle.glowplayer.di.DeviceDb
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -23,7 +23,7 @@ class SubscriptionWatchedVideos
         private val playerPreferences: PlayerPreferences,
         @DeviceDb private val database: AppDatabase,
     ) {
-        val ids: GlowPlayer<Set<String>> =
+        val ids: Flow<Set<String>> =
             combine(
                 watchProgress.videoProgress,
                 playerPreferences.hideWatchedVideosFromSubscriptions,
@@ -42,14 +42,14 @@ class SubscriptionWatchedVideos
                 .flowOn(Dispatchers.Default)
 
         /** Every video with a history entry, finished or only started; their channels get no Quick access dot. */
-        val startedIds: GlowPlayer<Set<String>> =
+        val startedIds: Flow<Set<String>> =
             watchProgress.videoProgress
                 .map { history -> history.mapTo(HashSet()) { it.videoId } }
                 .distinctUntilChanged()
                 .flowOn(Dispatchers.Default)
 
         /** Watched reels, for the Shorts shelf and the Shorts queues; governed by the Shorts setting alone. */
-        val shortIds: GlowPlayer<Set<String>> =
+        val shortIds: Flow<Set<String>> =
             combine(
                 watchProgress.videoProgress,
                 playerPreferences.hideWatchedShorts,

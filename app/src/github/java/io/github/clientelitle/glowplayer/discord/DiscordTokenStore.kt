@@ -128,7 +128,7 @@ class DiscordTokenStore(
 
     private companion object {
         const val TOKEN_FILE_NAME = "discord_tokens.enc"
-        const val KEY_ALIAS = "glowplayer_discord_tokens_v1"
+        const val KEY_ALIAS = "flow_discord_tokens_v1"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_TAG_LENGTH_BITS = 128

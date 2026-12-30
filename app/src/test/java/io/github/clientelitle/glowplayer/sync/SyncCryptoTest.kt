@@ -11,7 +11,7 @@ import org.junit.Test
 import javax.crypto.AEADBadTagException
 
 /**
- * Known-answer tests for GLOWPLAYER-SYNC/1 crypto. These guard byte-exact interop with the Rust
+ * Known-answer tests for FLOW-SYNC/1 crypto. These guard byte-exact interop with the Rust
  * desktop (RustCrypto). HKDF is validated against RFC 5869, base64url against RFC 4648, and
  * AES-GCM via round-trip + tamper + AAD-binding.
  */

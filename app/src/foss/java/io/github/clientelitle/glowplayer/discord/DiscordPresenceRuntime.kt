@@ -2,8 +2,8 @@ package io.github.clientelitle.glowplayer.discord
 
 import android.app.Activity
 import android.content.Context
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import okhttp3.OkHttpClient
 
 object DiscordPresenceRuntime {
@@ -17,9 +17,9 @@ object DiscordPresenceRuntime {
             accountName = null,
             errorMessage = null,
         )
-    private val mutableSettingsState = MutableStateGlowPlayer(unavailableState)
-    val settingsState: StateGlowPlayer<DiscordSettingsState> = mutableSettingsState
-    val customization: StateGlowPlayer<DiscordCustomization> = MutableStateGlowPlayer(DiscordCustomization.DEFAULT)
+    private val mutableSettingsState = MutableStateFlow(unavailableState)
+    val settingsState: StateFlow<DiscordSettingsState> = mutableSettingsState
+    val customization: StateFlow<DiscordCustomization> = MutableStateFlow(DiscordCustomization.DEFAULT)
 
     fun initialize(
         context: Context,

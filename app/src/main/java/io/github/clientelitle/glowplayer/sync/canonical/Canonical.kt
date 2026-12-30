@@ -13,7 +13,7 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonElement
 
 /**
- * Platform-neutral canonical records exchanged over GLOWPLAYER-SYNC/1.
+ * Platform-neutral canonical records exchanged over FLOW-SYNC/1.
  *
  * Conventions: epoch **milliseconds** for all times; `progress` is a 0..1 fraction;
  * `durationSeconds` is integer seconds; deletions are **tombstones** (`deleted=true`), never
@@ -135,7 +135,7 @@ data class CanonicalNote(
     val subscriberCountText: String? = null,
 )
 
-/** One day of one device's recap time; GLOWPLAYER-SYNC/2 only (spec/protocol.md, `watch_time`). */
+/** One day of one device's recap time; FLOW-SYNC/2 only (spec/protocol.md, `watch_time`). */
 @Serializable
 data class CanonicalWatchTime(
     val id: String,
@@ -422,7 +422,7 @@ data class BrainFlags(
 )
 
 /**
- * The canonical brain — a field-for-field mirror of the desktop's `GlowPlayerNeuroBrainSnapshot`
+ * The canonical brain — a field-for-field mirror of the desktop's `FlowNeuroBrainSnapshot`
  * (desktop plan §6.5). It is shipped as this device's contribution snapshot; the receiver merges it
  * into its own. Counters are G-Counters, sets are OR-Sets, `lwwMaps` entries are HLC-stamped
  * registers, and `perVideo` progress is a max-register.

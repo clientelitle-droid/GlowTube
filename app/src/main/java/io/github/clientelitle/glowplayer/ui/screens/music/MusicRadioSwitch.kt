@@ -4,10 +4,10 @@ import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.innertube.pages.RadioFilter
 import io.github.clientelitle.glowplayer.player.EnhancedMusicPlayerManager
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -16,10 +16,10 @@ import kotlinx.coroutines.launch
  */
 internal class MusicRadioSwitch(
     private val scope: CoroutineScope,
-    private val uiState: MutableStateGlowPlayer<MusicPlayerUiState>,
+    private val uiState: MutableStateFlow<MusicPlayerUiState>,
     private val playerPreferences: PlayerPreferences,
-    private val stationActive: StateGlowPlayer<Boolean> = EnhancedMusicPlayerManager.radioStationActive,
-    private val filters: StateGlowPlayer<List<RadioFilter>> = EnhancedMusicPlayerManager.radioTuning.filters,
+    private val stationActive: StateFlow<Boolean> = EnhancedMusicPlayerManager.radioStationActive,
+    private val filters: StateFlow<List<RadioFilter>> = EnhancedMusicPlayerManager.radioTuning.filters,
     private val endStation: () -> Unit = { EnhancedMusicPlayerManager.setRadioStationActive(false) },
 ) {
     fun observe() {

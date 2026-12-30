@@ -184,7 +184,7 @@ class OneBadItemTest {
             assertTrue("read ${files.served} bytes", files.served < 70L * 1024 * 1024)
         }
 
-    /** The GlowPlayer server, refusing [refused]. */
+    /** The Flow server, refusing [refused]. */
     private class PickyServer(
         private val real: MemoryStore,
         private val refused: String,
@@ -236,7 +236,7 @@ class OneBadItemTest {
             assertTrue(Session.open(db, g.store, g.b).startReading("other-link") {})
         }
 
-    /** The GlowPlayer server, where reading a path or a key's name in [failing] throws what it names. */
+    /** The Flow server, where reading a path or a key's name in [failing] throws what it names. */
     private class FailingServer(
         private val real: MemoryStore,
     ) : Remote,

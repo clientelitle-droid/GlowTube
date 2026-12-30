@@ -22,8 +22,8 @@ import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -40,7 +40,7 @@ class OnboardingViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val subscriptions: SubscriptionRepository = mockk(relaxed = true)
     private val backup: BackupCoordinator = mockk(relaxed = true)
-    private val operation = MutableStateGlowPlayer<BackupOperation>(BackupOperation.Idle)
+    private val operation = MutableStateFlow<BackupOperation>(BackupOperation.Idle)
     private val channelSearch: ChannelSearch = mockk()
     private val completer: OnboardingCompleter = mockk()
     private val preferences: PlayerPreferences = mockk(relaxed = true)

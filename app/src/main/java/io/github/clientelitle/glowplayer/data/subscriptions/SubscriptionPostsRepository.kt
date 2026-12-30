@@ -8,7 +8,7 @@ import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import java.time.Duration
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject

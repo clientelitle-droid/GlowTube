@@ -5,7 +5,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import io.github.clientelitle.glowplayer.data.shorts.queue.ShortsQueueSource
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.DOWNLOADS_ROUTE
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LOCAL_MEDIA_ROUTE
 import io.github.clientelitle.glowplayer.ui.screens.history.HISTORY_ROUTE_PATTERN
 import io.github.clientelitle.glowplayer.ui.screens.search.SEARCH_ROUTE_PATTERN
@@ -16,42 +16,42 @@ import java.net.URLEncoder
 internal fun flowTabForDestination(
     route: String?,
     shortsSourceArg: String?,
-): GlowPlayerTab? =
+): FlowTab? =
     when (route) {
         null -> null
-        SHORTS_ROUTE_PATTERN -> GlowPlayerTab.Shorts.takeIf { ShortsQueueSource.decode(shortsSourceArg) == ShortsQueueSource.Feed }
-        SEARCH_ROUTE_PATTERN -> GlowPlayerTab.Search
-        else -> GlowPlayerTab.entries.firstOrNull { it.route == route }
+        SHORTS_ROUTE_PATTERN -> FlowTab.Shorts.takeIf { ShortsQueueSource.decode(shortsSourceArg) == ShortsQueueSource.Feed }
+        SEARCH_ROUTE_PATTERN -> FlowTab.Search
+        else -> FlowTab.entries.firstOrNull { it.route == route }
     }
 
-internal fun NavBackStackEntry.flowTab(): GlowPlayerTab? = flowTabForDestination(destination.route, arguments?.getString(SHORTS_ROUTE_ARG))
+internal fun NavBackStackEntry.flowTab(): FlowTab? = flowTabForDestination(destination.route, arguments?.getString(SHORTS_ROUTE_ARG))
 
 /** The tab a route handed in from outside the graph (a widget, a shortcut) names, if any. */
 internal fun flowTabForRoute(
     route: String,
     downloadsTab: Boolean,
     localMediaTab: Boolean = false,
-): GlowPlayerTab? =
-    GlowPlayerTab.entries.firstOrNull { it.route == route }
-        ?: GlowPlayerTab.Downloads.takeIf { route == DOWNLOADS_ROUTE && downloadsTab }
-        ?: GlowPlayerTab.LocalMedia.takeIf { route == LOCAL_MEDIA_ROUTE && localMediaTab }
+): FlowTab? =
+    FlowTab.entries.firstOrNull { it.route == route }
+        ?: FlowTab.Downloads.takeIf { route == DOWNLOADS_ROUTE && downloadsTab }
+        ?: FlowTab.LocalMedia.takeIf { route == LOCAL_MEDIA_ROUTE && localMediaTab }
 
 /** Downloads as its tab when the bar has one, else as a page over the current screen. */
 internal fun NavController.openDownloads(
-    tabs: List<GlowPlayerTab>,
+    tabs: List<FlowTab>,
     startRoute: String,
-) = openTabOrPage(GlowPlayerTab.Downloads, DOWNLOADS_ROUTE, tabs, startRoute)
+) = openTabOrPage(FlowTab.Downloads, DOWNLOADS_ROUTE, tabs, startRoute)
 
 /** Local media as its tab when the bar has one, else as a page over the current screen. */
 internal fun NavController.openLocalMedia(
-    tabs: List<GlowPlayerTab>,
+    tabs: List<FlowTab>,
     startRoute: String,
-) = openTabOrPage(GlowPlayerTab.LocalMedia, LOCAL_MEDIA_ROUTE, tabs, startRoute)
+) = openTabOrPage(FlowTab.LocalMedia, LOCAL_MEDIA_ROUTE, tabs, startRoute)
 
 private fun NavController.openTabOrPage(
-    tab: GlowPlayerTab,
+    tab: FlowTab,
     pageRoute: String,
-    tabs: List<GlowPlayerTab>,
+    tabs: List<FlowTab>,
     startRoute: String,
 ) {
     if (tab in tabs) {
@@ -66,7 +66,7 @@ internal const val OPEN_MUSIC_SUBSCRIPTIONS = "open_music_subscriptions"
 
 /** Switches tabs the way the bar does: one copy per tab, each keeping its own saved state. */
 internal fun NavController.navigateToTab(
-    tab: GlowPlayerTab,
+    tab: FlowTab,
     startRoute: String,
 ) {
     navigate(tab.route) {
@@ -97,14 +97,14 @@ internal enum class TabTap {
  * was turned on is part of its saved stack, so switching to it would restore that page.
  */
 internal fun tabTapAction(
-    tapped: GlowPlayerTab,
-    currentTab: GlowPlayerTab?,
-    ownerTab: GlowPlayerTab,
+    tapped: FlowTab,
+    currentTab: FlowTab?,
+    ownerTab: FlowTab,
     searchIsTab: Boolean,
-    startTab: GlowPlayerTab,
+    startTab: FlowTab,
 ): TabTap =
     when {
-        currentTab == GlowPlayerTab.Search && tapped != GlowPlayerTab.Search && (!searchIsTab || tapped == startTab) -> TabTap.LEAVE_SEARCH
+        currentTab == FlowTab.Search && tapped != FlowTab.Search && (!searchIsTab || tapped == startTab) -> TabTap.LEAVE_SEARCH
         currentTab == tapped -> TabTap.SCROLL_TO_TOP
         currentTab == null && tapped == ownerTab -> TabTap.POP_TO_ROOT
         else -> TabTap.SWITCH
@@ -115,27 +115,27 @@ internal fun tabTapAction(
  * each entry's [flowTab]. A tab brought back keeps the pages opened over it, so the screen on top is not enough.
  */
 internal fun ownerTab(
-    stackTabs: List<GlowPlayerTab?>,
-    visibleTabs: List<GlowPlayerTab>,
-): GlowPlayerTab? = stackTabs.asReversed().firstNotNullOfOrNull { tab -> tab?.takeIf { it in visibleTabs } }
+    stackTabs: List<FlowTab?>,
+    visibleTabs: List<FlowTab>,
+): FlowTab? = stackTabs.asReversed().firstNotNullOfOrNull { tab -> tab?.takeIf { it in visibleTabs } }
 
 /** The bar item to light: a tab only on its own first screen, never on a page opened over it. */
 internal fun highlightedTab(
-    currentTab: GlowPlayerTab?,
-    visibleTabs: List<GlowPlayerTab>,
-): GlowPlayerTab? = currentTab?.takeIf { it in visibleTabs }
+    currentTab: FlowTab?,
+    visibleTabs: List<FlowTab>,
+): FlowTab? = currentTab?.takeIf { it in visibleTabs }
 
 /** What a bar or rail tap does from the screen showing [currentTab], with [ownerTab] the tab whose pages are showing. */
 internal fun NavController.tabTapHandler(
-    currentTab: GlowPlayerTab?,
-    ownerTab: GlowPlayerTab,
-    tabs: List<GlowPlayerTab>,
-    startTab: GlowPlayerTab,
+    currentTab: FlowTab?,
+    ownerTab: FlowTab,
+    tabs: List<FlowTab>,
+    startTab: FlowTab,
     currentRoute: MutableState<String>,
-    navTransitions: GlowPlayerNavTransitions,
-): (GlowPlayerTab) -> Unit =
+    navTransitions: FlowNavTransitions,
+): (FlowTab) -> Unit =
     { tab ->
-        val action = tabTapAction(tab, currentTab, ownerTab, searchIsTab = GlowPlayerTab.Search in tabs, startTab = startTab)
+        val action = tabTapAction(tab, currentTab, ownerTab, searchIsTab = FlowTab.Search in tabs, startTab = startTab)
         if (action == TabTap.SCROLL_TO_TOP) {
             TabScrollEventBus.emitScrollToTop(tab.route)
         } else {
@@ -148,14 +148,14 @@ internal fun NavController.tabTapHandler(
 /** Carries out a [TabTap] that changes the screen; [ownerTab] is the tab whose pages are showing. */
 internal fun NavController.tapTab(
     action: TabTap,
-    tab: GlowPlayerTab,
-    ownerTab: GlowPlayerTab,
+    tab: FlowTab,
+    ownerTab: FlowTab,
     startRoute: String,
 ) {
     when (action) {
         TabTap.LEAVE_SEARCH -> {
             closeSearch()
-            if (currentBackStackEntry?.flowTab() == GlowPlayerTab.Search || tab != ownerTab) navigateToTab(tab, startRoute)
+            if (currentBackStackEntry?.flowTab() == FlowTab.Search || tab != ownerTab) navigateToTab(tab, startRoute)
         }
 
         TabTap.POP_TO_ROOT -> {
@@ -174,14 +174,14 @@ internal fun NavController.tapTab(
 
 /** Closes the Search pages on top without keeping them; Search as the opening screen has nothing under it and stays. */
 internal fun NavController.closeSearch() {
-    while (currentBackStackEntry?.flowTab() == GlowPlayerTab.Search && previousBackStackEntry != null) popBackStack()
+    while (currentBackStackEntry?.flowTab() == FlowTab.Search && previousBackStackEntry != null) popBackStack()
 }
 
 /** The first visible tab that is not [leaving]: where a video from the Shorts tab plays, and where back leads from Search as the opening tab. */
 internal fun exitTab(
-    tabs: List<GlowPlayerTab>,
-    leaving: GlowPlayerTab,
-): GlowPlayerTab = tabs.firstOrNull { it != leaving } ?: GlowPlayerTab.Home
+    tabs: List<FlowTab>,
+    leaving: FlowTab,
+): FlowTab = tabs.firstOrNull { it != leaving } ?: FlowTab.Home
 
 /**
  * The pages inside a tab that keep the bar when the user asks for it: content people browse. Settings,
@@ -211,14 +211,14 @@ internal val PAGES_WITH_NAVIGATION_BAR: Set<String> =
 
 /** Whether the bar shows on the screen at [route]: every tab's first screen, Search when [onSearch], listed pages when [onInnerPages]. */
 internal fun navigationBarShown(
-    currentTab: GlowPlayerTab?,
+    currentTab: FlowTab?,
     route: String?,
     onSearch: Boolean,
     onInnerPages: Boolean,
 ): Boolean = currentTab.showsNavigationBar(onSearch) || (onInnerPages && currentTab == null && route in PAGES_WITH_NAVIGATION_BAR)
 
 /** Search is a tab, but it keeps the back-button layout of the other search screens, so no bar unless [onSearch] asks for it. */
-internal fun GlowPlayerTab?.showsNavigationBar(onSearch: Boolean = false): Boolean = this != null && (this != GlowPlayerTab.Search || onSearch)
+internal fun FlowTab?.showsNavigationBar(onSearch: Boolean = false): Boolean = this != null && (this != FlowTab.Search || onSearch)
 
 internal fun youtubeChannelUrl(channelIdOrHandle: String): String? {
     val value = channelIdOrHandle.trim()

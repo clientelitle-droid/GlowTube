@@ -9,11 +9,11 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
 
-internal val SettingsRowGap = GlowPlayerSegmentedGap
+internal val SettingsRowGap = FlowSegmentedGap
 private val GroupHeaderTopPadding = 8.dp
 
 /** Lines the header text up with the row titles below it, whose own padding is 16 dp. */
@@ -59,7 +59,7 @@ class SettingsListScope internal constructor(
         lazy.item(key = keys.add(key)) {
             SettingsColumnFrame(Modifier.padding(horizontal = GroupHeaderInset)) {
                 SettingsHighlightFrame(key = key, shape = RectangleShape) {
-                    GlowPlayerSectionHeader(
+                    FlowSectionHeader(
                         text = text(),
                         modifier = Modifier.padding(top = GroupHeaderTopPadding),
                     )

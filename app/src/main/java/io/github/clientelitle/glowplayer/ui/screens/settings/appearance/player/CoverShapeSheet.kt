@@ -42,8 +42,8 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.CoverShape
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.mini.coverPolygon
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.mini.coverShapeLabel
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 
 private val ShapeSize = 52.dp
 private val CellMinWidth = 88.dp
@@ -65,10 +65,10 @@ internal fun CoverShapeSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberGlowPlayerSheetState(),
+        sheetState = rememberFlowSheetState(),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        GlowPlayerSheetHeader(title = title, subtitle = subtitle, onClose = onDismiss, showDragHandle = false)
+        FlowSheetHeader(title = title, subtitle = subtitle, onClose = onDismiss, showDragHandle = false)
         LazyVerticalGrid(
             columns = GridCells.Adaptive(CellMinWidth),
             contentPadding =

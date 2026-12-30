@@ -75,7 +75,7 @@ fun TvRailProfile(
                     text = name,
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.widthIn(max = NameMaxWidth).padding(start = 12.dp, end = 8.dp),
                 )
             }

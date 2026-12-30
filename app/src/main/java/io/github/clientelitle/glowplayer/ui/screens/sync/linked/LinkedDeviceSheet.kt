@@ -30,11 +30,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.sync2.service.LinkedDevice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsGroup
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsSheet
@@ -71,7 +71,7 @@ internal fun LinkedDeviceSheet(
     when (mode) {
         SheetMode.SHEET -> {
             QuickActionsSheet(onDismiss = onDismiss) { sheet ->
-                GlowPlayerSheetHeader(
+                FlowSheetHeader(
                     title = names[device.id] ?: device.name,
                     subtitle = status,
                     leadingIcon = icon,
@@ -84,7 +84,7 @@ internal fun LinkedDeviceSheet(
                     rows =
                         listOf(
                             QuickActionRow("name") { shape ->
-                                GlowPlayerNavRow(
+                                FlowNavRow(
                                     title = stringResource(R.string.linked_device_name),
                                     onClick = { sheet.hideThen { mode = SheetMode.RENAME } },
                                     supportingText = device.name,
@@ -95,13 +95,13 @@ internal fun LinkedDeviceSheet(
                         ),
                 )
                 if (!device.thisDevice) {
-                    GlowPlayerSectionHeader(stringResource(R.string.linked_consent_title))
-                    GlowPlayerConnectedToggleGroup(
+                    FlowSectionHeader(stringResource(R.string.linked_consent_title))
+                    FlowConnectedToggleGroup(
                         options =
                             listOf(
-                                GlowPlayerToggleOption(null, stringResource(R.string.linked_consent_ask)),
-                                GlowPlayerToggleOption(true, stringResource(R.string.linked_consent_allowed)),
-                                GlowPlayerToggleOption(false, stringResource(R.string.linked_consent_declined)),
+                                FlowToggleOption(null, stringResource(R.string.linked_consent_ask)),
+                                FlowToggleOption(true, stringResource(R.string.linked_consent_allowed)),
+                                FlowToggleOption(false, stringResource(R.string.linked_consent_declined)),
                             ),
                         selected = consent,
                         onSelected = onConsent,
@@ -113,7 +113,7 @@ internal fun LinkedDeviceSheet(
                         rows =
                             listOf(
                                 QuickActionRow("remove") { shape ->
-                                    GlowPlayerNavRow(
+                                    FlowNavRow(
                                         title = stringResource(R.string.linked_remove_from_group),
                                         onClick = { sheet.hideThen { mode = SheetMode.REMOVE } },
                                         leadingIcon = Icons.Outlined.Delete,

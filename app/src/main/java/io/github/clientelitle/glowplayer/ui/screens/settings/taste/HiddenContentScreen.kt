@@ -25,7 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsListScope
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
 
 /** Every topic, channel and artist blocked in either engine, each one tap from coming back. */
 @Composable
@@ -41,7 +41,7 @@ internal fun HiddenContentScreen(
     SettingsPage(title = stringResource(R.string.taste_hidden_title), onBack = onBack, highlight = highlight) {
         if (!state.loading && hidden.count == 0 && allowedAi.isEmpty()) {
             item("hidden.empty") {
-                GlowPlayerEmptyState(
+                FlowEmptyState(
                     title = stringResource(R.string.taste_hidden_empty_title),
                     subtitle = stringResource(R.string.taste_hidden_empty_body),
                     icon = Icons.Outlined.VisibilityOff,
@@ -135,7 +135,7 @@ internal fun TasteActionRow(
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
         colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        supportingContent = supporting?.let { { Text(it, maxLines = 1, overflow = TextOverglowplayer.Ellipsis) } },
+        supportingContent = supporting?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
         trailingContent = {
             TextButton(onClick = onAction, modifier = Modifier.semantics { contentDescription = actionDescription }) {
                 Text(actionLabel)
@@ -145,7 +145,7 @@ internal fun TasteActionRow(
         Text(
             name,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
         )
     }

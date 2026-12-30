@@ -16,18 +16,18 @@ import io.github.clientelitle.glowplayer.data.video.downloader.collection.Downlo
 import io.github.clientelitle.glowplayer.data.video.downloader.collection.PlaylistAdditions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.filter
-import kotlinx.coroutines.glowplayer.filterNotNull
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.mapLatest
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** A download of [count] picked videos waiting for its quality, with what the sheet shows. */
@@ -53,19 +53,19 @@ internal class PlaylistDownloads(
     private val sharing = SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS)
 
     /** This playlist as a downloaded collection, or null when it was never downloaded as one. */
-    val downloaded: StateGlowPlayer<DownloadCollectionSummary?> = collections.observe(playlistId).stateIn(scope, sharing, null)
+    val downloaded: StateFlow<DownloadCollectionSummary?> = collections.observe(playlistId).stateIn(scope, sharing, null)
 
     /** The running or just-finished "Download all" for this playlist. */
-    val batch: StateGlowPlayer<DownloadBatch?> = queuer.batches.map { it[playlistId] }.stateIn(scope, sharing, null)
+    val batch: StateFlow<DownloadBatch?> = queuer.batches.map { it[playlistId] }.stateIn(scope, sharing, null)
 
-    private val _choice = MutableStateGlowPlayer<PlaylistDownloadChoice?>(null)
+    private val _choice = MutableStateFlow<PlaylistDownloadChoice?>(null)
 
     /** The download the quality sheet is asking about, if it is open. */
-    val choice: StateGlowPlayer<PlaylistDownloadChoice?> = _choice.asStateGlowPlayer()
+    val choice: StateFlow<PlaylistDownloadChoice?> = _choice.asStateFlow()
 
     /** Videos the whole list holds that the download has never seen; 0 until the list is whole. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun newVideos(wholeList: GlowPlayer<List<Video>?>): StateGlowPlayer<Int> =
+    fun newVideos(wholeList: Flow<List<Video>?>): StateFlow<Int> =
         combine(downloaded, wholeList) { summary, videos -> summary?.let { videos } }
             .mapLatest { videos ->
                 if (videos.isNullOrEmpty()) return@mapLatest 0

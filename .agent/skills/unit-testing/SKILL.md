@@ -1,11 +1,11 @@
 ---
 name: unit-testing
-description: Guidelines, patterns, and best practices for writing Kotlin unit tests for ViewModels, Repositories, and Utilities in the GlowPlayer Android project.
+description: Guidelines, patterns, and best practices for writing Kotlin unit tests for ViewModels, Repositories, and Utilities in the Flow Android project.
 ---
 
-# Kotlin Unit Testing Guidelines & Best Practices for GlowPlayer
+# Kotlin Unit Testing Guidelines & Best Practices for Flow
 
-This skill outlines the standards and conventions for writing unit tests in the GlowPlayer codebase (`io.github.clientelitle.glowplayer`).
+This skill outlines the standards and conventions for writing unit tests in the Flow codebase (`io.github.clientelitle.glowplayer`).
 
 ## 1. Naming Conventions
 

@@ -30,7 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -57,18 +57,18 @@ import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentP
 import io.github.clientelitle.glowplayer.ui.components.settings.LocalSettingsHighlight
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsHighlightFrame
 import io.github.clientelitle.glowplayer.ui.components.settings.isNew
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerMaxContentWidth
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPaneState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSidePanes
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowMaxContentWidth
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPaneState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSidePanes
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 
 private val ItemInset = 12.dp
 private val PhoneGraphHeight = 220.dp
@@ -88,7 +88,7 @@ internal fun EqualizerMainContent(
     viewModel: EqualizerViewModel,
     selectedBand: Int?,
     onSelectBand: (Int?) -> Unit,
-    panes: GlowPlayerPaneState,
+    panes: FlowPaneState,
     twoPane: Boolean,
     onOpenPresets: () -> Unit,
     onSaveAs: () -> Unit,
@@ -100,14 +100,14 @@ internal fun EqualizerMainContent(
     val soundListState = rememberLazyListState()
     LaunchedEffect(highlight) {
         if (highlight != EqualizerIndex.spatialSound.key) return@LaunchedEffect
-        val total = snapshotGlowPlayer { soundListState.layoutInfo.totalItemsCount }.first { it > 0 }
+        val total = snapshotFlow { soundListState.layoutInfo.totalItemsCount }.first { it > 0 }
         soundListState.animateScrollToItem(total - if (onSystemEqualizer != null) 2 else 1)
     }
     val list: @Composable (LazyListState, LazyListScope.() -> Unit) -> Unit = { state, content ->
         LazyColumn(
             state = state,
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(GlowPlayerSegmentedGap),
+            verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap),
             contentPadding = PaddingValues(bottom = bottom),
             content = content,
         )
@@ -129,7 +129,7 @@ internal fun EqualizerMainContent(
         }
         return
     }
-    GlowPlayerSidePanes(
+    FlowSidePanes(
         panes = panes,
         sidePaneWidth = SidePaneWidth,
         modifier = modifier,
@@ -176,8 +176,8 @@ private class EqSections(
     fun LazyListScope.header() {
         item("header") {
             EqFramed(Modifier.padding(top = 8.dp)) {
-                GlowPlayerRowGroup {
-                    GlowPlayerSwitchRow(
+                FlowRowGroup {
+                    FlowSwitchRow(
                         title = stringResource(R.string.equalizer),
                         checked = state.enabled,
                         onCheckedChange = viewModel::setEnabled,
@@ -185,7 +185,7 @@ private class EqSections(
                         shape = flowRowGroupShape(0, 2),
                     )
                     val edited = state.isEdited
-                    GlowPlayerNavRow(
+                    FlowNavRow(
                         title = activePresetName(state),
                         supportingText = stringResource(if (edited) R.string.eq_edited else R.string.eq_presets),
                         onClick = onOpenPresets,
@@ -246,11 +246,11 @@ private class EqSections(
     fun LazyListScope.mode() {
         item("mode") {
             EqFramed(Modifier.padding(horizontal = ItemInset)) {
-                GlowPlayerConnectedToggleGroup(
+                FlowConnectedToggleGroup(
                     options =
                         listOf(
-                            GlowPlayerToggleOption(EqMode.PARAMETRIC, stringResource(R.string.eq_mode_parametric), Icons.Rounded.Tune),
-                            GlowPlayerToggleOption(EqMode.GRAPHIC, stringResource(R.string.eq_mode_graphic), Icons.Rounded.Equalizer),
+                            FlowToggleOption(EqMode.PARAMETRIC, stringResource(R.string.eq_mode_parametric), Icons.Rounded.Tune),
+                            FlowToggleOption(EqMode.GRAPHIC, stringResource(R.string.eq_mode_graphic), Icons.Rounded.Equalizer),
                         ),
                     selected = state.mode,
                     onSelected = viewModel::setMode,
@@ -263,7 +263,7 @@ private class EqSections(
         item("bands-header") {
             EqFramed {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    GlowPlayerSectionHeader(stringResource(R.string.eq_bands), Modifier.weight(1f))
+                    FlowSectionHeader(stringResource(R.string.eq_bands), Modifier.weight(1f))
                     Text(
                         text = stringResource(R.string.eq_band_count, bandList.size, EqLimits.MAX_BANDS),
                         style = MaterialTheme.typography.labelMedium,
@@ -287,7 +287,7 @@ private class EqSections(
         }
         item("add-band") {
             EqFramed(Modifier.padding(horizontal = ItemInset)) {
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.eq_add_band),
                     onClick = { viewModel.addBand()?.let(onSelectBand) },
                     leadingIcon = Icons.Rounded.Add,
@@ -340,12 +340,12 @@ private class EqSections(
         item("sound") {
             EqFramed {
                 Column {
-                    GlowPlayerSectionHeader(stringResource(R.string.eq_settings_section))
+                    FlowSectionHeader(stringResource(R.string.eq_settings_section))
                     val spatialOn = state.spatialSound != EqSpatialSound.OFF
                     val rows = (if (state.autoPreamp) 3 else 4) + (if (spatialOn) 1 else 0)
                     val bassRow = if (state.autoPreamp) 1 else 2
-                    GlowPlayerRowGroup {
-                        GlowPlayerSwitchRow(
+                    FlowRowGroup {
+                        FlowSwitchRow(
                             title = stringResource(R.string.eq_auto_preamp),
                             supportingText = autoPreampSummary(state),
                             checked = state.autoPreamp,
@@ -368,7 +368,7 @@ private class EqSections(
                         val spatialShape = flowRowGroupShape(bassRow + 1, rows)
                         CompositionLocalProvider(LocalSettingsHighlight provides highlight) {
                             SettingsHighlightFrame(EqualizerIndex.spatialSound.key, spatialShape) {
-                                GlowPlayerSwitchRow(
+                                FlowSwitchRow(
                                     title = stringResource(R.string.eq_spatial_sound),
                                     supportingText = stringResource(R.string.eq_spatial_sound_summary),
                                     checked = spatialOn,
@@ -383,12 +383,12 @@ private class EqSections(
                         }
                         if (spatialOn) {
                             PanelRow(shape = flowRowGroupShape(rows - 1, rows)) {
-                                GlowPlayerConnectedToggleGroup(
+                                FlowConnectedToggleGroup(
                                     options =
                                         listOf(
-                                            GlowPlayerToggleOption(EqSpatialSound.LOW, stringResource(R.string.eq_spatial_low)),
-                                            GlowPlayerToggleOption(EqSpatialSound.MEDIUM, stringResource(R.string.eq_spatial_medium)),
-                                            GlowPlayerToggleOption(EqSpatialSound.HIGH, stringResource(R.string.eq_spatial_high)),
+                                            FlowToggleOption(EqSpatialSound.LOW, stringResource(R.string.eq_spatial_low)),
+                                            FlowToggleOption(EqSpatialSound.MEDIUM, stringResource(R.string.eq_spatial_medium)),
+                                            FlowToggleOption(EqSpatialSound.HIGH, stringResource(R.string.eq_spatial_high)),
                                         ),
                                     selected = state.spatialSound,
                                     onSelected = viewModel::setSpatialSound,
@@ -407,8 +407,8 @@ private class EqSections(
         val open = onSystemEqualizer ?: return
         item("system") {
             EqFramed(Modifier.padding(top = 16.dp)) {
-                GlowPlayerRowGroup {
-                    GlowPlayerNavRow(
+                FlowRowGroup {
+                    FlowNavRow(
                         title = stringResource(R.string.eq_system),
                         supportingText = stringResource(R.string.eq_system_desc),
                         onClick = open,
@@ -460,7 +460,7 @@ internal fun EqFramed(
     content: @Composable () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-        Box(modifier = Modifier.widthIn(max = GlowPlayerMaxContentWidth).fillMaxWidth().then(modifier)) { content() }
+        Box(modifier = Modifier.widthIn(max = FlowMaxContentWidth).fillMaxWidth().then(modifier)) { content() }
     }
 }
 

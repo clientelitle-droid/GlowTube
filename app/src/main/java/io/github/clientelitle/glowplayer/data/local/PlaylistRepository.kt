@@ -13,10 +13,10 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.playlist.watchLaterEntries
 import io.github.clientelitle.glowplayer.innertube.YouTube
 import io.github.clientelitle.glowplayer.utils.relativedate.RelativeUploadDateParser
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.firstOrNull
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -90,12 +90,12 @@ class PlaylistRepository
             playlistDao.removeVideoFromPlaylist(SAVED_SHORTS_ID, videoId)
         }
 
-        fun getSavedShortsGlowPlayer(): GlowPlayer<List<Video>> =
+        fun getSavedShortsFlow(): Flow<List<Video>> =
             playlistDao.getVideosForPlaylist(SAVED_SHORTS_ID).map { entities ->
                 entities.map { it.toDomain() }
             }
 
-        fun getVideoOnlySavedShortsGlowPlayer(): GlowPlayer<List<Video>> = getSavedShortsGlowPlayer().map { list -> list.filter { !it.isMusic } }
+        fun getVideoOnlySavedShortsFlow(): Flow<List<Video>> = getSavedShortsFlow().map { list -> list.filter { !it.isMusic } }
 
         suspend fun isInSavedShorts(videoId: String): Boolean {
             val videos = playlistDao.getVideosForPlaylist(SAVED_SHORTS_ID).firstOrNull() ?: emptyList()
@@ -197,21 +197,21 @@ class PlaylistRepository
             playlistDao.deletePlaylist(WATCH_LATER_ID)
         }
 
-        fun getWatchLaterVideosGlowPlayer(): GlowPlayer<List<Video>> =
+        fun getWatchLaterVideosFlow(): Flow<List<Video>> =
             playlistDao.getVideosForPlaylist(WATCH_LATER_ID).map { entities ->
                 entities.map { it.toDomain() }
             }
 
-        fun getVideoOnlyWatchLaterGlowPlayer(): GlowPlayer<List<Video>> = getWatchLaterVideosGlowPlayer().map { list -> list.filter { !it.isMusic } }
+        fun getVideoOnlyWatchLaterFlow(): Flow<List<Video>> = getWatchLaterVideosFlow().map { list -> list.filter { !it.isMusic } }
 
-        fun getMusicOnlyWatchLaterGlowPlayer(): GlowPlayer<List<Video>> = getWatchLaterVideosGlowPlayer().map { list -> list.filter { it.isMusic } }
+        fun getMusicOnlyWatchLaterFlow(): Flow<List<Video>> = getWatchLaterVideosFlow().map { list -> list.filter { it.isMusic } }
 
-        fun getWatchLaterIdsGlowPlayer(): GlowPlayer<Set<String>> =
+        fun getWatchLaterIdsFlow(): Flow<Set<String>> =
             playlistDao.getVideosForPlaylist(WATCH_LATER_ID).map { entities ->
                 entities.map { it.id }.toSet()
             }
 
-        fun isVideoSavedToAnyPlaylistGlowPlayer(videoId: String): GlowPlayer<Boolean> =
+        fun isVideoSavedToAnyPlaylistFlow(videoId: String): Flow<Boolean> =
             playlistDao.getVideoPlaylistMembershipCount(videoId).map {
                 it >
                     0
@@ -260,7 +260,7 @@ class PlaylistRepository
 
         /**
          * Adds an imported playlist as the viewer's own, in the given order. Videos already in the
-         * library keep their stored metadata; the file only fills in ones GlowPlayer has never seen. Several
+         * library keep their stored metadata; the file only fills in ones Flow has never seen. Several
          * imported at once each take a different [createdAt], which is also the playlist's id.
          */
         suspend fun importPlaylist(
@@ -453,35 +453,35 @@ class PlaylistRepository
 
         suspend fun reorderPlaylists(orderedIds: List<String>) = playlistDao.reorderPlaylists(orderedIds)
 
-        fun getAllPlaylistsGlowPlayer(): GlowPlayer<List<PlaylistInfo>> =
+        fun getAllPlaylistsFlow(): Flow<List<PlaylistInfo>> =
             playlistDao.getVideoPlaylistsWithCount().map { items -> items.map(PlaylistWithCount::toPlaylistInfo) }
 
-        fun getUserCreatedVideoPlaylistsGlowPlayer(): GlowPlayer<List<PlaylistInfo>> =
+        fun getUserCreatedVideoPlaylistsFlow(): Flow<List<PlaylistInfo>> =
             playlistDao.getUserCreatedVideoPlaylistsWithCount().map { items -> items.map(PlaylistWithCount::toPlaylistInfo) }
 
-        fun getSavedVideoPlaylistsGlowPlayer(): GlowPlayer<List<PlaylistInfo>> =
+        fun getSavedVideoPlaylistsFlow(): Flow<List<PlaylistInfo>> =
             playlistDao.getSavedVideoPlaylistsWithCount().map { items -> items.map(PlaylistWithCount::toPlaylistInfo) }
 
-        fun getMusicPlaylistsGlowPlayer(): GlowPlayer<List<PlaylistInfo>> =
+        fun getMusicPlaylistsFlow(): Flow<List<PlaylistInfo>> =
             playlistDao.getMusicPlaylistsWithCount().map { items -> items.map(PlaylistWithCount::toPlaylistInfo) }
 
-        fun getUserCreatedMusicPlaylistsGlowPlayer(): GlowPlayer<List<PlaylistInfo>> =
+        fun getUserCreatedMusicPlaylistsFlow(): Flow<List<PlaylistInfo>> =
             playlistDao.getUserCreatedMusicPlaylistsWithCount().map { items -> items.map(PlaylistWithCount::toPlaylistInfo) }
 
-        fun getSavedMusicPlaylistsGlowPlayer(): GlowPlayer<List<PlaylistInfo>> =
+        fun getSavedMusicPlaylistsFlow(): Flow<List<PlaylistInfo>> =
             playlistDao.getSavedMusicPlaylistsWithCount().map { items -> items.map(PlaylistWithCount::toPlaylistInfo) }
 
         suspend fun getSavedVideoPlaylistVideos(): List<Video> = playlistDao.getSavedVideoPlaylistVideos().map { it.toDomain() }
 
         suspend fun getPlaylistIdsForVideo(videoId: String): List<String> = playlistDao.getPlaylistIdsForVideo(videoId)
 
-        fun getPlaylistVideosGlowPlayer(playlistId: String): GlowPlayer<List<Video>> =
+        fun getPlaylistVideosFlow(playlistId: String): Flow<List<Video>> =
             playlistDao.getVideosForPlaylist(playlistId).map { entities ->
                 entities.map { it.toDomain() }
             }
 
-        /** Like [getPlaylistVideosGlowPlayer] but each video carries when it was added to this playlist. */
-        fun getPlaylistVideosWithAddedAtGlowPlayer(playlistId: String): GlowPlayer<List<Video>> =
+        /** Like [getPlaylistVideosFlow] but each video carries when it was added to this playlist. */
+        fun getPlaylistVideosWithAddedAtFlow(playlistId: String): Flow<List<Video>> =
             playlistDao.getVideosWithMetaForPlaylist(playlistId).map { rows ->
                 // addedAt <= 0 means "unknown" (legacy rows reordered before the addedAt column
                 // existed) — surface null so the UI falls back instead of showing an epoch date.
@@ -508,7 +508,7 @@ class PlaylistRepository
 
         suspend fun getPlaylistEntity(playlistId: String): PlaylistEntity? = playlistDao.getPlaylist(playlistId)
 
-        fun observePlaylistEntity(playlistId: String): GlowPlayer<PlaylistEntity?> = playlistDao.observePlaylist(playlistId)
+        fun observePlaylistEntity(playlistId: String): Flow<PlaylistEntity?> = playlistDao.observePlaylist(playlistId)
 
         suspend fun getPlaylistInfo(playlistId: String): PlaylistInfo? {
             val entity = playlistDao.getPlaylist(playlistId) ?: return null

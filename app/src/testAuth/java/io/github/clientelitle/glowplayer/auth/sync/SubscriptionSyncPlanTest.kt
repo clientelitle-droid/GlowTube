@@ -21,7 +21,7 @@ class SubscriptionSyncPlanTest {
     }
 
     @Test
-    fun `a follow dropped in YouTube's apps is dropped in GlowPlayer once two reads agree`() {
+    fun `a follow dropped in YouTube's apps is dropped in Flow once two reads agree`() {
         val local = mapOf("a" to 0L, "b" to 0L, "local" to 0L)
 
         val first = planSubscriptionSync(listOf(channel("a")), local, emptyMap(), lastRead)
@@ -34,7 +34,7 @@ class SubscriptionSyncPlanTest {
     }
 
     @Test
-    fun `a follow made in GlowPlayer since the last read is kept even if the account lacks it`() {
+    fun `a follow made in Flow since the last read is kept even if the account lacks it`() {
         val plan =
             planSubscriptionSync(listOf(channel("a")), mapOf("a" to 0L, "b" to 2_000L), emptyMap(), lastRead.copy(pending = setOf("b")))
 
@@ -43,7 +43,7 @@ class SubscriptionSyncPlanTest {
     }
 
     @Test
-    fun `a drop made in GlowPlayer since the last read wins and is sent to the account`() {
+    fun `a drop made in Flow since the last read wins and is sent to the account`() {
         val plan = planSubscriptionSync(listOf(channel("a"), channel("b")), mapOf("a" to 0L), mapOf("b" to 2_000L), lastRead)
 
         assertTrue(plan.add.isEmpty())
@@ -51,7 +51,7 @@ class SubscriptionSyncPlanTest {
     }
 
     @Test
-    fun `an artist GlowPlayer follows under its page id matches the channel the account follows`() {
+    fun `an artist Flow follows under its page id matches the channel the account follows`() {
         val record = lastRead.copy(seen = setOf("a", "artist-channel"), aliases = mapOf("artist-channel" to "artist-page"))
 
         val following =

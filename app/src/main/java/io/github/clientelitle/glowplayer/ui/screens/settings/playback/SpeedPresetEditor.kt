@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.ui.screens.settings.playback
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -79,7 +79,7 @@ internal fun SpeedPresetEditor(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            GlowPlayerRow(horizontalArrangement = Arrangement.spacedBy(ChipSpacing)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(ChipSpacing)) {
                 presets.forEach { speed ->
                     InputChip(
                         selected = false,

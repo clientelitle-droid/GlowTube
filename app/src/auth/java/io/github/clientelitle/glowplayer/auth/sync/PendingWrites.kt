@@ -15,7 +15,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Sends the writes the network turned away, in the order they were made, when GlowPlayer starts or comes back to the front.
+ * Sends the writes the network turned away, in the order they were made, when Flow starts or comes back to the front.
  * A drain stops at the first write the network turns away again, so an offline phone makes one attempt, not hundreds.
  */
 @Singleton

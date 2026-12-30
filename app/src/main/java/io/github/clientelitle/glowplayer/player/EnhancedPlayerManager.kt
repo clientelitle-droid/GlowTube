@@ -120,7 +120,7 @@ import io.github.clientelitle.glowplayer.player.subtitle.SubtitleTracks
 import io.github.clientelitle.glowplayer.player.surface.SurfaceManager
 import io.github.clientelitle.glowplayer.player.surface.VideoSurfacePolicy
 import io.github.clientelitle.glowplayer.player.tracker.PlaybackTracker
-import io.github.clientelitle.glowplayer.utils.GlowPlayerCrashHandler
+import io.github.clientelitle.glowplayer.utils.FlowCrashHandler
 import io.github.clientelitle.glowplayer.utils.NetworkConnectivityObserver
 import io.github.clientelitle.glowplayer.utils.NetworkState
 import kotlinx.coroutines.CancellationException
@@ -132,20 +132,20 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.emptyGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.launchIn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onEach
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -156,7 +156,7 @@ class EnhancedPlayerManager private constructor() {
         private const val TAG = PlayerConfig.TAG
         private const val SABR_QUALITY_KEY_PREFIX = "sabr:"
         private const val LIVE_QUALITY_KEY_PREFIX = "live:"
-        private const val AUTO_NEXT_TAG = "GlowPlayerVideoAutoNext"
+        private const val AUTO_NEXT_TAG = "FlowVideoAutoNext"
 
         // Deliberately the error handler's tag: these lines are what a user's diagnostics dump is read for.
         private const val DENIAL_TAG = "PlayerErrorHandler"
@@ -184,9 +184,9 @@ class EnhancedPlayerManager private constructor() {
     private var audioSessionAnnouncer: AudioSessionAnnouncer? = null
 
     // State management
-    private val _playerState = MutableStateGlowPlayer(EnhancedPlayerState())
-    val playerState: StateGlowPlayer<EnhancedPlayerState> = _playerState.asStateGlowPlayer()
-    val hasQueue: GlowPlayer<Boolean> = playerState.queuePresence()
+    private val _playerState = MutableStateFlow(EnhancedPlayerState())
+    val playerState: StateFlow<EnhancedPlayerState> = _playerState.asStateFlow()
+    val hasQueue: Flow<Boolean> = playerState.queuePresence()
 
     // Stream data
     private var currentVideoId: String? = null
@@ -199,7 +199,7 @@ class EnhancedPlayerManager private constructor() {
     private val subtitleDelay = SubtitleDelay()
     private val speedHold = SpeedHold()
     private var subtitleDelayVideoId: String? = null
-    private val _subtitleLoadFailedEvent = MutableSharedGlowPlayer<SubtitleLoadFailure>(extraBufferCapacity = 1)
+    private val _subtitleLoadFailedEvent = MutableSharedFlow<SubtitleLoadFailure>(extraBufferCapacity = 1)
     private var currentVideoStream: VideoStream? = null
     private var currentAudioStream: AudioStream? = null
         set(value) {
@@ -252,10 +252,10 @@ class EnhancedPlayerManager private constructor() {
     private var sabrPreferred = false
 
     private val audioOnlyMode = AudioOnlyMode()
-    private val _soundOnlyHeld = MutableStateGlowPlayer(false)
+    private val _soundOnlyHeld = MutableStateFlow(false)
 
     /** The viewer's sound-only choice; a screen created over a held player reads it to show the same. */
-    val soundOnlyHeld: StateGlowPlayer<Boolean> = _soundOnlyHeld.asStateGlowPlayer()
+    val soundOnlyHeld: StateFlow<Boolean> = _soundOnlyHeld.asStateFlow()
     private var currentLocalFilePath: String? = null
     private val clearedMediaRecoveryState = ClearedMediaRecoveryState()
     private var pendingSurfaceFirstFrameStartedAtMs = 0L
@@ -315,7 +315,7 @@ class EnhancedPlayerManager private constructor() {
             onElapsed = { performAutoAdvance() },
             log = { autoNextLog(it) },
         )
-    val autoplayCountdown: StateGlowPlayer<AutoplayCountdownState> = autoplayCountdownController.state
+    val autoplayCountdown: StateFlow<AutoplayCountdownState> = autoplayCountdownController.state
 
     private val preload =
         GaplessPreloadController(
@@ -404,7 +404,7 @@ class EnhancedPlayerManager private constructor() {
                     pm
                         .newWakeLock(
                             PowerManager.PARTIAL_WAKE_LOCK,
-                            "GlowPlayer:AutoAdvanceWakeLock",
+                            "Flow:AutoAdvanceWakeLock",
                         ).apply { setReferenceCounted(false) }
             }
             if (advanceWakeLock?.isHeld != true) {
@@ -568,7 +568,7 @@ class EnhancedPlayerManager private constructor() {
             val builder =
                 MediaSession
                     .Builder(appCtx, sessionPlayer)
-                    .setId("glowplayer_video_session")
+                    .setId("flow_video_session")
                     .setBitmapLoader(sessionArtworkBitmapLoader(appCtx))
                     .setCallback(controls.callback)
             if (sessionActivity != null) builder.setSessionActivity(sessionActivity)
@@ -673,24 +673,24 @@ class EnhancedPlayerManager private constructor() {
     private var playbackTracker: PlaybackTracker? = null
     private var errorHandler: PlayerErrorHandler? = null
 
-    private val _playbackAbandonedEvent = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
-    val playbackAbandonedEvent: SharedGlowPlayer<Unit> = _playbackAbandonedEvent.asSharedGlowPlayer()
+    private val _playbackAbandonedEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val playbackAbandonedEvent: SharedFlow<Unit> = _playbackAbandonedEvent.asSharedFlow()
 
-    private val _serversUnreachableEvent = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
+    private val _serversUnreachableEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** The player gave up because no server holding the video answered. */
-    val serversUnreachableEvent: SharedGlowPlayer<Unit> = _serversUnreachableEvent.asSharedGlowPlayer()
+    val serversUnreachableEvent: SharedFlow<Unit> = _serversUnreachableEvent.asSharedFlow()
 
-    private val _decoderFailureEvent = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
-    val decoderFailureEvent: SharedGlowPlayer<Unit> = _decoderFailureEvent.asSharedGlowPlayer()
+    private val _decoderFailureEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val decoderFailureEvent: SharedFlow<Unit> = _decoderFailureEvent.asSharedFlow()
 
     /** Emitted after every seek, however it was asked for, so other devices hear the new position at once. */
-    private val _seekEvent = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
-    val seekEvent: SharedGlowPlayer<Unit> = _seekEvent.asSharedGlowPlayer()
+    private val _seekEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val seekEvent: SharedFlow<Unit> = _seekEvent.asSharedFlow()
 
     /** Emitted when the next video starts by itself, from a queue or from related autoplay, never on a tap. */
-    private val _autoAdvanceEvent = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
-    val autoAdvanceEvent: SharedGlowPlayer<Unit> = _autoAdvanceEvent.asSharedGlowPlayer()
+    private val _autoAdvanceEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val autoAdvanceEvent: SharedFlow<Unit> = _autoAdvanceEvent.asSharedFlow()
 
     private val selfStarted = SelfStartedVideo()
 
@@ -698,20 +698,20 @@ class EnhancedPlayerManager private constructor() {
     fun startedByItself(videoId: String): Boolean = selfStarted.startedByItself(videoId)
 
     /** Emitted when a video plays to its end, before looping or autoplay replaces it. */
-    private val _playbackCompletedEvent = MutableSharedGlowPlayer<PlaybackCompletion>(extraBufferCapacity = 4)
-    val playbackCompletedEvent: SharedGlowPlayer<PlaybackCompletion> = _playbackCompletedEvent.asSharedGlowPlayer()
+    private val _playbackCompletedEvent = MutableSharedFlow<PlaybackCompletion>(extraBufferCapacity = 4)
+    val playbackCompletedEvent: SharedFlow<PlaybackCompletion> = _playbackCompletedEvent.asSharedFlow()
 
     private var audioFeaturesManager: AudioFeaturesManager? = null
     private var mediaLoader: MediaLoader? = null
 
     // Public Queue State
-    val queueVideos: StateGlowPlayer<List<Video>> = queue.videos
-    val currentQueueIndexState: StateGlowPlayer<Int> = queue.currentIndexState
+    val queueVideos: StateFlow<List<Video>> = queue.videos
+    val currentQueueIndexState: StateFlow<Int> = queue.currentIndexState
 
-    private val _firstFrameVideoId = MutableStateGlowPlayer<String?>(null)
+    private val _firstFrameVideoId = MutableStateFlow<String?>(null)
 
     /** The video whose picture is on the surface, set by its first rendered frame. */
-    val firstFrameVideoId: StateGlowPlayer<String?> = _firstFrameVideoId.asStateGlowPlayer()
+    val firstFrameVideoId: StateFlow<String?> = _firstFrameVideoId.asStateFlow()
 
     // Public surface ready state
     val isSurfaceReady: Boolean
@@ -822,7 +822,7 @@ class EnhancedPlayerManager private constructor() {
                 bandwidthMeter = bandwidthMeter,
                 trackSelector = trackSelector,
                 videoSizeCap = videoSizeCap,
-                stateGlowPlayer = _playerState,
+                stateFlow = _playerState,
                 onQualitySwitch = { stream, position ->
                     currentVideoStream = stream
                     loadMediaInternal(stream, currentAudioStream, position)
@@ -833,7 +833,7 @@ class EnhancedPlayerManager private constructor() {
         errorHandler =
             PlayerErrorHandler(
                 appContext = context.applicationContext,
-                stateGlowPlayer = _playerState,
+                stateFlow = _playerState,
                 onReloadStream = { position, reason -> reloadCurrentStream(position, reason) },
                 onQualityDowngrade = { attemptQualityDowngrade() },
                 onPlaybackShutdown = { onPlaybackShutdown() },
@@ -875,7 +875,7 @@ class EnhancedPlayerManager private constructor() {
         playbackTracker =
             PlaybackTracker(
                 scope = scope,
-                stateGlowPlayer = _playerState,
+                stateFlow = _playerState,
                 // skipToSegmentEnd, not a raw seek: a CLOSEST_SYNC seek lands on the keyframe before a
                 // short segment, which re-arms the skip and loops the outro forever (#814).
                 onSponsorBlockTick = { pos ->
@@ -1254,7 +1254,7 @@ class EnhancedPlayerManager private constructor() {
                     pendingSurfaceFirstFrameStartedAtMs.takeIf { it > 0L }?.let { startedAtMs ->
                         pendingSurfaceFirstFrameStartedAtMs = 0L
                         Log.w(
-                            "GlowPlayerVideoLifecycle",
+                            "FlowVideoLifecycle",
                             "firstFrameAfterSurfaceAttach latencyMs=${SystemClock.elapsedRealtime() - startedAtMs} " +
                                 "video=$currentVideoId pos=${player?.currentPosition} pwr=${player?.playWhenReady}",
                         )
@@ -1685,7 +1685,7 @@ class EnhancedPlayerManager private constructor() {
         playWhenReady: Boolean = !isStartPausedArmed(currentVideoId),
     ): Boolean {
         videoStallLog.start(currentVideoId.takeUnless { currentIsLiveStream })
-        GlowPlayerCrashHandler.recordPhase(
+        FlowCrashHandler.recordPhase(
             "video-item",
             VideoLoadBreadcrumb.start(
                 videoId = currentVideoId,
@@ -1703,7 +1703,7 @@ class EnhancedPlayerManager private constructor() {
                 audioOnly = audioOnly,
                 playWhenReady = playWhenReady,
             )
-        GlowPlayerCrashHandler.recordPhase(
+        FlowCrashHandler.recordPhase(
             "video-item",
             VideoLoadBreadcrumb.source(
                 videoId = currentVideoId,
@@ -3595,15 +3595,15 @@ class EnhancedPlayerManager private constructor() {
     }
 
     /** The segments the seek bar and the skip button show; disabled categories are left out. */
-    val sponsorSegments: StateGlowPlayer<List<SponsorBlockSegment>>
-        get() = sponsorBlockHandler?.visibleSegments ?: MutableStateGlowPlayer(emptyList())
+    val sponsorSegments: StateFlow<List<SponsorBlockSegment>>
+        get() = sponsorBlockHandler?.visibleSegments ?: MutableStateFlow(emptyList())
 
     /** Segments a "skip once" category already skipped in this video; they show the skip button now. */
-    val sbSkippedOnce: StateGlowPlayer<Set<String>>
-        get() = sponsorBlockHandler?.skippedOnce ?: MutableStateGlowPlayer(emptySet())
+    val sbSkippedOnce: StateFlow<Set<String>>
+        get() = sponsorBlockHandler?.skippedOnce ?: MutableStateFlow(emptySet())
 
-    val sponsorBlockOffForVideo: StateGlowPlayer<Boolean>
-        get() = sponsorBlockHandler?.disabledForCurrentVideo ?: MutableStateGlowPlayer(false)
+    val sponsorBlockOffForVideo: StateFlow<Boolean>
+        get() = sponsorBlockHandler?.disabledForCurrentVideo ?: MutableStateFlow(false)
 
     fun setSponsorBlockOffForVideo(off: Boolean) {
         sponsorBlockHandler?.setDisabledForCurrentVideo(off, getCurrentPosition())
@@ -3612,14 +3612,14 @@ class EnhancedPlayerManager private constructor() {
     fun reloadSponsorSegments(videoId: String) = sponsorBlockHandler?.reloadSegments(videoId)
 
     /** Emits the display label of a subtitle track whose fetch failed and will not be retried. */
-    val subtitleLoadFailedEvent: SharedGlowPlayer<SubtitleLoadFailure>
+    val subtitleLoadFailedEvent: SharedFlow<SubtitleLoadFailure>
         get() = _subtitleLoadFailedEvent
 
-    val skipEvent: SharedGlowPlayer<SponsorBlockSkip>
-        get() = sponsorBlockHandler?.skipEvent ?: MutableSharedGlowPlayer()
+    val skipEvent: SharedFlow<SponsorBlockSkip>
+        get() = sponsorBlockHandler?.skipEvent ?: MutableSharedFlow()
 
-    val sbToastEvent: SharedGlowPlayer<SponsorBlockSegment>
-        get() = sponsorBlockHandler?.toastEvent ?: MutableSharedGlowPlayer()
+    val sbToastEvent: SharedFlow<SponsorBlockSegment>
+        get() = sponsorBlockHandler?.toastEvent ?: MutableSharedFlow()
 
     val sbCategoryActions: Map<String, SponsorBlockAction>
         get() = sponsorBlockHandler?.categoryActions ?: emptyMap()
@@ -3636,7 +3636,7 @@ class EnhancedPlayerManager private constructor() {
             if (!wasSurfaceValid) {
                 pendingSurfaceFirstFrameStartedAtMs = SystemClock.elapsedRealtime()
                 Log.w(
-                    "GlowPlayerVideoLifecycle",
+                    "FlowVideoLifecycle",
                     "surfaceAttached video=$currentVideoId pos=${player?.currentPosition} " +
                         "pwr=${player?.playWhenReady} force=$forceAttach",
                 )
@@ -3700,7 +3700,7 @@ class EnhancedPlayerManager private constructor() {
                 if (surfaceManager?.isSurfaceValid() != true) return@launch
                 if (p.playbackState != Player.STATE_READY || !p.playWhenReady) return@launch
                 Log.w(
-                    "GlowPlayerVideoLifecycle",
+                    "FlowVideoLifecycle",
                     "surfaceFirstFrameTimeout video=$currentVideoId pos=${p.currentPosition} — forcing a flush",
                 )
                 resyncAfterSurfaceReattach(p)
@@ -3720,7 +3720,7 @@ class EnhancedPlayerManager private constructor() {
         val position = p.currentPosition
         val target = VideoSurfacePolicy.resyncSeekTargetMs(position)
         Log.w(
-            "GlowPlayerVideoLifecycle",
+            "FlowVideoLifecycle",
             "surfaceReattachResync video=$currentVideoId pos=$position target=$target",
         )
         p.setSeekParameters(SeekParameters.EXACT)
@@ -3737,7 +3737,7 @@ class EnhancedPlayerManager private constructor() {
             surfaceFirstFrameWatchdog = null
             pendingSurfaceFirstFrameStartedAtMs = 0L
             Log.w(
-                "GlowPlayerVideoLifecycle",
+                "FlowVideoLifecycle",
                 "surfaceDetached video=$currentVideoId pos=${player?.currentPosition} pwr=${player?.playWhenReady}",
             )
         }
@@ -4146,8 +4146,8 @@ class EnhancedPlayerManager private constructor() {
         job.start()
     }
 
-    private fun connectivityChanges(): GlowPlayer<Boolean> =
-        appContext?.let { NetworkConnectivityObserver(it).observeReachability() } ?: emptyGlowPlayer()
+    private fun connectivityChanges(): Flow<Boolean> =
+        appContext?.let { NetworkConnectivityObserver(it).observeReachability() } ?: emptyFlow()
 
     private fun attemptQualityDowngrade() {
         val newStream = qualityManager?.attemptQualityDowngrade()

@@ -30,7 +30,7 @@ import io.github.clientelitle.glowplayer.ui.components.music.item.MusicCollectio
 import io.github.clientelitle.glowplayer.ui.components.music.item.MusicVideoCard
 import io.github.clientelitle.glowplayer.ui.components.music.search.searchSummaryTitle
 import io.github.clientelitle.glowplayer.ui.components.music.section.MusicShelf
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFeedProgress
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFeedProgress
 import io.github.clientelitle.glowplayer.ui.theme.Dimensions
 
 private val VideoGridMinCellWidth = 160.dp
@@ -154,7 +154,7 @@ internal fun MusicSearchVideoGrid(
             item(key = "continuation", span = { GridItemSpan(maxLineSpan) }) {
                 LaunchedEffect(Unit) { actions.onLoadMore() }
                 if (isMoreLoading) {
-                    GlowPlayerFeedProgress()
+                    FlowFeedProgress()
                 }
             }
         }
@@ -222,7 +222,7 @@ private fun LazyListScope.continuationItem(
     item(key = "continuation") {
         LaunchedEffect(Unit) { onLoadMore() }
         if (isMoreLoading) {
-            GlowPlayerFeedProgress()
+            FlowFeedProgress()
         }
     }
 }

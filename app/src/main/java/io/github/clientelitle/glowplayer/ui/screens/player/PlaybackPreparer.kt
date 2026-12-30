@@ -19,7 +19,7 @@ import io.github.clientelitle.glowplayer.player.stream.model.StreamType
 import io.github.clientelitle.glowplayer.player.stream.model.VideoStream
 import io.github.clientelitle.glowplayer.utils.NetworkState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**

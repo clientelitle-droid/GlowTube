@@ -20,18 +20,18 @@ import io.github.clientelitle.glowplayer.innertube.pages.renderer.FeedItemOwner
 import io.github.clientelitle.glowplayer.innertube.pages.renderer.FeedShelf
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.drop
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal data class ChannelTabState(
-    val items: GlowPlayer<PagingData<FeedItem>>? = null,
+    val items: Flow<PagingData<FeedItem>>? = null,
     val sections: List<FeedShelf> = emptyList(),
     val filters: List<ChannelFilterGroup> = emptyList(),
     /** Index of the chosen option per filter group; -1 where the group is at the tab's default. */
@@ -61,16 +61,16 @@ internal fun ChannelTabKind.supportsWatchFilter(): Boolean =
  */
 internal class ChannelTabController(
     private val scope: CoroutineScope,
-    private val hidden: GlowPlayer<HiddenContent>,
-    private val watched: GlowPlayer<WatchedIds>,
-    private val hideMembersOnly: StateGlowPlayer<Boolean> = MutableStateGlowPlayer(false),
+    private val hidden: Flow<HiddenContent>,
+    private val watched: Flow<WatchedIds>,
+    private val hideMembersOnly: StateFlow<Boolean> = MutableStateFlow(false),
 ) {
-    private val _states = MutableStateGlowPlayer<Map<ChannelTabKind, ChannelTabState>>(emptyMap())
-    val states: StateGlowPlayer<Map<ChannelTabKind, ChannelTabState>> = _states.asStateGlowPlayer()
+    private val _states = MutableStateFlow<Map<ChannelTabKind, ChannelTabState>>(emptyMap())
+    val states: StateFlow<Map<ChannelTabKind, ChannelTabState>> = _states.asStateFlow()
 
     /** Kept apart from the server filters: choosing a sort resets every other group, never this. */
-    private val _watchState = MutableStateGlowPlayer(WatchState.ANY)
-    val watchState: StateGlowPlayer<WatchState> = _watchState.asStateGlowPlayer()
+    private val _watchState = MutableStateFlow(WatchState.ANY)
+    val watchState: StateFlow<WatchState> = _watchState.asStateFlow()
 
     private val watchedLookup =
         WatchedVideoLookup { videos ->

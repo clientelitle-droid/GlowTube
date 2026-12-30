@@ -11,10 +11,10 @@ import io.github.clientelitle.glowplayer.notification.BackgroundWorkPolicy
 import io.github.clientelitle.glowplayer.notification.SubscriptionCheckWorker
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
 import io.github.clientelitle.glowplayer.ui.screens.settings.notifications.NotificationSettingsViewModel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 @HiltViewModel
@@ -33,14 +33,14 @@ class ChannelAutoDownloadViewModel
         val chosen = preferences.autoDownloadChannels.asState(emptySet())
 
         /** Every subscription, music ones included, sorted by name. */
-        val channels: StateGlowPlayer<List<ChannelSubscription>> =
+        val channels: StateFlow<List<ChannelSubscription>> =
             subscriptionRepository
                 .getAllSubscriptions()
                 .map { list -> list.sortedBy { it.channelName.lowercase() } }
                 .asState(emptyList())
 
-        private val _backgroundAllowed = MutableStateGlowPlayer(BackgroundWorkPolicy.isBackgroundWorkUnrestricted(context))
-        val backgroundAllowed: StateGlowPlayer<Boolean> = _backgroundAllowed.asStateGlowPlayer()
+        private val _backgroundAllowed = MutableStateFlow(BackgroundWorkPolicy.isBackgroundWorkUnrestricted(context))
+        val backgroundAllowed: StateFlow<Boolean> = _backgroundAllowed.asStateFlow()
 
         /** Re-reads the battery exemption; a newly granted one runs the check the restriction held back. */
         fun refreshBackgroundWork() {

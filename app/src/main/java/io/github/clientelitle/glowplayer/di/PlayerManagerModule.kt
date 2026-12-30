@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.local.SubscriptionRepository
 import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaIds
 import io.github.clientelitle.glowplayer.data.localmedia.LocalSubtitles
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.video.OfflineSubtitleStore
 import io.github.clientelitle.glowplayer.data.video.VideoDownloadManager
 import io.github.clientelitle.glowplayer.player.EnhancedPlayerManager
@@ -49,7 +49,7 @@ object PlayerManagerModule {
     @Provides
     fun provideEnhancedPlayerManager(
         videoDownloadManager: VideoDownloadManager,
-        neuroEngine: Lazy<GlowPlayerNeuroEngine>,
+        neuroEngine: Lazy<FlowNeuroEngine>,
         subscriptionRepository: Lazy<SubscriptionRepository>,
         localSubtitles: Lazy<LocalSubtitles>,
         offlineSubtitleStore: Lazy<OfflineSubtitleStore>,

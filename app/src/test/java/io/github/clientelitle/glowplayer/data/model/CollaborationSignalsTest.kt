@@ -7,7 +7,7 @@ import org.junit.Test
 class CollaborationSignalsTest {
     @Test
     fun ordinaryChannelDoesNotNeedCollaboratorResolution() {
-        assertFalse(video(channelName = "GlowPlayer Channel").needsCollaboratorResolution())
+        assertFalse(video(channelName = "Flow Channel").needsCollaboratorResolution())
     }
 
     @Test

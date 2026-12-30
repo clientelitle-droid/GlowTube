@@ -13,7 +13,7 @@ import io.github.clientelitle.glowplayer.player.state.EnhancedPlayerState
 import io.github.clientelitle.glowplayer.player.stream.model.AudioStream
 import io.github.clientelitle.glowplayer.service.Media3MusicService
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.log10
 
@@ -28,12 +28,12 @@ import kotlin.math.log10
  * **External Audio Processor Compatibility:**
  * This manager works with external audio processors like James DSP.
  * The audio session ID is exposed via [Media3MusicService.currentAudioSessionId]
- * which external apps can use to apply audio effects to GlowPlayer's output.
+ * which external apps can use to apply audio effects to Flow's output.
  */
 @UnstableApi
 class AudioFeaturesManager(
     private val scope: CoroutineScope,
-    private val stateGlowPlayer: MutableStateGlowPlayer<EnhancedPlayerState>,
+    private val stateFlow: MutableStateFlow<EnhancedPlayerState>,
 ) {
     companion object {
         private const val TAG = "AudioFeaturesManager"
@@ -42,7 +42,7 @@ class AudioFeaturesManager(
          * Get the current audio session ID for external audio processors.
          * Returns 0 if no active session exists.
          *
-         * External apps like James DSP can use this to target GlowPlayer's audio output.
+         * External apps like James DSP can use this to target Flow's audio output.
          */
         fun getAudioSessionId(): Int = Media3MusicService.currentAudioSessionId
     }
@@ -79,7 +79,7 @@ class AudioFeaturesManager(
             // genuinely ran faster: the speed pill showed the wrong figure, and the long-press boost
             // compared against 1x and stepped to a speed the player was already at, so holding did
             // nothing until the speed was picked from the menu again (#867).
-            stateGlowPlayer.value = stateGlowPlayer.value.copy(playbackSpeed = desiredPlaybackSpeed)
+            stateFlow.value = stateFlow.value.copy(playbackSpeed = desiredPlaybackSpeed)
             Log.d(TAG, "Re-applied playback speed on new player: ${desiredPlaybackSpeed}x")
         }
         pendingSkipSilence?.let { pending ->
@@ -119,7 +119,7 @@ class AudioFeaturesManager(
             pendingSkipSilence = isEnabled
             Log.d(TAG, "Player not ready, queuing skip silence: $isEnabled")
         }
-        stateGlowPlayer.value = stateGlowPlayer.value.copy(isSkipSilenceEnabled = isEnabled)
+        stateFlow.value = stateFlow.value.copy(isSkipSilenceEnabled = isEnabled)
     }
 
     /**
@@ -145,7 +145,7 @@ class AudioFeaturesManager(
         speed: Float,
     ) {
         desiredPlaybackSpeed = speed
-        stateGlowPlayer.value = stateGlowPlayer.value.copy(playbackSpeed = speed)
+        stateFlow.value = stateFlow.value.copy(playbackSpeed = speed)
         val target = player ?: playerRef
         if (target != null) {
             target.setPlaybackParameters(PlaybackParameters(speed))
@@ -251,7 +251,7 @@ class AudioFeaturesManager(
     private fun setVolumeNormalizationInternal(isEnabled: Boolean) {
         normalizationEnabled = isEnabled
         playerRef?.let(::applyVolume)
-        stateGlowPlayer.value = stateGlowPlayer.value.copy(isVolumeNormalizationEnabled = isEnabled)
+        stateFlow.value = stateFlow.value.copy(isVolumeNormalizationEnabled = isEnabled)
     }
 
     private fun applyLoudnessGain(player: ExoPlayer) {

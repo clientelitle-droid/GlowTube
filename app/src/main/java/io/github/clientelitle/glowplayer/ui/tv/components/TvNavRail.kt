@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.PlayingWaveform
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.icon
 import io.github.clientelitle.glowplayer.ui.components.music.common.LocalMusicNowPlayingAnimates
 import io.github.clientelitle.glowplayer.ui.tv.navigation.TV_SETTINGS_ROUTE
@@ -73,7 +73,7 @@ import io.github.clientelitle.glowplayer.ui.tv.navigation.TV_SETTINGS_ROUTE
  */
 @Composable
 fun TvNavRail(
-    tabs: List<GlowPlayerTab>,
+    tabs: List<FlowTab>,
     selectedRoute: String?,
     onSelect: (String) -> Unit,
     onFocusChanged: (Boolean) -> Unit,
@@ -122,7 +122,7 @@ fun TvNavRail(
         Column {
             // Music keeps playing under the browse screens; its entry sits right under Music (after the last
             // tab when Music is hidden) and is the one stop away from the full player.
-            val nowPlayingAfter = tabs.lastOrNull { it == GlowPlayerTab.Music } ?: tabs.lastOrNull()
+            val nowPlayingAfter = tabs.lastOrNull { it == FlowTab.Music } ?: tabs.lastOrNull()
             tabs.forEach { tab ->
                 val selected = tab.route == selectedRoute
                 TvRailItem(
@@ -179,7 +179,7 @@ private fun TvRailItem(
             style = MaterialTheme.typography.labelLarge,
             color = if (selected) colors.selectedTextColor else colors.unselectedTextColor,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -249,14 +249,14 @@ private fun TvRailSessionItem(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

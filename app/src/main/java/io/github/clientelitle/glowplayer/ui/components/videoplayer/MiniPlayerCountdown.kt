@@ -142,7 +142,7 @@ internal fun MiniPlayerCountdown(
             style = MaterialTheme.typography.labelMedium,
             color = PlayerScrimContent,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             modifier =
                 Modifier
                     .align(Alignment.BottomStart)

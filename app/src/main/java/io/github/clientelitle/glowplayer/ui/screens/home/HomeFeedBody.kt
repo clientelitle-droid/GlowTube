@@ -21,7 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -42,15 +42,15 @@ import io.github.clientelitle.glowplayer.ui.components.FeedGridLayout
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.clientelitle.glowplayer.ui.components.shared.BackOnlineEffect
 import io.github.clientelitle.glowplayer.ui.components.shared.FeedGridSkeleton
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNewItemsButton
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNewItemsButton
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalNetworkOnline
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPostCommentsSheet
 import io.github.clientelitle.glowplayer.ui.screens.home.chips.HomeChipContent
 import io.github.clientelitle.glowplayer.ui.screens.home.chips.HomeChipsState
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.filter
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -109,7 +109,7 @@ internal fun HomeFeedEffects(
     // same index, so an index-only flow can never re-arm a prefetch that came back empty. Each
     // further scroll attempt toggles isScrollInProgress and gives the feed another chance.
     LaunchedEffect(gridState, videoIndexById) {
-        snapshotGlowPlayer {
+        snapshotFlow {
             var lastVisibleVideoIndex = -1
             gridState.layoutInfo.visibleItemsInfo.forEach { item ->
                 val index = videoIndexById[item.key as? String] ?: return@forEach
@@ -127,7 +127,7 @@ internal fun HomeFeedEffects(
     LaunchedEffect(gridState, lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             val dwell = ImpressionDwell()
-            snapshotGlowPlayer { gridState.layoutInfo.halfVisibleKeys() }
+            snapshotFlow { gridState.layoutInfo.halfVisibleKeys() }
                 .distinctUntilChanged()
                 .collectLatest { visible ->
                     while (true) {
@@ -269,7 +269,7 @@ internal fun HomeFeedBody(
                     loader = viewModel.postComments,
                     onAuthorClick = { channelId -> navigator.openChannel(channelId) },
                 )
-                GlowPlayerNewItemsButton(
+                FlowNewItemsButton(
                     visible = uiState.pendingFeed != null && newVideosButtonEnabled,
                     label = stringResource(R.string.home_new_videos),
                     onClick = {
@@ -283,7 +283,7 @@ internal fun HomeFeedBody(
                             IntOffset(0, top.roundToInt().coerceAtLeast(statusBars.getTop(this)))
                         },
                 )
-                GlowPlayerNewItemsButton(
+                FlowNewItemsButton(
                     visible = backOnline && uiState.pendingFeed == null,
                     onClick = {
                         backOnline = false

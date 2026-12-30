@@ -4,9 +4,9 @@ import io.github.clientelitle.glowplayer.data.model.ShortVideo
 import io.github.clientelitle.glowplayer.data.shorts.deferChannelRuns
 import io.github.clientelitle.glowplayer.data.shorts.mergeDiscoveryCandidates
 import io.github.clientelitle.glowplayer.innertube.pages.reel.reelPosterUrl
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * What a mutation did, so the caller can run the follow-up it owns.
@@ -49,14 +49,14 @@ class ShortsQueueController(
      */
     private val acceptsDiscovery: Boolean = false,
 ) {
-    private val _items = MutableStateGlowPlayer<List<ShortVideo>>(emptyList())
-    val items: StateGlowPlayer<List<ShortVideo>> = _items.asStateGlowPlayer()
+    private val _items = MutableStateFlow<List<ShortVideo>>(emptyList())
+    val items: StateFlow<List<ShortVideo>> = _items.asStateFlow()
 
-    private val _currentIndex = MutableStateGlowPlayer(0)
-    val currentIndex: StateGlowPlayer<Int> = _currentIndex.asStateGlowPlayer()
+    private val _currentIndex = MutableStateFlow(0)
+    val currentIndex: StateFlow<Int> = _currentIndex.asStateFlow()
 
-    private val _isLoadingMore = MutableStateGlowPlayer(false)
-    val isLoadingMore: StateGlowPlayer<Boolean> = _isLoadingMore.asStateGlowPlayer()
+    private val _isLoadingMore = MutableStateFlow(false)
+    val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
 
     /** Every id ever admitted, so an append can never re-add one — including a rejected short. */
     private val seenIds = mutableSetOf<String>()

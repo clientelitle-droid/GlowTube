@@ -15,7 +15,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSelectionRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSelectionRow
 import io.github.clientelitle.glowplayer.widget.playlist.PlaylistWidgetConfig
 import io.github.clientelitle.glowplayer.widget.playlist.PlaylistWidgetSource
 import kotlinx.coroutines.launch
@@ -38,7 +38,7 @@ internal fun PlaylistConfigScreen(
         group(key = "playlist.choose", header = R.string.widget_config_playlist) {
             options.forEach { playlist ->
                 row("playlist.${playlist.id}") { shape ->
-                    GlowPlayerSelectionRow(
+                    FlowSelectionRow(
                         title = playlist.name,
                         selected = playlist.id == current,
                         onClick = {

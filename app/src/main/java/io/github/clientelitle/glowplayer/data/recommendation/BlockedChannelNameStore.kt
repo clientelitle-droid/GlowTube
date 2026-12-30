@@ -9,7 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.profile.ProfileFiles
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -60,7 +60,7 @@ class BlockedChannelNameStore
         private val blockedNamesDataStore: DataStore<Index> by lazy {
             DataStoreFactory.create(
                 serializer = IndexSerializer,
-                produceFile = { ProfileFiles.dataStore(appContext, StoreScope.PROFILE_PRIVATE, "glowplayer_blocked_channel_names_v1.json") },
+                produceFile = { ProfileFiles.dataStore(appContext, StoreScope.PROFILE_PRIVATE, "flow_blocked_channel_names_v1.json") },
             )
         }
 

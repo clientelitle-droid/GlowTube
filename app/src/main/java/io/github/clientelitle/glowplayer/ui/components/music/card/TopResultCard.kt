@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.components.music.card
@@ -123,7 +123,7 @@ fun TopResultCard(
                         style = MaterialTheme.typography.headlineSmallEmphasized,
                         color = colors.onContainer,
                         maxLines = 2,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     val subtitleColor = colors.onContainer.copy(alpha = SUBTITLE_ALPHA)
                     Row(
@@ -138,7 +138,7 @@ fun TopResultCard(
                             style = MaterialTheme.typography.bodyLarge,
                             color = subtitleColor,
                             maxLines = 1,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }

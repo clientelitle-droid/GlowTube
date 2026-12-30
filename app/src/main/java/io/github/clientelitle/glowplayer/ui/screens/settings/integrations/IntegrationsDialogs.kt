@@ -6,7 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -43,10 +43,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.SponsorBlockSkipButtonStyle
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerColorPickerDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowColorPickerDialog
 import io.github.clientelitle.glowplayer.ui.theme.SponsorBlockSegmentPresets
 import io.github.clientelitle.glowplayer.ui.theme.defaultSponsorBlockColor
 import io.github.clientelitle.glowplayer.utils.sponsorCategoryLabelRes
@@ -81,11 +81,11 @@ internal fun IntegrationsDialogs(
 ) {
     when (dialog) {
         IntegrationsDialog.SKIP_BUTTON_STYLE -> {
-            GlowPlayerChoiceDialog(
+            FlowChoiceDialog(
                 title = stringResource(R.string.sb_skip_style_title),
                 options =
                     SponsorBlockSkipButtonStyle.entries.map {
-                        GlowPlayerChoice(it, stringResource(skipButtonStyleLabel(it)), stringResource(skipButtonStyleDetail(it)))
+                        FlowChoice(it, stringResource(skipButtonStyleLabel(it)), stringResource(skipButtonStyleDetail(it)))
                     },
                 selected = skipButtonStyle,
                 onSelect = viewModel::setSkipButtonStyle,
@@ -95,7 +95,7 @@ internal fun IntegrationsDialogs(
 
         IntegrationsDialog.USER_ID -> {
             var input by rememberSaveable { mutableStateOf(userId.orEmpty()) }
-            GlowPlayerAlertDialog(
+            FlowAlertDialog(
                 onDismissRequest = onDismiss,
                 title = { Text(stringResource(R.string.sb_user_id_dialog_title)) },
                 text = {
@@ -120,7 +120,7 @@ internal fun IntegrationsDialogs(
         }
 
         IntegrationsDialog.DISCORD_RISK -> {
-            GlowPlayerAlertDialog(
+            FlowAlertDialog(
                 onDismissRequest = onDismiss,
                 title = { Text(stringResource(R.string.discord_presence_risk_dialog_title)) },
                 text = { Text(stringResource(R.string.discord_presence_risk_dialog_body)) },
@@ -181,7 +181,7 @@ internal fun SegmentColourDialog(
     var pickingCustom by rememberSaveable { mutableStateOf(false) }
     if (pickingCustom) {
         val shown = current?.let(::Color) ?: defaultSponsorBlockColor(category)
-        GlowPlayerColorPickerDialog(
+        FlowColorPickerDialog(
             title = label,
             initialArgb = shown.toArgb().toLong() and ARGB_MASK,
             allowAlpha = false,
@@ -194,12 +194,12 @@ internal fun SegmentColourDialog(
         return
     }
     val customColour = current?.takeIf { argb -> SponsorBlockSegmentPresets.none { it.toArgb() == argb } }
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.sb_color_picker_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(CustomButtonSpacing)) {
-                GlowPlayerRow(
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(PresetSpacing),
                     verticalArrangement = Arrangement.spacedBy(PresetSpacing),
                 ) {

@@ -2,9 +2,9 @@ package io.github.clientelitle.glowplayer.sync2.live
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.SharedGlowPlayer
-import kotlinx.coroutines.glowplayer.asSharedGlowPlayer
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
@@ -33,10 +33,10 @@ class Handoff
         private val now: NowPlaying,
     ) {
         private val waiting = ConcurrentHashMap<Long, CompletableDeferred<LiveMessage.Result>>()
-        private val applied = MutableSharedGlowPlayer<String>(extraBufferCapacity = 4)
+        private val applied = MutableSharedFlow<String>(extraBufferCapacity = 4)
 
         /** Devices whose `play` or `cmd` this device just applied, so it can say who drives it. */
-        val controlledBy: SharedGlowPlayer<String> = applied.asSharedGlowPlayer()
+        val controlledBy: SharedFlow<String> = applied.asSharedFlow()
 
         /** Results that came back before their request was registered, on a fast LAN. */
         private val early = ConcurrentHashMap<Long, LiveMessage.Result>()

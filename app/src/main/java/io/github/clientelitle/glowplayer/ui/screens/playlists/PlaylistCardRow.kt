@@ -132,7 +132,7 @@ internal fun PlaylistCardRow(
                     text = playlist.name,
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 2,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text =
@@ -144,7 +144,7 @@ internal fun PlaylistCardRow(
                     style = MaterialTheme.typography.bodyMedium,
                     color = tint?.onContainer ?: scheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             if (onPlay != null && playlist.videoCount > 0) {

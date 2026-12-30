@@ -56,12 +56,12 @@ import io.github.clientelitle.glowplayer.data.local.LYRICS_ALIGN_RIGHT
 import io.github.clientelitle.glowplayer.data.local.LyricsAnimationStyle
 import io.github.clientelitle.glowplayer.data.local.LyricsBackgroundStyle
 import io.github.clientelitle.glowplayer.data.local.LyricsGlow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.components.shared.lyricsSourceName
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionRow
 import io.github.clientelitle.glowplayer.ui.components.shared.quickactions.QuickActionsGroup
@@ -94,11 +94,11 @@ internal fun LyricsActionsSheet(
     var showAnimationChoice by remember { mutableStateOf(false) }
     var showGlowChoice by remember { mutableStateOf(false) }
     if (showAnimationChoice) {
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.lyrics_animation),
             options =
                 LyricsAnimationStyle.entries.map {
-                    GlowPlayerChoice(it, stringResource(lyricsAnimationLabel(it)), stringResource(lyricsAnimationDetail(it)))
+                    FlowChoice(it, stringResource(lyricsAnimationLabel(it)), stringResource(lyricsAnimationDetail(it)))
                 },
             selected = display.animationStyle,
             onSelect = { onDisplayChange(display.copy(animationStyle = it)) },
@@ -106,20 +106,20 @@ internal fun LyricsActionsSheet(
         )
     }
     if (showGlowChoice) {
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.lyrics_glow),
-            options = LyricsGlow.entries.map { GlowPlayerChoice(it, stringResource(lyricsGlowLabel(it))) },
+            options = LyricsGlow.entries.map { FlowChoice(it, stringResource(lyricsGlowLabel(it))) },
             selected = display.glow,
             onSelect = { onDisplayChange(display.copy(glow = it)) },
             onDismiss = { showGlowChoice = false },
         )
     }
     if (showBackgroundChoice) {
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(R.string.lyrics_background),
             options =
                 LyricsBackgroundStyle.entries.map {
-                    GlowPlayerChoice(it, stringResource(lyricsBackgroundLabel(it)), stringResource(lyricsBackgroundDetail(it)))
+                    FlowChoice(it, stringResource(lyricsBackgroundLabel(it)), stringResource(lyricsBackgroundDetail(it)))
                 },
             selected = display.background,
             onSelect = { onDisplayChange(display.copy(background = it)) },
@@ -181,7 +181,7 @@ internal fun LyricsActionsSheet(
                     }
                 },
         )
-        GlowPlayerSectionHeader(stringResource(R.string.lyrics_display_header))
+        FlowSectionHeader(stringResource(R.string.lyrics_display_header))
         Row(
             modifier =
                 Modifier
@@ -331,7 +331,7 @@ private fun lyricsRow(
     onClick: () -> Unit,
 ): QuickActionRow =
     QuickActionRow(key) { shape ->
-        GlowPlayerNavRow(title = title, supportingText = supporting, leadingIcon = icon, onClick = onClick, showChevron = false, shape = shape)
+        FlowNavRow(title = title, supportingText = supporting, leadingIcon = icon, onClick = onClick, showChevron = false, shape = shape)
     }
 
 private fun lyricsSwitchRow(
@@ -344,7 +344,7 @@ private fun lyricsSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
 ): QuickActionRow =
     QuickActionRow(key) { shape ->
-        GlowPlayerSwitchRow(
+        FlowSwitchRow(
             title = title,
             checked = checked,
             onCheckedChange = onCheckedChange,
@@ -401,7 +401,7 @@ internal fun LyricsEditDialog(
     onDismiss: () -> Unit,
 ) {
     var text by remember(initialText) { mutableStateOf(initialText) }
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.lyrics_edit)) },
         text = {

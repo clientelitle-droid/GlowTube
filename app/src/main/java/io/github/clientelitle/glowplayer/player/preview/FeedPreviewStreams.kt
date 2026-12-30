@@ -19,7 +19,7 @@ import io.github.clientelitle.glowplayer.player.stream.playableAudioFormats
 import io.github.clientelitle.glowplayer.player.stream.playableVideoFormats
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale

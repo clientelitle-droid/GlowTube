@@ -1,14 +1,14 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.ui.screens.player
 
 import androidx.lifecycle.viewModelScope
 import io.github.clientelitle.glowplayer.data.engagement.VideoFeedbackUseCase
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.InteractionType
 import io.github.clientelitle.glowplayer.player.GlobalPlayerState
 import io.github.clientelitle.glowplayer.player.LifecyclePlaybackSettings
@@ -24,7 +24,7 @@ import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -46,7 +46,7 @@ class WatchGradingWiringTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         harness = VideoPlayerViewModelHarness(testDispatcher)
-        every { GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any(), any()) } just Runs
+        every { FlowNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any(), any()) } just Runs
     }
 
     @After
@@ -68,7 +68,7 @@ class WatchGradingWiringTest {
         videoId: String,
         viewerChose: Boolean,
     ) = verify(exactly = 1) {
-        GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), match { it.id == videoId }, InteractionType.SKIPPED, 0.12f, viewerChose)
+        FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.id == videoId }, InteractionType.SKIPPED, 0.12f, viewerChose)
     }
 
     @Test
@@ -114,7 +114,7 @@ class WatchGradingWiringTest {
     @Test
     fun `a card marked watched while its video plays leaves the teaching to the view`() =
         runTest(testDispatcher) {
-            every { GlobalPlayerState.currentVideo } returns MutableStateGlowPlayer(video("playing"))
+            every { GlobalPlayerState.currentVideo } returns MutableStateFlow(video("playing"))
             val actions = quickActions()
 
             actions.markAsWatched(video("playing"))

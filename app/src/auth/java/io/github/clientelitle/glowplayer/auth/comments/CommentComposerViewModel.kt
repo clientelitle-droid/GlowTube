@@ -13,12 +13,12 @@ import io.github.clientelitle.glowplayer.ui.components.shared.CommentComposerEve
 import io.github.clientelitle.glowplayer.ui.components.shared.CommentComposerTarget
 import io.github.clientelitle.glowplayer.ui.components.shared.CommentText
 import io.github.clientelitle.glowplayer.ui.components.shared.PostedComment
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -37,13 +37,13 @@ class CommentComposerViewModel
         private val drafts: CommentDrafts,
         accounts: YouTubeAccounts,
     ) : ViewModel() {
-        val avatarUrl: StateGlowPlayer<String?> =
+        val avatarUrl: StateFlow<String?> =
             accounts.state
                 .map { (it as? SessionState.Active)?.session?.display?.avatarUrl }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-        private val _state = MutableStateGlowPlayer(PostState.IDLE)
-        val state: StateGlowPlayer<PostState> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow(PostState.IDLE)
+        val state: StateFlow<PostState> = _state.asStateFlow()
 
         fun draft(target: CommentComposerTarget): String = drafts[target.key] ?: target.edit?.text.orEmpty()
 

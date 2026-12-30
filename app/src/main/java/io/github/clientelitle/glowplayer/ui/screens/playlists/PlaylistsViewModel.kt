@@ -8,7 +8,7 @@ import io.github.clientelitle.glowplayer.data.account.AccountLibrary
 import io.github.clientelitle.glowplayer.data.account.AccountLibraryPlaylist
 import io.github.clientelitle.glowplayer.data.account.AccountPlaylists
 import io.github.clientelitle.glowplayer.data.account.PlaylistPrivacy
-import io.github.clientelitle.glowplayer.data.account.moveFromGlowPlayer
+import io.github.clientelitle.glowplayer.data.account.moveFromFlow
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.local.PlaylistRepository
 import io.github.clientelitle.glowplayer.data.model.PlaylistInfo
@@ -17,15 +17,15 @@ import io.github.clientelitle.glowplayer.data.playlist.PlaylistImport
 import io.github.clientelitle.glowplayer.data.playlist.PlaylistListOrder
 import io.github.clientelitle.glowplayer.data.playlist.PlaylistTransfer
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.receiveAsGlowPlayer
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -44,34 +44,34 @@ class PlaylistsViewModel
         private val account = accountLibrary.orElse(null)
         private val accountEdits = accountPlaylists.orElse(null)
 
-        private val _uiState = MutableStateGlowPlayer(PlaylistsUiState(isLoading = true))
-        val uiState: StateGlowPlayer<PlaylistsUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(PlaylistsUiState(isLoading = true))
+        val uiState: StateFlow<PlaylistsUiState> = _uiState.asStateFlow()
 
         private val _messages = Channel<PlaylistUiMessage>(Channel.BUFFERED)
-        val messages: GlowPlayer<PlaylistUiMessage> = _messages.receiveAsGlowPlayer()
+        val messages: Flow<PlaylistUiMessage> = _messages.receiveAsFlow()
 
         private val sharing = SharingStarted.WhileSubscribed(5_000)
 
-        val listOrder: StateGlowPlayer<PlaylistListOrder> =
+        val listOrder: StateFlow<PlaylistListOrder> =
             preferences.playlistListOrder.stateIn(viewModelScope, sharing, PlaylistListOrder.NEWEST)
 
-        val videoCompactLayout: StateGlowPlayer<Boolean> = preferences.playlistsCompactLayout.stateIn(viewModelScope, sharing, false)
-        val musicCompactLayout: StateGlowPlayer<Boolean> =
+        val videoCompactLayout: StateFlow<Boolean> = preferences.playlistsCompactLayout.stateIn(viewModelScope, sharing, false)
+        val musicCompactLayout: StateFlow<Boolean> =
             preferences.musicPlaylistsCompactLayout.stateIn(viewModelScope, sharing, false)
-        val compactCards: StateGlowPlayer<Boolean> = preferences.playlistsCompactCards.stateIn(viewModelScope, sharing, false)
-        val cardColour: StateGlowPlayer<PlaylistCardColour> =
+        val compactCards: StateFlow<Boolean> = preferences.playlistsCompactCards.stateIn(viewModelScope, sharing, false)
+        val cardColour: StateFlow<PlaylistCardColour> =
             preferences.playlistCardColour.stateIn(viewModelScope, sharing, PlaylistCardColour.ARTWORK)
 
-        /** The account's YouTube playlists, listed with GlowPlayer's own; empty without an account. */
-        val accountVideoPlaylists: StateGlowPlayer<List<AccountLibraryPlaylist>> = accountPlaylists(music = false)
+        /** The account's YouTube playlists, listed with Flow's own; empty without an account. */
+        val accountVideoPlaylists: StateFlow<List<AccountLibraryPlaylist>> = accountPlaylists(music = false)
 
-        val accountMusicPlaylists: StateGlowPlayer<List<AccountLibraryPlaylist>> = accountPlaylists(music = true)
+        val accountMusicPlaylists: StateFlow<List<AccountLibraryPlaylist>> = accountPlaylists(music = true)
 
-        private fun accountPlaylists(music: Boolean): StateGlowPlayer<List<AccountLibraryPlaylist>> =
+        private fun accountPlaylists(music: Boolean): StateFlow<List<AccountLibraryPlaylist>> =
             (account?.playlists(music) ?: flowOf(emptyList())).stateIn(viewModelScope, sharing, emptyList())
 
         /** Null until read, so the page never flashes Videos before switching to a remembered Music. */
-        val showMusic: StateGlowPlayer<Boolean?> = preferences.playlistsShowMusic.stateIn(viewModelScope, sharing, null)
+        val showMusic: StateFlow<Boolean?> = preferences.playlistsShowMusic.stateIn(viewModelScope, sharing, null)
 
         init {
             observePlaylists()
@@ -80,12 +80,12 @@ class PlaylistsViewModel
         private fun observePlaylists() {
             viewModelScope.launch {
                 launch {
-                    repository.getUserCreatedVideoPlaylistsGlowPlayer().collect { playlists ->
+                    repository.getUserCreatedVideoPlaylistsFlow().collect { playlists ->
                         _uiState.update { it.copy(isLoading = false, playlists = playlists) }
                     }
                 }
                 launch {
-                    repository.getSavedVideoPlaylistsGlowPlayer().collect { savedPlaylists ->
+                    repository.getSavedVideoPlaylistsFlow().collect { savedPlaylists ->
                         _uiState.update { it.copy(savedPlaylists = savedPlaylists) }
                     }
                 }
@@ -142,29 +142,29 @@ class PlaylistsViewModel
         }
 
         /** Whether a new playlist goes to a signed-in account, where the viewer can choose who sees it. */
-        val createsOnAccount: StateGlowPlayer<Boolean> =
+        val createsOnAccount: StateFlow<Boolean> =
             (accountEdits?.isSignedIn ?: flowOf(false)).stateIn(viewModelScope, sharing, false)
 
-        /** Makes the playlist on the account when there is one; [inGlowPlayer] makes it in GlowPlayer without one, or if YouTube refused. */
+        /** Makes the playlist on the account when there is one; [inFlow] makes it in Flow without one, or if YouTube refused. */
         fun createOnAccount(
             name: String,
             description: String,
             music: Boolean,
             privacy: PlaylistPrivacy = PlaylistPrivacy.PRIVATE,
-            inGlowPlayer: () -> Unit,
+            inFlow: () -> Unit,
         ) {
-            val account = accountEdits ?: return inGlowPlayer()
-            viewModelScope.launch { if (account.create(name, description, music, emptyList(), privacy) == null) inGlowPlayer() }
+            val account = accountEdits ?: return inFlow()
+            viewModelScope.launch { if (account.create(name, description, music, emptyList(), privacy) == null) inFlow() }
         }
 
-        /** Moves GlowPlayer's [playlist] to the account, as [moveFromGlowPlayer] does. */
+        /** Moves Flow's [playlist] to the account, as [moveFromFlow] does. */
         fun moveToAccount(
             playlist: PlaylistInfo,
             music: Boolean,
             onDone: (moved: Boolean) -> Unit,
         ) {
             val account = accountEdits ?: return
-            viewModelScope.launch { onDone(account.moveFromGlowPlayer(repository, playlist, music)) }
+            viewModelScope.launch { onDone(account.moveFromFlow(repository, playlist, music)) }
         }
 
         /** Deletes the account's own playlist on YouTube, or takes one it saved out of its library. */

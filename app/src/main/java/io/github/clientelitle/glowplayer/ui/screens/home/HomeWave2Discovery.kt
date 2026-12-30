@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.ui.screens.home
 import android.util.Log
 import io.github.clientelitle.glowplayer.data.local.HomeFeedCacheRepository
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.NeuroScoring
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CancellationException
@@ -12,7 +12,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -60,15 +60,15 @@ internal class HomeWave2Discovery(
                                 .filterWatched(wave2Watched)
                                 .filter { !wave2FinalMixIds.contains(it.id) }
                                 .filterNot(session.feedExclusions()::hidesFromRecommendations)
-                                .let { GlowPlayerNeuroEngine.splitLive(it).live }
+                                .let { FlowNeuroEngine.splitLive(it).live }
                         if (wave2Valid.isEmpty()) return@wave2
 
                         val wave2Searches = queriesById(wave2Raw)
                         val wave2Ranked =
-                            GlowPlayerNeuroEngine
+                            FlowNeuroEngine
                                 .shareByInterest(
                                     demoteByFit(
-                                        GlowPlayerNeuroEngine.rank(
+                                        FlowNeuroEngine.rank(
                                             wave2Valid,
                                             userSubs,
                                             NeuroScoring.LANE_RELEVANCE_FLOOR,
@@ -80,7 +80,7 @@ internal class HomeWave2Discovery(
 
                         if (wave2Ranked.isNotEmpty()) {
                             var updatedSnapshot: List<Video>? = null
-                            val topics = GlowPlayerNeuroEngine.primaryTopics(wave2Ranked + uiState.value.videos.takeLast(CHANNEL_GAP))
+                            val topics = FlowNeuroEngine.primaryTopics(wave2Ranked + uiState.value.videos.takeLast(CHANNEL_GAP))
                             uiState.update { state ->
                                 val currentIds = state.videos.map { it.id }.toHashSet()
                                 val uniqueNew =
@@ -168,12 +168,12 @@ internal suspend fun askInRounds(
 internal suspend fun reportQueryNovelty(pairs: List<Pair<String, List<Video>>>) {
     if (pairs.isEmpty()) return
     runCatching {
-        val recentlyShown = GlowPlayerNeuroEngine.getRecentlyShownVideoIds(48L)
+        val recentlyShown = FlowNeuroEngine.getRecentlyShownVideoIds(48L)
         if (recentlyShown.isEmpty()) return
         pairs.forEach { (query, queryResults) ->
             if (queryResults.size >= 5) {
                 val novel = queryResults.count { it.id !in recentlyShown }
-                GlowPlayerNeuroEngine.reportQueryResultNovelty(
+                FlowNeuroEngine.reportQueryResultNovelty(
                     query,
                     novel.toDouble() / queryResults.size,
                 )

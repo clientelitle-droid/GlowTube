@@ -35,9 +35,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -53,8 +53,8 @@ import java.util.concurrent.atomic.AtomicInteger
 class LinkedLiveTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val bearers = MutableStateGlowPlayer<List<String>>(emptyList())
-    private val relayed = MutableStateGlowPlayer<List<List<Byte>>>(emptyList())
+    private val bearers = MutableStateFlow<List<String>>(emptyList())
+    private val relayed = MutableStateFlow<List<List<Byte>>>(emptyList())
 
     private val server =
         embeddedServer(CIO, host = "127.0.0.1", port = 0) {
@@ -101,14 +101,14 @@ class LinkedLiveTest {
                 mockk<LinkedSync> {
                     every { server(any(), any()) } answers { ServerStore.connect(url, secondArg(), null, null) }
                     // Synced just now, so opening the socket alone syncs nothing.
-                    every { lastSync } returns MutableStateGlowPlayer(LastSync(Long.MAX_VALUE, null))
+                    every { lastSync } returns MutableStateFlow(LastSync(Long.MAX_VALUE, null))
                     coEvery { syncNow() } answers {
                         syncs.incrementAndGet()
                         LastSync(System.currentTimeMillis(), null)
                     }
                 }
             val keys = mockk<DeviceKeys> { coEvery { load() } returns newMember() }
-            val received = MutableStateGlowPlayer<List<List<Byte>>>(emptyList())
+            val received = MutableStateFlow<List<List<Byte>>>(emptyList())
             val channel =
                 mockk<LiveChannel> {
                     coEvery { attach(any()) } coAnswers {

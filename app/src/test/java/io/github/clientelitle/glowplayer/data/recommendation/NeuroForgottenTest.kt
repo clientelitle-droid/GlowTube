@@ -10,7 +10,7 @@ import org.junit.Test
  * every other topic straight back.
  */
 class NeuroForgottenTest {
-    private suspend fun GlowPlayerNeuroEngine.watch(
+    private suspend fun FlowNeuroEngine.watch(
         id: String,
         title: String,
         share: Float = 0.95f,

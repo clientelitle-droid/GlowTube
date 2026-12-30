@@ -13,11 +13,11 @@ import io.github.clientelitle.glowplayer.sync2.data.LinkedDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.merge
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -45,13 +45,13 @@ class NowPlaying
         private var last: LiveMessage.Now? = null
 
         /** Whether either player is playing, which keeps live running in the background. */
-        val playing: GlowPlayer<Boolean> =
+        val playing: Flow<Boolean> =
             combine(GlobalPlayerState.playerState, EnhancedMusicPlayerManager.playerState) { video, music ->
                 video.isPlaying || music.isPlaying
             }.distinctUntilChanged()
 
         /** Each time what plays here changes: the video or song, playing or paused, the queue, or following another device. */
-        val changes: GlowPlayer<Unit> =
+        val changes: Flow<Unit> =
             merge(
                 GlobalPlayerState.currentVideo.map { it?.id },
                 GlobalPlayerState.playerState.map { it.isPlaying },

@@ -37,12 +37,12 @@ import androidx.glance.layout.width
 import androidx.glance.text.Text
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.widget.core.action.WidgetDeepLink
-import io.github.clientelitle.glowplayer.widget.core.theme.GlowPlayerGlanceTheme
+import io.github.clientelitle.glowplayer.widget.core.theme.FlowGlanceTheme
 import io.github.clientelitle.glowplayer.widget.core.theme.WidgetDimens
 import io.github.clientelitle.glowplayer.widget.core.theme.WidgetText
-import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsGlowPlayer
+import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsFlow
 import io.github.clientelitle.glowplayer.widget.core.theme.widgetSurface
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 
 /** A search pill and the shortcuts chosen for this widget, as many as its width holds. */
 class QuickActionsWidget : GlanceAppWidget() {
@@ -55,20 +55,20 @@ class QuickActionsWidget : GlanceAppWidget() {
         context: Context,
         widgetCategory: Int,
     ) {
-        val colors = widgetColorsGlowPlayer(context).first()
-        provideContent { GlowPlayerGlanceTheme(colors) { QuickActionsContent(QuickShortcut.DEFAULT) } }
+        val colors = widgetColorsFlow(context).first()
+        provideContent { FlowGlanceTheme(colors) { QuickActionsContent(QuickShortcut.DEFAULT) } }
     }
 
     override suspend fun provideGlance(
         context: Context,
         id: GlanceId,
     ) {
-        val colorsGlowPlayer = widgetColorsGlowPlayer(context)
-        val initialColors = colorsGlowPlayer.first()
+        val colorsFlow = widgetColorsFlow(context)
+        val initialColors = colorsFlow.first()
         provideContent {
-            val colors by colorsGlowPlayer.collectAsState(initialColors)
+            val colors by colorsFlow.collectAsState(initialColors)
             val shortcuts = QuickShortcut.from(currentState<Preferences>())
-            GlowPlayerGlanceTheme(colors) {
+            FlowGlanceTheme(colors) {
                 QuickActionsContent(shortcuts)
             }
         }

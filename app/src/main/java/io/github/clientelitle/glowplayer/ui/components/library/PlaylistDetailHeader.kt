@@ -68,9 +68,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerActionButtonPair
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPairAction
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSortChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowActionButtonPair
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPairAction
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSortChip
 import io.github.clientelitle.glowplayer.ui.components.shared.connectedButtonShapes
 import io.github.clientelitle.glowplayer.ui.components.shared.thumbnailUrlOrNull
 
@@ -225,7 +225,7 @@ private fun ColumnScope.PlaylistTitleBlock(state: PlaylistHeaderState) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = if (expanded) Int.MAX_VALUE else DESCRIPTION_COLLAPSED_LINES,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clip(MaterialTheme.shapes.small).clickable { expanded = !expanded },
         )
     }
@@ -288,9 +288,9 @@ private fun PlaylistNote(text: String) {
 
 @Composable
 private fun PlaylistPrimaryActions(actions: PlaylistHeaderActions) {
-    GlowPlayerActionButtonPair(
-        primary = GlowPlayerPairAction(Icons.Filled.PlayArrow, stringResource(R.string.play_all), actions.onPlayAll),
-        secondary = GlowPlayerPairAction(Icons.Filled.Shuffle, stringResource(R.string.shuffle), actions.onShuffle),
+    FlowActionButtonPair(
+        primary = FlowPairAction(Icons.Filled.PlayArrow, stringResource(R.string.play_all), actions.onPlayAll),
+        secondary = FlowPairAction(Icons.Filled.Shuffle, stringResource(R.string.shuffle), actions.onShuffle),
     )
 }
 
@@ -417,7 +417,7 @@ internal fun PlaylistSortChip(
     modifier: Modifier = Modifier,
     default: PlaylistSortOrder = PlaylistSortOrder.MANUAL,
 ) {
-    GlowPlayerSortChip(
+    FlowSortChip(
         options = options,
         selected = selected,
         default = default,

@@ -22,7 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.firstOrNull
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import javax.inject.Inject
@@ -42,7 +42,7 @@ data class MusicSection(
 )
 
 /**
- * Advanced Music Recommendation Algorithm (GlowPlayerMusicAlgorithm)
+ * Advanced Music Recommendation Algorithm (FlowMusicAlgorithm)
  *
  * A hybrid recommendation engine that combines:
  * 1. YouTube Music's native Home Feed (Gold Standard)

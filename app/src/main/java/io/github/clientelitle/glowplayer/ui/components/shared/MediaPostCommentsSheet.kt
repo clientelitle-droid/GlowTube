@@ -33,7 +33,7 @@ fun MediaPostCommentsSheet(
             }
         }
 
-    GlowPlayerCommentsBottomSheet(
+    FlowCommentsBottomSheet(
         comments = comments,
         isLoading = state.isLoading,
         onDismiss = loader::close,

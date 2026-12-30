@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.sync
 import io.github.clientelitle.glowplayer.sync.protocol.ApplyStats
 import io.github.clientelitle.glowplayer.sync.protocol.TransferSummary
 
-/** UI-facing state of a sync session, emitted by [SyncManager] as a single StateGlowPlayer. */
+/** UI-facing state of a sync session, emitted by [SyncManager] as a single StateFlow. */
 sealed interface SyncState {
     data object Idle : SyncState
 

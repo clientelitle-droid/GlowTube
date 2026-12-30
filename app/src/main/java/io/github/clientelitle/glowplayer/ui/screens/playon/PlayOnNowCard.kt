@@ -33,7 +33,7 @@ import io.github.clientelitle.glowplayer.sync2.live.LiveMessage
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.common.rememberSplitTransport
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.controls.ExpressivePlayerSlider
 import io.github.clientelitle.glowplayer.ui.components.musicplayer.controls.expressiveSliderSpec
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPlaybackControls
 import io.github.clientelitle.glowplayer.ui.components.shared.deviceKindIcon
 
@@ -68,7 +68,7 @@ internal fun PlayOnNowCard(
                         now.title,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 2,
-                        overflow = TextOverglowplayer.Ellipsis,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     if (now.by.isNotEmpty()) {
                         Text(
@@ -76,7 +76,7 @@ internal fun PlayOnNowCard(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverglowplayer.Ellipsis,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -119,7 +119,7 @@ private fun SessionPlace(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
-            overflow = TextOverglowplayer.Ellipsis,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -175,7 +175,7 @@ internal fun PlayOnNothingCard(modifier: Modifier = Modifier) {
         shape = MaterialTheme.shapes.extraLarge,
         modifier = modifier,
     ) {
-        GlowPlayerEmptyState(
+        FlowEmptyState(
             title = stringResource(R.string.play_on_nothing),
             subtitle = stringResource(R.string.play_on_nothing_hint),
             icon = Icons.Outlined.SpeakerGroup,

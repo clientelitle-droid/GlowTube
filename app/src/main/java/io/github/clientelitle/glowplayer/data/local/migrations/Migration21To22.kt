@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.data.local.migrations
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-// Device Sync (GLOWPLAYER-SYNC/1): idempotency ledger + known peers.
+// Device Sync (FLOW-SYNC/1): idempotency ledger + known peers.
 class Migration21To22 : Migration(21, 22) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

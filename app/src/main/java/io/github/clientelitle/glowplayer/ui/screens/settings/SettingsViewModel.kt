@@ -3,10 +3,10 @@ package io.github.clientelitle.glowplayer.ui.screens.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
  * Every exposed value stops collecting five seconds after its page leaves the screen.
  */
 abstract class SettingsViewModel : ViewModel() {
-    protected fun <T> GlowPlayer<T>.asState(initial: T): StateGlowPlayer<T> =
+    protected fun <T> Flow<T>.asState(initial: T): StateFlow<T> =
         stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), initial)
 
     protected fun write(block: suspend () -> Unit): Job = viewModelScope.launch { block() }

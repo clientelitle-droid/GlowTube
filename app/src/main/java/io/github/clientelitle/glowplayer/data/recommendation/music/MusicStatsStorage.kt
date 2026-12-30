@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation.music
@@ -51,8 +51,8 @@ internal class MusicStatsStorage(
         MonthlyLedgerStore(
             appContext = appContext,
             tag = "MusicStatsStorage",
-            hotFileName = "glowplayer_music_stats_hot_v1.json",
-            coldFileName = "glowplayer_music_stats_v1.json",
+            hotFileName = "flow_music_stats_hot_v1.json",
+            coldFileName = "flow_music_stats_v1.json",
             monthSerializer = SerializableMonth.serializer(),
         )
 

@@ -31,8 +31,8 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTarget
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
 import io.github.clientelitle.glowplayer.ui.components.settings.toggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.screens.settings.appearance.themeVariantLabel
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DestinationIndex
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.ThemeIndex
@@ -48,7 +48,7 @@ private val PaletteDialogSpacing = 8.dp
 private enum class SystemSlot { LIGHT, DARK }
 
 /**
- * The theme picker. With Follow system on, GlowPlayer switches between a light-mode and a dark-mode
+ * The theme picker. With Follow system on, Flow switches between a light-mode and a dark-mode
  * theme with the device; with it off, one theme is shown in the chosen style. Custom themes sit
  * beside the built-in palettes and are managed on their own page.
  */
@@ -65,7 +65,7 @@ internal fun ThemeScreen(
     var slotDialog by rememberSaveable { mutableStateOf<SystemSlot?>(null) }
 
     val styleOptions =
-        ThemeVariant.entries.map { GlowPlayerToggleOption(it, stringResource(themeVariantLabel(it))) }
+        ThemeVariant.entries.map { FlowToggleOption(it, stringResource(themeVariantLabel(it))) }
     val darkStyleOptions = styleOptions.filter { it.value != ThemeVariant.LIGHT }
     val activeCustomName = settings.customThemes.firstOrNull { it.id == settings.activeCustomId }?.name
     val lightSlotName = themeName(settings.systemLightMode, activeCustomName)
@@ -200,7 +200,7 @@ private fun ThemePaletteDialog(
     items: List<ThemeCardItem>,
     onDismiss: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

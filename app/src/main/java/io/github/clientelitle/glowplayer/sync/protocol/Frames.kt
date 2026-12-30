@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 
-/** GLOWPLAYER-SYNC/1 frame type bytes */
+/** FLOW-SYNC/1 frame type bytes */
 object FrameType {
     const val HELLO: Byte = 0x01
     const val HELLO_ACK: Byte = 0x02
@@ -44,13 +44,13 @@ object SyncCollection {
     const val PLAYLISTS = "playlists"
     const val LIKES = "likes"
     const val SETTINGS = "settings"
-    const val GLOWPLAYER_NEURO_BRAIN = "glowplayer_neuro_brain"
+    const val FLOW_NEURO_BRAIN = "flow_neuro_brain"
     const val MUSIC_BRAIN = "music_brain"
 
     /** The user's own notes on channels and videos. */
     const val NOTES = "notes"
 
-    /** Linked devices only: GLOWPLAYER-SYNC/1 has no such collection. */
+    /** Linked devices only: FLOW-SYNC/1 has no such collection. */
     const val WATCH_TIME = "watch_time"
 
     /** Subscription **groups** (the folders), not the channels themselves. */
@@ -68,14 +68,14 @@ object SyncCollection {
             PLAYLISTS,
             LIKES,
             SETTINGS,
-            GLOWPLAYER_NEURO_BRAIN,
+            FLOW_NEURO_BRAIN,
             MUSIC_BRAIN,
             SUBSCRIBED_CHANNELS,
             SUBSCRIPTIONS,
             NOTES,
         )
 
-    /** Collections linked devices exchange: [ANDROID_SYNCABLE] and the GLOWPLAYER-SYNC/2 additions. */
+    /** Collections linked devices exchange: [ANDROID_SYNCABLE] and the FLOW-SYNC/2 additions. */
     val LINKED_SYNCABLE = ANDROID_SYNCABLE + WATCH_TIME
 }
 

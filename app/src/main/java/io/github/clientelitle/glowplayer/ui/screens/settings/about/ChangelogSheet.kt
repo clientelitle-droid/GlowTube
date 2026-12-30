@@ -55,12 +55,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.BuildConfig
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSegmentedGap
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSegmentedGap
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
 import io.github.clientelitle.glowplayer.ui.components.shared.flowSegmentShape
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.format.DateTimeFormatter
@@ -68,7 +68,7 @@ import java.time.format.FormatStyle
 
 private const val TAG = "ChangelogSheet"
 private const val CHANGELOG_DIR = "changelog"
-private const val RELEASES_URL = "https://github.com/GlowPlayer-Tube/GlowPlayer/releases"
+private const val RELEASES_URL = "https://github.com/Flow-Tube/Flow/releases"
 
 private val ListPadding = 16.dp
 private val RowPadding = 16.dp
@@ -102,10 +102,10 @@ internal fun ChangelogSheet(onDismiss: () -> Unit) {
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberGlowPlayerSheetState(),
+        sheetState = rememberFlowSheetState(),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        GlowPlayerSheetHeader(
+        FlowSheetHeader(
             title = stringResource(R.string.about_changelog),
             subtitle = stringResource(R.string.whats_new_in_flow),
             onClose = onDismiss,
@@ -114,12 +114,12 @@ internal fun ChangelogSheet(onDismiss: () -> Unit) {
         val loaded = releases
         when {
             loaded == null -> {
-                Box(Modifier.fillMaxWidth().height(StateHeight), contentAlignment = Alignment.Center) { GlowPlayerLoadingIndicator() }
+                Box(Modifier.fillMaxWidth().height(StateHeight), contentAlignment = Alignment.Center) { FlowLoadingIndicator() }
             }
 
             loaded.isEmpty() -> {
                 Box(Modifier.fillMaxWidth().height(StateHeight)) {
-                    GlowPlayerEmptyState(title = stringResource(R.string.no_changelog_found_message))
+                    FlowEmptyState(title = stringResource(R.string.no_changelog_found_message))
                 }
             }
 
@@ -191,7 +191,7 @@ private fun LazyListScope.releaseItems(
             expanded = expanded,
             shape = if (expanded) shape.withoutBottomCorners() else shape,
             onToggle = onToggle,
-            modifier = Modifier.animateItem().padding(top = if (first) 0.dp else GlowPlayerSegmentedGap),
+            modifier = Modifier.animateItem().padding(top = if (first) 0.dp else FlowSegmentedGap),
         )
     }
     if (!expanded) return

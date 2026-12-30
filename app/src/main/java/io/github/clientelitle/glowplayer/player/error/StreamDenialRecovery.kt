@@ -12,7 +12,7 @@ import io.github.clientelitle.glowplayer.player.stream.VideoCodecUtils
 import io.github.clientelitle.glowplayer.player.stream.model.AudioStream
 import io.github.clientelitle.glowplayer.player.stream.model.VideoStream
 import io.github.clientelitle.glowplayer.utils.potoken.WebPoTokenSession
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * Everything that happens when a stream URL is refused rather than broken: reading the cause out of
@@ -24,7 +24,7 @@ import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
 @UnstableApi
 internal class StreamDenialRecovery(
     private val appContext: Context,
-    private val stateGlowPlayer: MutableStateGlowPlayer<EnhancedPlayerState>,
+    private val stateFlow: MutableStateFlow<EnhancedPlayerState>,
     private val onPlaybackShutdown: () -> Unit,
     private val onStreamExpired: () -> Unit,
     private val onPlaybackAbandoned: () -> Unit,
@@ -196,8 +196,8 @@ internal class StreamDenialRecovery(
                 )
                 PlayerDiagnostics.logError(TAG, "Giving up after ${decision.attempts} stream denials. ${context.toLogString()}")
                 onPlaybackShutdown()
-                stateGlowPlayer.value =
-                    stateGlowPlayer.value.copy(
+                stateFlow.value =
+                    stateFlow.value.copy(
                         isBuffering = false,
                         isPlaying = false,
                         error = appContext.getString(R.string.error_expiring_stream_urls),
@@ -215,8 +215,8 @@ internal class StreamDenialRecovery(
             }
         }
 
-        stateGlowPlayer.value =
-            stateGlowPlayer.value.copy(
+        stateFlow.value =
+            stateFlow.value.copy(
                 isBuffering = true,
                 error = null,
                 recoveryAttempted = true,

@@ -6,11 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
 
 @Composable
 internal fun HomeFeedDisabledState(modifier: Modifier = Modifier) {
-    GlowPlayerEmptyState(
+    FlowEmptyState(
         title = stringResource(R.string.content_settings_home_feed_disabled_title),
         subtitle = stringResource(R.string.content_settings_home_feed_disabled_body),
         icon = Icons.Outlined.SmartDisplay,

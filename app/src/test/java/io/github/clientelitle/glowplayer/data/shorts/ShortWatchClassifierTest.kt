@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/A-EDev/GlowPlayer).
+ * This file is part of Flow (https://github.com/A-EDev/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.shorts

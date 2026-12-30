@@ -9,10 +9,10 @@ import io.github.clientelitle.glowplayer.player.datasource.YouTubeHttpDataSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -88,10 +88,10 @@ class StreamProxyServer private constructor() {
     private var localPort: Int = 0
     private var boundLoopback = false
 
-    private val _activity = MutableStateGlowPlayer(ProxyActivity())
+    private val _activity = MutableStateFlow(ProxyActivity())
 
     /** Requests in progress and handled so far, changing at the start and end of each one. */
-    val activity: StateGlowPlayer<ProxyActivity> = _activity.asStateGlowPlayer()
+    val activity: StateFlow<ProxyActivity> = _activity.asStateFlow()
 
     /** Whether anything on the network can reach this proxy, as a cast needs, or only this phone. */
     val servesNetwork: Boolean get() = isRunning.get() && !boundLoopback

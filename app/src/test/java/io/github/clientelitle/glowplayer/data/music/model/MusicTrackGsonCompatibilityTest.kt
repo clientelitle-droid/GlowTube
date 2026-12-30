@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.music.model
@@ -101,7 +101,7 @@ class MusicTrackGsonCompatibilityTest {
     }
 
     @Test
-    fun `every field GlowPlayer writes is round tripped so a fresh save reloads intact`() {
+    fun `every field Flow writes is round tripped so a fresh save reloads intact`() {
         val saved =
             MusicTrack(
                 videoId = "v9",

@@ -15,8 +15,8 @@ import io.github.clientelitle.glowplayer.ui.components.library.labelRes
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.choice
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoice
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerChoiceDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoice
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowChoiceDialog
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.LibrarySectionsIndex
 
 /**
@@ -76,10 +76,10 @@ internal fun LibrarySettingsScreen(
 
     swipePicker?.let { side ->
         val left = side == SwipeSide.LEFT
-        GlowPlayerChoiceDialog(
+        FlowChoiceDialog(
             title = stringResource(if (left) R.string.playlist_swipe_left else R.string.playlist_swipe_right),
             description = stringResource(R.string.playlist_swipe_subtitle),
-            options = PlaylistSwipeAction.entries.map { GlowPlayerChoice(it, stringResource(it.labelRes)) },
+            options = PlaylistSwipeAction.entries.map { FlowChoice(it, stringResource(it.labelRes)) },
             selected = if (left) swipes.left else swipes.right,
             onSelect = { action -> if (left) viewModel.setPlaylistSwipeLeft(action) else viewModel.setPlaylistSwipeRight(action) },
             onDismiss = { swipePicker = null },

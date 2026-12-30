@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.innertube.pages.RadioFilter
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerFilterChip
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitch
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowFilterChip
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitch
 
 /**
  * The endless-radio switch, the station's [filters] and its suggestions under the queue. While [picked] is set the queue is in select mode:
@@ -73,7 +73,7 @@ internal fun LazyListScope.queueRadioSection(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
-                GlowPlayerSwitch(
+                FlowSwitch(
                     checked = endlessRadioEnabled,
                     onCheckedChange = actions.onToggleEndlessRadio,
                 )
@@ -89,7 +89,7 @@ internal fun LazyListScope.queueRadioSection(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(filters, key = { it.playlistId }) { filter ->
-                    GlowPlayerFilterChip(label = filter.label, selected = filter.selected, onClick = { actions.onPickRadioFilter(filter) })
+                    FlowFilterChip(label = filter.label, selected = filter.selected, onClick = { actions.onPickRadioFilter(filter) })
                 }
             }
         }

@@ -31,15 +31,15 @@ import io.github.clientelitle.glowplayer.player.EnhancedMusicPlayerManager
 import io.github.clientelitle.glowplayer.ui.components.equalizer.EqQuickPanel
 import io.github.clientelitle.glowplayer.ui.components.equalizer.PanelRow
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerModalSheetDefaults
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowModalSheetDefaults
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaPlaybackSpeedPicker
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -65,9 +65,9 @@ fun AudioSettingsSheet(onDismiss: () -> Unit) {
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberGlowPlayerSheetState(),
-        modifier = GlowPlayerModalSheetDefaults.modifier,
-        contentWindowInsets = GlowPlayerModalSheetDefaults.contentWindowInsets,
+        sheetState = rememberFlowSheetState(),
+        modifier = FlowModalSheetDefaults.modifier,
+        contentWindowInsets = FlowModalSheetDefaults.contentWindowInsets,
     ) {
         Column(
             modifier =
@@ -76,9 +76,9 @@ fun AudioSettingsSheet(onDismiss: () -> Unit) {
                     .verticalScroll(rememberScrollState())
                     .padding(bottom = 24.dp),
         ) {
-            GlowPlayerSheetHeader(title = stringResource(R.string.audio_settings_title), onClose = onDismiss, showDragHandle = false)
+            FlowSheetHeader(title = stringResource(R.string.audio_settings_title), onClose = onDismiss, showDragHandle = false)
 
-            GlowPlayerSectionHeader(stringResource(R.string.equalizer))
+            FlowSectionHeader(stringResource(R.string.equalizer))
             EqQuickPanel(
                 onEdit = {
                     onDismiss()
@@ -86,8 +86,8 @@ fun AudioSettingsSheet(onDismiss: () -> Unit) {
                 },
             )
 
-            GlowPlayerSectionHeader(stringResource(R.string.label_tempo_pitch))
-            GlowPlayerRowGroup {
+            FlowSectionHeader(stringResource(R.string.label_tempo_pitch))
+            FlowRowGroup {
                 PanelRow(shape = flowRowGroupShape(0, TEMPO_ROWS)) {
                     MediaPlaybackSpeedPicker(
                         currentSpeed = speed,
@@ -112,7 +112,7 @@ fun AudioSettingsSheet(onDismiss: () -> Unit) {
                         steps = PITCH_STEPS,
                     )
                 }
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.action_reset),
                     onClick = {
                         EnhancedMusicPlayerManager.setPlaybackSpeed(1f)
@@ -124,8 +124,8 @@ fun AudioSettingsSheet(onDismiss: () -> Unit) {
                 )
             }
 
-            GlowPlayerRowGroup(modifier = Modifier.padding(top = 16.dp)) {
-                GlowPlayerSwitchRow(
+            FlowRowGroup(modifier = Modifier.padding(top = 16.dp)) {
+                FlowSwitchRow(
                     title = stringResource(R.string.music_normalize_volume_title),
                     supportingText = stringResource(R.string.music_normalize_volume_desc),
                     checked = normalizationEnabled,
@@ -133,7 +133,7 @@ fun AudioSettingsSheet(onDismiss: () -> Unit) {
                     leadingIcon = Icons.Filled.GraphicEq,
                     shape = flowRowGroupShape(0, OUTPUT_ROWS),
                 )
-                GlowPlayerSwitchRow(
+                FlowSwitchRow(
                     title = stringResource(R.string.music_audio_offload_title),
                     supportingText = stringResource(R.string.music_audio_offload_desc),
                     checked = offloadEnabled,

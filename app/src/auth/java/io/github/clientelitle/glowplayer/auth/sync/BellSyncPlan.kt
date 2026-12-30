@@ -10,7 +10,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 
-/** YouTube's three bell settings, named by the icon each one shows. GlowPlayer's bell is on for [ALL] and off for the rest. */
+/** YouTube's three bell settings, named by the icon each one shows. Flow's bell is on for [ALL] and off for the rest. */
 @Serializable
 internal enum class BellSetting(
     val icon: String,
@@ -27,17 +27,17 @@ internal class AccountBell(
 )
 
 internal class BellSyncPlan(
-    /** GlowPlayer's bells to set to what they were changed to in YouTube's apps. */
+    /** Flow's bells to set to what they were changed to in YouTube's apps. */
     val set: Map<String, Boolean>,
-    /** Bells changed in GlowPlayer that the account still lacks. */
+    /** Bells changed in Flow that the account still lacks. */
     val send: Map<String, Boolean>,
 )
 
 /**
- * Compares the bells read from the [account] with [local], GlowPlayer's own, and [record], the last read. The first time, the
- * two are put together: a bell on for all uploads on the account is turned on in GlowPlayer, and one on in GlowPlayer is sent to
- * the account, so no side loses a bell. After it only a change moves: a bell changed on the account is changed in GlowPlayer,
- * and one changed in GlowPlayer is the newer choice until the account has it. [settling] are bells sent so lately that a read
+ * Compares the bells read from the [account] with [local], Flow's own, and [record], the last read. The first time, the
+ * two are put together: a bell on for all uploads on the account is turned on in Flow, and one on in Flow is sent to
+ * the account, so no side loses a bell. After it only a change moves: a bell changed on the account is changed in Flow,
+ * and one changed in Flow is the newer choice until the account has it. [settling] are bells sent so lately that a read
  * may be older.
  */
 internal fun planBellSync(

@@ -14,7 +14,7 @@ import io.github.clientelitle.glowplayer.data.stats.RecapBackup
 import io.github.clientelitle.glowplayer.data.stats.VideoStatsRecorder
 import io.github.clientelitle.glowplayer.sync2.service.LinkedReset
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -278,7 +278,7 @@ class ProfileSlices
         private companion object {
             const val TAG = "ProfileSlices"
             const val SLICE_NAME = "slice.zip"
-            const val MASTER_FILE_NAME = "glowplayer_master_backup.zip"
+            const val MASTER_FILE_NAME = "flow_master_backup.zip"
             const val MASTER_MIME_TYPE = "application/zip"
         }
     }

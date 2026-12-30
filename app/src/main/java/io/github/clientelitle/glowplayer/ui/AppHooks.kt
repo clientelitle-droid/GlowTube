@@ -20,14 +20,14 @@ import io.github.clientelitle.glowplayer.ui.components.layout.navigation.DOWNLOA
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.DOWNLOADS_TAB_ROUTE
 import io.github.clientelitle.glowplayer.utils.NetworkConnectivityObserver
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 
 /**
  * Suspends until the NavHost has set its graph. The NavHost is composed only once the onboarding
  * check resolves, so a fresh activity has a window where navigate() throws (#1079, #1102).
  */
 suspend fun NavController.awaitGraph() {
-    currentBackStackEntryGlowPlayer.first()
+    currentBackStackEntryFlow.first()
 }
 
 /** Navigates to a route handed in from outside the graph, once the graph has its first entry. */
@@ -57,7 +57,7 @@ fun HandlePendingRoute(
 
 /**
  * The launcher activity is exported, so any app can hand in a route the graph doesn't have, and
- * navigate() throws for those. Dropping it keeps GlowPlayer open on the current page.
+ * navigate() throws for those. Dropping it keeps Flow open on the current page.
  */
 private fun openExternalPage(
     navController: NavController,
@@ -116,7 +116,7 @@ private const val OFFLINE_NOTICE_DELAY_MS = 3_000L
 
 /**
  * The app's one connectivity callback, shared by the offline notice and every screen through [LocalNetworkOnline].
- * Per-app reachability, since a general network callback keeps reporting internet while Android blocks GlowPlayer (#2708).
+ * Per-app reachability, since a general network callback keeps reporting internet while Android blocks Flow (#2708).
  */
 @Composable
 fun rememberNetworkOnline(context: Context): State<Boolean> {

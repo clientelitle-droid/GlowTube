@@ -12,7 +12,7 @@ private const val ANY = "*/*"
 private val CsvTypes = arrayOf("text/comma-separated-values", "text/csv", "text/plain")
 private val ZipTypes = arrayOf(ZIP, BINARY, ANY)
 
-/** Something GlowPlayer can export, with the file type and name the system save dialog is offered. */
+/** Something Flow can export, with the file type and name the system save dialog is offered. */
 enum class ExportKind(
     @StringRes val titleRes: Int,
     @StringRes val descriptionRes: Int,
@@ -21,10 +21,10 @@ enum class ExportKind(
     private val extension: String,
     private val timestamped: Boolean = true,
 ) {
-    MASTER(R.string.master_backup_title, R.string.master_backup_subtitle, ZIP, "glowplayer_master_backup", "zip"),
-    APP_DATA(R.string.export_app_data_title, R.string.export_app_data_desc, JSON, "glowplayer_backup", "json"),
-    ENGINE(R.string.export_engine_data, R.string.export_engine_data_subtitle, JSON, "glowplayer_engine", "json"),
-    MUSIC_BRAIN(R.string.export_music_brain_title, R.string.export_music_brain_desc, JSON, "glowplayer_music_brain", "json"),
+    MASTER(R.string.master_backup_title, R.string.master_backup_subtitle, ZIP, "flow_master_backup", "zip"),
+    APP_DATA(R.string.export_app_data_title, R.string.export_app_data_desc, JSON, "flow_backup", "json"),
+    ENGINE(R.string.export_engine_data, R.string.export_engine_data_subtitle, JSON, "flow_engine", "json"),
+    MUSIC_BRAIN(R.string.export_music_brain_title, R.string.export_music_brain_desc, JSON, "flow_music_brain", "json"),
     NEWPIPE_SUBSCRIPTIONS(R.string.export_newpipe_subs_title, R.string.export_newpipe_subs_desc, JSON, "newpipe_subscriptions", "json"),
     WATCH_HISTORY(
         R.string.export_watch_history_title,
@@ -34,7 +34,7 @@ enum class ExportKind(
         "json",
         timestamped = false,
     ),
-    PLAYLISTS(R.string.export_playlists_title, R.string.export_playlists_desc, ZIP, "glowplayer_playlists", "zip"),
+    PLAYLISTS(R.string.export_playlists_title, R.string.export_playlists_desc, ZIP, "flow_playlists", "zip"),
     ;
 
     fun fileName(now: Instant = Instant.now()): String =
@@ -55,7 +55,7 @@ enum class ExportKind(
 }
 
 /**
- * Something GlowPlayer can import, and the file types the system picker should offer for it. With
+ * Something Flow can import, and the file types the system picker should offer for it. With
  * [takesSeveralFiles], the picker lets the viewer choose several files that make up one import.
  */
 enum class ImportKind(
@@ -64,7 +64,7 @@ enum class ImportKind(
     val mimeTypes: Array<String>,
     val takesSeveralFiles: Boolean = false,
 ) {
-    GLOWPLAYER_BACKUP(R.string.import_glowplayer_backup_item_title, R.string.import_glowplayer_backup_desc, arrayOf(JSON)),
+    FLOW_BACKUP(R.string.import_flow_backup_item_title, R.string.import_flow_backup_desc, arrayOf(JSON)),
     MASTER(R.string.import_master_backup_title, R.string.import_master_backup_desc, arrayOf(ZIP, BINARY)),
     ENGINE(R.string.import_engine_data, R.string.import_engine_data_desc, arrayOf(JSON)),
     MUSIC_BRAIN(R.string.import_music_brain_title, R.string.import_music_brain_desc, arrayOf(JSON)),
@@ -108,7 +108,7 @@ enum class ImportKind(
         coordinator: BackupCoordinator,
         uri: Uri,
     ) = when (this) {
-        GLOWPLAYER_BACKUP -> coordinator.importGlowPlayerBackup(uri)
+        FLOW_BACKUP -> coordinator.importFlowBackup(uri)
         MASTER -> coordinator.importMaster(uri)
         ENGINE -> coordinator.importEngine(uri)
         MUSIC_BRAIN -> coordinator.importMusicBrain(uri)

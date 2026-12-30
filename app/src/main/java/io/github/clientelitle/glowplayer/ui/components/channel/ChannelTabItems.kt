@@ -40,8 +40,8 @@ import io.github.clientelitle.glowplayer.ui.components.rememberFeedGridLayout
 import io.github.clientelitle.glowplayer.ui.components.shared.FeedGridPlan
 import io.github.clientelitle.glowplayer.ui.components.shared.FeedGridTopPadding
 import io.github.clientelitle.glowplayer.ui.components.shared.FeedPagingFooter
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaShortCard
 import io.github.clientelitle.glowplayer.ui.components.shared.RetryWhenBackOnline
 import io.github.clientelitle.glowplayer.ui.components.shared.ShortCardDefaults
@@ -77,14 +77,14 @@ internal fun ChannelTabItems(
 ) {
     pagingItems?.let { RetryWhenBackOnline(it) }
     if (pagingItems == null || pagingItems.loadState.refresh is LoadState.Loading) {
-        GlowPlayerLoadingIndicator(modifier = Modifier.padding(top = topInset))
+        FlowLoadingIndicator(modifier = Modifier.padding(top = topInset))
         return
     }
 
     if (pagingItems.itemCount == 0) {
         // A filtered first load can keep nothing yet still have pages to read.
         if (watchState != WatchState.ANY && pagingItems.loadState.append is LoadState.Loading) {
-            GlowPlayerLoadingIndicator(modifier = Modifier.padding(top = topInset))
+            FlowLoadingIndicator(modifier = Modifier.padding(top = topInset))
             return
         }
         Box(
@@ -95,7 +95,7 @@ internal fun ChannelTabItems(
             contentAlignment = Alignment.Center,
         ) {
             if (watchState == WatchState.ANY) {
-                GlowPlayerEmptyState(title = stringResource(kind.emptyLabel()))
+                FlowEmptyState(title = stringResource(kind.emptyLabel()))
             } else {
                 ChannelWatchFilterEmptyState(watchState = watchState, onShowAll = onShowAll)
             }
@@ -120,7 +120,7 @@ internal fun ChannelTabItems(
                     .fillMaxSize()
                     .padding(top = topInset),
             contentAlignment = Alignment.Center,
-        ) { GlowPlayerEmptyState(title = stringResource(R.string.channel_search_no_results, filterQuery)) }
+        ) { FlowEmptyState(title = stringResource(R.string.channel_search_no_results, filterQuery)) }
         return
     }
 
@@ -252,7 +252,7 @@ private fun ChannelWatchFilterEmptyState(
     onShowAll: () -> Unit,
 ) {
     val allWatched = watchState == WatchState.UNWATCHED
-    GlowPlayerEmptyState(
+    FlowEmptyState(
         title = stringResource(if (allWatched) R.string.channel_all_watched_title else R.string.channel_none_watched_title),
         subtitle = stringResource(if (allWatched) R.string.channel_all_watched_body else R.string.channel_none_watched_body),
         action = {

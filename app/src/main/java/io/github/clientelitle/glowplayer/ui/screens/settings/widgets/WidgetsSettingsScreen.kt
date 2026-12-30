@@ -13,10 +13,10 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.notice
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.WidgetsIndex
-import io.github.clientelitle.glowplayer.widget.core.GlowPlayerWidgets
+import io.github.clientelitle.glowplayer.widget.core.FlowWidgets
 import kotlinx.coroutines.launch
 
-/** Every GlowPlayer widget, each one tap from the launcher's own add-widget dialog. */
+/** Every Flow widget, each one tap from the launcher's own add-widget dialog. */
 @Composable
 internal fun WidgetsSettingsScreen(
     onBack: (() -> Unit)?,
@@ -36,7 +36,7 @@ internal fun WidgetsSettingsScreen(
     ) {
         if (!canPin) notice("widgets.unsupported", text = { unsupported })
         group(key = "widgets.add", header = R.string.settings_widgets_add_header, footer = R.string.settings_widgets_footer) {
-            GlowPlayerWidgets.catalog.forEach { widget ->
+            FlowWidgets.catalog.forEach { widget ->
                 nav(
                     WidgetsIndex.entryFor(widget),
                     onClick = {

@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * Builds and parses the `GLOWPLAYER-SYNC/1` QR payload.
+ * Builds and parses the `FLOW-SYNC/1` QR payload.
  *
  * The QR carries the out-of-band session secret (`K_master`) plus the host's LAN address. Every
  * host marks its code `lease:"host"`: its own single-use listener closes when the code lapses, so

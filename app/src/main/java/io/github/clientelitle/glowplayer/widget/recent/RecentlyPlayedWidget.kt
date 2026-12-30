@@ -42,15 +42,15 @@ import io.github.clientelitle.glowplayer.widget.core.component.WidgetRowThumb
 import io.github.clientelitle.glowplayer.widget.core.image.WidgetImageSpec
 import io.github.clientelitle.glowplayer.widget.core.image.preloadWidgetImages
 import io.github.clientelitle.glowplayer.widget.core.image.rememberWidgetImages
-import io.github.clientelitle.glowplayer.widget.core.theme.GlowPlayerGlanceTheme
+import io.github.clientelitle.glowplayer.widget.core.theme.FlowGlanceTheme
 import io.github.clientelitle.glowplayer.widget.core.theme.WidgetDimens
 import io.github.clientelitle.glowplayer.widget.core.theme.bakedCornerRadiusPx
 import io.github.clientelitle.glowplayer.widget.core.theme.dpToPx
-import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsGlowPlayer
+import io.github.clientelitle.glowplayer.widget.core.theme.widgetColorsFlow
 import io.github.clientelitle.glowplayer.widget.core.theme.widgetSurface
 import io.github.clientelitle.glowplayer.widget.core.widgetEntryPoint
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /** Continue watching: where each recent video stopped, the newest as a hero. The class name predates the rename. */
@@ -65,8 +65,8 @@ class RecentlyPlayedWidget : GlanceAppWidget() {
         widgetCategory: Int,
     ) {
         val entries = withContext(Dispatchers.IO) { widgetEntryPoint(context).recentlyPlayedSource().entries() }
-        val colors = widgetColorsGlowPlayer(context).first()
-        provideContent { GlowPlayerGlanceTheme(colors) { ContinueWatchingContent(entries.map { it.toItem(context, emptyMap()) }) } }
+        val colors = widgetColorsFlow(context).first()
+        provideContent { FlowGlanceTheme(colors) { ContinueWatchingContent(entries.map { it.toItem(context, emptyMap()) }) } }
     }
 
     override suspend fun provideGlance(
@@ -77,13 +77,13 @@ class RecentlyPlayedWidget : GlanceAppWidget() {
         val maxWidthDp = GlanceAppWidgetManager(context).getAppWidgetSizes(id).maxOfOrNull { it.width.value } ?: HERO_FALLBACK_DP
         val specs = imageSpecs(context, entries, maxWidthDp)
         val preloaded = preloadWidgetImages(context, specs)
-        val colorsGlowPlayer = widgetColorsGlowPlayer(context)
-        val initialColors = colorsGlowPlayer.first()
+        val colorsFlow = widgetColorsFlow(context)
+        val initialColors = colorsFlow.first()
 
         provideContent {
-            val colors by colorsGlowPlayer.collectAsState(initialColors)
+            val colors by colorsFlow.collectAsState(initialColors)
             val images by rememberWidgetImages(context, specs, preloaded)
-            GlowPlayerGlanceTheme(colors) {
+            FlowGlanceTheme(colors) {
                 ContinueWatchingContent(entries.map { it.toItem(context, images) })
             }
         }

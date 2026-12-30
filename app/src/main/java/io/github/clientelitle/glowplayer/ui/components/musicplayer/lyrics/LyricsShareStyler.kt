@@ -51,11 +51,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.shared.FittedShareCard
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerActionButtonPair
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerColorSwatch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerPairAction
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowActionButtonPair
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowColorSwatch
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowPairAction
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberMediaPalette
 import io.github.clientelitle.glowplayer.ui.utils.captureInto
 import io.github.clientelitle.glowplayer.ui.utils.rememberPickerLauncher
@@ -105,7 +105,7 @@ internal fun ColumnScope.LyricsShareStyler(
             pendingSave = null
             if (uri != null) {
                 if (image == null) {
-                    // The card held for the picker is gone when GlowPlayer was recreated behind it.
+                    // The card held for the picker is gone when Flow was recreated behind it.
                     report(R.string.lyrics_share_image_failed)
                 } else {
                     scope.launch {
@@ -156,7 +156,7 @@ internal fun ColumnScope.LyricsShareStyler(
         horizontalArrangement = Arrangement.spacedBy(ControlSpacing),
     ) {
         items(styles) { option ->
-            GlowPlayerColorSwatch(
+            FlowColorSwatch(
                 color = colorsByStyle.getValue(option).ground,
                 selected = option == style,
                 onClick = { onStyleChange(option) },
@@ -167,68 +167,68 @@ internal fun ColumnScope.LyricsShareStyler(
             )
         }
     }
-    GlowPlayerConnectedToggleGroup(
+    FlowConnectedToggleGroup(
         options =
             listOf(
-                GlowPlayerToggleOption(
+                FlowToggleOption(
                     LyricsCardLayout.CLASSIC,
                     stringResource(R.string.lyrics_share_layout_classic),
                     Icons.AutoMirrored.Outlined.Notes,
                 ),
-                GlowPlayerToggleOption(LyricsCardLayout.POSTER, stringResource(R.string.lyrics_share_layout_poster), Icons.Outlined.FormatQuote),
-                GlowPlayerToggleOption(LyricsCardLayout.SHAPE, stringResource(R.string.lyrics_share_layout_shape), Icons.Outlined.Interests),
+                FlowToggleOption(LyricsCardLayout.POSTER, stringResource(R.string.lyrics_share_layout_poster), Icons.Outlined.FormatQuote),
+                FlowToggleOption(LyricsCardLayout.SHAPE, stringResource(R.string.lyrics_share_layout_shape), Icons.Outlined.Interests),
             ),
         selected = layout,
         onSelected = onLayoutChange,
         modifier = Modifier.padding(start = EdgePadding, end = EdgePadding, top = ControlSpacing),
     )
-    GlowPlayerConnectedToggleGroup(
+    FlowConnectedToggleGroup(
         options =
             listOf(
-                GlowPlayerToggleOption(LyricsCardAspect.FIT, stringResource(R.string.lyrics_share_size_fit), Icons.Outlined.CropFree),
-                GlowPlayerToggleOption(LyricsCardAspect.SQUARE, stringResource(R.string.lyrics_share_size_square), Icons.Outlined.CropDin),
-                GlowPlayerToggleOption(LyricsCardAspect.STORY, stringResource(R.string.lyrics_share_size_story), Icons.Outlined.CropPortrait),
+                FlowToggleOption(LyricsCardAspect.FIT, stringResource(R.string.lyrics_share_size_fit), Icons.Outlined.CropFree),
+                FlowToggleOption(LyricsCardAspect.SQUARE, stringResource(R.string.lyrics_share_size_square), Icons.Outlined.CropDin),
+                FlowToggleOption(LyricsCardAspect.STORY, stringResource(R.string.lyrics_share_size_story), Icons.Outlined.CropPortrait),
             ),
         selected = aspect,
         onSelected = onAspectChange,
         modifier = Modifier.padding(start = EdgePadding, end = EdgePadding, top = ControlSpacing),
     )
-    GlowPlayerConnectedToggleGroup(
+    FlowConnectedToggleGroup(
         options =
             listOf(
-                GlowPlayerToggleOption(LyricsCardFrame.SQUARE, stringResource(R.string.lyrics_share_frame_square), Icons.Outlined.BorderOuter),
-                GlowPlayerToggleOption(
+                FlowToggleOption(LyricsCardFrame.SQUARE, stringResource(R.string.lyrics_share_frame_square), Icons.Outlined.BorderOuter),
+                FlowToggleOption(
                     LyricsCardFrame.BACKDROP,
                     stringResource(R.string.lyrics_share_frame_backdrop),
                     Icons.Outlined.FilterFrames,
                 ),
-                GlowPlayerToggleOption(LyricsCardFrame.TRANSPARENT, stringResource(R.string.lyrics_share_frame_clear), Icons.Outlined.Opacity),
+                FlowToggleOption(LyricsCardFrame.TRANSPARENT, stringResource(R.string.lyrics_share_frame_clear), Icons.Outlined.Opacity),
             ),
         selected = frame,
         onSelected = onFrameChange,
         modifier = Modifier.padding(start = EdgePadding, end = EdgePadding, top = ControlSpacing),
     )
-    GlowPlayerConnectedToggleGroup(
+    FlowConnectedToggleGroup(
         options =
             listOf(
-                GlowPlayerToggleOption(TextAlign.Left, stringResource(R.string.lyrics_share_align_left), Icons.Outlined.FormatAlignLeft),
-                GlowPlayerToggleOption(TextAlign.Center, stringResource(R.string.lyrics_share_align_center), Icons.Outlined.FormatAlignCenter),
-                GlowPlayerToggleOption(TextAlign.Right, stringResource(R.string.lyrics_share_align_right), Icons.Outlined.FormatAlignRight),
+                FlowToggleOption(TextAlign.Left, stringResource(R.string.lyrics_share_align_left), Icons.Outlined.FormatAlignLeft),
+                FlowToggleOption(TextAlign.Center, stringResource(R.string.lyrics_share_align_center), Icons.Outlined.FormatAlignCenter),
+                FlowToggleOption(TextAlign.Right, stringResource(R.string.lyrics_share_align_right), Icons.Outlined.FormatAlignRight),
             ),
         selected = align,
         onSelected = onAlignChange,
         modifier = Modifier.padding(horizontal = EdgePadding, vertical = ControlSpacing),
     )
-    GlowPlayerActionButtonPair(
+    FlowActionButtonPair(
         primary =
-            GlowPlayerPairAction(Icons.Outlined.Share, stringResource(R.string.share)) {
+            FlowPairAction(Icons.Outlined.Share, stringResource(R.string.share)) {
                 scope.launch {
                     val image = runCatching { layer.toImageBitmap() }.getOrNull()
                     if (image == null || !shareLyricsCard(context, image, chooserTitle)) report(R.string.lyrics_share_image_failed)
                 }
             },
         secondary =
-            GlowPlayerPairAction(Icons.Outlined.SaveAlt, stringResource(R.string.lyrics_share_save_image)) {
+            FlowPairAction(Icons.Outlined.SaveAlt, stringResource(R.string.lyrics_share_save_image)) {
                 scope.launch {
                     val image = runCatching { layer.toImageBitmap() }.getOrNull()
                     if (image == null) {
@@ -241,7 +241,7 @@ internal fun ColumnScope.LyricsShareStyler(
             },
         modifier = Modifier.padding(start = EdgePadding, end = EdgePadding, bottom = ControlSpacing),
         tertiary =
-            GlowPlayerPairAction(Icons.Outlined.ContentCopy, stringResource(R.string.btn_copy)) {
+            FlowPairAction(Icons.Outlined.ContentCopy, stringResource(R.string.btn_copy)) {
                 scope.launch {
                     clipboard.copyPlainText(title, lyricsCopyText(lines, title, artist))
                     // Android 13 and later confirm a copy themselves.

@@ -4,8 +4,8 @@ import io.github.clientelitle.glowplayer.data.local.DEFAULT_BACKGROUND_PLAY_ENAB
 import io.github.clientelitle.glowplayer.data.local.DEFAULT_KEEP_PLAYING_AFTER_SWIPE
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -13,7 +13,7 @@ import javax.inject.Singleton
 /**
  * The playback preferences read synchronously: by the activity lifecycle callbacks, by opening a
  * video, which has to know whether to start before any stream is handed to the player, and by the
- * media services when GlowPlayer is swiped away, which can happen after the activity is gone.
+ * media services when Flow is swiped away, which can happen after the activity is gone.
  */
 data class LifecyclePlaybackSettings(
     val autoPipEnabled: Boolean = false,
@@ -37,7 +37,7 @@ data class LifecyclePlaybackSettings(
  */
 @Singleton
 class LifecyclePlaybackPreferences internal constructor(
-    private val settingsGlowPlayer: GlowPlayer<LifecyclePlaybackSettings>,
+    private val settingsFlow: Flow<LifecyclePlaybackSettings>,
 ) {
     @Inject
     constructor(playerPreferences: PlayerPreferences) : this(playerPreferences.lifecyclePlaybackSettings())
@@ -49,12 +49,12 @@ class LifecyclePlaybackPreferences internal constructor(
     /** Keeps [settings] current for as long as [scope] lives; the last value outlives the scope. */
     fun observeIn(scope: CoroutineScope) {
         scope.launch {
-            settingsGlowPlayer.collect { settings = it }
+            settingsFlow.collect { settings = it }
         }
     }
 }
 
-private fun PlayerPreferences.lifecyclePlaybackSettings(): GlowPlayer<LifecyclePlaybackSettings> =
+private fun PlayerPreferences.lifecyclePlaybackSettings(): Flow<LifecyclePlaybackSettings> =
     combine(
         combine(
             autoPipEnabled,

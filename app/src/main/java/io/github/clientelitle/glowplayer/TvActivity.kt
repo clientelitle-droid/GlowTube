@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 
-/** Leanback launcher bridge that keeps [MainActivity] as GlowPlayer's single runtime host. */
+/** Leanback launcher bridge that keeps [MainActivity] as Flow's single runtime host. */
 class TvActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

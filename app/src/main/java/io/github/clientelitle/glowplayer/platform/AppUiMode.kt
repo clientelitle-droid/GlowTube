@@ -1,6 +1,6 @@
 package io.github.clientelitle.glowplayer.platform
 
-/** User-selected interface mode for the shared GlowPlayer APK. */
+/** User-selected interface mode for the shared Flow APK. */
 enum class AppUiMode {
     AUTOMATIC,
     MOBILE,

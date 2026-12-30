@@ -21,7 +21,7 @@ internal fun likedMusicTracks(
     return liked.map { saved[it.videoId] ?: it.toMusicTrack() }
 }
 
-/** Liked music as a collection: GlowPlayer's own likes, then the account's that GlowPlayer does not have. */
+/** Liked music as a collection: Flow's own likes, then the account's that Flow does not have. */
 internal fun likedCollection(
     id: String,
     title: String,

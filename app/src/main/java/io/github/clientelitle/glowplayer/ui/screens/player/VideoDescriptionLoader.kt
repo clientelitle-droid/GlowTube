@@ -7,9 +7,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 private const val TAG = "VideoDescriptionLoader"
@@ -27,8 +27,8 @@ internal class VideoDescriptionLoader(
     private val scope: CoroutineScope,
     private val networkDispatcher: CoroutineDispatcher,
 ) {
-    private val _description = MutableStateGlowPlayer<VideoDescriptionPage?>(null)
-    val description: StateGlowPlayer<VideoDescriptionPage?> = _description.asStateGlowPlayer()
+    private val _description = MutableStateFlow<VideoDescriptionPage?>(null)
+    val description: StateFlow<VideoDescriptionPage?> = _description.asStateFlow()
 
     private var job: Job? = null
     private var loadedVideoId: String? = null

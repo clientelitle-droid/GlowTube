@@ -4,9 +4,9 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.sync.protocol.SyncCollection
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -41,7 +41,7 @@ class LeftOut
     ) {
         private val preferences = PlayerPreferences(context)
 
-        val collections: GlowPlayer<Set<String>> = preferences.linkedLeftOut.map(::withRiders)
+        val collections: Flow<Set<String>> = preferences.linkedLeftOut.map(::withRiders)
 
         suspend fun current(): Set<String> = collections.first()
 

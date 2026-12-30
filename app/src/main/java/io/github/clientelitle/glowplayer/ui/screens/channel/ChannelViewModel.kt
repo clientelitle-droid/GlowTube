@@ -43,19 +43,19 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.filterNotNull
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -77,13 +77,13 @@ class ChannelViewModel
         private val accountActions: AccountActions? = accountActions.orElse(null)
 
         /** Which channels the user follows, so a featured-channel row can show its real state. */
-        val subscribedChannelIds: StateGlowPlayer<Set<String>> =
+        val subscribedChannelIds: StateFlow<Set<String>> =
             subscriptionRepository
                 .getAllSubscriptions()
                 .map { subscriptions -> subscriptions.map { it.channelId }.toSet() }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(GROUPS_SUBSCRIPTION_TIMEOUT_MS), emptySet())
 
-        val notifyingChannelIds: StateGlowPlayer<Set<String>> =
+        val notifyingChannelIds: StateFlow<Set<String>> =
             subscriptionRepository
                 .notifyingChannelIds()
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(GROUPS_SUBSCRIPTION_TIMEOUT_MS), emptySet())
@@ -118,16 +118,16 @@ class ChannelViewModel
             }
         }
 
-        val notesEnabled: StateGlowPlayer<Boolean> =
+        val notesEnabled: StateFlow<Boolean> =
             playerPreferences.effectiveChannelNotesEnabled
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(GROUPS_SUBSCRIPTION_TIMEOUT_MS), false)
 
-        val showShortsTab: StateGlowPlayer<Boolean> =
+        val showShortsTab: StateFlow<Boolean> =
             playerPreferences.effectiveChannelShortsTabEnabled
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(GROUPS_SUBSCRIPTION_TIMEOUT_MS), true)
 
-        private val _channelNote = MutableStateGlowPlayer<String?>(null)
-        val channelNote: StateGlowPlayer<String?> = _channelNote.asStateGlowPlayer()
+        private val _channelNote = MutableStateFlow<String?>(null)
+        val channelNote: StateFlow<String?> = _channelNote.asStateFlow()
 
         private var noteJob: Job? = null
 
@@ -141,11 +141,11 @@ class ChannelViewModel
                 }
         }
 
-        private val _uiState = MutableStateGlowPlayer(ChannelUiState())
-        val uiState: StateGlowPlayer<ChannelUiState> = _uiState.asStateGlowPlayer()
+        private val _uiState = MutableStateFlow(ChannelUiState())
+        val uiState: StateFlow<ChannelUiState> = _uiState.asStateFlow()
 
         /** Whether this channel is on the AI list, for the banner under its name. */
-        val aiVerdict: StateGlowPlayer<AiVerdict> =
+        val aiVerdict: StateFlow<AiVerdict> =
             combine(_uiState.map { it.header }.distinctUntilChanged(), aiList.matcher) { header, matcher ->
                 header?.let {
                     matcher.learn(it.id, it.handle)
@@ -161,10 +161,10 @@ class ChannelViewModel
 
         private val communityController = ChannelCommunityController(viewModelScope)
         private var requestedChannelUrl: String? = null
-        internal val communityUiState: StateGlowPlayer<ChannelCommunityUiState> = communityController.state
+        internal val communityUiState: StateFlow<ChannelCommunityUiState> = communityController.state
         val postComments = PostCommentsLoader(viewModelScope)
 
-        private val watchedIds: GlowPlayer<WatchedIds> =
+        private val watchedIds: Flow<WatchedIds> =
             combine(
                 watchProgress.videoProgress,
                 playerPreferences.watchedThreshold,
@@ -178,14 +178,14 @@ class ChannelViewModel
         private val tabController = ChannelTabController(viewModelScope, hiddenContent.hidden, watchedIds, membersOnly.hides)
 
         /** Unwatched or Watched on the Videos, Shorts and Live tabs, remembered across channels. */
-        val watchState: StateGlowPlayer<WatchState> = tabController.watchState
+        val watchState: StateFlow<WatchState> = tabController.watchState
 
         fun setWatchState(state: WatchState) {
             tabController.setWatchState(state)
             viewModelScope.launch(PerformanceDispatcher.diskIO) { playerPreferences.setChannelWatchFilter(state) }
         }
 
-        internal val tabStates: StateGlowPlayer<Map<ChannelTabKind, ChannelTabState>> =
+        internal val tabStates: StateFlow<Map<ChannelTabKind, ChannelTabState>> =
             combine(
                 tabController.states,
                 playerPreferences.shortsContentEnabled,
@@ -395,7 +395,7 @@ class ChannelViewModel
         }
 
         /** Whether this channel's new uploads download, or null while automatic channel downloads are off. */
-        val downloadsNewUploads: StateGlowPlayer<Boolean?> =
+        val downloadsNewUploads: StateFlow<Boolean?> =
             combine(
                 playerPreferences.channelAutoDownloadEnabled,
                 playerPreferences.autoDownloadChannels,

@@ -26,11 +26,11 @@ import io.github.clientelitle.glowplayer.data.stats.withImages
 import io.github.clientelitle.glowplayer.data.stats.withLocalVideoFrames
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -71,8 +71,8 @@ class RecapViewModel
         private val preferences: PlayerPreferences,
         private val linkedWatchTime: LinkedWatchTime,
     ) : ViewModel() {
-        private val _state = MutableStateGlowPlayer(RecapUiState())
-        val state: StateGlowPlayer<RecapUiState> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow(RecapUiState())
+        val state: StateFlow<RecapUiState> = _state.asStateFlow()
 
         private var video = VideoStatsSnapshot()
         private var music = MusicStatsStorage.SerializableStats()
@@ -180,8 +180,8 @@ class RecapViewModel
 
         /** Search texts follow the search history's own auto-delete, so the recap never outlives it. */
         private suspend fun searchQueryCutoff(): YearMonth? {
-            if (!searchHistory.isAutoDeleteHistoryEnabledGlowPlayer().first()) return null
-            val days = searchHistory.getHistoryRetentionDaysGlowPlayer().first()
+            if (!searchHistory.isAutoDeleteHistoryEnabledFlow().first()) return null
+            val days = searchHistory.getHistoryRetentionDaysFlow().first()
             return YearMonth.from(LocalDate.now().minusDays(days.toLong()))
         }
 

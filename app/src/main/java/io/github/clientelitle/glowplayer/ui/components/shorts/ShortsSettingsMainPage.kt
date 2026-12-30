@@ -16,10 +16,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerRowGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSectionHeader
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowRowGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSectionHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 import io.github.clientelitle.glowplayer.ui.components.shared.flowRowGroupShape
 import io.github.clientelitle.glowplayer.ui.components.shared.playbackSpeedLabel
 
@@ -44,34 +44,34 @@ internal fun ShortsSettingsMainPage(
     onCaptions: () -> Unit,
     onAmbientModeToggle: (Boolean) -> Unit,
 ) {
-    GlowPlayerSectionHeader(stringResource(R.string.shorts_settings_this_short))
-    GlowPlayerRowGroup {
-        GlowPlayerNavRow(
+    FlowSectionHeader(stringResource(R.string.shorts_settings_this_short))
+    FlowRowGroup {
+        FlowNavRow(
             leadingIcon = Icons.Rounded.ThumbUp,
             title = stringResource(R.string.action_want_more),
             shape = flowRowGroupShape(0, THIS_SHORT_ROWS),
             onClick = onWantMore,
         )
-        GlowPlayerNavRow(
+        FlowNavRow(
             leadingIcon = Icons.Rounded.NotInterested,
             title = stringResource(R.string.action_not_interested),
             shape = flowRowGroupShape(1, THIS_SHORT_ROWS),
             onClick = onNotInterested,
         )
-        GlowPlayerNavRow(
+        FlowNavRow(
             leadingIcon = Icons.Rounded.Block,
             title = stringResource(R.string.dont_show_channel),
             supportingText = stringResource(R.string.dont_show_channel_desc),
             shape = flowRowGroupShape(2, THIS_SHORT_ROWS),
             onClick = onBlockChannel,
         )
-        GlowPlayerNavRow(
+        FlowNavRow(
             leadingIcon = Icons.Filled.Download,
             title = stringResource(R.string.download_video),
             shape = flowRowGroupShape(3, THIS_SHORT_ROWS),
             onClick = onDownload,
         )
-        GlowPlayerNavRow(
+        FlowNavRow(
             leadingIcon = Icons.Rounded.Description,
             title = stringResource(R.string.description),
             shape = flowRowGroupShape(4, THIS_SHORT_ROWS),
@@ -79,15 +79,15 @@ internal fun ShortsSettingsMainPage(
         )
     }
 
-    GlowPlayerSectionHeader(stringResource(R.string.video))
-    GlowPlayerRowGroup {
-        GlowPlayerNavRow(
+    FlowSectionHeader(stringResource(R.string.video))
+    FlowRowGroup {
+        FlowNavRow(
             leadingIcon = Icons.Filled.HighQuality,
             title = stringResource(R.string.shorts_quality),
             shape = flowRowGroupShape(0, VIDEO_ROWS),
             onClick = onQuality,
         )
-        GlowPlayerNavRow(
+        FlowNavRow(
             leadingIcon = Icons.Filled.ClosedCaption,
             title = stringResource(R.string.captions),
             trailingText = captionLabel,
@@ -96,16 +96,16 @@ internal fun ShortsSettingsMainPage(
         )
     }
 
-    GlowPlayerSectionHeader(stringResource(R.string.playback_header))
-    GlowPlayerRowGroup {
-        GlowPlayerNavRow(
+    FlowSectionHeader(stringResource(R.string.playback_header))
+    FlowRowGroup {
+        FlowNavRow(
             leadingIcon = Icons.Filled.Speed,
             title = stringResource(R.string.shorts_playback_speed),
             trailingText = playbackSpeedLabel(settings.playbackSpeed),
             shape = flowRowGroupShape(0, PLAYBACK_ROWS),
             onClick = onSpeed,
         )
-        GlowPlayerNavRow(
+        FlowNavRow(
             leadingIcon = Icons.Rounded.SwipeVertical,
             title = stringResource(R.string.shorts_playback_mode),
             supportingText = shortsModeLabel(settings.playbackMode, settings.autoScrollSeconds),
@@ -114,9 +114,9 @@ internal fun ShortsSettingsMainPage(
         )
     }
 
-    GlowPlayerSectionHeader(stringResource(R.string.audio_settings_title))
-    GlowPlayerRowGroup {
-        GlowPlayerNavRow(
+    FlowSectionHeader(stringResource(R.string.audio_settings_title))
+    FlowRowGroup {
+        FlowNavRow(
             leadingIcon = Icons.Filled.AudioFile,
             title = stringResource(R.string.shorts_audio_track),
             shape = flowRowGroupShape(0, 1),
@@ -124,9 +124,9 @@ internal fun ShortsSettingsMainPage(
         )
     }
 
-    GlowPlayerSectionHeader(stringResource(R.string.player_settings_display))
-    GlowPlayerRowGroup {
-        GlowPlayerSwitchRow(
+    FlowSectionHeader(stringResource(R.string.player_settings_display))
+    FlowRowGroup {
+        FlowSwitchRow(
             leadingIcon = ImageVector.vectorResource(R.drawable.ic_ambient_mode),
             title = stringResource(R.string.player_settings_ambient_mode),
             checked = settings.ambientModeEnabled,

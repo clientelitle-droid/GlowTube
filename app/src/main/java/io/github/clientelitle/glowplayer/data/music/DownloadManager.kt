@@ -27,12 +27,12 @@ import io.github.clientelitle.glowplayer.data.video.downloader.tags.DownloadKind
 import io.github.clientelitle.glowplayer.data.video.downloader.work.DownloadController
 import io.github.clientelitle.glowplayer.data.video.storage.DownloadFiles
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.onStart
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -74,7 +74,7 @@ class DownloadManager
 
         fun isCachedForOffline(mediaId: String): Boolean = legacySongs.isCachedForOffline(mediaId)
 
-        val downloadedTracks: GlowPlayer<List<DownloadedTrack>> =
+        val downloadedTracks: Flow<List<DownloadedTrack>> =
             combine(
                 videoDownloadManager.audioOnlyDownloads,
                 context.downloadDataStore.data.map { parseStoredTracks(it[STORED_TRACKS_KEY]) },

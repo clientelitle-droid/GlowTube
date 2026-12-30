@@ -48,8 +48,8 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
 import io.github.clientelitle.glowplayer.player.queue.QueuePageSource
 import io.github.clientelitle.glowplayer.ui.TabScrollEventBus
-import io.github.clientelitle.glowplayer.ui.components.layout.GlowPlayerBottomInsets
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.FlowBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTarget
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaMiniBarDefaults
 import io.github.clientelitle.glowplayer.ui.screens.home.HomeViewModel
@@ -63,7 +63,7 @@ import io.github.clientelitle.glowplayer.ui.tv.navigation.TvNavHost
 import io.github.clientelitle.glowplayer.ui.tv.navigation.TvNavigation
 import io.github.clientelitle.glowplayer.ui.tv.navigation.TvRoutes
 import io.github.clientelitle.glowplayer.ui.tv.theme.LocalTvDimens
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -102,7 +102,7 @@ fun TvShell(
     // Phone pages pad their ends by these insets, so they scroll clear of the floating mini player here too.
     val bottomInsets =
         remember(dimens) {
-            GlowPlayerBottomInsets(
+            FlowBottomInsets(
                 systemInset = mutableStateOf(0.dp),
                 barHeight = mutableStateOf(0.dp),
                 barShown = mutableStateOf(false),
@@ -211,7 +211,7 @@ fun TvShell(
                     .focusRestorer()
                     .focusGroup(),
         ) {
-            CompositionLocalProvider(LocalGlowPlayerBottomInsets provides bottomInsets) {
+            CompositionLocalProvider(LocalFlowBottomInsets provides bottomInsets) {
                 TvNavHost(
                     navController = navController,
                     startRoute = navigation.startTab.route,

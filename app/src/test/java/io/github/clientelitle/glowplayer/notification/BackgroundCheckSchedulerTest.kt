@@ -3,11 +3,11 @@ package io.github.clientelitle.glowplayer.notification
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.local.ChannelSubscription
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -46,14 +46,14 @@ class BackgroundCheckSchedulerTest {
         belled: Boolean,
     ) = ChannelSubscription(channelId = id, channelName = id, channelThumbnail = "", subscribedAt = 1L, isNotificationEnabled = belled)
 
-    private val notifications = MutableStateGlowPlayer(true)
-    private val newVideos = MutableStateGlowPlayer(true)
-    private val belled = MutableStateGlowPlayer(true)
-    private val interval = MutableStateGlowPlayer(360)
-    private val autoEnabled = MutableStateGlowPlayer(false)
-    private val autoChannels = MutableStateGlowPlayer(emptySet<String>())
+    private val notifications = MutableStateFlow(true)
+    private val newVideos = MutableStateFlow(true)
+    private val belled = MutableStateFlow(true)
+    private val interval = MutableStateFlow(360)
+    private val autoEnabled = MutableStateFlow(false)
+    private val autoChannels = MutableStateFlow(emptySet<String>())
 
-    private fun minutes(): GlowPlayer<Int?> =
+    private fun minutes(): Flow<Int?> =
         BackgroundCheckScheduler.subscriptionCheckMinutes(notifications, newVideos, belled, interval, autoEnabled, autoChannels)
 
     @Test
@@ -74,7 +74,7 @@ class BackgroundCheckSchedulerTest {
     @Test
     fun `changes that leave the answer alone are not repeated`() =
         runTest {
-            val subscriptions = MutableStateGlowPlayer(listOf(channel("a", true)))
+            val subscriptions = MutableStateFlow(listOf(channel("a", true)))
 
             BackgroundCheckScheduler.anyBelled(subscriptions).test {
                 assertThat(awaitItem()).isTrue()

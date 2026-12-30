@@ -24,7 +24,7 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.profile.Profile
 import io.github.clientelitle.glowplayer.data.profile.ProfileSwitchGate
 import io.github.clientelitle.glowplayer.data.profile.displayName
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 
 private val SwitchingAvatarSize = 96.dp
 private val ContentSpacing = 24.dp
@@ -53,7 +53,7 @@ fun ProfileSwitchingScreen(profile: Profile?) {
                     textAlign = TextAlign.Center,
                 )
             }
-            GlowPlayerSpinner()
+            FlowSpinner()
         }
     }
 }

@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.sp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.sync.SyncState
 import io.github.clientelitle.glowplayer.sync.protocol.ApplyStats
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigation
 import io.github.clientelitle.glowplayer.ui.utils.rememberWallClockUntil
 import io.github.clientelitle.glowplayer.utils.copyPlainText
@@ -331,7 +331,7 @@ internal fun SyncBusyContent(label: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        GlowPlayerSpinner()
+        FlowSpinner()
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,

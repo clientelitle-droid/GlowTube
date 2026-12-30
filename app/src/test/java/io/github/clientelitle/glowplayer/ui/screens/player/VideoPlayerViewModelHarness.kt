@@ -16,7 +16,7 @@ import io.github.clientelitle.glowplayer.data.local.entity.WatchHistoryEntity
 import io.github.clientelitle.glowplayer.data.localmedia.LocalSubtitles
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.repository.LiveChatRepository
 import io.github.clientelitle.glowplayer.data.repository.SponsorBlockRepository
 import io.github.clientelitle.glowplayer.data.repository.YouTubeRepository
@@ -43,15 +43,15 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
-import kotlinx.coroutines.glowplayer.MutableSharedGlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestDispatcher
 
 /**
  * Characterisation harness for [VideoPlayerViewModel]: every constructor dependency is a relaxed
  * mock, every static object the ViewModel reaches is a mockk object spy, and every flow the init
- * block collects is backed by a real [MutableStateGlowPlayer]/[MutableSharedGlowPlayer] so tests can drive it.
+ * block collects is backed by a real [MutableStateFlow]/[MutableSharedFlow] so tests can drive it.
  *
  * The defaults describe a healthy, online, empty device: no downloads, no restored session, no
  * music playing, RYD disabled, Auto quality. Individual tests override what they need.
@@ -94,23 +94,23 @@ internal class VideoPlayerViewModelHarness(
         )
     }
 
-    val playerState = MutableStateGlowPlayer(EnhancedPlayerState())
-    val playbackAbandonedEvent = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
-    val serversUnreachableEvent = MutableSharedGlowPlayer<Unit>(extraBufferCapacity = 1)
-    val queueVideos = MutableStateGlowPlayer<List<Video>>(emptyList())
-    val soundOnlyHeld = MutableStateGlowPlayer(false)
+    val playerState = MutableStateFlow(EnhancedPlayerState())
+    val playbackAbandonedEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val serversUnreachableEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val queueVideos = MutableStateFlow<List<Video>>(emptyList())
+    val soundOnlyHeld = MutableStateFlow(false)
     val videoQueueStore = mockk<io.github.clientelitle.glowplayer.data.video.VideoQueueStore>(relaxed = true)
     val recentQueues =
         mockk<io.github.clientelitle.glowplayer.data.video.RecentVideoQueues>(relaxed = true) { coEvery { find(any()) } returns null }
     val queueSources = mockk<io.github.clientelitle.glowplayer.data.repository.PlaylistQueueSources>(relaxed = true)
-    val musicCurrentTrack = MutableStateGlowPlayer<MusicTrack?>(null)
-    val autoplayEnabled = MutableStateGlowPlayer(true)
-    val continueWatchingEnabled = MutableStateGlowPlayer(true)
-    val continueWatchingDismissed = MutableStateGlowPlayer<String?>(null)
-    val rytdEnabled = MutableStateGlowPlayer(false)
-    val isSubscribed = MutableStateGlowPlayer(false)
-    val subscription = MutableStateGlowPlayer<ChannelSubscription?>(null)
-    val likeState = MutableStateGlowPlayer<String?>(null)
+    val musicCurrentTrack = MutableStateFlow<MusicTrack?>(null)
+    val autoplayEnabled = MutableStateFlow(true)
+    val continueWatchingEnabled = MutableStateFlow(true)
+    val continueWatchingDismissed = MutableStateFlow<String?>(null)
+    val rytdEnabled = MutableStateFlow(false)
+    val isSubscribed = MutableStateFlow(false)
+    val subscription = MutableStateFlow<ChannelSubscription?>(null)
+    val likeState = MutableStateFlow<String?>(null)
 
     init {
         mockkObject(EnhancedPlayerManager.Companion)
@@ -121,7 +121,7 @@ internal class VideoPlayerViewModelHarness(
         every { playerManager.queueVideos } returns queueVideos
         every { playerManager.soundOnlyHeld } returns soundOnlyHeld
         every { playerManager.holdSoundOnly(any()) } answers { soundOnlyHeld.value = firstArg() }
-        every { playerManager.currentQueueIndexState } returns MutableStateGlowPlayer(-1)
+        every { playerManager.currentQueueIndexState } returns MutableStateFlow(-1)
         every { playerManager.getPlayer() } returns null
         every { playerManager.isPreparedForPlayback(any()) } returns false
         every { playerManager.isReachedByQueueAdvance(any()) } returns false
@@ -152,9 +152,9 @@ internal class VideoPlayerViewModelHarness(
         mockkObject(PlayerDiagnostics)
         every { PlayerDiagnostics.logWarning(any(), any()) } just Runs
 
-        mockkObject(GlowPlayerNeuroEngine.Companion)
-        coEvery { GlowPlayerNeuroEngine.onVideoInteraction(any<Context>(), any(), any(), any()) } returns null
-        every { GlowPlayerNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) } just Runs
+        mockkObject(FlowNeuroEngine.Companion)
+        coEvery { FlowNeuroEngine.onVideoInteraction(any<Context>(), any(), any(), any()) } returns null
+        every { FlowNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) } just Runs
 
         every { context.applicationContext } returns context
         every { context.getString(any()) } answers { "res:${firstArg<Int>()}" }

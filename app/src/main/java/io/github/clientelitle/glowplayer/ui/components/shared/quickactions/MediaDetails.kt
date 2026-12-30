@@ -35,8 +35,8 @@ import io.github.clientelitle.glowplayer.data.newmusic.InnertubeMusicService
 import io.github.clientelitle.glowplayer.innertube.models.MediaInfo
 import io.github.clientelitle.glowplayer.player.stream.StreamSizeEstimator
 import io.github.clientelitle.glowplayer.player.stream.VideoAudioQuality
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.components.shared.approxDownloadSizeLabel
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberDateDisplaySettings
 import io.github.clientelitle.glowplayer.ui.components.shared.rememberDateLabels
@@ -46,10 +46,10 @@ import io.github.clientelitle.glowplayer.utils.formatDuration
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import javax.inject.Inject
@@ -96,8 +96,8 @@ class MediaDetailsViewModel
         @param:ApplicationContext private val context: Context,
     ) : ViewModel() {
         private val cache = HashMap<String, MediaDetailsState>()
-        private val _state = MutableStateGlowPlayer(MediaDetailsState())
-        val state: StateGlowPlayer<MediaDetailsState> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow(MediaDetailsState())
+        val state: StateFlow<MediaDetailsState> = _state.asStateFlow()
 
         private var loading: Job? = null
 
@@ -164,7 +164,7 @@ fun MediaDetailsPage(
     MediaDetailRows(details = mediaDetailLines(subject, state), quickActions = quickActions)
     if (state.isLoading) {
         Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-            GlowPlayerLoadingIndicator()
+            FlowLoadingIndicator()
         }
     }
 }
@@ -182,7 +182,7 @@ fun MediaDetailRows(
         rows =
             details.map { (label, value) ->
                 QuickActionRow(key = label) { shape ->
-                    GlowPlayerNavRow(
+                    FlowNavRow(
                         title = value,
                         supportingText = label,
                         onClick = {

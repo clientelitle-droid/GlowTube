@@ -4,7 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import io.github.clientelitle.glowplayer.data.local.VideoHistoryEntry
 import io.github.clientelitle.glowplayer.data.local.ViewHistory
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -50,11 +50,11 @@ class MarkWatchedNotedTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
-        mockkObject(GlowPlayerNeuroEngine.Companion)
-        coEvery { GlowPlayerNeuroEngine.hasLearnedWatch(any(), any()) } returns false
-        coEvery { GlowPlayerNeuroEngine.onVideoInteraction(any(), any(), any(), any()) } returns null
-        coEvery { GlowPlayerNeuroEngine.noteMarkedWatched(any(), any(), any(), any()) } coAnswers { noted }
-        coEvery { GlowPlayerNeuroEngine.forgetMarkedWatched(any(), any()) } returns Unit
+        mockkObject(FlowNeuroEngine.Companion)
+        coEvery { FlowNeuroEngine.hasLearnedWatch(any(), any()) } returns false
+        coEvery { FlowNeuroEngine.onVideoInteraction(any(), any(), any(), any()) } returns null
+        coEvery { FlowNeuroEngine.noteMarkedWatched(any(), any(), any(), any()) } coAnswers { noted }
+        coEvery { FlowNeuroEngine.forgetMarkedWatched(any(), any()) } returns Unit
         coEvery { viewHistory.getEntries(listOf("v1")) } coAnswers { listOfNotNull(row) }
     }
 
@@ -79,7 +79,7 @@ class MarkWatchedNotedTest {
         runBlocking<Unit> {
             feedback.markWatched(video)
 
-            coVerify(exactly = 1) { GlowPlayerNeuroEngine.noteMarkedWatched(any(), "v1", 0f, stillPlaying = false) }
+            coVerify(exactly = 1) { FlowNeuroEngine.noteMarkedWatched(any(), "v1", 0f, stillPlaying = false) }
         }
 
     @Test
@@ -89,24 +89,24 @@ class MarkWatchedNotedTest {
 
             feedback.markWatched(video, gradedAtEnd = true)
 
-            coVerify(exactly = 1) { GlowPlayerNeuroEngine.noteMarkedWatched(any(), "v1", 0.1f, stillPlaying = true) }
+            coVerify(exactly = 1) { FlowNeuroEngine.noteMarkedWatched(any(), "v1", 0.1f, stillPlaying = true) }
         }
 
     @Test
     fun `undo takes the note back, and only one this mark made`() =
         runBlocking<Unit> {
             feedback.undo(feedback.markWatched(video))
-            coVerify(exactly = 1) { GlowPlayerNeuroEngine.forgetMarkedWatched(any(), "v1") }
+            coVerify(exactly = 1) { FlowNeuroEngine.forgetMarkedWatched(any(), "v1") }
 
             noted = false
             feedback.undo(feedback.markWatched(video))
-            coVerify(exactly = 1) { GlowPlayerNeuroEngine.forgetMarkedWatched(any(), "v1") }
+            coVerify(exactly = 1) { FlowNeuroEngine.forgetMarkedWatched(any(), "v1") }
         }
 
     @Test
     fun `an engine that cannot note it does not stop the mark`() =
         runBlocking<Unit> {
-            coEvery { GlowPlayerNeuroEngine.noteMarkedWatched(any(), any(), any(), any()) } throws IllegalStateException("not ready")
+            coEvery { FlowNeuroEngine.noteMarkedWatched(any(), any(), any(), any()) } throws IllegalStateException("not ready")
 
             assertThat(feedback.markWatched(video).markNoted).isFalse()
         }

@@ -28,6 +28,6 @@ class DownloadWakeWorker(
     }
 
     companion object {
-        const val UNIQUE_NAME = "glowplayer_download_wake"
+        const val UNIQUE_NAME = "flow_download_wake"
     }
 }

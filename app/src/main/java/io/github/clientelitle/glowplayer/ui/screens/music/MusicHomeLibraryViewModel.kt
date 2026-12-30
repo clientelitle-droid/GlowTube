@@ -25,16 +25,16 @@ import io.github.clientelitle.glowplayer.data.playlist.sortedFor
 import io.github.clientelitle.glowplayer.ui.components.music.section.MusicHomeShelf
 import io.github.clientelitle.glowplayer.ui.components.music.section.likedMusicCard
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.distinctUntilChanged
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Optional
 import javax.inject.Inject
@@ -62,22 +62,22 @@ class MusicHomeLibraryViewModel
         private val sharing = SharingStarted.WhileSubscribed(5_000)
         private val account = accountLibrary.orElse(null)
 
-        private val accountPlaylists: GlowPlayer<List<PlaylistInfo>> =
+        private val accountPlaylists: Flow<List<PlaylistInfo>> =
             account?.playlists(music = true)?.map { list -> list.map { it.playlist } } ?: flowOf(emptyList())
 
         /** The account's YouTube Music library songs, shown beside Liked music; null without an account or songs. */
-        val librarySongs: StateGlowPlayer<MusicPlaylist?> =
+        val librarySongs: StateFlow<MusicPlaylist?> =
             (account?.let { it.librarySongsCard(context.getString(it.librarySongsTitle)) } ?: flowOf(null))
                 .map { card ->
                     card?.let { MusicPlaylist(id = it.id, title = it.name, thumbnailUrl = it.thumbnailUrl, trackCount = it.videoCount) }
                 }.stateIn(viewModelScope, sharing, null)
 
-        private val accountLikedMusic: GlowPlayer<AccountListRead> = account?.read(AccountList.LIKED_MUSIC) ?: flowOf(AccountListRead())
+        private val accountLikedMusic: Flow<AccountListRead> = account?.read(AccountList.LIKED_MUSIC) ?: flowOf(AccountListRead())
 
         /** Saved podcasts, then every other music playlist: a show has its shelf behind the Podcasts chip. */
-        private val saved: StateGlowPlayer<Pair<List<MusicPlaylist>, List<MusicPlaylist>>> =
+        private val saved: StateFlow<Pair<List<MusicPlaylist>, List<MusicPlaylist>>> =
             combine(
-                playlistRepository.getMusicPlaylistsGlowPlayer(),
+                playlistRepository.getMusicPlaylistsFlow(),
                 preferences.playlistListOrder,
                 accountPlaylists,
                 podcastLibrary.shows,
@@ -87,19 +87,19 @@ class MusicHomeLibraryViewModel
                 }
             }.stateIn(viewModelScope, sharing, emptyList<MusicPlaylist>() to emptyList())
 
-        val podcasts: StateGlowPlayer<List<MusicPlaylist>> = saved.map { it.first }.stateIn(viewModelScope, sharing, emptyList())
+        val podcasts: StateFlow<List<MusicPlaylist>> = saved.map { it.first }.stateIn(viewModelScope, sharing, emptyList())
 
-        val playlists: StateGlowPlayer<List<MusicPlaylist>> = saved.map { it.second }.stateIn(viewModelScope, sharing, emptyList())
+        val playlists: StateFlow<List<MusicPlaylist>> = saved.map { it.second }.stateIn(viewModelScope, sharing, emptyList())
 
-        val continueEpisodes: StateGlowPlayer<List<ContinueEpisode>> =
+        val continueEpisodes: StateFlow<List<ContinueEpisode>> =
             podcastLibrary.continueListening.stateIn(viewModelScope, sharing, emptyList())
 
-        val likedMusic: StateGlowPlayer<MusicPlaylist?> =
-            combine(likedVideosRepository.getLikedMusicGlowPlayer(), accountLikedMusic, ::likedMusicCard)
+        val likedMusic: StateFlow<MusicPlaylist?> =
+            combine(likedVideosRepository.getLikedMusicFlow(), accountLikedMusic, ::likedMusicCard)
                 .distinctUntilChanged()
                 .stateIn(viewModelScope, sharing, null)
 
-        val subscriptions: StateGlowPlayer<List<ArtistDetails>> =
+        val subscriptions: StateFlow<List<ArtistDetails>> =
             subscriptionRepository
                 .getAllSubscriptions()
                 .map { subscriptions ->
@@ -116,8 +116,8 @@ class MusicHomeLibraryViewModel
                         }
                 }.stateIn(viewModelScope, sharing, emptyList())
 
-        private val _discovery = MutableStateGlowPlayer<List<MusicTrack>>(emptyList())
-        val discovery: StateGlowPlayer<List<MusicTrack>> = _discovery.asStateGlowPlayer()
+        private val _discovery = MutableStateFlow<List<MusicTrack>>(emptyList())
+        val discovery: StateFlow<List<MusicTrack>> = _discovery.asStateFlow()
         private var discoveryJob: Job? = null
 
         /** Called when the shelf comes into view; the discovery service keeps its result while the seeds hold. */
@@ -127,7 +127,7 @@ class MusicHomeLibraryViewModel
                 viewModelScope.launch { _discovery.value = runCatching { similarDiscovery.tracks() }.getOrDefault(_discovery.value) }
         }
 
-        val hiddenShelves: StateGlowPlayer<Set<MusicHomeShelf>> =
+        val hiddenShelves: StateFlow<Set<MusicHomeShelf>> =
             preferences.hiddenMusicHomeShelves
                 .map(MusicHomeShelf::fromStored)
                 .stateIn(viewModelScope, sharing, emptySet())

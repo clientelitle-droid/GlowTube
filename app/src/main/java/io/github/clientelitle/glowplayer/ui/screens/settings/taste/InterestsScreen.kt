@@ -23,15 +23,15 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsDestination
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsTarget
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerLoadingIndicator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowLoadingIndicator
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 
 private val LoadingHeight = 240.dp
 private const val LIST_PAGE = "list"
 
 /**
- * Every group of interests GlowPlayer learned, and with [groupRef] one of them opened: all its topics,
+ * Every group of interests Flow learned, and with [groupRef] one of them opened: all its topics,
  * each to boost, remove or block. Your taste lists the strongest groups only.
  */
 @Composable
@@ -73,7 +73,7 @@ private fun InterestList(
     SettingsPage(title = stringResource(R.string.taste_all_interests_title), onBack = onBack, highlight = highlight) {
         when {
             state.loading -> {
-                item("interests.loading") { GlowPlayerLoadingIndicator(Modifier.fillMaxWidth().height(LoadingHeight)) }
+                item("interests.loading") { FlowLoadingIndicator(Modifier.fillMaxWidth().height(LoadingHeight)) }
             }
 
             state.rebuilding -> {
@@ -82,7 +82,7 @@ private fun InterestList(
 
             state.allGroups.isEmpty() -> {
                 item("interests.empty") {
-                    GlowPlayerEmptyState(
+                    FlowEmptyState(
                         title = stringResource(R.string.taste_all_interests_empty_title),
                         subtitle = stringResource(R.string.taste_interests_empty),
                         icon = Icons.Outlined.Category,
@@ -111,14 +111,14 @@ private fun InterestGroupRow(
     val count = group.members.size
     val detail =
         pluralStringResource(R.plurals.taste_group_topics, count, count) + " · " + stringResource(evidenceLabel(group.evidence))
-    GlowPlayerNavRow(
+    FlowNavRow(
         title = group.title(),
         onClick = onClick,
         shape = shape,
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(MeterSpacing)) {
                 LinearProgressIndicator(progress = { group.share.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-                Text(detail, maxLines = 1, overflow = TextOverglowplayer.Ellipsis)
+                Text(detail, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
     )

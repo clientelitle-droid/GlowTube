@@ -3,11 +3,11 @@ package io.github.clientelitle.glowplayer.sync2.live
 import io.github.clientelitle.glowplayer.sync2.data.ConsentRow
 import io.github.clientelitle.glowplayer.sync2.data.LinkedDatabase
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,13 +31,13 @@ class LiveConsent
     constructor(
         private val db: LinkedDatabase,
     ) {
-        private val asking = MutableStateGlowPlayer<ConsentRequest?>(null)
+        private val asking = MutableStateFlow<ConsentRequest?>(null)
 
         /** The question on screen, if any. */
-        val request: StateGlowPlayer<ConsentRequest?> = asking.asStateGlowPlayer()
+        val request: StateFlow<ConsentRequest?> = asking.asStateFlow()
 
         /** The remembered answers: true allows always, false declines. */
-        val remembered: GlowPlayer<Map<String, Boolean>> = db.live().observeConsent().map { rows -> rows.associate { it.did to it.allowed } }
+        val remembered: Flow<Map<String, Boolean>> = db.live().observeConsent().map { rows -> rows.associate { it.did to it.allowed } }
 
         /** Whether [did] may go ahead, asking the user the first time; one question at a time. */
         suspend fun allows(did: String): Boolean {

@@ -24,9 +24,9 @@ class NeuroEngineStartWaitTest {
         }
     }
 
-    private fun engine(store: NeuroContentStore): GlowPlayerNeuroEngine {
+    private fun engine(store: NeuroContentStore): FlowNeuroEngine {
         val storage: NeuroStorage = mockk(relaxed = true) { coEvery { load() } returns brain }
-        return GlowPlayerNeuroEngine(
+        return FlowNeuroEngine(
             mockk(relaxed = true),
             storage,
             store,

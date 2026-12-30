@@ -6,18 +6,18 @@ import io.github.clientelitle.glowplayer.innertube.models.ArtistItem
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.GlowPlayerPreview
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.debounce
-import kotlinx.coroutines.glowplayer.flatMapLatest
-import kotlinx.coroutines.glowplayer.flow
-import kotlinx.coroutines.glowplayer.flowOf
-import kotlinx.coroutines.glowplayer.flowOn
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -67,14 +67,14 @@ data class FavouriteArtistsState(
  * The artist picker behind both Settings and onboarding. Nothing is fetched until [state] is
  * collected, so a screen that never shows the picker costs nothing.
  */
-@OptIn(GlowPlayerPreview::class, ExperimentalCoroutinesApi::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class FavouriteArtistPicker(
     private val scope: CoroutineScope,
     private val store: FavouriteArtistsStore,
     private val catalog: FavouriteArtistCatalog,
 ) {
-    private val _query = MutableStateGlowPlayer("")
-    val query: StateGlowPlayer<String> = _query.asStateGlowPlayer()
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
 
     private val popular = flow<List<FavouriteArtist>?> { emit(catalog.popular()) }.flowOn(PerformanceDispatcher.networkIO)
 
@@ -92,7 +92,7 @@ class FavouriteArtistPicker(
                 }
             }.flowOn(PerformanceDispatcher.networkIO)
 
-    val state: StateGlowPlayer<FavouriteArtistsState> =
+    val state: StateFlow<FavouriteArtistsState> =
         combine(store.artists, popular, results, _query) { picked, chart, found, typed ->
             FavouriteArtistsState(picked = picked, candidates = if (typed.isBlank()) chart else found, searching = typed.isNotBlank())
         }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), FavouriteArtistsState())

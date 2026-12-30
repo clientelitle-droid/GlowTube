@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.discord
 
 import android.app.Activity
 import com.google.common.truth.Truth.assertThat
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -46,9 +46,9 @@ class DiscordConnectionActionsTest {
 
     private class RecordingTransport : DiscordPresenceTransport {
         override val isAvailable = true
-        override val connectionState = MutableStateGlowPlayer(DiscordConnectionState.DISCONNECTED)
-        override val linkedAccountName = MutableStateGlowPlayer<String?>(null)
-        override val lastError = MutableStateGlowPlayer<String?>(null)
+        override val connectionState = MutableStateFlow(DiscordConnectionState.DISCONNECTED)
+        override val linkedAccountName = MutableStateFlow<String?>(null)
+        override val lastError = MutableStateFlow<String?>(null)
         var connectedTokens: DiscordAuthTokens? = null
         var linkCalls = 0
         var unlinkCalls = 0

@@ -20,13 +20,13 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.callbackGlowPlayer
-import kotlinx.coroutines.glowplayer.filter
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.firstOrNull
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.merge
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -191,7 +191,7 @@ internal class AmbientPipeline(
      */
     suspend fun runSources(
         playerView: PlayerView,
-        isPlaying: GlowPlayer<Boolean>,
+        isPlaying: Flow<Boolean>,
         storyboard: AmbientStoryboardFrames?,
         thumbnail: (suspend () -> AmbientStill?)?,
         hot: () -> Boolean,
@@ -502,16 +502,16 @@ internal class AmbientStill(
  * (a Shorts page with no player passes `flowOf(false)`) holds until cancelled instead of throwing.
  */
 internal suspend fun awaitPlayingOrNewFrame(
-    isPlaying: GlowPlayer<Boolean>,
-    renderedFrames: GlowPlayer<Unit>?,
+    isPlaying: Flow<Boolean>,
+    renderedFrames: Flow<Unit>?,
 ) {
     val playing = isPlaying.filter { it }.map { }
     (if (renderedFrames == null) playing else merge(playing, renderedFrames)).firstOrNull() ?: awaitCancellation()
 }
 
 /** One emission per frame the player draws after a seek, a new item or a new surface. */
-internal fun Player.renderedFrames(): GlowPlayer<Unit> =
-    callbackGlowPlayer {
+internal fun Player.renderedFrames(): Flow<Unit> =
+    callbackFlow {
         val listener =
             object : Player.Listener {
                 override fun onRenderedFirstFrame() {

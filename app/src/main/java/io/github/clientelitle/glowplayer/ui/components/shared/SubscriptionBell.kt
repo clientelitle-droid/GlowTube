@@ -24,12 +24,12 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.data.local.SubscriptionRepository
 import io.github.clientelitle.glowplayer.utils.PerformanceDispatcher
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.mapNotNull
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -37,10 +37,10 @@ private const val BELL_SUBSCRIPTION_TIMEOUT_MS = 5_000L
 
 /** Why a bell that is on cannot deliver anything. */
 internal enum class BellAlertBlock {
-    /** The system blocks GlowPlayer's notifications, or the Android 13 permission was never granted. */
+    /** The system blocks Flow's notifications, or the Android 13 permission was never granted. */
     System,
 
-    /** GlowPlayer's own Notifications or New videos switch is off. */
+    /** Flow's own Notifications or New videos switch is off. */
     App,
 }
 
@@ -64,7 +64,7 @@ class SubscriptionBellViewModel
         private val subscriptionRepository: SubscriptionRepository,
         private val playerPreferences: PlayerPreferences,
     ) : ViewModel() {
-        val notifyingChannelIds: StateGlowPlayer<Set<String>> =
+        val notifyingChannelIds: StateFlow<Set<String>> =
             subscriptionRepository
                 .notifyingChannelIds()
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(BELL_SUBSCRIPTION_TIMEOUT_MS), emptySet())
@@ -78,7 +78,7 @@ class SubscriptionBellViewModel
             }
         }
 
-        internal val blockedBells: GlowPlayer<BellAlertBlock> =
+        internal val blockedBells: Flow<BellAlertBlock> =
             subscriptionRepository.notificationsTurnedOn.mapNotNull {
                 bellAlertBlock(
                     systemAllows = NotificationManagerCompat.from(appContext).areNotificationsEnabled(),

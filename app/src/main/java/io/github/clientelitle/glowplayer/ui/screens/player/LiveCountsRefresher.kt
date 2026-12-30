@@ -6,9 +6,9 @@ import io.github.clientelitle.glowplayer.innertube.pages.LiveMetadataUpdate
 import io.github.clientelitle.glowplayer.ui.screens.player.state.VideoPlayerUiState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
 /**
@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
  */
 internal class LiveCountsRefresher(
     private val repository: YouTubeRepository,
-    private val uiState: MutableStateGlowPlayer<VideoPlayerUiState>,
+    private val uiState: MutableStateFlow<VideoPlayerUiState>,
     private val networkDispatcher: CoroutineDispatcher,
     private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) {

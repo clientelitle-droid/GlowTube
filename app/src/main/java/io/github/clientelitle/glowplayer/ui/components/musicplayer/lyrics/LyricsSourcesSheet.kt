@@ -47,9 +47,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.lyrics.LyricsCandidate
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
 import io.github.clientelitle.glowplayer.ui.components.shared.lyricsSourceName
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowSheetState
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -65,7 +65,7 @@ internal fun LyricsSourcesSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberGlowPlayerSheetState(),
+        sheetState = rememberFlowSheetState(),
     ) {
         Column(
             modifier =
@@ -91,7 +91,7 @@ internal fun LyricsSourcesSheet(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        GlowPlayerSpinner(
+                        FlowSpinner(
                             modifier = Modifier.size(30.dp),
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -137,7 +137,7 @@ internal fun LyricsSourcesSheet(
                                             .padding(vertical = 10.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    GlowPlayerSpinner(
+                                    FlowSpinner(
                                         modifier = Modifier.size(26.dp),
                                         color = MaterialTheme.colorScheme.primary,
                                     )
@@ -260,7 +260,7 @@ private fun LyricsCandidateRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
-                    overflow = TextOverglowplayer.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             if (isCurrent) {

@@ -28,7 +28,7 @@ import io.github.clientelitle.glowplayer.sync.mapping.SettingsMapper
 import io.github.clientelitle.glowplayer.sync.mapping.SubscribedChannelsMapper
 import io.github.clientelitle.glowplayer.sync.mapping.SubscriptionsMapper
 import io.github.clientelitle.glowplayer.sync.mapping.WatchHistoryMapper
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton

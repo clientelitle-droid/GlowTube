@@ -13,7 +13,7 @@ import io.github.clientelitle.glowplayer.ui.components.shared.LocalDpadNavigatio
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.DestinationIndex
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.NewSettingsPolicy
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.SettingsIndex
-import kotlinx.coroutines.glowplayer.combine
+import kotlinx.coroutines.flow.combine
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject

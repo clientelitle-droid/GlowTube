@@ -21,7 +21,7 @@ import java.security.MessageDigest
 
 /**
  * A serialized collection ready for the wire: NDJSON [lines], [recordCount], and content [hash]. The hash is
- * worked out on first read: only GLOWPLAYER-SYNC/1 sends it, and a large collection costs a pass over every record.
+ * worked out on first read: only FLOW-SYNC/1 sends it, and a large collection costs a pass over every record.
  */
 class CollectionWire(
     val lines: List<String>,
@@ -97,7 +97,7 @@ object SyncSerialization {
             }
         }
 
-    /** Compact, sorted-key canonical JSON, shared by GLOWPLAYER-SYNC/1 records and GLOWPLAYER-SYNC/2 messages. */
+    /** Compact, sorted-key canonical JSON, shared by FLOW-SYNC/1 records and FLOW-SYNC/2 messages. */
     fun canonicalJson(element: JsonElement): String = json.encodeToString(JsonElement.serializer(), canonicalize(element))
 
     private fun <T> enc(
@@ -173,7 +173,7 @@ object SyncSerialization {
             SyncCollection.SUBSCRIPTIONS to CanonicalSubscriptionGroup.serializer(),
             SyncCollection.NOTES to CanonicalNote.serializer(),
             SyncCollection.WATCH_TIME to CanonicalWatchTime.serializer(),
-            SyncCollection.GLOWPLAYER_NEURO_BRAIN to CanonicalBrain.serializer(),
+            SyncCollection.FLOW_NEURO_BRAIN to CanonicalBrain.serializer(),
             SyncCollection.MUSIC_BRAIN to CanonicalMusicBrain.serializer(),
         )
 
@@ -206,7 +206,7 @@ object SyncSerialization {
 
     /**
      * Every record, kept apart: the desktop ships one snapshot per device it knows about
-     * (`brainmap::merged_glowplayer_to_snapshots`), and the learned vectors are a weighted mean over those
+     * (`brainmap::merged_flow_to_snapshots`), and the learned vectors are a weighted mean over those
      * devices, which a fold into one record would lose.
      */
     fun decodeBrainSnapshots(lines: List<String>): List<CanonicalBrain> =

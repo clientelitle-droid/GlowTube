@@ -7,7 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.music.model.toVideo
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 import io.github.clientelitle.glowplayer.ui.screens.music.ArtistItemsScreen
 import io.github.clientelitle.glowplayer.ui.screens.music.ArtistRoute
@@ -27,18 +27,18 @@ internal fun NavGraphBuilder.tvMusicRoutes(
     onPlayVideo: (Video) -> Unit,
     onSelectRoot: (String) -> Unit,
 ) {
-    composable(GlowPlayerTab.Music.route) {
+    composable(FlowTab.Music.route) {
         TvScreenFrame {
             EnhancedMusicScreen(
                 onSongClick = musicPlayerViewModel::loadAndPlayTrack,
                 onVideoClick = { track -> onPlayVideo(track.toVideo()) },
                 onArtistClick = { navController.navigate(TvRoutes.musicArtist(it)) },
-                onSearchClick = { onSelectRoot(GlowPlayerTab.Search.route) },
+                onSearchClick = { onSelectRoot(FlowTab.Search.route) },
                 onAlbumClick = { navController.navigate(TvRoutes.musicCollection(it)) },
                 onMoodsClick = { item -> navController.navigate(item?.let(TvRoutes::musicBrowse) ?: TvRoutes.MOODS) },
                 onPlaylistClick = { navController.navigate(TvRoutes.musicCollection(it)) },
                 onAllPlaylistsClick = { navController.navigate(TvRoutes.playlists(MediaKind.Music)) },
-                onAllSubscriptionsClick = { onSelectRoot(GlowPlayerTab.Subscriptions.route) },
+                onAllSubscriptionsClick = { onSelectRoot(FlowTab.Subscriptions.route) },
                 showRecognize = false,
             )
         }

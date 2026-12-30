@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotGlowPlayer
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -13,8 +13,8 @@ import io.github.clientelitle.glowplayer.data.model.Channel
 import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.ui.TabScrollEventBus
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.collectLatest
-import kotlinx.coroutines.glowplayer.filter
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 
 private const val QUICK_ACCESS_CHANNEL_LIMIT = 15
 private const val STALE_REFRESH_INTERVAL_MS = 3 * 60 * 1000L
@@ -93,7 +93,7 @@ internal fun SubscriptionsFeedEffects(
         }
 
         val feedVideoIds = videos.mapTo(HashSet(videos.size)) { it.id }
-        snapshotGlowPlayer {
+        snapshotFlow {
             feedGridState.layoutInfo.visibleItemsInfo
                 .mapNotNull { item -> item.key as? String }
                 .toSet()

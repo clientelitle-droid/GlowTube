@@ -27,7 +27,7 @@ import io.github.clientelitle.glowplayer.ui.components.settings.SettingsGroupSco
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
 import io.github.clientelitle.glowplayer.ui.components.settings.nav
 import io.github.clientelitle.glowplayer.ui.components.settings.switch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
 import io.github.clientelitle.glowplayer.ui.screens.settings.index.ScrobblingIndex
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -203,7 +203,7 @@ private fun SettingsGroupScope.account(
                 !ready -> labels.needsKey
                 else -> labels.notSignedIn
             }
-        GlowPlayerNavRow(
+        FlowNavRow(
             title = stringResource(ScrobblingIndex.account(service).title),
             supportingText = value,
             enabled = account != null || ready,
@@ -221,7 +221,7 @@ private fun SettingsGroupScope.webhookRow(
 ) {
     row("scrobbling.webhook.${webhook.id}") { shape ->
         val host = webhook.url.toHttpUrlOrNull()?.host ?: webhook.url
-        GlowPlayerNavRow(
+        FlowNavRow(
             title = webhook.name.ifBlank { host },
             supportingText = host,
             leadingIcon = Icons.Outlined.Webhook,

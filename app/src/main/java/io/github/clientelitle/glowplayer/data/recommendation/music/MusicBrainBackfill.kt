@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2025-2026 GlowPlayer | A-EDev
+ * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of GlowPlayer (https://github.com/GlowPlayer-Tube/GlowPlayer).
+ * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
 package io.github.clientelitle.glowplayer.data.recommendation.music
@@ -11,7 +11,7 @@ import io.github.clientelitle.glowplayer.data.local.dao.WatchHistoryDao
 import io.github.clientelitle.glowplayer.data.local.readHistory
 import io.github.clientelitle.glowplayer.data.music.PlaylistRepository
 import io.github.clientelitle.glowplayer.data.music.model.MusicTrack
-import kotlinx.coroutines.glowplayer.firstOrNull
+import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 

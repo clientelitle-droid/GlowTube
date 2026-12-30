@@ -20,8 +20,8 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -36,7 +36,7 @@ import org.junit.Test
 class MusicSearchHistoryTest {
     private val testDispatcher = StandardTestDispatcher()
     private val history: SearchHistoryRepository = mockk(relaxed = true)
-    private var deepGlowPlayer = false
+    private var deepFlow = false
 
     /**
      * The summary request runs on the real network pool. A test that ends before it is made can
@@ -59,19 +59,19 @@ class MusicSearchHistoryTest {
             mockk<DownloadManager>(relaxed = true).also { every { it.downloadedTracks } returns flowOf(emptyList()) },
             history,
             PrivacyGate(
-                deepGlowPlayerActive = { deepGlowPlayer },
+                deepFlowActive = { deepFlow },
                 watchHistoryPaused = { false },
-                scrobbleDuringDeepGlowPlayer = { false },
+                scrobbleDuringDeepFlow = { false },
             ),
             mockk(relaxed = true),
-            mockk<AiListRepository>().also { every { it.matcher } returns MutableStateGlowPlayer(AiListMatcher.NONE) },
-            mockk<PlayerPreferences>().also { every { it.deepGlowPlayerActive } returns flowOf(false) },
+            mockk<AiListRepository>().also { every { it.matcher } returns MutableStateFlow(AiListMatcher.NONE) },
+            mockk<PlayerPreferences>().also { every { it.deepFlowActive } returns flowOf(false) },
         ).also { viewModels.put("music_search_${viewModels.keys().size}", it) }
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        every { history.getSearchHistoryGlowPlayer(any()) } returns flowOf(emptyList())
+        every { history.getSearchHistoryFlow(any()) } returns flowOf(emptyList())
         mockkObject(InnertubeMusicService, YouTube)
         coEvery { InnertubeMusicService.fetchMoodAndGenres() } returns emptyList()
         coEvery { YouTube.searchSummary(any()) } answers {
@@ -88,7 +88,7 @@ class MusicSearchHistoryTest {
     }
 
     @Test
-    fun `a music search is saved while Deep GlowPlayer is off`() =
+    fun `a music search is saved while Deep Flow is off`() =
         runTest(testDispatcher) {
             viewModel().performSearch("  raga  ", SearchType.TEXT)
             testDispatcher.scheduler.runCurrent()
@@ -98,9 +98,9 @@ class MusicSearchHistoryTest {
         }
 
     @Test
-    fun `Deep GlowPlayer keeps a music search out of history`() =
+    fun `Deep Flow keeps a music search out of history`() =
         runTest(testDispatcher) {
-            deepGlowPlayer = true
+            deepFlow = true
             viewModel().performSearch("raga", SearchType.TEXT)
             testDispatcher.scheduler.runCurrent()
             awaitSummaryRequest()

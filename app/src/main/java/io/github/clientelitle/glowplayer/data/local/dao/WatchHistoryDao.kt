@@ -2,7 +2,7 @@ package io.github.clientelitle.glowplayer.data.local.dao
 
 import androidx.room.*
 import io.github.clientelitle.glowplayer.data.local.entity.WatchHistoryEntity
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface WatchHistoryDao {
@@ -29,7 +29,7 @@ interface WatchHistoryDao {
     @Query("DELETE FROM watch_history")
     suspend fun clearAll()
 
-    /** Deletes the rows for [videoIds] that were never played in GlowPlayer: no position and no duration. */
+    /** Deletes the rows for [videoIds] that were never played in Flow: no position and no duration. */
     @Query("DELETE FROM watch_history WHERE videoId IN (:videoIds) AND position = 0 AND duration = 0")
     suspend fun deleteUnplayed(videoIds: List<String>): Int
 
@@ -39,7 +39,7 @@ interface WatchHistoryDao {
     // ── Reads ────────────────────────────────────────────────────────────────
 
     @Query("SELECT * FROM watch_history WHERE isShort = 0 AND isLocal = 0 ORDER BY timestamp DESC LIMIT :limit")
-    fun getRecentLibraryHistory(limit: Int): GlowPlayer<List<WatchHistoryEntity>>
+    fun getRecentLibraryHistory(limit: Int): Flow<List<WatchHistoryEntity>>
 
     /**
      * One keyset page, newest first. [isMusic] and [isLocal] take 0 or 1, or [ANY]. Whole-table reads
@@ -165,10 +165,10 @@ interface WatchHistoryDao {
         "SELECT DISTINCT CAST(strftime('%Y', timestamp / 1000, 'unixepoch', 'localtime') AS INTEGER) AS year " +
             "FROM watch_history ORDER BY year DESC",
     )
-    fun observeHistoryYears(): GlowPlayer<List<Int>>
+    fun observeHistoryYears(): Flow<List<Int>>
 
     @Query("SELECT EXISTS(SELECT 1 FROM watch_history WHERE isShort = 1)")
-    fun observeHasShorts(): GlowPlayer<Boolean>
+    fun observeHasShorts(): Flow<Boolean>
 
     @Query(
         "SELECT * FROM watch_history WHERE isMusic = 0 AND isLocal = 0 AND (:includeShorts OR isShort = 0) " +
@@ -198,7 +198,7 @@ interface WatchHistoryDao {
     suspend fun getProgressSince(sinceMs: Long): List<WatchProgress>
 
     @Query("SELECT * FROM watch_history WHERE videoId = :videoId")
-    fun getEntry(videoId: String): GlowPlayer<WatchHistoryEntity?>
+    fun getEntry(videoId: String): Flow<WatchHistoryEntity?>
 
     @Query("SELECT channelId, COUNT(*) AS watched FROM watch_history WHERE isLocal = 0 AND channelId != '' GROUP BY channelId")
     suspend fun watchedCountByChannel(): List<ChannelWatchCount>
@@ -232,10 +232,10 @@ interface WatchHistoryDao {
     suspend fun getDuration(videoId: String): Long?
 
     @Query("SELECT COUNT(*) FROM watch_history")
-    fun getCount(): GlowPlayer<Int>
+    fun getCount(): Flow<Int>
 
     @Query("SELECT COUNT(*) FROM watch_history WHERE isMusic = 0 AND isLocal = 0")
-    fun getVideoCount(): GlowPlayer<Int>
+    fun getVideoCount(): Flow<Int>
 
     /** Every channel with a video in history, seeding the recap ledger so they never count as new. */
     @Query("SELECT DISTINCT channelId FROM watch_history WHERE isMusic = 0 AND isLocal = 0 AND channelId != ''")
@@ -250,7 +250,7 @@ interface WatchHistoryDao {
 
     /** Counts exactly the rows [getRecentLibraryHistory] draws from, for the Library section row. */
     @Query("SELECT COUNT(*) FROM watch_history WHERE isShort = 0 AND isLocal = 0")
-    fun getLibraryHistoryCount(): GlowPlayer<Int>
+    fun getLibraryHistoryCount(): Flow<Int>
 
     /**
      * Returns video IDs that the user has already watched (position > 0 OR appeared in history).

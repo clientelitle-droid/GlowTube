@@ -52,10 +52,10 @@ import io.github.clientelitle.glowplayer.auth.session.AccountSession
 import io.github.clientelitle.glowplayer.auth.session.SessionState
 import io.github.clientelitle.glowplayer.auth.sync.ImportResult
 import io.github.clientelitle.glowplayer.ui.components.settings.SettingsPage
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConfirmDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNavRow
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSpinner
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSwitchRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConfirmDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNavRow
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSpinner
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSwitchRow
 
 @Composable
 internal fun YouTubeAccountScreen(
@@ -90,7 +90,7 @@ internal fun YouTubeAccountScreen(
     val signOutState by viewModel.signOutState.collectAsStateWithLifecycle()
     val saving = signOutState as? SignOutState.Saving
     if (signOutState == SignOutState.Unsaved) {
-        GlowPlayerConfirmDialog(
+        FlowConfirmDialog(
             title = stringResource(R.string.auth_keep_failed_title),
             text = stringResource(R.string.auth_keep_failed_body),
             confirmLabel = stringResource(R.string.auth_sign_out),
@@ -123,7 +123,7 @@ internal fun YouTubeAccountScreen(
         group(key = "auth.account.sync", header = R.string.auth_sync_header) {
             row("auth.account.mirror") { shape ->
                 val mirror by viewModel.mirrorActions.collectAsStateWithLifecycle()
-                GlowPlayerSwitchRow(
+                FlowSwitchRow(
                     title = stringResource(R.string.auth_mirror_title),
                     supportingText = stringResource(R.string.auth_mirror_summary),
                     checked = mirror,
@@ -135,7 +135,7 @@ internal fun YouTubeAccountScreen(
             row("auth.account.history") { shape ->
                 val report by viewModel.reportHistory.collectAsStateWithLifecycle()
                 val paused by viewModel.historyPaused.collectAsStateWithLifecycle()
-                GlowPlayerSwitchRow(
+                FlowSwitchRow(
                     title = stringResource(R.string.auth_history_title),
                     supportingText =
                         stringResource(
@@ -155,13 +155,13 @@ internal fun YouTubeAccountScreen(
             }
             row("auth.account.import") { shape ->
                 val importing by viewModel.importing.collectAsStateWithLifecycle()
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.auth_import_title),
                     supportingText = stringResource(R.string.auth_import_summary),
                     leadingIcon = Icons.Outlined.Subscriptions,
                     showChevron = false,
                     enabled = active && !importing,
-                    trailingContent = if (importing) ({ GlowPlayerSpinner(modifier = Modifier.size(ProgressSize)) }) else null,
+                    trailingContent = if (importing) ({ FlowSpinner(modifier = Modifier.size(ProgressSize)) }) else null,
                     shape = shape,
                     onClick = viewModel::importSubscriptions,
                 )
@@ -170,7 +170,7 @@ internal fun YouTubeAccountScreen(
         group(key = "auth.account.actions") {
             if (!active) {
                 row("auth.account.sign_in_again") { shape ->
-                    GlowPlayerNavRow(
+                    FlowNavRow(
                         title = stringResource(R.string.auth_account_sign_in_again),
                         leadingIcon = Icons.AutoMirrored.Outlined.Login,
                         showChevron = false,
@@ -181,7 +181,7 @@ internal fun YouTubeAccountScreen(
             }
             row("auth.account.keep") { shape ->
                 val keep by viewModel.keepPlaylists.collectAsStateWithLifecycle()
-                GlowPlayerSwitchRow(
+                FlowSwitchRow(
                     title = stringResource(R.string.auth_keep_title),
                     supportingText = stringResource(R.string.auth_keep_summary),
                     checked = keep,
@@ -192,12 +192,12 @@ internal fun YouTubeAccountScreen(
                 )
             }
             row("auth.account.sign_out") { shape ->
-                GlowPlayerNavRow(
+                FlowNavRow(
                     title = stringResource(R.string.auth_sign_out),
                     supportingText =
                         saving?.takeIf { it.total > 0 }?.let { stringResource(R.string.auth_keep_progress, it.done, it.total) },
                     enabled = saving == null,
-                    trailingContent = if (saving != null) ({ GlowPlayerSpinner(modifier = Modifier.size(ProgressSize)) }) else null,
+                    trailingContent = if (saving != null) ({ FlowSpinner(modifier = Modifier.size(ProgressSize)) }) else null,
                     leadingIcon = Icons.AutoMirrored.Outlined.Logout,
                     showChevron = false,
                     destructive = true,
@@ -296,7 +296,7 @@ private fun AccountCardContent(
             }
         }
         when {
-            loadingChannels -> GlowPlayerSpinner(modifier = Modifier.size(SwitcherSize))
+            loadingChannels -> FlowSpinner(modifier = Modifier.size(SwitcherSize))
             !expired -> ChannelSwitcherChevron(menuOpen)
         }
     }

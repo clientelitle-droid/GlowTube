@@ -17,11 +17,11 @@ import io.github.clientelitle.glowplayer.player.error.PlaybackErrorLog
 import io.github.clientelitle.glowplayer.player.stream.ResetYouTubeSession
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
 import io.github.clientelitle.glowplayer.utils.DeviceInfo
-import io.github.clientelitle.glowplayer.utils.GlowPlayerDiagnostics
+import io.github.clientelitle.glowplayer.utils.FlowDiagnostics
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.OutputStream
@@ -40,31 +40,31 @@ class DiagnosticsViewModel
         private val switcher: ProfileSwitcher,
         private val playbackErrors: PlaybackErrorLog,
     ) : SettingsViewModel() {
-        val device: DeviceInfo by lazy { GlowPlayerDiagnostics.deviceInfo(context) }
+        val device: DeviceInfo by lazy { FlowDiagnostics.deviceInfo(context) }
 
-        private val _session = MutableStateGlowPlayer<LogState>(LogState.Loading)
-        private val _crashes = MutableStateGlowPlayer<LogState>(LogState.Loading)
-        val session: StateGlowPlayer<LogState> = _session.asStateGlowPlayer()
-        val crashes: StateGlowPlayer<LogState> = _crashes.asStateGlowPlayer()
+        private val _session = MutableStateFlow<LogState>(LogState.Loading)
+        private val _crashes = MutableStateFlow<LogState>(LogState.Loading)
+        val session: StateFlow<LogState> = _session.asStateFlow()
+        val crashes: StateFlow<LogState> = _crashes.asStateFlow()
 
         private var sessionText = ""
 
-        val recordingSnapshots: StateGlowPlayer<Boolean> = preferences.homeSnapshotRecording.asState(false)
-        val titlePhrases: StateGlowPlayer<Boolean> = preferences.homeTitlePhrases.asState(true)
+        val recordingSnapshots: StateFlow<Boolean> = preferences.homeSnapshotRecording.asState(false)
+        val titlePhrases: StateFlow<Boolean> = preferences.homeTitlePhrases.asState(true)
 
-        private val _snapshotCount = MutableStateGlowPlayer(0)
-        val snapshotCount: StateGlowPlayer<Int> = _snapshotCount.asStateGlowPlayer()
+        private val _snapshotCount = MutableStateFlow(0)
+        val snapshotCount: StateFlow<Int> = _snapshotCount.asStateFlow()
 
-        private val _hasShortsLog = MutableStateGlowPlayer(false)
-        val hasShortsLog: StateGlowPlayer<Boolean> = _hasShortsLog.asStateGlowPlayer()
+        private val _hasShortsLog = MutableStateFlow(false)
+        val hasShortsLog: StateFlow<Boolean> = _hasShortsLog.asStateFlow()
 
         init {
             viewModelScope.launch { _snapshotCount.value = snapshots.count() }
             viewModelScope.launch { _hasShortsLog.value = !shortsLog.isEmpty() }
             viewModelScope.launch(Dispatchers.IO) {
-                sessionText = GlowPlayerDiagnostics.readSessionLogs()
+                sessionText = FlowDiagnostics.readSessionLogs()
                 _session.value = parseLog(sessionText, ::logcatLevel)
-                _crashes.value = parseLog(GlowPlayerDiagnostics.crashLogsOrNull(context), ::crashLevel)
+                _crashes.value = parseLog(FlowDiagnostics.crashLogsOrNull(context), ::crashLevel)
             }
         }
 
@@ -96,17 +96,17 @@ class DiagnosticsViewModel
             }
 
         suspend fun report(): String =
-            withContext(Dispatchers.IO) { GlowPlayerDiagnostics.buildFullReport(context, sessionText, playbackErrors.recent()) }
+            withContext(Dispatchers.IO) { FlowDiagnostics.buildFullReport(context, sessionText, playbackErrors.recent()) }
 
         fun clearCrashes() =
             write {
-                withContext(Dispatchers.IO) { GlowPlayerDiagnostics.clearCrashLogs(context) }
+                withContext(Dispatchers.IO) { FlowDiagnostics.clearCrashLogs(context) }
                 _crashes.value = LogState.Empty
             }
 
         suspend fun resetSession() = resetYouTubeSession()
 
-        val profileState: StateGlowPlayer<ProfileRegistryState?> = profiles.state.asState(null)
+        val profileState: StateFlow<ProfileRegistryState?> = profiles.state.asState(null)
         val runningProfileId: String = ActiveProfile.get(context).id
 
         fun addProfile(

@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.local.safePreferencesDataStore
 import io.github.clientelitle.glowplayer.data.profile.StoreScope
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.first
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -26,7 +26,7 @@ internal fun appendCapped(
 
 /**
  * The latest music playback failures, kept across restarts: session logs only cover the running
- * process, so a report made after reopening GlowPlayer would otherwise hold nothing about them.
+ * process, so a report made after reopening Flow would otherwise hold nothing about them.
  */
 @Singleton
 class PlaybackErrorLog

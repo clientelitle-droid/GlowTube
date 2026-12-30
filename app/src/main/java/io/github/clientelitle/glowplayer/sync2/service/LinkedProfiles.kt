@@ -18,9 +18,9 @@ import io.github.clientelitle.glowplayer.sync2.data.LinkedDatabase
 import io.github.clientelitle.glowplayer.sync2.data.ProfileLinkRow
 import io.github.clientelitle.glowplayer.sync2.data.ProfileNameRow
 import io.github.clientelitle.glowplayer.sync2.engine.Session
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
@@ -85,7 +85,7 @@ class LinkedProfiles
             return !row.caughtUp || kept.count(row.link) > 0 || dao.reads().any { it.link == row.link }
         }
 
-        val choices: GlowPlayer<ProfileChoices> =
+        val choices: Flow<ProfileChoices> =
             combine(profiles.state, dao.observeLinks(), dao.observeNames(), dao.observeNamed()) { state, links, names, named ->
                 val linked = links.associate { it.profile to it.link }
                 val deleted = names.filter { it.deleted }.map { it.link }.toSet()

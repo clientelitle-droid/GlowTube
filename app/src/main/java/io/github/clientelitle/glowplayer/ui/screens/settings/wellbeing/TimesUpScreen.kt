@@ -37,10 +37,10 @@ import io.github.clientelitle.glowplayer.data.wellbeing.DailyLimitStore
 import io.github.clientelitle.glowplayer.data.wellbeing.DailyTally
 import io.github.clientelitle.glowplayer.notification.DailyLimitGuard
 import io.github.clientelitle.glowplayer.ui.components.stats.spentTimeLabel
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -65,8 +65,8 @@ class TimesUpViewModel
         /** When Keep watching becomes available, as an elapsedRealtime. Kept here so turning the phone doesn't restart it. */
         val keepWatchingAt: Long = SystemClock.elapsedRealtime() + DailyLimitPolicy.WAIT_MS
 
-        private val _state = MutableStateGlowPlayer<TimesUpState?>(null)
-        val state: StateGlowPlayer<TimesUpState?> = _state.asStateGlowPlayer()
+        private val _state = MutableStateFlow<TimesUpState?>(null)
+        val state: StateFlow<TimesUpState?> = _state.asStateFlow()
 
         init {
             viewModelScope.launch {

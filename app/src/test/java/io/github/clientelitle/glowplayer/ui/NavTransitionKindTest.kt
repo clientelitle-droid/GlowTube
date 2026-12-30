@@ -1,6 +1,6 @@
 package io.github.clientelitle.glowplayer.ui
 
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
 import io.github.clientelitle.glowplayer.ui.screens.search.SEARCH_ROUTE_PATTERN
 import org.junit.Assert.assertEquals
 import org.junit.Test

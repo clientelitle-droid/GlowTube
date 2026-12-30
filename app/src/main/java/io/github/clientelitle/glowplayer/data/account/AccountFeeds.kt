@@ -4,17 +4,17 @@ import androidx.annotation.StringRes
 import io.github.clientelitle.glowplayer.innertube.pages.HomePage
 import io.github.clientelitle.glowplayer.innertube.pages.WebGridPage
 import io.github.clientelitle.glowplayer.innertube.pages.reel.ReelSequencePage
-import kotlinx.coroutines.glowplayer.GlowPlayer
+import kotlinx.coroutines.flow.Flow
 
-/** Where Home or Music home takes its content from: GlowPlayer's own, or the signed-in account's. */
+/** Where Home or Music home takes its content from: Flow's own, or the signed-in account's. */
 enum class HomeSource {
-    GLOWPLAYER,
+    FLOW,
     ACCOUNT,
 }
 
 /**
  * The signed-in account's own Home and Music home, offered by a build with sign-in. Every other build binds none, so
- * the source choice never shows and both homes stay GlowPlayer's.
+ * the source choice never shows and both homes stay Flow's.
  */
 interface AccountFeeds {
     @get:StringRes val homeLabel: Int
@@ -25,7 +25,7 @@ interface AccountFeeds {
      * The account the feeds belong to, null while nobody is signed in. It first emits once the stored sign-in has been
      * read, so a change after that is a real one.
      */
-    val accountKey: GlowPlayer<String?>
+    val accountKey: Flow<String?>
 
     /** The account now, after the stored sign-in has been read. */
     suspend fun currentAccountKey(): String?
@@ -47,14 +47,14 @@ interface AccountFeeds {
         params: String?,
     ): Result<HomePage> = Result.failure(UnsupportedOperationException())
 
-    /** The account's music home as GlowPlayer last showed it here, null when none was kept for this account. */
+    /** The account's music home as Flow last showed it here, null when none was kept for this account. */
     suspend fun savedMusicHome(): String? = null
 
     /** Keeps [snapshot] as the account's music home, in place of any other account's; signing out forgets it. */
     suspend fun saveMusicHome(snapshot: String) = Unit
 }
 
-/** Why an account feed could not be shown, as the message the fallback to GlowPlayer's own feed carries. */
+/** Why an account feed could not be shown, as the message the fallback to Flow's own feed carries. */
 class AccountFeedUnavailable(
     @param:StringRes val messageRes: Int,
 ) : Exception()

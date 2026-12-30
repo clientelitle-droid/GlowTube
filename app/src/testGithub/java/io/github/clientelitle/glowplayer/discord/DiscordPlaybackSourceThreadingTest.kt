@@ -4,8 +4,8 @@ import com.google.common.truth.Truth.assertThat
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -38,7 +38,7 @@ class DiscordPlaybackSourceThreadingTest {
         )
 
         try {
-            val snapshots = discordPlaybackSnapshotGlowPlayer(
+            val snapshots = discordPlaybackSnapshotFlow(
                 signals = flowOf(Unit),
                 snapshotDispatcher = playerDispatcher,
                 readSnapshot = {

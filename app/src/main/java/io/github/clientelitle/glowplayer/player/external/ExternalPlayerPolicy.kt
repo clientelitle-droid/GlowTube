@@ -5,9 +5,9 @@ import io.github.clientelitle.glowplayer.player.dlna.CastStreamChoice
 import io.github.clientelitle.glowplayer.player.dlna.ProxyActivity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.GlowPlayer
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.transformLatest
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.transformLatest
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
@@ -47,7 +47,7 @@ internal object ExternalPlayerPolicy {
     /** Returns once nothing has been asked of the proxy for [timeout], counted from its last request ending. */
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun awaitIdle(
-        activity: GlowPlayer<ProxyActivity>,
+        activity: Flow<ProxyActivity>,
         timeout: Duration = IDLE_TIMEOUT,
     ) {
         activity

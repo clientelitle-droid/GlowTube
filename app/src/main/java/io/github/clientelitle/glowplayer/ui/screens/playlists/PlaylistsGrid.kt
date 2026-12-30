@@ -31,7 +31,7 @@ import io.github.clientelitle.glowplayer.ui.components.PlaylistCardLayout
 import io.github.clientelitle.glowplayer.ui.components.layout.flowBottomContentPadding
 import io.github.clientelitle.glowplayer.ui.components.library.MusicPlaylistLibraryCard
 import io.github.clientelitle.glowplayer.ui.components.library.libraryGridLayoutFor
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerEmptyState
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowEmptyState
 import io.github.clientelitle.glowplayer.ui.components.shared.MediaKind
 
 private val GridCellMinWidth = 160.dp
@@ -72,7 +72,7 @@ internal fun PlaylistsGrid(
     compactCards: Boolean = false,
     cardColour: PlaylistCardColour = PlaylistCardColour.ARTWORK,
     selection: PlaylistSelection = PlaylistSelection(),
-    /** The account's own YouTube playlists, which can be renamed like GlowPlayer's. */
+    /** The account's own YouTube playlists, which can be renamed like Flow's. */
     accountOwnIds: Set<String> = emptySet(),
     movableIds: Set<String> = emptySet(),
 ) {
@@ -151,12 +151,12 @@ private fun LazyGridScope.emptyPlaylists(kind: MediaKind) {
         contentType = "empty",
     ) {
         if (kind == MediaKind.Videos) {
-            GlowPlayerEmptyState(
+            FlowEmptyState(
                 title = stringResource(R.string.no_playlists_found),
                 icon = Icons.AutoMirrored.Outlined.PlaylistPlay,
             )
         } else {
-            GlowPlayerEmptyState(
+            FlowEmptyState(
                 title = stringResource(R.string.empty_music_playlists),
                 icon = Icons.Default.MusicNote,
             )

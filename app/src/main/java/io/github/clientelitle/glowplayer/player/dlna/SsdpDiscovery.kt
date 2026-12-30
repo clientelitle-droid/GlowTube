@@ -130,7 +130,7 @@ internal class SsdpDiscovery(
         val wifiManager =
             context.applicationContext
                 .getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return null
-        return wifiManager.createMulticastLock("glowplayer_dlna_discovery").also {
+        return wifiManager.createMulticastLock("flow_dlna_discovery").also {
             it.setReferenceCounted(false)
             it.acquire()
         }

@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.clientelitle.glowplayer.data.local.PlayerPreferences
 import io.github.clientelitle.glowplayer.player.musicvideo.MusicVideoSwitch
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /** The music player's Song/Video switch, shown only when it is turned on in Settings. */
@@ -18,12 +18,12 @@ class MusicVideoSwitchViewModel
         private val videoSwitch: MusicVideoSwitch,
         preferences: PlayerPreferences,
     ) : ViewModel() {
-        val isEnabled: StateGlowPlayer<Boolean> =
+        val isEnabled: StateFlow<Boolean> =
             preferences.musicVideoSwitch.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
 
-        val videoMode: StateGlowPlayer<Boolean> = videoSwitch.videoMode
+        val videoMode: StateFlow<Boolean> = videoSwitch.videoMode
 
-        val isLoading: StateGlowPlayer<Boolean> = videoSwitch.isLoading
+        val isLoading: StateFlow<Boolean> = videoSwitch.isLoading
 
         fun select(video: Boolean) = videoSwitch.select(video)
 

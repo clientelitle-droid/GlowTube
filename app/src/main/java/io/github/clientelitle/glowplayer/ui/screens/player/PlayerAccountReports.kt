@@ -5,8 +5,8 @@ import io.github.clientelitle.glowplayer.data.account.WatchKind
 import io.github.clientelitle.glowplayer.data.localmedia.LocalMediaIds
 import io.github.clientelitle.glowplayer.player.EnhancedPlayerManager
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.glowplayer.launchIn
-import kotlinx.coroutines.glowplayer.onEach
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 /** Tells the signed-in account, when there is one, what the player screen plays and where it is left. */
 internal class PlayerAccountReports(

@@ -9,8 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.layout.topbar.GlowPlayerTopBar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerErrorState
+import io.github.clientelitle.glowplayer.ui.components.layout.topbar.FlowTopBar
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowErrorState
 
 /** A collection page with no songs to show yet: loading, or failed with Retry. */
 @Composable
@@ -21,14 +21,14 @@ internal fun MusicCollectionPlaceholder(
     onBack: () -> Unit,
 ) {
     Scaffold(
-        topBar = { GlowPlayerTopBar(title = "", onBack = onBack) },
+        topBar = { FlowTopBar(title = "", onBack = onBack) },
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         if (isLoading) {
             MusicCollectionLoadingHero(collectionId, Modifier.padding(padding))
         } else {
-            GlowPlayerErrorState(
+            FlowErrorState(
                 error = stringResource(R.string.error_failed_to_load_playlist),
                 onRetry = onRetry,
                 modifier = Modifier.padding(padding),

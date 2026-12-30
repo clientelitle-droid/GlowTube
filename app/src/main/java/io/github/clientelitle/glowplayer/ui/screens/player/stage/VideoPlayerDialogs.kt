@@ -9,7 +9,7 @@ import androidx.media3.common.util.UnstableApi
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.model.Comment
 import io.github.clientelitle.glowplayer.data.model.Video
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerNoteEditorDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowNoteEditorDialog
 import io.github.clientelitle.glowplayer.ui.screens.player.dialogs.PlayerBottomSheetsContainer
 import io.github.clientelitle.glowplayer.ui.screens.player.dialogs.PlayerDialogsContainer
 import io.github.clientelitle.glowplayer.ui.screens.player.dialogs.SbSubmitSegmentDialog
@@ -70,7 +70,7 @@ internal fun VideoPlayerDialogs(
     if (screenState.activeSheet == PlayerSheet.Note) {
         val note by playerViewModel.videoNote.collectAsStateWithLifecycle()
         val insertPositionMs = remember { screenState.currentPosition.takeUnless { video.isLive } }
-        GlowPlayerNoteEditorDialog(
+        FlowNoteEditorDialog(
             initialText = note.orEmpty(),
             title = stringResource(R.string.note_video_title),
             onSave = { text -> playerViewModel.saveVideoNote(video.id, text) },

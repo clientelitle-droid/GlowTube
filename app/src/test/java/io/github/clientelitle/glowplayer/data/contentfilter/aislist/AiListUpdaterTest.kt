@@ -13,7 +13,7 @@ import org.junit.Test
 import java.io.IOException
 import java.util.Base64
 
-/** The contract's update procedure (GlowPlayer-Tube/AIlist README) against a fake list host. */
+/** The contract's update procedure (Flow-Tube/AIlist README) against a fake list host. */
 class AiListUpdaterTest {
     private val seed = ByteArray(32) { it.toByte() }
     private val source = AiListSource.from("https://lists.example.org/", Base64.getEncoder().encodeToString(signingPublicKey(seed)))

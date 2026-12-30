@@ -11,7 +11,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -19,7 +19,7 @@ import org.junit.Test
 
 class PlaylistLibraryActionsTest {
     private val repository = mockk<PlaylistRepository>(relaxed = true)
-    private val state = MutableStateGlowPlayer(PlaylistDetailUiState(playlistName = "Mix", videos = listOf(video("a"))))
+    private val state = MutableStateFlow(PlaylistDetailUiState(playlistName = "Mix", videos = listOf(video("a"))))
     private val messages = mutableListOf<PlaylistUiMessage>()
     private val whole = listOf(video("a"), video("b"))
     private val actions =

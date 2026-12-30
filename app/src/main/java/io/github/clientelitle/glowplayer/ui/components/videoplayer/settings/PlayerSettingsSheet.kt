@@ -24,10 +24,10 @@ import io.github.clientelitle.glowplayer.player.EnhancedPlayerState
 import io.github.clientelitle.glowplayer.player.QualityOption
 import io.github.clientelitle.glowplayer.ui.components.equalizer.EqQuickPanel
 import io.github.clientelitle.glowplayer.ui.components.layout.navigation.LocalMediaNavigator
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerBottomSheet
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerSheetHeader
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowBottomSheet
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowSheetHeader
 import io.github.clientelitle.glowplayer.ui.components.shared.defaultSheetExpandedHeight
-import io.github.clientelitle.glowplayer.ui.components.shared.rememberGlowPlayerBottomSheetState
+import io.github.clientelitle.glowplayer.ui.components.shared.rememberFlowBottomSheetState
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.subtitle.SubtitleCustomizer
 import io.github.clientelitle.glowplayer.ui.components.videoplayer.subtitle.SubtitleStyle
 
@@ -86,7 +86,7 @@ fun SettingsMenuDialog(
     onSheetProgressChange: (Float) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val sheetState = rememberGlowPlayerBottomSheetState()
+    val sheetState = rememberFlowBottomSheetState()
     var currentPage by remember { mutableStateOf(initialPage) }
     var subtitleStyleReturnPage by remember { mutableStateOf(PlayerSettingsPage.Main) }
     val currentTitle =
@@ -119,7 +119,7 @@ fun SettingsMenuDialog(
         currentPage = initialPage
     }
 
-    GlowPlayerBottomSheet(
+    FlowBottomSheet(
         onDismiss = onDismiss,
         modifier = modifier,
         state = sheetState,
@@ -132,7 +132,7 @@ fun SettingsMenuDialog(
         onBack = backPage?.let { page -> { currentPage = page } },
         onProgressChange = onSheetProgressChange,
         header = { dragModifier ->
-            GlowPlayerSheetHeader(
+            FlowSheetHeader(
                 inSidePane = !enableVerticalDismiss,
                 title = currentTitle,
                 onClose = { sheetState.dismiss() },

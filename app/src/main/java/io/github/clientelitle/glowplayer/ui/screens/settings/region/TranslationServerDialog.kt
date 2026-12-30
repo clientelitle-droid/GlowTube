@@ -19,14 +19,14 @@ import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.translation.TranslationServerType
 import io.github.clientelitle.glowplayer.data.translation.TranslationSettings
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerConnectedToggleGroup
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerToggleOption
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowConnectedToggleGroup
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowToggleOption
 
 private val FieldSpacing = 8.dp
 
 /**
- * The viewer's own LibreTranslate or Lingva server (#892). There is no preset one. An address GlowPlayer
+ * The viewer's own LibreTranslate or Lingva server (#892). There is no preset one. An address Flow
  * won't send text to keeps the dialog open with the reason, and nothing is saved.
  */
 @Composable
@@ -39,20 +39,20 @@ internal fun TranslationServerDialog(
     var url by rememberSaveable { mutableStateOf(initial.serverUrl.orEmpty()) }
     var apiKey by rememberSaveable { mutableStateOf(initial.apiKey.orEmpty()) }
     var invalid by rememberSaveable { mutableStateOf(false) }
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.translation_server_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(FieldSpacing)) {
                 Text(stringResource(R.string.translation_server_dialog_body), style = MaterialTheme.typography.bodyMedium)
-                GlowPlayerConnectedToggleGroup(
+                FlowConnectedToggleGroup(
                     options =
                         listOf(
-                            GlowPlayerToggleOption(
+                            FlowToggleOption(
                                 TranslationServerType.LIBRETRANSLATE,
                                 stringResource(R.string.translation_server_libretranslate),
                             ),
-                            GlowPlayerToggleOption(TranslationServerType.LINGVA, stringResource(R.string.translation_server_lingva)),
+                            FlowToggleOption(TranslationServerType.LINGVA, stringResource(R.string.translation_server_lingva)),
                         ),
                     selected = type,
                     onSelected = { type = it },

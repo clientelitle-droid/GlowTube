@@ -37,8 +37,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.layout.LocalGlowPlayerBottomInsets
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerActionButton
+import io.github.clientelitle.glowplayer.ui.components.layout.LocalFlowBottomInsets
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowActionButton
 import io.github.clientelitle.glowplayer.ui.components.shared.drawSegmentedProgress
 
 /** Draws the current step's hero at the given size; the screen builds it so it can be shared between steps. */
@@ -125,7 +125,7 @@ internal fun OnboardingBottomBar(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(bottom = LocalGlowPlayerBottomInsets.current.contentBottom)
+                .padding(bottom = LocalFlowBottomInsets.current.contentBottom)
                 .padding(BottomBarPadding),
         horizontalArrangement = Arrangement.spacedBy(BarSpacing),
         verticalAlignment = Alignment.CenterVertically,
@@ -134,7 +134,7 @@ internal fun OnboardingBottomBar(
             TextButton(onClick = onRestore, modifier = Modifier.heightIn(min = ButtonDefaults.MediumContainerHeight)) {
                 Text(stringResource(R.string.onboarding_restore_backup))
             }
-            GlowPlayerActionButton(
+            FlowActionButton(
                 stringResource(R.string.onboarding_get_started),
                 onNext,
                 Modifier.weight(1f),
@@ -151,7 +151,7 @@ internal fun OnboardingBottomBar(
         }
         when {
             state.step == OnboardingStep.READY -> {
-                GlowPlayerActionButton(
+                FlowActionButton(
                     stringResource(R.string.onboarding_start_watching),
                     onNext,
                     Modifier.weight(1f),
@@ -160,7 +160,7 @@ internal fun OnboardingBottomBar(
             }
 
             !state.canAdvance -> {
-                GlowPlayerActionButton(
+                FlowActionButton(
                     text = pluralStringResource(R.plurals.onboarding_pick_more, state.topicsLeft, state.topicsLeft),
                     onClick = onNext,
                     modifier = Modifier.weight(1f),
@@ -169,7 +169,7 @@ internal fun OnboardingBottomBar(
             }
 
             else -> {
-                GlowPlayerActionButton(
+                FlowActionButton(
                     stringResource(R.string.onboarding_btn_continue),
                     onNext,
                     Modifier.weight(1f),

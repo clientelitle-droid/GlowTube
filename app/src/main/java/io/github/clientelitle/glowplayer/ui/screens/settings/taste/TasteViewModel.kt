@@ -13,8 +13,8 @@ import io.github.clientelitle.glowplayer.data.local.dao.WatchHistoryDao
 import io.github.clientelitle.glowplayer.data.recommendation.BlockedChannelNames
 import io.github.clientelitle.glowplayer.data.recommendation.ChannelMemoryRepository
 import io.github.clientelitle.glowplayer.data.recommendation.ContentVector
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerPersona
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowPersona
 import io.github.clientelitle.glowplayer.data.recommendation.NeighbourChannelsRepository
 import io.github.clientelitle.glowplayer.data.recommendation.TimeBucket
 import io.github.clientelitle.glowplayer.data.recommendation.UserBrain
@@ -22,19 +22,19 @@ import io.github.clientelitle.glowplayer.data.recommendation.music.MusicBrainEng
 import io.github.clientelitle.glowplayer.data.recommendation.snapshot.HomeSnapshotStore
 import io.github.clientelitle.glowplayer.data.shorts.log.ShortsReelLog
 import io.github.clientelitle.glowplayer.data.stats.VideoStatsRecorder
-import io.github.clientelitle.glowplayer.ui.components.shared.DeepGlowPlayerState
+import io.github.clientelitle.glowplayer.ui.components.shared.DeepFlowState
 import io.github.clientelitle.glowplayer.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.SharingStarted
-import kotlinx.coroutines.glowplayer.StateGlowPlayer
-import kotlinx.coroutines.glowplayer.asStateGlowPlayer
-import kotlinx.coroutines.glowplayer.combine
-import kotlinx.coroutines.glowplayer.first
-import kotlinx.coroutines.glowplayer.map
-import kotlinx.coroutines.glowplayer.stateIn
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -117,7 +117,7 @@ data class HiddenContent(
 @Immutable
 data class TasteState(
     val loading: Boolean = true,
-    val persona: GlowPlayerPersona? = null,
+    val persona: FlowPersona? = null,
     val maturity: Float = 0f,
     val profile: TasteTraits? = null,
     val now: TasteTraits? = null,
@@ -159,23 +159,23 @@ class TasteViewModel
         private val blockedNames: BlockedChannelNames,
         private val aiList: AiListRepository,
     ) : SettingsViewModel() {
-        private val _state = MutableStateGlowPlayer(TasteState())
+        private val _state = MutableStateFlow(TasteState())
         private var resolveJob: Job? = null
-        val state: StateGlowPlayer<TasteState> = _state.asStateGlowPlayer()
+        val state: StateFlow<TasteState> = _state.asStateFlow()
 
-        /** Whether Deep GlowPlayer has learning paused, shown as a status; it is switched in Settings only. */
-        val deepGlowPlayer: StateGlowPlayer<DeepGlowPlayerState> =
+        /** Whether Deep Flow has learning paused, shown as a status; it is switched in Settings only. */
+        val deepFlow: StateFlow<DeepFlowState> =
             combine(
-                preferences.deepGlowPlayerActive,
-                preferences.deepGlowPlayerActivatedAt,
-                preferences.deepGlowPlayerExpireHours,
+                preferences.deepFlowActive,
+                preferences.deepFlowActivatedAt,
+                preferences.deepFlowExpireHours,
             ) { active, activatedAt, expireHours ->
-                DeepGlowPlayerState(active = active, activatedAt = activatedAt, expireHours = expireHours)
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DeepGlowPlayerState())
+                DeepFlowState(active = active, activatedAt = activatedAt, expireHours = expireHours)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DeepFlowState())
         val operation = backup.operation
 
         /** Channels shown despite the AI list, from the banner on their page. */
-        val allowedAiChannels: StateGlowPlayer<List<NamedItem>> =
+        val allowedAiChannels: StateFlow<List<NamedItem>> =
             aiList.allowedChannels
                 .map { channels -> channels.map { NamedItem(it.id, it.name) } }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
@@ -183,14 +183,14 @@ class TasteViewModel
         fun hideAiChannelAgain(channelId: String) = write { aiList.disallow(channelId) }
 
         /** The viewer's choice to keep Home close to their interests; off until they switch it on. */
-        val narrowTaste: StateGlowPlayer<Boolean> = preferences.homeNarrowTaste.asState(false)
+        val narrowTaste: StateFlow<Boolean> = preferences.homeNarrowTaste.asState(false)
 
         fun setNarrowTaste(enabled: Boolean) = write { preferences.setHomeNarrowTaste(enabled) }
 
         init {
             reload()
             viewModelScope.launch {
-                GlowPlayerNeuroEngine.rebuildingInterests.collect { rebuilding ->
+                FlowNeuroEngine.rebuildingInterests.collect { rebuilding ->
                     val finished = _state.value.rebuilding && !rebuilding
                     _state.update { it.copy(rebuilding = rebuilding) }
                     if (finished) reload()
@@ -209,19 +209,19 @@ class TasteViewModel
             topic: String,
             preferred: Boolean,
         ) = act {
-            if (preferred) GlowPlayerNeuroEngine.addPreferredTopic(context, topic) else GlowPlayerNeuroEngine.removePreferredTopic(context, topic)
+            if (preferred) FlowNeuroEngine.addPreferredTopic(context, topic) else FlowNeuroEngine.removePreferredTopic(context, topic)
         }
 
-        fun blockTopic(topic: String) = act { GlowPlayerNeuroEngine.addBlockedTopic(context, topic) }
+        fun blockTopic(topic: String) = act { FlowNeuroEngine.addBlockedTopic(context, topic) }
 
-        fun unblockTopic(topic: String) = act { GlowPlayerNeuroEngine.removeBlockedTopic(context, topic) }
+        fun unblockTopic(topic: String) = act { FlowNeuroEngine.removeBlockedTopic(context, topic) }
 
         /** Removes what was learned under [keys]; unlike a block, watching the topic again teaches it again. */
-        fun forgetTopics(keys: List<String>) = act { GlowPlayerNeuroEngine.forgetTopics(context, keys) }
+        fun forgetTopics(keys: List<String>) = act { FlowNeuroEngine.forgetTopics(context, keys) }
 
         fun blockChannel(channelId: String) =
             act {
-                GlowPlayerNeuroEngine.blockChannel(context, channelId)
+                FlowNeuroEngine.blockChannel(context, channelId)
                 _state.value.channels
                     .firstOrNull { it.id == channelId && it.name != channelId }
                     ?.let { blockedNames.remember(channelId, it.name) }
@@ -229,7 +229,7 @@ class TasteViewModel
 
         fun unblockChannel(channelId: String) =
             act {
-                GlowPlayerNeuroEngine.unblockChannel(context, channelId)
+                FlowNeuroEngine.unblockChannel(context, channelId)
                 blockedNames.forget(channelId)
             }
 
@@ -249,7 +249,7 @@ class TasteViewModel
                     if (missing.isEmpty()) return@launch
                     _state.update { it.copy(hidden = it.hidden.copy(resolvingNames = true)) }
                     try {
-                        val blocked = GlowPlayerNeuroEngine.getSavedBrainSnapshot().blockedChannels
+                        val blocked = FlowNeuroEngine.getSavedBrainSnapshot().blockedChannels
                         blockedNames.resolve(missing, blocked) { names ->
                             _state.update { state ->
                                 val channels = state.hidden.channels.map { item -> names[item.id]?.let { item.copy(name = it) } ?: item }
@@ -274,7 +274,7 @@ class TasteViewModel
 
         fun resetVideoProfile() =
             act {
-                GlowPlayerNeuroEngine.resetBrain(context)
+                FlowNeuroEngine.resetBrain(context)
                 preferences.setOnboardingDone(false)
                 homeSnapshots.clear()
                 shortsLog.clear()
@@ -301,30 +301,30 @@ class TasteViewModel
         }
 
         private suspend fun load(): TasteState {
-            GlowPlayerNeuroEngine.initialize(context)
-            val brain = GlowPlayerNeuroEngine.getSavedBrainSnapshot()
+            FlowNeuroEngine.initialize(context)
+            val brain = FlowNeuroEngine.getSavedBrainSnapshot()
             val names = channelNames()
             val profile = runCatching { musicBrain.tasteProfile() }.getOrNull()
             val groups =
                 tasteGroups(
                     brain,
-                    runCatching { GlowPlayerNeuroEngine.interestClusters(brain) }.getOrDefault(emptyList()),
-                    GlowPlayerNeuroEngine.pickKeys(brain),
-                    GlowPlayerNeuroEngine::specificity,
+                    runCatching { FlowNeuroEngine.interestClusters(brain) }.getOrDefault(emptyList()),
+                    FlowNeuroEngine.pickKeys(brain),
+                    FlowNeuroEngine::specificity,
                     Int.MAX_VALUE,
-                    GlowPlayerNeuroEngine.groupNaming(brain),
+                    FlowNeuroEngine.groupNaming(brain),
                 )
             return TasteState(
                 loading = false,
-                persona = GlowPlayerNeuroEngine.getPersona(brain),
+                persona = FlowNeuroEngine.getPersona(brain),
                 maturity = (brain.totalInteractions / MATURE_INTERACTIONS).coerceIn(0f, 1f),
                 profile = brain.globalVector.traits(),
                 now = (brain.timeVectors[TimeBucket.current()] ?: ContentVector()).traits(),
                 picks =
-                    tastePicks(brain, GlowPlayerNeuroEngine.pickKeysByLabel(brain), GlowPlayerNeuroEngine.watchedVideos()) { key ->
-                        GlowPlayerNeuroEngine.isBlockedKey(brain, key)
+                    tastePicks(brain, FlowNeuroEngine.pickKeysByLabel(brain), FlowNeuroEngine.watchedVideos()) { key ->
+                        FlowNeuroEngine.isBlockedKey(brain, key)
                     },
-                topics = tasteTopics(brain, TOPIC_COUNT, GlowPlayerNeuroEngine.pickKeys(brain), GlowPlayerNeuroEngine::specificity),
+                topics = tasteTopics(brain, TOPIC_COUNT, FlowNeuroEngine.pickKeys(brain), FlowNeuroEngine::specificity),
                 groups = groups.take(GROUP_COUNT),
                 allGroups = groups,
                 channels = tasteChannels(brain, names),

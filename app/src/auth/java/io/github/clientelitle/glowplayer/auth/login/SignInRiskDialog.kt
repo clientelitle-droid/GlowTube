@@ -12,15 +12,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.clientelitle.glowplayer.R
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerAlertDialog
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowAlertDialog
 
-/** Shown before Google's page, every time: the account, not GlowPlayer, carries the risk. */
+/** Shown before Google's page, every time: the account, not Flow, carries the risk. */
 @Composable
 internal fun SignInRiskDialog(
     onContinue: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    GlowPlayerAlertDialog(
+    FlowAlertDialog(
         onDismissRequest = onCancel,
         icon = { Icon(Icons.Outlined.Shield, contentDescription = null) },
         title = { Text(stringResource(R.string.auth_risk_title)) },

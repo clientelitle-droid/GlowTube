@@ -37,7 +37,7 @@ import io.github.clientelitle.glowplayer.data.model.Video
 import io.github.clientelitle.glowplayer.data.paging.SearchResultItem
 import io.github.clientelitle.glowplayer.data.shorts.queue.ShortsQueueSource
 import io.github.clientelitle.glowplayer.ui.OnTabReselected
-import io.github.clientelitle.glowplayer.ui.components.layout.navigation.GlowPlayerTab
+import io.github.clientelitle.glowplayer.ui.components.layout.navigation.FlowTab
 import io.github.clientelitle.glowplayer.ui.components.search.SearchFilterDialog
 import io.github.clientelitle.glowplayer.ui.components.search.SearchSuggestionsPanel
 import io.github.clientelitle.glowplayer.ui.components.search.SearchTopBar
@@ -116,7 +116,7 @@ fun SearchScreen(
         }
     }
 
-    OnTabReselected(GlowPlayerTab.Search.route) {
+    OnTabReselected(FlowTab.Search.route) {
         when (searchTabReselect(showResults = showResults, isTyping = state.isTyping)) {
             SearchTabReselect.EDIT_QUERY -> {
                 state.textFieldState.edit { selectAll() }
@@ -167,7 +167,7 @@ fun SearchScreen(
                     },
                 focusRequester = focusRequester,
                 onFieldFocused = state::startTyping,
-                privateKeyboard = state.deepGlowPlayer.active,
+                privateKeyboard = state.deepFlow.active,
                 actions =
                     if (showResults) {
                         {
@@ -199,8 +199,8 @@ fun SearchScreen(
                     onFill = state.textFieldState::setTextAndPlaceCursorAtEnd,
                     onDeleteHistoryItem = state::deleteHistoryItem,
                     onClearHistory = state::clearHistory,
-                    deepGlowPlayer = state.deepGlowPlayer,
-                    onDeepGlowPlayerChange = state::setDeepGlowPlayerEnabled,
+                    deepFlow = state.deepFlow,
+                    onDeepFlowChange = state::setDeepFlowEnabled,
                 )
                 return@Column
             }

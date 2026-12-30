@@ -12,7 +12,7 @@ import io.mockk.mockk
 import io.mockk.unmockkAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.glowplayer.flowOf
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -26,7 +26,7 @@ class SaveSongViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val repository: PlaylistRepository =
         mockk(relaxed = true) {
-            every { getUserCreatedMusicPlaylistsGlowPlayer() } returns flowOf(emptyList())
+            every { getUserCreatedMusicPlaylistsFlow() } returns flowOf(emptyList())
             coEvery { getPlaylistIdsForVideo("song") } returns listOf("road")
         }
     private val preferences: PlayerPreferences =

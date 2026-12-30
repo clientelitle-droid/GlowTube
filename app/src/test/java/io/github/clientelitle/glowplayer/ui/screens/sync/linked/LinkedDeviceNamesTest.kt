@@ -15,7 +15,7 @@ class LinkedDeviceNamesTest {
         val ids =
             shortIdsForSharedNames(
                 listOf(
-                    device("3fa1c0de", "GlowPlayer Desktop (Windows)"),
+                    device("3fa1c0de", "Flow Desktop (Windows)"),
                     device("9c07beef", "flow desktop (windows) "),
                     device("aaaa0000", "Pixel 9"),
                 ),

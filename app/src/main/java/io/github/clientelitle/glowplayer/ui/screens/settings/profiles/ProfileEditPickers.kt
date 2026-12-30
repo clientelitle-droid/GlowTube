@@ -3,7 +3,7 @@ package io.github.clientelitle.glowplayer.ui.screens.settings.profiles
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.GlowPlayerRow
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -32,8 +32,8 @@ import io.github.clientelitle.glowplayer.R
 import io.github.clientelitle.glowplayer.data.profile.Profile
 import io.github.clientelitle.glowplayer.data.profile.ProfileAvatar
 import io.github.clientelitle.glowplayer.ui.components.profiles.ProfileAvatar
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerColorSwatch
-import io.github.clientelitle.glowplayer.ui.components.shared.GlowPlayerColorSwatchDefaults
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowColorSwatch
+import io.github.clientelitle.glowplayer.ui.components.shared.FlowColorSwatchDefaults
 import io.github.clientelitle.glowplayer.ui.theme.ProfileColors
 import io.github.clientelitle.glowplayer.ui.theme.profileTones
 
@@ -74,14 +74,14 @@ internal fun ProfileColorPicker(
     selected: String,
     onSelect: (String) -> Unit,
 ) {
-    GlowPlayerRow(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(PickerSpacing),
         verticalArrangement = Arrangement.spacedBy(PickerSpacing),
     ) {
         ProfileColors.seeds.forEach { (key, _) ->
             val name = ColorNames[key]?.let { stringResource(it) } ?: key
-            GlowPlayerColorSwatch(
+            FlowColorSwatch(
                 color = profileTones(key).container,
                 selected = key == selected,
                 onClick = { onSelect(key) },
@@ -105,7 +105,7 @@ internal fun ProfilePicturePicker(
     onInitial: () -> Unit,
     onEmoji: (String) -> Unit,
 ) {
-    GlowPlayerRow(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(PickerSpacing),
         verticalArrangement = Arrangement.spacedBy(PickerSpacing),
@@ -124,7 +124,7 @@ internal fun ProfilePicturePicker(
                     Icon(
                         Icons.Outlined.AddPhotoAlternate,
                         contentDescription = null,
-                        modifier = Modifier.size(GlowPlayerColorSwatchDefaults.IconSize),
+                        modifier = Modifier.size(FlowColorSwatchDefaults.IconSize),
                     )
                 }
             }
@@ -150,7 +150,7 @@ private fun PictureCell(
     Surface(
         modifier =
             Modifier
-                .size(GlowPlayerColorSwatchDefaults.Size)
+                .size(FlowColorSwatchDefaults.Size)
                 .clip(CircleShape)
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
                 .semantics { contentDescription = label },

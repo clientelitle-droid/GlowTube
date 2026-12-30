@@ -10,7 +10,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class HomeLoadMore(
@@ -54,7 +54,7 @@ internal class HomeLoadMore(
         )
     }
 
-    private fun HomeUiState.isReadyForPrefetch(): Boolean = videos.isNotEmpty() && !isLoading && isGlowPlayerFeed && hasMorePages
+    private fun HomeUiState.isReadyForPrefetch(): Boolean = videos.isNotEmpty() && !isLoading && isFlowFeed && hasMorePages
 
     private fun startHomePrefetch(request: FeedPrefetchRequest?) {
         request ?: return

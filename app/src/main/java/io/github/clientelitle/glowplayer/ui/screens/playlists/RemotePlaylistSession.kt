@@ -5,8 +5,8 @@ import io.github.clientelitle.glowplayer.data.repository.RemotePlaylistPage
 import io.github.clientelitle.glowplayer.data.repository.YouTubePlaylistRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.glowplayer.MutableStateGlowPlayer
-import kotlinx.coroutines.glowplayer.update
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -17,7 +17,7 @@ internal class RemotePlaylistSession(
     private val scope: CoroutineScope,
     private val playlistId: String,
     private val playlists: YouTubePlaylistRepository,
-    private val uiState: MutableStateGlowPlayer<PlaylistDetailUiState>,
+    private val uiState: MutableStateFlow<PlaylistDetailUiState>,
 ) {
     private var first: RemotePlaylistPage? = null
     private var pager: RemotePlaylistPager? = null

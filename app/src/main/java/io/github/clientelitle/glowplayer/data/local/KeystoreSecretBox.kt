@@ -17,7 +17,7 @@ import javax.crypto.spec.GCMParameterSpec
 internal object KeystoreSecretBox {
     private const val TAG = "KeystoreSecretBox"
     private const val KEYSTORE = "AndroidKeyStore"
-    private const val KEY_ALIAS = "glowplayer_preference_secrets"
+    private const val KEY_ALIAS = "flow_preference_secrets"
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
     private const val PREFIX = "ks1:"
     private const val IV_BYTES = 12

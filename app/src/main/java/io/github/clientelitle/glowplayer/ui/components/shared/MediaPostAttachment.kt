@@ -209,7 +209,7 @@ private fun PostSharedVideo(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 maxLines = 2,
-                overflow = TextOverglowplayer.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             val subtitle =
                 listOfNotNull(

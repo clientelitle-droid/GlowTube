@@ -6,7 +6,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.clientelitle.glowplayer.data.backup.BackupCoordinator
 import io.github.clientelitle.glowplayer.data.local.dao.DownloadDao
 import io.github.clientelitle.glowplayer.data.profile.BeforeProfileSwitch
-import io.github.clientelitle.glowplayer.data.recommendation.GlowPlayerNeuroEngine
+import io.github.clientelitle.glowplayer.data.recommendation.FlowNeuroEngine
 import io.github.clientelitle.glowplayer.data.recommendation.music.MusicBrainEngine
 import io.github.clientelitle.glowplayer.data.scrobble.Scrobbler
 import io.github.clientelitle.glowplayer.data.stats.VideoStatsRecorder
@@ -24,7 +24,7 @@ class AppShutdownSteps
         private val musicResumeTracker: MusicResumeTracker,
         private val scrobbler: Scrobbler,
         private val musicBrainEngine: MusicBrainEngine,
-        private val neuroEngine: GlowPlayerNeuroEngine,
+        private val neuroEngine: FlowNeuroEngine,
         private val videoStats: VideoStatsRecorder,
         private val discord: DiscordPresenceController,
         private val sync: dagger.Lazy<SyncManager>,

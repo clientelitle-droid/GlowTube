@@ -20,7 +20,7 @@ internal class ThemeRoleGroup(
     val roles: List<ThemeRole>,
 )
 
-/** The thirteen roles GlowPlayer Desktop's editor offers, in the same groups a reader looks for them. */
+/** The thirteen roles Flow Desktop's editor offers, in the same groups a reader looks for them. */
 internal val ThemeRoleGroups =
     listOf(
         ThemeRoleGroup(
