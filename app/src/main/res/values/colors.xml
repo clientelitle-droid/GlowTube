@@ -1,1 +1,45 @@
-<resources><color name="launcher_background">#24133F</color></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#4A3028</color>
+    <color name="flow_primary">#7A4B35</color>
+    <color name="flow_primary_variant">#4A3028</color>
+    <color name="flow_secondary">#E7A86B</color>
+    <color name="flow_red">#C77B45</color>
+
+    <!-- App icon variant backgrounds -->
+    <color name="icon_bg_amoled">#000000</color>
+    <color name="icon_bg_monochrome">#FFFFFF</color>
+    <color name="icon_bg_ghost">#121212</color>
+    <color name="icon_bg_dynamic">#4A3028</color>
+    <color name="icon_bg_flow_light">#FFF0D8</color>
+    <color name="icon_bg_flow_play">#FFF0D8</color>
+    <color name="icon_bg_material_sky">#D7E3FF</color>
+    <color name="icon_bg_material_mint">#C7E8D4</color>
+    <color name="icon_bg_expressive_scallop">#FFDAD4</color>
+    <color name="icon_bg_expressive_segmented">#EB0000</color>
+    <color name="icon_bg_expressive_play">#2B1613</color>
+    <color name="icon_bg_expressive_sky">#D7E3FF</color>
+    <color name="icon_bg_expressive_mint">#C7E8D4</color>
+    <color name="icon_bg_expressive_cookie">#000000</color>
+    <color name="icon_bg_expressive_oval">#EB0000</color>
+    <color name="icon_bg_expressive_pill">#FFF8F6</color>
+    <color name="icon_bg_clapper">#0C0C0D</color>
+    <color name="icon_bg_clapper_dark">#0C0C0D</color>
+    <color name="icon_bg_neon">#030106</color>
+    <color name="icon_bg_aurora">#06000C</color>
+    <color name="icon_bg_mallow">#FFC4D6</color>
+    <color name="icon_bg_wafer">#BFE8D4</color>
+    <color name="icon_bg_baklava">#6E1433</color>
+    <color name="icon_bg_gummy">#FFE58A</color>
+    <color name="icon_bg_donut">#8FE0D2</color>
+    <color name="icon_bg_cane">#0E5A45</color>
+    <color name="icon_bg_telly">#11665F</color>
+    <color name="icon_bg_mixtape">#FFC83D</color>
+    <color name="icon_bg_bauhaus">#F4E8D0</color>
+    <color name="icon_bg_tide">#FF7A59</color>
+    <color name="splash_background">#FFF0D8</color>
+    <color name="splash_background_light">#FFF0D8</color>
+    <color name="splash_background_dark">#241A18</color>
+    <color name="splash_background_black">#000000</color>
+</resources>
+
