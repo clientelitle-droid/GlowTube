@@ -23,7 +23,9 @@ jobs:
       - name: Restore source and apply safe package-only rename
         run: |
           set -euo pipefail
-          rsync -a --delete --exclude='.git' --exclude='.github/workflows/***' --exclude='.github/scripts/***' glow-player-source/ ./
+          cp -a glow-player-source /tmp/glow-player-source-copy
+          rm -rf /tmp/glow-player-source-copy/.git glow-player-source
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/***' --exclude='.github/scripts/***' /tmp/glow-player-source-copy/ ./
           python3 .github/scripts/restore_safe_package.py
       - name: Commit restored source
         run: |
