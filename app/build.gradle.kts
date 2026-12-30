@@ -51,7 +51,7 @@ fun translatedLocaleTags(): List<String> =
         .sorted()
 
 android {
-    namespace = "io.github.clientelitle.glowplayer" // Keep source namespace stable; the installed app has its own independent ID.
+    namespace = "io.github.clientelitle.glowplayer"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
@@ -60,8 +60,8 @@ android {
         applicationId = "io.github.clientelitle.glowplayer"
         minSdk = 26
         targetSdk = 36
-        versionCode = 20
-        versionName = "3.0.5"
+        versionCode = 21
+        versionName = "3.0.6"
 
         buildConfigField("int", "NIGHTLY_RUN", "0")
         buildConfigField("String", "APP_LANGUAGE_TAGS", "\"${(listOf("en") + translatedLocaleTags()).joinToString(",")}\"")
