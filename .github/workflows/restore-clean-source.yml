@@ -19,11 +19,11 @@ jobs:
         with:
           repository: clientelitle-droid/Flow
           ref: glow-player/identity-stability-redesign
-          path: /tmp/glow-player-source
+          path: glow-player-source
       - name: Restore source and apply safe package-only rename
         run: |
           set -euo pipefail
-          rsync -a --delete --exclude='.git' --exclude='.github/workflows/***' --exclude='.github/scripts/***' /tmp/glow-player-source/ ./
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/***' --exclude='.github/scripts/***' glow-player-source/ ./
           python3 .github/scripts/restore_safe_package.py
       - name: Commit restored source
         run: |
