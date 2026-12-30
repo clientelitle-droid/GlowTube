@@ -1,0 +1,33 @@
+name: Glow Player branding cleanup
+
+on:
+  push:
+    branches:
+      - migration/glow-player-import
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    if: "!contains(github.event.head_commit.message, 'Apply Glow Player branding cleanup')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: migration/glow-player-import
+          fetch-depth: 0
+      - name: Apply consistent Glow Player identity
+        run: python3 .github/scripts/cleanup_branding.py
+      - name: Commit cleaned source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No branding changes needed."
+            exit 0
+          fi
+          git commit -m "Apply Glow Player branding cleanup"
+          git push origin HEAD:migration/glow-player-import
