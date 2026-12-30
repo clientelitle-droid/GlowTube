@@ -37,3 +37,15 @@ for current, dirs, files in os.walk(".", topdown=False):
             base.parent.parent.rmdir()
         except OSError:
             pass
+
+# Rename schema/resource path components containing the old namespace.
+for current, dirs, files in os.walk(".", topdown=False):
+    base = Path(current)
+    for name in files:
+        renamed = name.replace(old, new)
+        if renamed != name:
+            (base / name).rename(base / renamed)
+    for name in dirs:
+        renamed = name.replace(old, new)
+        if renamed != name:
+            (base / name).rename(base / renamed)
