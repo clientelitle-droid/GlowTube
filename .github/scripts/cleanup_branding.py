@@ -64,7 +64,6 @@ for current, dirs, files in os.walk(ROOT, topdown=False):
         new_name = name
         for old, new in [
             ("io.github.aedev.flow", "io.github.clientelitle.glowplayer"),
-            ("io.github.aedev.flow", "io.github.clientelitle.glowplayer"),
             ("Flow", "GlowPlayer"),
             ("ic_launcher_flow_", "ic_launcher_glowplayer_"),
             ("ic_fg_flow_", "ic_fg_glowplayer_"),
@@ -78,7 +77,7 @@ for current, dirs, files in os.walk(ROOT, topdown=False):
         old_path = base / name
         if skipped(old_path):
             continue
-        new_name = name
+        new_name = name.replace("io.github.aedev.flow", "io.github.clientelitle.glowplayer")
         if name == "aedev" and "io" in base.parts and "github" in base.parts:
             new_name = "clientelitle"
         if name == "flow" and "io" in base.parts and "github" in base.parts:
