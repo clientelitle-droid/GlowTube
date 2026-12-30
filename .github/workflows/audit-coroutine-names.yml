@@ -1,0 +1,13 @@
+name: Audit Kotlin coroutine renames
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: migration/glow-player-import
+      - run: python3 .github/scripts/audit_coroutine_names.py
