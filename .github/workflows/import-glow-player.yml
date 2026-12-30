@@ -27,11 +27,11 @@ jobs:
         with:
           repository: clientelitle-droid/Flow
           ref: glow-player/identity-stability-redesign
-          path: /tmp/glow-player-source
+          path: glow-player-source
 
       - name: Replace destination contents with Glow Player source
         run: |
-          rsync -a --delete --exclude='.git' /tmp/glow-player-source/ ./
+          rsync -a --delete --exclude='.git' glow-player-source/ ./
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
